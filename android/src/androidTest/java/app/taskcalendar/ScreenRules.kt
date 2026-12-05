@@ -92,8 +92,19 @@ class ScreenRules(private val app: App) {
         val results = mutableListOf<TextLayoutResult>()
         node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
         val layout = results.firstOrNull()
-        if (!shortened && layout != null && layout.hasVisualOverflow) report(screen, "text cut off: \"$text\"")
+        if (!shortened && layout != null && cutOff(layout, node)) report(screen, "text cut off: \"$text\"")
         if (!node.scrolls() && node.size.width > 0 && !node.whole()) report(screen, "text partly hidden: \"$text\"")
+    }
+
+    /** Measured line by line: the overflow flag of the layout result is not reliable for plain text. */
+    private fun cutOff(layout: TextLayoutResult, node: SemanticsNode): Boolean {
+        if (layout.lineCount == 0) return false
+        val lines = 0 until layout.lineCount
+        val last = layout.lineCount - 1
+        return lines.any { layout.isLineEllipsized(it) } ||
+            layout.getLineEnd(last) < layout.layoutInput.text.length ||
+            lines.any { layout.getLineRight(it) - layout.getLineLeft(it) > node.size.width + 1 } ||
+            layout.getLineBottom(last) > node.size.height + 1
     }
 
     private fun name(node: SemanticsNode): String =
@@ -105,7 +116,10 @@ class ScreenRules(private val app: App) {
     private fun checkControls(screen: String, root: SemanticsNode, density: Float, bars: Bars?) {
         val controls = mutableListOf<SemanticsNode>()
         root.walk { if (it.config.contains(SemanticsActions.OnClick) && it.size.width > 0) controls += it }
-        val visible = controls.filter { it.whole() }
+        // The dimmed area behind a sheet covers the whole window and is not a control to aim at.
+        val visible = controls.filter {
+            it.whole() && !(it.size.width >= root.size.width && it.size.height >= root.size.height * 0.9f)
+        }
         val minimum = 48 * density - 1
         for (control in visible) {
             // Text fields and sheet scrims size themselves.
@@ -133,7 +147,8 @@ class ScreenRules(private val app: App) {
             for (second in visible.drop(i + 1)) {
                 if (first.isInside(second) || second.isInside(first)) continue
                 val overlap = first.boundsInRoot.intersect(second.boundsInRoot)
-                if (overlap.width > 1 && overlap.height > 1) {
+                // Joined buttons share their border, so a sliver of two dp is not an overlap.
+                if (overlap.width > 2 * density && overlap.height > 2 * density) {
                     report(screen, "controls overlap: ${name(first)} and ${name(second)}")
                 }
             }

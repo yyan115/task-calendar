@@ -105,7 +105,8 @@ class ScreenRulesTest {
         app.awaitText("Unsaved changes")
         rules.check("discard-dialog")
         app.click("Discard")
-        app.back()
+        app.awaitTag("detail")
+        app.clickDescription("Back")
 
         app.openTab("AGENDA")
         app.onNodeWithTag("agenda-list")
@@ -125,7 +126,8 @@ class ScreenRulesTest {
         app.onNodeWithTag("notes").performScrollTo()
         rules.check("editor-bottom")
         app.clickDescription("Cancel")
-        app.back()
+        app.awaitTag("detail")
+        app.clickDescription("Back")
 
         app.openTab("SETTINGS")
         app.awaitTag("settings")

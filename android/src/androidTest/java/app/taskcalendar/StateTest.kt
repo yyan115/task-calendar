@@ -104,9 +104,11 @@ class StateTest {
     @Test
     fun typedFormFieldsSurviveRecreation() {
         app.clickDescription("Add")
+        // Chosen first: typing further down scrolls the type buttons out of view.
+        app.awaitTag("title")
+        app.click("Event")
         app.onNodeWithTag("title").performTextInput("Typed title")
         app.onNodeWithTag("notes").performTextInput("Typed notes")
-        app.click("Event")
         recreate()
         app.awaitTag("title")
         app.onNodeWithTag("title").assertTextContains("Typed title")
