@@ -1,6 +1,6 @@
 package app.taskcalendar.ui
 
-import android.view.View
+import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.systemBars
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -30,7 +30,6 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,7 +38,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -75,23 +77,36 @@ fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
     }
 }
 
+/** How long the screens may wait for the system bar sizes. */
+private const val SIZES_WAIT_MILLIS = 500L
+
 /**
- * True once the sizes of the system bars have arrived. A list that is first measured without them is
- * taller than the screen allows, and loses part of its restored scroll position.
+ * True once Compose has the sizes of the system bars, which arrive with the first frames. A list that
+ * is first measured without them is taller than the screen allows, and loses part of its restored
+ * scroll position.
  */
 @Composable
 private fun systemBarsKnown(): Boolean {
-    // Asked for here, so that the sizes are current when the screens are first composed.
-    WindowInsets.safeDrawing
-    val host = LocalView.current.parent as View
+    val bars = WindowInsets.systemBars
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    val view = LocalView.current
     var known by remember { mutableStateOf(false) }
-    DisposableEffect(host) {
-        host.setOnApplyWindowInsetsListener { _, insets ->
-            known = true
-            insets
+    LaunchedEffect(view) {
+        val deadline = SystemClock.uptimeMillis() + SIZES_WAIT_MILLIS
+        while (SystemClock.uptimeMillis() < deadline) {
+            val actual = view.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.systemBars())
+            if (actual != null &&
+                actual.top == bars.getTop(density) &&
+                actual.bottom == bars.getBottom(density) &&
+                actual.left == bars.getLeft(density, direction) &&
+                actual.right == bars.getRight(density, direction)
+            ) {
+                break
+            }
+            withFrameNanos { }
         }
-        host.requestApplyInsets()
-        onDispose { host.setOnApplyWindowInsetsListener(null) }
+        known = true
     }
     return known
 }
