@@ -62,7 +62,9 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.YearMonth
 import java.time.temporal.ChronoUnit
+import java.time.format.TextStyle
 import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 import kotlinx.coroutines.launch
 
 private val firstMonth = YearMonth.of(1900, 1)
@@ -72,7 +74,7 @@ private fun pageOf(month: YearMonth) = ChronoUnit.MONTHS.between(firstMonth, mon
 
 private fun monthOf(page: Int): YearMonth = firstMonth.plusMonths(page.toLong())
 
-private val weekdays = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+private val weekdays = DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, Locale.UK) }
 
 /** The six weeks, Monday first, that are shown for a month. */
 fun gridDays(month: YearMonth): List<LocalDate> {
@@ -155,7 +157,7 @@ private fun MonthGrid(
         // Sizes follow the font size, so large text gets fewer names instead of clipped ones.
         val chipLine = with(density) { chipStyle.lineHeight.toDp() } + 2.dp
         val numberSize = max(24.dp, with(density) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() } + 4.dp)
-        val rowHeight = max(maxHeight / 6, numberSize + chipLine + 8.dp)
+        val rowHeight = max(maxHeight / 6, max(48.dp, numberSize + chipLine + 8.dp))
         val capacity = ((rowHeight - numberSize - 6.dp) / (chipLine + 2.dp)).toInt().coerceAtLeast(0)
         // A cell too narrow for a few letters shows dots.
         val letters = with(density) { (maxWidth / 7 - 8.dp).toPx() / (chipStyle.fontSize.toPx() * 0.55f) }

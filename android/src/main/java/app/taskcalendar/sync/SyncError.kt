@@ -1,42 +1,64 @@
 package app.taskcalendar.sync
 
-/** Why a sign in or sync failed. The screen turns it into text. */
+/** Why a sign in or sync failed. The screen turns it into text, and [code] is what is stored. */
 sealed interface SyncError {
-    data object AddressRequired : SyncError
-    data object Unreachable : SyncError
-    data object InvalidAddress : SyncError
-    data object WrongServer : SyncError
-    data object WrongPassword : SyncError
-    data object TooManyAttempts : SyncError
-    data class Server(val status: Int) : SyncError
-    data object InvalidResponse : SyncError
-    data object Failed : SyncError
-    data object SignInRequired : SyncError
-
-    /** The stored form. */
     val code: String
-        get() = if (this is Server) "$SERVER_PREFIX$status" else names.first { it.second == this }.first
+
+    data object AddressRequired : SyncError {
+        override val code = "ADDRESS_REQUIRED"
+    }
+
+    data object Unreachable : SyncError {
+        override val code = "UNREACHABLE"
+    }
+
+    data object InvalidAddress : SyncError {
+        override val code = "INVALID_ADDRESS"
+    }
+
+    data object WrongServer : SyncError {
+        override val code = "WRONG_SERVER"
+    }
+
+    data object WrongPassword : SyncError {
+        override val code = "WRONG_PASSWORD"
+    }
+
+    data object TooManyAttempts : SyncError {
+        override val code = "TOO_MANY_ATTEMPTS"
+    }
+
+    data class Server(val status: Int) : SyncError {
+        override val code get() = "$SERVER_PREFIX$status"
+    }
+
+    data object InvalidResponse : SyncError {
+        override val code = "INVALID_RESPONSE"
+    }
+
+    data object Failed : SyncError {
+        override val code = "FAILED"
+    }
+
+    data object SignInRequired : SyncError {
+        override val code = "SIGN_IN_REQUIRED"
+    }
 
     companion object {
         private const val SERVER_PREFIX = "SERVER:"
-        private val names = listOf(
-            "ADDRESS_REQUIRED" to AddressRequired,
-            "UNREACHABLE" to Unreachable,
-            "INVALID_ADDRESS" to InvalidAddress,
-            "WRONG_SERVER" to WrongServer,
-            "WRONG_PASSWORD" to WrongPassword,
-            "TOO_MANY_ATTEMPTS" to TooManyAttempts,
-            "INVALID_RESPONSE" to InvalidResponse,
-            "FAILED" to Failed,
-            "SIGN_IN_REQUIRED" to SignInRequired,
-        )
 
         /** Null for text stored by an earlier version. */
-        fun fromCode(code: String): SyncError? =
-            if (code.startsWith(SERVER_PREFIX)) {
-                code.removePrefix(SERVER_PREFIX).toIntOrNull()?.let(::Server)
-            } else {
-                names.firstOrNull { it.first == code }?.second
-            }
+        fun fromCode(code: String): SyncError? = when (code) {
+            AddressRequired.code -> AddressRequired
+            Unreachable.code -> Unreachable
+            InvalidAddress.code -> InvalidAddress
+            WrongServer.code -> WrongServer
+            WrongPassword.code -> WrongPassword
+            TooManyAttempts.code -> TooManyAttempts
+            InvalidResponse.code -> InvalidResponse
+            Failed.code -> Failed
+            SignInRequired.code -> SignInRequired
+            else -> code.removePrefix(SERVER_PREFIX).takeIf { it != code }?.toIntOrNull()?.let(::Server)
+        }
     }
 }

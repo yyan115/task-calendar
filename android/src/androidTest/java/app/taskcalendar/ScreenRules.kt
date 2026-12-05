@@ -1,0 +1,162 @@
+package app.taskcalendar
+
+import android.graphics.Bitmap
+import android.os.Build
+import android.view.WindowInsets
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.tryPerformAccessibilityChecks
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.test.platform.app.InstrumentationRegistry
+import java.io.File
+
+/**
+ * Rules that hold on every screen, whatever its size, font, theme or navigation type:
+ * no text is cut off, controls are large enough to touch, do not overlap each other
+ * and are not under the system bars.
+ */
+class ScreenRules(private val app: App) {
+    private val arguments = InstrumentationRegistry.getArguments()
+    private val config = arguments.getString("config") ?: "default"
+    private val pictures = arguments.getString("screenshots") == "true"
+    val violations = mutableListOf<String>()
+
+    init {
+        if (Build.VERSION.SDK_INT >= 34) app.enableAccessibilityChecks()
+    }
+
+    fun check(screen: String) {
+        app.waitForIdle()
+        if (pictures) save(screen)
+        val density = context.resources.displayMetrics.density
+        val bars = systemBars()
+        val roots = app.onAllNodes(isRoot(), useUnmergedTree = true)
+        val count = roots.fetchSemanticsNodes().size
+        for (index in 0 until count) {
+            val unmerged = roots[index].fetchSemanticsNode()
+            unmerged.walk { node -> checkText(screen, node) }
+            val merged = app.onAllNodes(isRoot())[index].fetchSemanticsNode()
+            checkControls(screen, merged, density, bars.takeIf { index == 0 })
+            if (Build.VERSION.SDK_INT >= 34) {
+                try {
+                    app.onAllNodes(isRoot())[index].tryPerformAccessibilityChecks()
+                } catch (error: Throwable) {
+                    report(screen, "accessibility: ${error.message?.take(600)}")
+                }
+            }
+        }
+    }
+
+    private fun report(screen: String, message: String) {
+        violations += "$config / $screen: $message"
+    }
+
+    private fun SemanticsNode.walk(visit: (SemanticsNode) -> Unit) {
+        visit(this)
+        children.forEach { it.walk(visit) }
+    }
+
+    private fun SemanticsNode.scrolls(): Boolean {
+        var node: SemanticsNode? = parent
+        while (node != null) {
+            if (node.config.contains(SemanticsProperties.VerticalScrollAxisRange) ||
+                node.config.contains(SemanticsProperties.HorizontalScrollAxisRange)
+            ) {
+                return true
+            }
+            node = node.parent
+        }
+        return false
+    }
+
+    /** The size the node wants, before any parent cuts it off. */
+    private fun SemanticsNode.fullBounds() =
+        Rect(positionInRoot.x, positionInRoot.y, positionInRoot.x + size.width, positionInRoot.y + size.height)
+
+    private fun SemanticsNode.whole(): Boolean {
+        val full = fullBounds()
+        val visible = boundsInRoot
+        return visible.width >= full.width - 1 && visible.height >= full.height - 1
+    }
+
+    private fun checkText(screen: String, node: SemanticsNode) {
+        val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString() ?: return
+        if (node.config.contains(SemanticsProperties.EditableText)) return
+        // Names in the month view are shortened with an ellipsis on purpose.
+        val shortened = node.config.getOrNull(SemanticsProperties.TestTag) == "chip"
+        val results = mutableListOf<TextLayoutResult>()
+        node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
+        val layout = results.firstOrNull()
+        if (!shortened && layout != null && layout.hasVisualOverflow) report(screen, "text cut off: \"$text\"")
+        if (!node.scrolls() && node.size.width > 0 && !node.whole()) report(screen, "text partly hidden: \"$text\"")
+    }
+
+    private fun name(node: SemanticsNode): String =
+        node.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+            ?: node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
+            ?: node.config.getOrNull(SemanticsProperties.TestTag)
+            ?: "node ${node.id}"
+
+    private fun checkControls(screen: String, root: SemanticsNode, density: Float, bars: Bars?) {
+        val controls = mutableListOf<SemanticsNode>()
+        root.walk { if (it.config.contains(SemanticsActions.OnClick) && it.size.width > 0) controls += it }
+        val visible = controls.filter { it.whole() }
+        val minimum = 48 * density - 1
+        for (control in visible) {
+            // Text fields and sheet scrims size themselves.
+            if (control.config.contains(SemanticsProperties.EditableText)) continue
+            val touch = control.touchBoundsInRoot
+            if (touch.width < minimum || touch.height < minimum) {
+                report(
+                    screen,
+                    "too small to touch: ${name(control)} " +
+                        "${(touch.width / density).toInt()}x${(touch.height / density).toInt()} dp",
+                )
+            }
+            if (bars != null && !control.scrolls()) {
+                val box = control.boundsInRoot
+                val height = root.size.height.toFloat()
+                val width = root.size.width.toFloat()
+                if (box.top < bars.top - 1 || box.bottom > height - bars.bottom + 1 ||
+                    box.left < bars.left - 1 || box.right > width - bars.right + 1
+                ) {
+                    report(screen, "under the system bars: ${name(control)}")
+                }
+            }
+        }
+        for ((i, first) in visible.withIndex()) {
+            for (second in visible.drop(i + 1)) {
+                if (first.isInside(second) || second.isInside(first)) continue
+                val overlap = first.boundsInRoot.intersect(second.boundsInRoot)
+                if (overlap.width > 1 && overlap.height > 1) {
+                    report(screen, "controls overlap: ${name(first)} and ${name(second)}")
+                }
+            }
+        }
+    }
+
+    private fun SemanticsNode.isInside(other: SemanticsNode): Boolean =
+        generateSequence(parent) { it.parent }.any { it.id == other.id }
+
+    private data class Bars(val left: Int, val top: Int, val right: Int, val bottom: Int)
+
+    private fun systemBars(): Bars {
+        var bars = Bars(0, 0, 0, 0)
+        app.activityRule.scenario.onActivity { activity ->
+            val insets = activity.window.decorView.rootWindowInsets
+                .getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout())
+            bars = Bars(insets.left, insets.top, insets.right, insets.bottom)
+        }
+        return bars
+    }
+
+    private fun save(screen: String) {
+        val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
+        val folder = File(context.filesDir, "screens").apply { mkdirs() }
+        File(folder, "$config--$screen.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}

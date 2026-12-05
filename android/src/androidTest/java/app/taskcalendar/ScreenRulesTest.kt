@@ -1,0 +1,153 @@
+package app.taskcalendar
+
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.hasTestTag
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.taskcalendar.core.Action
+import app.taskcalendar.core.EntryType
+import app.taskcalendar.core.Repeat
+import app.taskcalendar.core.RepeatUnit
+import java.time.LocalDate
+import java.time.LocalTime
+import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+private const val LONG = "Annual check of the smoke alarms, the fire extinguisher and the first aid box"
+
+/** Draws every screen and dialog, full and empty, and applies [ScreenRules] to each. */
+@RunWith(AndroidJUnit4::class)
+class ScreenRulesTest {
+    private val app = createApp()
+
+    @get:Rule
+    val rules = appRules(app)
+
+    private val today = LocalDate.now()
+
+    private fun seed() = runBlocking {
+        val repository = container.repository
+        val history = repository.create(draft("Water plants", date = today.minusWeeks(2)))
+        repository.record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
+        repository.record(
+            history, today.minusWeeks(1), Action.SKIPPED, today.minusDays(6),
+            "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
+        )
+        repository.create(draft("Replace air filter", date = today.minusDays(3), repeat = Repeat(RepeatUnit.MONTH, 3)))
+        repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
+        repository.create(draft("Take out recycling"))
+        repository.create(
+            draft("Library visit with a rather long title", EntryType.EVENT, today, null).copy(
+                startTime = LocalTime.of(14, 30),
+                endTime = LocalTime.of(15, 30),
+                alertTime = LocalTime.of(14, 0),
+                notes = "Return the two books and ask about the reservation. " + LONG,
+            ),
+        )
+        for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
+            repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
+        }
+        repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
+    }
+
+    @Test
+    fun everyScreenWithData() {
+        val rules = ScreenRules(app)
+        seed()
+        app.awaitTag("month-title")
+        rules.check("calendar")
+
+        app.openDay(today)
+        rules.check("day-sheet")
+        app.back()
+
+        app.openTab("AGENDA")
+        app.awaitTag("agenda-list")
+        rules.check("agenda")
+
+        app.onNodeWithTag("agenda-list").performScrollToNode(hasTestTag("row-Water plants"))
+        app.clickTag("row-Water plants")
+        app.awaitTag("detail")
+        rules.check("task-page")
+        app.onNodeWithTag("detail").performScrollToNode(hasTestTag("history-${today.minusWeeks(1)}"))
+        rules.check("task-history")
+        app.clickTag("history-${today.minusWeeks(1)}")
+        app.awaitTag("remark")
+        rules.check("result-dialog")
+        app.click("Cancel")
+
+        app.clickDescription("Delete")
+        app.awaitText("Delete task")
+        rules.check("delete-dialog")
+        app.click("Cancel")
+
+        app.clickDescription("Edit")
+        app.awaitTag("editor")
+        rules.check("editor-task")
+        app.onNodeWithTag("repeat").performScrollTo().performClick()
+        app.onNodeWithText("Custom").performScrollTo().performClick()
+        rules.check("repeat-dialog")
+        app.click("Cancel")
+        app.onNodeWithTag("title").performScrollTo().performTextInput("Changed ")
+        app.back()
+        if (app.onAllNodesWithTag("editor").fetchSemanticsNodes().isNotEmpty()) {
+            // The first back press may only close the keyboard.
+            runCatching { app.awaitText("Unsaved changes") }.onFailure { app.back() }
+        }
+        app.awaitText("Unsaved changes")
+        rules.check("discard-dialog")
+        app.click("Discard")
+        app.back()
+
+        app.openTab("AGENDA")
+        app.onNodeWithTag("agenda-list")
+            .performScrollToNode(hasTestTag("row-Library visit with a rather long title"))
+        app.clickTag("row-Library visit with a rather long title")
+        app.awaitTag("detail")
+        rules.check("event-page")
+        app.clickDescription("Edit")
+        app.awaitTag("editor")
+        rules.check("editor-event")
+        app.onNodeWithText("Date").performScrollTo().performClick()
+        rules.check("date-picker")
+        app.click("Cancel")
+        app.onNodeWithText("Start time").performScrollTo().performClick()
+        rules.check("time-picker")
+        app.click("Cancel")
+        app.onNodeWithTag("notes").performScrollTo()
+        rules.check("editor-bottom")
+        app.clickDescription("Cancel")
+        app.back()
+
+        app.openTab("SETTINGS")
+        app.awaitTag("settings")
+        rules.check("settings")
+        assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
+    }
+
+    @Test
+    fun everyScreenWithoutData() {
+        val rules = ScreenRules(app)
+        app.awaitTag("month-title")
+        rules.check("empty-calendar")
+        app.openDay(today)
+        rules.check("empty-day")
+        app.back()
+        app.openTab("AGENDA")
+        app.awaitText("Nothing scheduled")
+        rules.check("empty-agenda")
+        app.clickDescription("Add")
+        app.awaitTag("editor")
+        rules.check("new-task")
+        app.back()
+        assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
+    }
+}

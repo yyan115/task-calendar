@@ -77,11 +77,12 @@ jobs:
   android:
     name: Android API ${{ matrix.api }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix:
-        api: ["34", "36", "37.0"]
+        # Android 12, 12L, 13, 14, 15, 16 and 17.
+        api: ["31", "32", "33", "34", "35", "36", "37.0"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -90,22 +91,21 @@ jobs:
           java-version: 21
           cache: gradle
       - name: Enable hardware acceleration
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
+        run: scripts/enable-kvm.sh
       - run: ./gradlew :server:installDist :android:assembleDebug :android:assembleDebugAndroidTest
       - run: scripts/create-avd.sh ${{ matrix.api }}
       - run: scripts/start-emulator.sh
       - run: scripts/start-test-server.sh
-      - name: App tests
+      - name: App tests, gesture navigation
+        run: scripts/run-app-tests.sh gestural
+      - name: Screen and app tests, three-button navigation
         run: >-
-          ./gradlew :android:connectedDebugAndroidTest
-          -Pandroid.testInstrumentationRunnerArguments.serverUrl=http://10.0.2.2:8080
-          -Pandroid.testInstrumentationRunnerArguments.serverPassword=test-password
-      - run: python3 scripts/summarize-tests.py android/build/outputs/androidTest-results
+          scripts/run-app-tests.sh threebutton
+          app.taskcalendar.AppTest,app.taskcalendar.StateTest,app.taskcalendar.ScreenRulesTest
       - name: Closed app, offline and restart checks
         run: scripts/check-device.sh
+      - name: Permission, update, time zone, daylight saving and battery checks
+        run: scripts/check-notifications.sh
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -115,3 +115,53 @@ jobs:
             android/build/outputs/androidTest-results
             emulator.log
             server.log
+
+  layout:
+    name: Layout ${{ matrix.size }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [small, phone, large, fold-closed, fold-open, tablet]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :android:assembleDebug :android:assembleDebugAndroidTest
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - run: |
+          source scripts/emulator-env.sh
+          adb install android/build/outputs/apk/debug/android-debug.apk
+          adb install android/build/outputs/apk/androidTest/debug/android-debug-androidTest.apk
+      - run: scripts/layout-matrix.sh ${{ matrix.size }} screens
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens-${{ matrix.size }}
+          path: screens
+          retention-days: 7
+
+  lint:
+    name: Lint and wording
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: python3 scripts/check-wording.py
+      - run: ./gradlew :android:lintDebug
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-report
+          path: android/build/reports/lint-results-debug.*

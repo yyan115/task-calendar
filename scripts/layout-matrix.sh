@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+# Runs the screen rules on one screen size across both navigation types, three font sizes,
+# light and dark, portrait and landscape: 24 configurations. The app and test APKs must be installed.
+# Usage: layout-matrix.sh <small|phone|large|fold-closed|fold-open|tablet> <screenshot-folder>
+set -euo pipefail
+source "$(dirname "$0")/emulator-env.sh"
+
+case "$1" in
+  small) size=720x1280 density=320 ;;
+  phone) size=1080x2400 density=420 ;;
+  large) size=1344x2992 density=480 ;;
+  fold-closed) size=1080x2092 density=420 ;;
+  fold-open) size=2208x1840 density=420 ;;
+  tablet) size=1600x2560 density=320 ;;
+  *) echo "Unknown size $1" >&2; exit 2 ;;
+esac
+out=$2
+mkdir -p "$out"
+runner=app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
+failed=0
+
+adb shell wm size "$size"
+adb shell wm density "$density"
+adb shell settings put system accelerometer_rotation 0
+
+for nav in gestural threebutton; do
+  adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$nav"
+  for font in 1.0 1.3 2.0; do
+    adb shell settings put system font_scale "$font"
+    for night in no yes; do
+      adb shell cmd uimode night "$night" >/dev/null
+      for rotation in 0 1; do
+        adb shell settings put system user_rotation "$rotation"
+        config="$1-$nav-font$font-night_$night-rot$rotation"
+        # Pictures of a representative set. The rules run on every configuration.
+        pictures=false
+        [ "$nav" = gestural ] && [ "$font" != 1.3 ] && [ "$rotation" = 0 ] && pictures=true
+        [ "$nav" = threebutton ] && [ "$font" = 1.0 ] && [ "$night" = no ] && pictures=true
+        sleep 3
+        result=$(adb shell am instrument -w -e class app.taskcalendar.ScreenRulesTest \
+          -e config "$config" -e screenshots "$pictures" "$runner" | tr -d '\r')
+        if echo "$result" | grep -q '^OK (2 tests)'; then
+          echo "passed  $config"
+        else
+          echo "FAILED  $config"
+          echo "$result" | grep -vE '^\s+at ' | head -60
+          failed=$((failed + 1))
+        fi
+      done
+    done
+  done
+done
+
+if adb shell run-as app.taskcalendar ls files/screens >/dev/null 2>&1; then
+  adb exec-out run-as app.taskcalendar tar -C files/screens -cf - . | tar -C "$out" -xf -
+fi
+echo "$failed of 24 configurations failed"
+[ "$failed" -eq 0 ]

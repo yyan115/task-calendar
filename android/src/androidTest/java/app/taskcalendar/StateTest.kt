@@ -8,6 +8,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.ui.monthTitle
 import java.time.LocalDate
@@ -110,7 +111,15 @@ class StateTest {
         app.awaitTag("title")
         app.onNodeWithTag("title").assertTextContains("Typed title")
         app.onNodeWithTag("notes").assertTextContains("Typed notes")
-        app.onNodeWithText("New event").assertIsDisplayed()
+        // The type stays chosen, and the bar that names it stays on screen above the keyboard.
+        app.awaitText("New event")
+        val title = app.onNodeWithText("New event").fetchSemanticsNode()
+        val screen = app.onNodeWithTag("title").fetchSemanticsNode()
+        assertTrue(
+            "title at ${title.positionInRoot} size ${title.size}, visible ${title.boundsInRoot}, " +
+                "field at ${screen.positionInRoot}",
+            title.boundsInRoot.height > 0 && title.positionInRoot.y >= 0,
+        )
     }
 
     @Test

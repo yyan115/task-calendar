@@ -40,7 +40,7 @@ export const timeRange = (start: string | null, end: string | null) =>
   start ? shortTime(start) + (end ? `–${shortTime(end)}` : '') : ''
 
 export const stateLabel: Record<ItemState, string> = {
-  REMINDER: 'Reminder',
+  EVENT: 'Event',
   DUE: 'Due',
   OVERDUE: 'Overdue',
   PLANNED: 'Planned',
