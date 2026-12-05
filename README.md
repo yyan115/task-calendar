@@ -90,7 +90,7 @@ cd web && npm ci && npm run dev                     # web page with live reload
 ```
 
 CI runs the unit tests, browser tests, a Docker Compose check, and app tests and device checks on
-Android 14 and 16 emulators.
+Android 14, 16 and 17 emulators.
 
 ## Releases
 
