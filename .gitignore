@@ -12,6 +12,7 @@ web/playwright-report/
 # Local data and secrets
 /data/
 /server/data/
+/backup/
 .env
 .signing/
 *.keystore

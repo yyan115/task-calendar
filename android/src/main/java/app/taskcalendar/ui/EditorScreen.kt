@@ -98,65 +98,68 @@ fun EditorScreen(
             )
         },
     ) { padding ->
-        Column(
-            Modifier.padding(padding)
-                .fillMaxSize()
-                .imePadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
-            OutlinedTextField(
-                value = title,
-                onValueChange = { title = it.take(MAX_TITLE) },
-                label = { Text("Title") },
-                singleLine = true,
-                keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                modifier = Modifier.fillMaxWidth().testTag("title"),
-            )
-            Choices(listOf(EntryType.TASK to "Task", EntryType.REMINDER to "Reminder"), type) { type = it }
-            DateField(
-                if (entry != null && type == EntryType.TASK) "Next due date" else "Date",
-                LocalDate.parse(date),
-                { date = it.toString() },
-            )
-            Toggle("All day", allDay) { allDay = it }
-            if (!allDay) {
-                TimeField("Start time", LocalTime.parse(start), { start = it.toString() })
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TimeField("End time", end?.let(LocalTime::parse), { end = it.toString() })
-                    if (end != null) TextButton(onClick = { end = null }) { Text("Clear") }
-                }
+        Column(Modifier.padding(padding).fillMaxSize().imePadding()) {
+            // Outside the scrolling part, so it is visible wherever the form is scrolled to.
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
             }
-            SectionTitle("Repeat")
-            Choices(
-                listOf<Pair<RepeatUnit?, String>>(null to "None") + RepeatUnit.entries.map { it to it.plural },
-                unit,
-            ) { unit = it }
-            if (unit != null) {
+            Column(
+                Modifier.fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
+            ) {
                 OutlinedTextField(
-                    value = interval,
-                    onValueChange = { text -> interval = text.filter(Char::isDigit).take(3) },
-                    label = { Text("Interval") },
+                    value = title,
+                    onValueChange = { title = it.take(MAX_TITLE) },
+                    label = { Text("Title") },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.testTag("interval"),
+                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    modifier = Modifier.fillMaxWidth().testTag("title"),
                 )
-                if (type == EntryType.TASK) {
-                    SectionTitle("Next date")
-                    Choices(NextDateRule.entries.map { it to it.label }, rule) { chosenRule = it }
+                Choices(listOf(EntryType.TASK to "Task", EntryType.REMINDER to "Reminder"), type) { type = it }
+                DateField(
+                    if (entry != null && type == EntryType.TASK) "Next due date" else "Date",
+                    LocalDate.parse(date),
+                    { date = it.toString() },
+                )
+                Toggle("All day", allDay) { allDay = it }
+                if (!allDay) {
+                    TimeField("Start time", LocalTime.parse(start), { start = it.toString() })
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        TimeField("End time", end?.let(LocalTime::parse), { end = it.toString() })
+                        if (end != null) TextButton(onClick = { end = null }) { Text("Clear") }
+                    }
                 }
+                SectionTitle("Repeat")
+                Choices(
+                    listOf<Pair<RepeatUnit?, String>>(null to "None") + RepeatUnit.entries.map { it to it.plural },
+                    unit,
+                ) { unit = it }
+                if (unit != null) {
+                    OutlinedTextField(
+                        value = interval,
+                        onValueChange = { text -> interval = text.filter(Char::isDigit).take(3) },
+                        label = { Text("Interval") },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        modifier = Modifier.testTag("interval"),
+                    )
+                    if (type == EntryType.TASK) {
+                        SectionTitle("Next date")
+                        Choices(NextDateRule.entries.map { it to it.label }, rule) { chosenRule = it }
+                    }
+                }
+                Toggle("Notification", notify) { notify = it }
+                if (notify) TimeField("Notification time", alert, { chosenAlert = it.toString() })
+                OutlinedTextField(
+                    value = notes,
+                    onValueChange = { notes = it.take(MAX_NOTES) },
+                    label = { Text("Notes") },
+                    minLines = 3,
+                    modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
+                )
             }
-            Toggle("Notification", notify) { notify = it }
-            if (notify) TimeField("Notification time", alert, { chosenAlert = it.toString() })
-            OutlinedTextField(
-                value = notes,
-                onValueChange = { notes = it.take(MAX_NOTES) },
-                label = { Text("Notes") },
-                minLines = 3,
-                modifier = Modifier.fillMaxWidth().padding(bottom = 16.dp),
-            )
         }
     }
 }

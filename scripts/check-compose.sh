@@ -42,13 +42,35 @@ if APP_PASSWORD= docker compose config >/dev/null 2>&1; then
   exit 1
 fi
 
-# The backup commands in the README.
-backup=$(mktemp -d)
+add() {
+  curl -fsS -X POST "$base/api/entries" -H "Authorization: Bearer $(login)" -H 'Content-Type: application/json' \
+    -d "{\"title\":\"$1\",\"type\":\"TASK\",\"date\":\"2027-01-02\"}" >/dev/null
+}
+titles() { curl -fsS "$base/api/due?today=2027-01-02" -H "Authorization: Bearer $(login)"; }
+
+# The backup and restore commands in the README.
+backup=$(mktemp -d)/backup
 docker compose stop
-docker compose cp task-calendar:/data "$backup/data"
+docker compose cp task-calendar:/data "$backup"
 docker compose start
-[ -s "$backup/data/task-calendar.db" ]
+[ -s "$backup/task-calendar.db" ]
 wait_healthy
+add "Added after the backup"
+
+docker compose stop
+docker compose run --rm --user root --entrypoint sh task-calendar -c 'rm -f /data/*'
+docker compose cp "$backup/." task-calendar:/data
+docker compose run --rm --user root --entrypoint chown task-calendar -R app /data
+docker compose start
+wait_healthy
+titles | grep -q 'Persistence check'
+if titles | grep -q 'Added after the backup'; then
+  echo "Restore did not replace the data" >&2
+  exit 1
+fi
+# The restored database must still accept changes.
+add "Written after the restore"
+titles | grep -q 'Written after the restore'
 
 docker compose down -v
 echo "Docker Compose check passed"

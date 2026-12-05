@@ -34,8 +34,11 @@ jobs:
       - run: tmp-screens/android.sh "$GITHUB_WORKSPACE/screens"
       - run: |
           cp tmp-screens/WidgetShotTest.kt android/src/androidTest/java/app/taskcalendar/
-          ./gradlew :android:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.taskcalendar.WidgetShotTest
-          find android/build/outputs -name widget.png -exec cp {} screens/ \;
+          ./gradlew :android:installDebug :android:installDebugAndroidTest
+          source scripts/emulator-env.sh
+          adb shell pm grant app.taskcalendar android.permission.POST_NOTIFICATIONS
+          adb shell am instrument -w -e class app.taskcalendar.WidgetShotTest app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
+          adb exec-out run-as app.taskcalendar cat files/widget.png > screens/widget.png
       - if: always()
         uses: actions/upload-artifact@v7
         with:
