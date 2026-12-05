@@ -1,0 +1,27 @@
+# Build output
+build/
+.gradle/
+.kotlin/
+out/
+local.properties
+web/node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+# Local data and secrets
+data/
+.env
+.signing/
+*.keystore
+*.jks
+
+# Local working notes
+PLAN.md
+PROGRESS.md
+CLAUDE.md
+
+# Editors
+.idea/
+*.iml
+.vscode/
