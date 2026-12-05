@@ -39,6 +39,7 @@ docker compose up -d --build
 ```
 
 The web page is at `http://<server>:8080`. Change `HOST_PORT` in `.env` to use another port.
+Dates and notification times follow the phone or browser. `TZ` only sets the time zone of the server logs.
 
 If the server is reachable from the internet, put it behind a reverse proxy with HTTPS.
 After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
