@@ -1,10 +1,29 @@
 #!/usr/bin/env bash
 # End to end on an emulator, with the app closed and the network off:
 # a notification arrives, Done works from it, and reminders survive the phone being switched off.
+# First, typed text survives the system closing the app.
 set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 
 source "$(dirname "$0")/device-lib.sh"
+
+step "Typed text is still there after the system closes the app in the background"
+fresh_install
+adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+python3 scripts/ui.py tap Add
+python3 scripts/ui.py tap Title
+python3 scripts/ui.py type KeptTitle
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+before=$(adb shell pidof "$pkg" | tr -d '\r')
+adb shell am kill "$pkg"
+sleep 2
+[ -z "$(adb shell pidof "$pkg" || true)" ] || fail "the app was not closed"
+# Opened from the launcher, as a person would.
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/.ui.MainActivity" >/dev/null
+[ "$(adb shell pidof "$pkg" | tr -d '\r')" != "$before" ] || fail "the app was not started again"
+python3 scripts/ui.py expect "New task"
+python3 scripts/ui.py expect KeptTitle
 
 step "Install and set up"
 fresh_install
