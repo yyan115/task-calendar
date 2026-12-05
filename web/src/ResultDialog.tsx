@@ -2,19 +2,22 @@ import { useState, type FormEvent } from 'react'
 import { api } from './api'
 import { Dialog } from './Dialog'
 import { shortDate, todayIso } from './format'
+import { Segmented } from './Segmented'
+import { text } from './strings'
 import type { Action, HistoryRecord } from './types'
 
-export interface TickTarget {
+export interface ResultTarget {
   entryId: string
   title: string
   dueDate: string
   action: Action
-  /** Present when an existing history record is being edited. */
+  /** Present when a history record is being edited. */
   record?: HistoryRecord
 }
 
-export function TickDialog({ target, onClose, onSaved }: { target: TickTarget; onClose: () => void; onSaved: () => void }) {
-  const [action, setAction] = useState<Action>(target.action)
+/** Done or skipped, with the date and an optional remark. */
+export function ResultDialog({ target, onClose, onSaved }: { target: ResultTarget; onClose: () => void; onSaved: () => void }) {
+  const [action, setAction] = useState<Action>(target.record?.action ?? target.action)
   const [actedDate, setActedDate] = useState(target.record?.actedDate ?? todayIso())
   const [remark, setRemark] = useState(target.record?.remark ?? '')
   const [error, setError] = useState('')
@@ -33,28 +36,28 @@ export function TickDialog({ target, onClose, onSaved }: { target: TickTarget; o
 
   function submit(event: FormEvent) {
     event.preventDefault()
-    void run(() => api.tick(target.entryId, target.dueDate, action, actedDate, remark))
+    void run(() => api.record(target.entryId, target.dueDate, action, actedDate, remark))
   }
 
   return (
     <Dialog title={target.title} onClose={onClose}>
       <form onSubmit={submit}>
-        <p className="muted">Due {shortDate(target.dueDate)}</p>
-        <fieldset className="choices">
-          <legend>Result</legend>
-          <label>
-            <input type="radio" checked={action === 'DONE'} onChange={() => setAction('DONE')} /> Done
-          </label>
-          <label>
-            <input type="radio" checked={action === 'SKIPPED'} onChange={() => setAction('SKIPPED')} /> Skipped
-          </label>
-        </fieldset>
+        <p className="empty">{text.dueOn(shortDate(target.dueDate))}</p>
+        <Segmented
+          label={text.result}
+          value={action}
+          onChange={setAction}
+          options={[
+            ['DONE', text.done],
+            ['SKIPPED', text.skipped],
+          ]}
+        />
         <label className="field">
-          Date
+          {text.date}
           <input type="date" required max={todayIso()} value={actedDate} onChange={(e) => setActedDate(e.target.value)} />
         </label>
         <label className="field">
-          Remark
+          {text.remark}
           <textarea maxLength={1000} rows={3} value={remark} onChange={(e) => setRemark(e.target.value)} />
         </label>
         {error && <p role="alert" className="error">{error}</p>}
@@ -62,16 +65,16 @@ export function TickDialog({ target, onClose, onSaved }: { target: TickTarget; o
           {target.record && (
             <button
               type="button"
-              className="danger"
+              className="button danger-text"
               disabled={busy}
               onClick={() => void run(() => api.removeRecord(target.entryId, target.dueDate))}
             >
-              Remove record
+              {text.removeFromHistory}
             </button>
           )}
           <span className="spacer" />
-          <button type="button" onClick={onClose}>Cancel</button>
-          <button type="submit" className="primary" disabled={busy}>Save</button>
+          <button type="button" className="button" onClick={onClose}>{text.cancel}</button>
+          <button type="submit" className="button primary" disabled={busy}>{text.save}</button>
         </footer>
       </form>
     </Dialog>

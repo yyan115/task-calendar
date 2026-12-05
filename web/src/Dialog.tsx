@@ -1,4 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
+import { Icon } from './Icon'
+import { text } from './strings'
 
 /** A modal built on the native dialog element, which handles focus and the Escape key. */
 export function Dialog({ title, onClose, children }: { title: string; onClose: () => void; children: ReactNode }) {
@@ -15,16 +17,42 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
       aria-label={title}
       onCancel={(event) => {
         event.preventDefault()
+        // A dialog opened over this one handles its own Escape.
+        event.stopPropagation()
         onClose()
       }}
     >
       <header>
         <h2>{title}</h2>
-        <button type="button" className="plain" aria-label="Close" onClick={onClose}>
-          ✕
+        <button type="button" className="icon-button" aria-label={text.close} onClick={onClose}>
+          <Icon name="close" />
         </button>
       </header>
       {children}
     </dialog>
+  )
+}
+
+/** A short question with a safe and a destructive answer. */
+export function Confirm(props: {
+  title: string
+  message: string
+  confirm: string
+  cancel: string
+  onConfirm: () => void
+  onCancel: () => void
+}) {
+  return (
+    <Dialog title={props.title} onClose={props.onCancel}>
+      <p>{props.message}</p>
+      <footer>
+        <button type="button" className="button" onClick={props.onCancel}>
+          {props.cancel}
+        </button>
+        <button type="button" className="button danger" onClick={props.onConfirm}>
+          {props.confirm}
+        </button>
+      </footer>
+    </Dialog>
   )
 }

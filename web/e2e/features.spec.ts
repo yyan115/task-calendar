@@ -1,0 +1,198 @@
+import { expect, test } from '@playwright/test'
+import { clearData, create, dayCell, iso, isWide, openAgenda, openDay, password, shortToday, signIn, weekly } from './support'
+
+test.beforeEach(async ({ page }) => {
+  await clearData(page.context().request)
+  await page.context().clearCookies()
+})
+
+test('the calendar needs the password', async ({ page }) => {
+  await page.goto('/')
+  await page.getByLabel('Password').fill('wrong')
+  await page.getByRole('button', { name: 'Sign in' }).click()
+  await expect(page.getByRole('alert')).toHaveText('Wrong password')
+  await expect(page.getByRole('button', { name: 'New', exact: true })).toBeHidden()
+  expect((await page.request.get('/api/due?today=2027-01-01')).status()).toBe(401)
+})
+
+test('a task is added, done, undone and kept in history with a remark', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'New task' })
+  await form.getByLabel('Title').fill('Water plants')
+  await form.getByLabel('Repeat').selectOption('WEEK')
+  await form.getByRole('button', { name: 'Save' }).click()
+
+  const day = await openDay(page, iso())
+  await day.getByRole('button', { name: 'Mark Water plants as done' }).click()
+  await expect(page.getByRole('status')).toContainText('Marked as done')
+  await page.getByRole('status').getByRole('button', { name: 'Undo' }).click()
+  await expect(day.getByRole('button', { name: 'Mark Water plants as done' })).toBeVisible()
+  await day.getByRole('button', { name: 'Mark Water plants as done' }).click()
+  await expect(day.getByRole('button', { name: 'Edit the record of Water plants' })).toBeVisible()
+
+  await day.getByRole('button', { name: /^Water plants/ }).click()
+  const panel = page.getByRole('region', { name: 'Water plants' })
+  const record = panel.getByRole('listitem').filter({ hasText: 'Done' })
+  await expect(record).toContainText(`Done ${shortToday()}`)
+  await expect(record).toContainText(`Due ${shortToday()}`)
+
+  await record.getByRole('button').click()
+  const result = page.getByRole('dialog', { name: 'Water plants' })
+  await result.getByLabel('Remark').fill('Used rain water')
+  await result.getByRole('button', { name: 'Save' }).click()
+  await expect(record).toContainText('Used rain water')
+
+  await record.getByRole('button').click()
+  await page.getByRole('button', { name: 'Remove from history' }).click()
+  await expect(panel.getByText('No history yet')).toBeVisible()
+})
+
+test('a missed task is overdue until skipped, and the past day shows it', async ({ page }) => {
+  await create(page.request, { title: 'Clean filter', date: iso(-1), repeat: weekly })
+  await signIn(page)
+  await openAgenda(page)
+  const overdue = page.getByRole('region', { name: 'Overdue' })
+  await expect(overdue).toContainText('Overdue since')
+  await overdue.getByRole('button', { name: 'More options' }).click()
+  await page.getByRole('button', { name: 'Skip', exact: true }).click()
+  await expect(overdue).toBeHidden()
+
+  await page.getByRole('button', { name: 'Calendar', exact: true }).click()
+  const day = await openDay(page, iso(-1))
+  await expect(day.getByRole('listitem').filter({ hasText: 'Clean filter' })).toContainText('Skipped')
+})
+
+test('completing with a remark saves both', async ({ page }) => {
+  await signIn(page)
+  await create(page.request, { title: 'Water plants', repeat: weekly })
+  await page.reload()
+  await openAgenda(page)
+  await page.getByRole('region', { name: 'Today' }).getByRole('button', { name: 'More options' }).click()
+  await page.getByRole('button', { name: 'Complete with remark' }).click()
+  const result = page.getByRole('dialog', { name: 'Water plants' })
+  await result.getByLabel('Remark').fill('Half of them')
+  await result.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByRole('region', { name: 'Upcoming' })).toContainText('Water plants')
+})
+
+for (const type of ['Task', 'Event'] as const) {
+  for (const repeat of ['NONE', 'MONTH']) {
+    const kind = `${repeat === 'NONE' ? 'one-off' : 'repeating'} ${type.toLowerCase()}`
+    test(`a ${kind} can be added, edited and deleted`, async ({ page }) => {
+      const title = `Entry ${kind}`
+      await signIn(page)
+      await page.getByRole('button', { name: 'New', exact: true }).click()
+      const form = page.getByRole('dialog', { name: 'New task' })
+      await form.getByLabel('Title').fill(title)
+      await form.getByText(type, { exact: true }).click()
+      const named = page.getByRole('dialog', { name: `New ${type.toLowerCase()}` })
+      await named.getByLabel('Repeat').selectOption(repeat)
+      await named.getByRole('button', { name: 'Save' }).click()
+      await expect(named).toBeHidden()
+
+      await openAgenda(page)
+      await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+      const panel = page.getByRole('region', { name: title })
+      await expect(panel.locator('.tag')).toHaveText(type)
+      await expect(panel).toContainText(repeat === 'NONE' ? 'Does not repeat' : 'Every month')
+      if (type === 'Event') await expect(panel.getByRole('button', { name: 'Done' })).toHaveCount(0)
+
+      await panel.getByRole('button', { name: 'Edit' }).click()
+      const edit = page.getByRole('dialog', { name: `Edit ${type.toLowerCase()}` })
+      await edit.getByLabel('Title').fill(`${title} edited`)
+      await edit.getByLabel('Notes').fill('A note')
+      await edit.getByRole('button', { name: 'Save' }).click()
+
+      const edited = page.getByRole('region', { name: `${title} edited` })
+      await expect(edited).toContainText('A note')
+      await edited.getByRole('button', { name: 'Delete' }).click()
+      await page.getByRole('dialog', { name: `Delete ${type.toLowerCase()}` }).getByRole('button', { name: 'Delete' }).click()
+      await expect(edited).toBeHidden()
+      await expect(page.getByText(title)).toHaveCount(0)
+    })
+  }
+}
+
+test('a custom repeat and times are saved', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'New task' })
+  await form.getByLabel('Title').fill('Change filter')
+  await form.getByLabel('Repeat').selectOption('CUSTOM')
+  await form.getByLabel('Interval').fill('3')
+  await form.getByLabel('Unit').selectOption('MONTH')
+  await form.getByLabel('All day').uncheck()
+  await form.getByLabel('Start time').fill('14:30')
+  await form.getByLabel('End time').fill('15:15')
+  await form.getByRole('button', { name: 'Save' }).click()
+  const day = await openDay(page, iso())
+  await expect(day.getByRole('listitem')).toContainText('14:30–15:15 · Every 3 months')
+})
+
+test('leaving a changed form asks first', async ({ page }) => {
+  await signIn(page)
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'New task' })
+  await form.getByLabel('Title').fill('Half typed')
+  await page.keyboard.press('Escape')
+  const question = page.getByRole('dialog', { name: 'Unsaved changes' })
+  await question.getByRole('button', { name: 'Keep editing' }).click()
+  await expect(form.getByLabel('Title')).toHaveValue('Half typed')
+  await form.getByRole('button', { name: 'Cancel' }).click()
+  await question.getByRole('button', { name: 'Discard' }).click()
+  await expect(form).toBeHidden()
+})
+
+test('Back and reloading return to the same month and entry', async ({ page }) => {
+  const later = new Date()
+  later.setDate(15)
+  later.setMonth(later.getMonth() + 2)
+  const date = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, '0')}-15`
+  const heading = later.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
+  await signIn(page)
+  await create(page.request, { title: 'Far away', date, type: 'REMINDER' })
+  await page.reload()
+  const month = page.getByRole('heading', { level: 2, name: heading })
+  await page.getByRole('button', { name: 'Next month' }).click()
+  await page.getByRole('button', { name: 'Next month' }).click()
+  await expect(month).toBeVisible()
+
+  const day = await openDay(page, date)
+  await day.getByRole('button', { name: /^Far away/ }).click()
+  const panel = page.getByRole('region', { name: 'Far away' })
+  await expect(panel).toBeVisible()
+  await page.reload()
+  await expect(panel).toBeVisible()
+  await page.goBack()
+  await expect(panel).toBeHidden()
+  await expect(month).toBeVisible()
+  await expect(dayCell(page, date)).toBeVisible()
+  if (!isWide(page)) {
+    await page.locator('.day-panel').getByRole('button', { name: 'Close' }).click()
+    await expect(page.locator('.day-panel')).toBeHidden()
+    await expect(month).toBeVisible()
+  }
+})
+
+test('the calendar works with the keyboard alone', async ({ page, browserName }) => {
+  test.skip(browserName === 'webkit', 'Safari moves between buttons with Tab only when set to in the system')
+  await page.goto('/')
+  await page.keyboard.type(password)
+  await page.keyboard.press('Enter')
+  const add = page.getByRole('button', { name: 'New', exact: true })
+  await expect(add).toBeVisible()
+  await add.focus()
+  await page.keyboard.press('Enter')
+  const form = page.getByRole('dialog', { name: 'New task' })
+  await page.keyboard.type('Keyboard task')
+  await page.keyboard.press('Enter')
+  await expect(form).toBeHidden()
+
+  await dayCell(page, iso()).focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(dayCell(page, iso(1))).toBeFocused()
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('.day-panel')).toContainText('Keyboard task')
+})

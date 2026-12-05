@@ -1,3 +1,4 @@
+import { text } from './strings'
 import type { Action, AgendaItem, DueList, Entry, EntryDetail, EntryDraft } from './types'
 
 export class ApiError extends Error {
@@ -18,14 +19,14 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, 'Server unreachable')
+    throw new ApiError(0, text.serverUnreachable)
   }
   if (!response.ok) {
     const error = await response.json().catch(() => null)
-    throw new ApiError(response.status, error?.error ?? 'Request failed')
+    throw new ApiError(response.status, error?.error ?? text.requestFailed)
   }
-  const text = await response.text()
-  return (text ? JSON.parse(text) : undefined) as T
+  const body = await response.text()
+  return (body ? JSON.parse(body) : undefined) as T
 }
 
 export const api = {
@@ -39,7 +40,7 @@ export const api = {
   create: (draft: EntryDraft) => request<Entry>('POST', '/entries', draft),
   update: (id: string, draft: EntryDraft) => request<Entry>('PUT', `/entries/${id}`, draft),
   remove: (id: string) => request<void>('DELETE', `/entries/${id}`),
-  tick: (id: string, dueDate: string, action: Action, actedDate: string, remark: string) =>
+  record: (id: string, dueDate: string, action: Action, actedDate: string, remark: string) =>
     request<void>('POST', `/entries/${id}/records`, { dueDate, action, actedDate, remark }),
   removeRecord: (id: string, dueDate: string) => request<void>('DELETE', `/entries/${id}/records/${dueDate}`),
 }

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { api } from './api'
+import { text } from './strings'
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [password, setPassword] = useState('')
@@ -17,13 +18,13 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
 
   return (
     <form className="login" onSubmit={submit}>
-      <h1>Task Calendar</h1>
+      <h1>{text.appName}</h1>
       <label className="field">
-        Password
+        {text.password}
         <input type="password" autoFocus required value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
       {error && <p role="alert" className="error">{error}</p>}
-      <button type="submit" className="primary">Sign in</button>
+      <button type="submit" className="button primary">{text.signIn}</button>
     </form>
   )
 }
