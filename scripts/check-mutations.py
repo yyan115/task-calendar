@@ -2,7 +2,8 @@
 """Fails when a planted fault went unnoticed by the tests and is not explained.
 
 core/mutation-accepted.txt lists the faults that cannot change behaviour, one per line:
-    class | method | mutator | description | reason
+    class | method | mutator | description | source line | reason
+The source line is the text of the changed line, so that an entry covers that line only.
 """
 import sys
 import xml.etree.ElementTree as ET
@@ -12,6 +13,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 REPORT = ROOT / "core/build/reports/pitest/mutations.xml"
 ACCEPTED = ROOT / "core/mutation-accepted.txt"
+SOURCES = ROOT / "core/src/main/kotlin/app/taskcalendar/core"
+
+
+def source_line(mutation):
+    lines = (SOURCES / mutation.findtext("sourceFile", "")).read_text().splitlines()
+    number = int(mutation.findtext("lineNumber", "0"))
+    # Code copied in from the standard library has line numbers past the end of the file.
+    return lines[number - 1].strip() if 0 < number <= len(lines) else "(inlined)"
 
 
 def key(mutation):
@@ -24,6 +33,7 @@ def key(mutation):
             text("mutatedMethod"),
             text("mutator").rsplit(".", 1)[-1],
             text("description"),
+            source_line(mutation),
         )
     )
 
