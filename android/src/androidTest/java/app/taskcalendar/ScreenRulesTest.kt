@@ -20,7 +20,9 @@ import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.After
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +36,21 @@ class ScreenRulesTest {
 
     @get:Rule
     val rules = appRules(app)
+
+    private val rotation = InstrumentationRegistry.getArguments().getString("rotation")
+
+    @Before
+    fun rotate() {
+        if (rotation == null) return
+        if (rotation == "1") device.setOrientationLeft() else device.setOrientationNatural()
+        device.waitForIdle()
+        app.waitForIdle()
+    }
+
+    @After
+    fun releaseRotation() {
+        if (rotation != null) device.unfreezeRotation()
+    }
 
     private val today = LocalDate.now()
 
@@ -92,7 +109,7 @@ class ScreenRulesTest {
 
         app.openDay(today)
         rules.check("day-sheet")
-        app.back()
+        app.closeDay()
 
         app.openTab("AGENDA")
         app.awaitTag("agenda-list")
@@ -167,7 +184,7 @@ class ScreenRulesTest {
         rules.check("empty-calendar")
         app.openDay(today)
         rules.check("empty-day")
-        app.back()
+        app.closeDay()
         app.openTab("AGENDA")
         app.awaitText("Nothing scheduled")
         rules.check("empty-agenda")

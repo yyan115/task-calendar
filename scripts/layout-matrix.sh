@@ -21,7 +21,6 @@ failed=0
 
 adb shell wm size "$size"
 adb shell wm density "$density"
-adb shell settings put system accelerometer_rotation 0
 
 for nav in gestural threebutton; do
   adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$nav"
@@ -30,7 +29,6 @@ for nav in gestural threebutton; do
     for night in no yes; do
       adb shell cmd uimode night "$night" >/dev/null
       for rotation in 0 1; do
-        adb shell wm user-rotation lock "$rotation"
         # The window size that the test must see.
         if [ "$rotation" = 0 ]; then width=${size%x*} height=${size#*x}; else width=${size#*x} height=${size%x*}; fi
         config="$1-$nav-font$font-night_$night-rot$rotation"
@@ -41,7 +39,7 @@ for nav in gestural threebutton; do
         sleep 3
         result=$(adb shell am instrument -w -e class app.taskcalendar.ScreenRulesTest \
           -e config "$config" -e screenshots "$pictures" -e fontScale "$font" -e night "$night" -e nav "$nav" \
-          -e width "$width" -e height "$height" "$runner" | tr -d '\r')
+          -e rotation "$rotation" -e width "$width" -e height "$height" "$runner" | tr -d '\r')
         if echo "$result" | grep -qE '^OK \([0-9]+ tests?\)'; then
           echo "passed  $config"
         else

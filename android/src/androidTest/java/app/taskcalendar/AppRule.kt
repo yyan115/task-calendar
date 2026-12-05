@@ -4,11 +4,13 @@ import android.Manifest
 import android.os.Build
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -57,11 +59,21 @@ fun App.awaitTag(tag: String) = await(hasTestTag(tag))
 
 fun App.awaitText(text: String) = await(hasText(text))
 
-fun App.click(text: String) = onNodeWithText(text).performClick()
+/** The clicks wait for their target, which may follow the first load of the data. */
+fun App.click(text: String): SemanticsNodeInteraction {
+    awaitText(text)
+    return onNodeWithText(text).performClick()
+}
 
-fun App.clickTag(tag: String) = onNodeWithTag(tag).performClick()
+fun App.clickTag(tag: String): SemanticsNodeInteraction {
+    awaitTag(tag)
+    return onNodeWithTag(tag).performClick()
+}
 
-fun App.clickDescription(description: String) = onNodeWithContentDescription(description).performClick()
+fun App.clickDescription(description: String): SemanticsNodeInteraction {
+    await(hasContentDescription(description))
+    return onNodeWithContentDescription(description).performClick()
+}
 
 fun App.back() {
     device.pressBack()
@@ -75,6 +87,11 @@ fun App.openDay(date: LocalDate) {
     awaitTag("month-title")
     clickTag("day-$date")
     awaitTag("day-list")
+}
+
+/** Closes the list of a day. Wide screens show it beside the month, with nothing to close. */
+fun App.closeDay() {
+    if (onAllNodesWithTag("day-sheet").fetchSemanticsNodes().isNotEmpty()) back()
 }
 
 /** Fills the new entry form that is open and saves it. */

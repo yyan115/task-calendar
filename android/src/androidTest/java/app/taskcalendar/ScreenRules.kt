@@ -133,8 +133,10 @@ class ScreenRules(private val app: App) {
         val controls = mutableListOf<SemanticsNode>()
         root.walk { if (it.config.contains(SemanticsActions.OnClick) && it.size.width > 0) controls += it }
         // The dimmed area behind a sheet covers the whole window and is not a control to aim at.
+        // A list keeps some rows ready outside the screen without placing them.
         val visible = controls.filter {
-            it.whole() && !(it.size.width >= root.size.width && it.size.height >= root.size.height * 0.9f)
+            it.placed() && it.whole() &&
+                !(it.size.width >= root.size.width && it.size.height >= root.size.height * 0.9f)
         }
         val minimum = 48 * density - 1
         for (control in visible) {
@@ -165,11 +167,17 @@ class ScreenRules(private val app: App) {
                 val overlap = first.boundsInRoot.intersect(second.boundsInRoot)
                 // Joined buttons share their border, so a sliver of two dp is not an overlap.
                 if (overlap.width > 2 * density && overlap.height > 2 * density) {
-                    report(screen, "controls overlap: ${name(first)} and ${name(second)}")
+                    report(
+                        screen,
+                        "controls overlap: ${name(first)} ${first.boundsInRoot} and ${name(second)} ${second.boundsInRoot}",
+                    )
                 }
             }
         }
     }
+
+    private fun SemanticsNode.placed(): Boolean =
+        generateSequence(this) { it.parent }.all { it.layoutInfo.isPlaced }
 
     private fun SemanticsNode.isInside(other: SemanticsNode): Boolean =
         generateSequence(parent) { it.parent }.any { it.id == other.id }

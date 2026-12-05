@@ -6,11 +6,13 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ModalBottomSheet
@@ -64,6 +66,9 @@ private fun editTarget(id: String) = "edit:$id"
 @Composable
 fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
     val loaded by viewModel.data.collectAsStateWithLifecycle()
+    // Read in the first composition, so that the system bar sizes are known before the first layout.
+    // A list that is first measured without them loses part of its restored scroll position.
+    WindowInsets.safeDrawing
     Surface(Modifier.fillMaxSize()) {
         loaded?.let { Screens(viewModel, it, openEntry) }
     }
@@ -317,7 +322,7 @@ private fun Home(
 
         if (sheetShown && sheetDay != null) {
             ModalBottomSheet(onDismissRequest = onCloseSheet) {
-                Column(Modifier.navigationBarsPadding()) {
+                Column(Modifier.navigationBarsPadding().testTag("day-sheet")) {
                     DayList(
                         day = sheetDay,
                         data = data,
