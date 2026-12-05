@@ -5,7 +5,14 @@ set -euo pipefail
 export PATH="$ANDROID_HOME/platform-tools:$PATH"
 pkg=app.taskcalendar
 
-"$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)/apksigner" verify --print-certs "$1"
+build_tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+"$build_tools/apksigner" verify --print-certs "$1"
+manifest=$("$build_tools/aapt2" dump xmltree --file AndroidManifest.xml "$1")
+grep -q 'ActionReceiver' <<<"$manifest" || { echo "Could not read the manifest" >&2; exit 1; }
+if grep -qE 'DebugReceiver|android:debuggable' <<<"$manifest"; then
+  echo "The release contains debug-only parts" >&2
+  exit 1
+fi
 adb install "$1"
 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
 adb logcat -c
