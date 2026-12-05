@@ -93,7 +93,8 @@ test('an empty calendar and agenda', async ({ page }, info) => {
 })
 
 test('every width from a small phone to a large monitor', async ({ page }, info) => {
-  test.skip(info.project.name !== 'chromium', 'one browser is enough to try the widths')
+  // The phone and tablet projects have a fixed size of their own.
+  test.skip(!['chromium', 'firefox', 'webkit'].includes(info.project.name), 'desktop browsers only')
   test.setTimeout(120_000)
   await seed(page)
   await signIn(page)

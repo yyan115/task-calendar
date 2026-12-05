@@ -74,7 +74,7 @@ export function ResultDialog({ target, onClose, onSaved }: { target: ResultTarge
           )}
           <span className="spacer" />
           <button type="button" className="button" onClick={onClose}>{text.cancel}</button>
-          <button type="submit" className="button primary" disabled={busy}>{text.save}</button>
+          <button type="submit" className="button primary" data-autofocus disabled={busy}>{text.save}</button>
         </div>
       </form>
     </Dialog>

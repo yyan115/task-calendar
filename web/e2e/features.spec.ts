@@ -140,6 +140,7 @@ test('leaving a changed form asks first', async ({ page }) => {
   await question.getByRole('button', { name: 'Keep editing' }).click()
   await expect(form.getByLabel('Title')).toHaveValue('Half typed')
   await form.getByRole('button', { name: 'Cancel' }).click()
+  await expect(question.getByRole('button', { name: 'Keep editing' })).toBeFocused()
   await question.getByRole('button', { name: 'Discard' }).click()
   await expect(form).toBeHidden()
 })
@@ -175,8 +176,7 @@ test('Back and reloading return to the same month and entry', async ({ page }) =
   }
 })
 
-test('the calendar works with the keyboard alone', async ({ page, browserName }) => {
-  test.skip(browserName === 'webkit', 'Safari moves between buttons with Tab only when set to in the system')
+test('the calendar works with the keyboard alone', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByLabel('Password')).toBeFocused()
   await page.keyboard.type(password)

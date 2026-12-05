@@ -49,7 +49,7 @@ export function Confirm(props: {
     <Dialog title={props.title} onClose={props.onCancel}>
       <p>{props.message}</p>
       <div className="actions">
-        <button type="button" className="button" onClick={props.onCancel}>
+        <button type="button" className="button" data-autofocus onClick={props.onCancel}>
           {props.cancel}
         </button>
         <button type="button" className="button danger" onClick={props.onConfirm}>

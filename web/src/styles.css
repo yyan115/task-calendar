@@ -212,6 +212,8 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
   width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.55rem min(0.75rem, 2.5vw); font-size: 0.95rem; font-weight: 400; color: var(--text);
   background: var(--bg); border: 1px solid var(--faint); border-radius: 10px;
 }
+.field select { appearance: none; -webkit-appearance: none; padding-right: 2.25rem; background: var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%234b5563' d='M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z'/%3E%3C/svg%3E") no-repeat right 0.5rem center / 1.25rem; }
+@media (prefers-color-scheme: dark) { .field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23a8afbb' d='M7.4 8.6 12 13.2l4.6-4.6L18 10l-6 6-6-6z'/%3E%3C/svg%3E"); } }
 .group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: min(0.85rem, 2.5vw); background: var(--panel); border-radius: 16px; }
 .check-field { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
 .check-field input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
