@@ -162,11 +162,16 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
           </button>
         </nav>
         <span className="spacer" />
-        <button className="button primary" onClick={() => add(calendar ? selected : today)}>
+        <button className="button primary compact" onClick={() => add(calendar ? selected : today)}>
           <Icon name="add" />
-          {text.newButton}
+          <span>{text.newButton}</span>
         </button>
-        <button className="button" onClick={() => void signOut()}>{text.signOut}</button>
+        <button className="button compact" onClick={() => void signOut()}>
+          <span className="narrow-only">
+            <Icon name="signOut" />
+          </span>
+          <span>{text.signOut}</span>
+        </button>
       </header>
       {error && <p role="alert" className="error banner">{error}</p>}
       <div className={`body ${calendar ? 'with-calendar' : 'with-agenda'}`}>

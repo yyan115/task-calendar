@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { repeatSummary, shortDate, timeRange } from './format'
 import { Icon } from './Icon'
 import { text } from './strings'
@@ -48,14 +48,33 @@ function Leading({ item, actions }: { item: AgendaItem; actions: ItemActions }) 
 function Menu({ item, actions }: { item: AgendaItem; actions: ItemActions }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
+  const list = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!open) return
     const outside = (event: Event) => {
       if (!ref.current?.contains(event.target as Node)) setOpen(false)
     }
+    // The menu is placed against the window, so it closes when the row moves.
+    const moved = () => setOpen(false)
     document.addEventListener('pointerdown', outside)
-    return () => document.removeEventListener('pointerdown', outside)
+    window.addEventListener('scroll', moved, true)
+    window.addEventListener('resize', moved)
+    return () => {
+      document.removeEventListener('pointerdown', outside)
+      window.removeEventListener('scroll', moved, true)
+      window.removeEventListener('resize', moved)
+    }
+  }, [open])
+
+  // Against the window, so that no list or sheet cuts the menu off. Upwards when there is no room below.
+  useLayoutEffect(() => {
+    const menu = list.current
+    const button = ref.current?.getBoundingClientRect()
+    if (!menu || !button) return
+    const below = button.bottom + menu.offsetHeight <= window.innerHeight
+    menu.style.top = `${below ? button.bottom : Math.max(0, button.top - menu.offsetHeight)}px`
+    menu.style.left = `${Math.max(8, button.right - menu.offsetWidth)}px`
   }, [open])
 
   const choose = (action: () => void) => () => {
@@ -75,7 +94,7 @@ function Menu({ item, actions }: { item: AgendaItem; actions: ItemActions }) {
         <Icon name="more" />
       </button>
       {open && (
-        <div className="menu-list">
+        <div className="menu-list" ref={list}>
           <button onClick={choose(() => actions.record(item, 'SKIPPED'))}>{text.skip}</button>
           <button onClick={choose(() => actions.edit(item, 'DONE'))}>{text.completeWithRemark}</button>
         </div>

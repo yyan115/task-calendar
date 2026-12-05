@@ -88,7 +88,7 @@ export async function checkLayout(page: Page, screen: string) {
       const box = element.getBoundingClientRect()
       const style = getComputedStyle(element)
       if (box.width === 0 || box.height === 0 || style.visibility === 'hidden') continue
-      if (element.closest('.visually-hidden')) continue
+      if (element.closest('.visually-hidden') || style.clipPath === 'inset(50%)') continue
       const shortened = element.matches('.chip, .more')
       if (!shortened && (box.right > width + 1 || box.left < -1)) found.push(`outside the window: ${describe(element)}`)
       const holdsText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim())
@@ -106,6 +106,16 @@ export async function checkLayout(page: Page, screen: string) {
         // The day number is never hidden by its cell.
         const number = element.querySelector('.number')!.getBoundingClientRect()
         if (number.bottom > box.bottom + 1 || number.right > box.right + 1) found.push(`day number cut off: ${describe(element)}`)
+      }
+    }
+    // An open menu is fully visible: nothing clips or covers its choices.
+    for (const choice of document.querySelectorAll<HTMLElement>('.menu-list button')) {
+      const box = choice.getBoundingClientRect()
+      for (const y of [box.top + 2, box.bottom - 2]) {
+        if (!choice.contains(document.elementFromPoint(box.left + box.width / 2, y))) {
+          found.push(`menu cut off: ${describe(choice)}`)
+          break
+        }
       }
     }
     return found

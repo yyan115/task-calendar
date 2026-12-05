@@ -51,6 +51,11 @@ for (const scheme of ['light', 'dark'] as const) {
 
     const day = await openDay(page, iso())
     await check(page, 'day', project)
+    // The menu of the last task, which is the nearest to the bottom of the window.
+    const more = day.getByRole('button', { name: 'More options' }).last()
+    await more.click()
+    await check(page, 'day-menu', project)
+    await more.click()
     await day.getByRole('button', { name: /^Water plants/ }).click()
     await expect(page.getByRole('region', { name: 'Water plants' }).getByText('Away for')).toBeVisible()
     await check(page, 'task', project)
