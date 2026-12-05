@@ -1,6 +1,7 @@
 package app.taskcalendar
 
 import android.Manifest
+import android.os.Build
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasContentDescription
@@ -27,9 +28,17 @@ import org.junit.rules.TestRule
 
 typealias App = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>
 
+/** Android 13 added the permission. Earlier versions allow notifications. */
+fun notificationPermission(): TestRule =
+    if (Build.VERSION.SDK_INT >= 33) {
+        GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+    } else {
+        TestRule { base, _ -> base }
+    }
+
 /** Notifications allowed, no data, then the app. */
 fun appRules(app: App): TestRule = RuleChain
-    .outerRule(GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS))
+    .outerRule(notificationPermission())
     .around(object : ExternalResource() {
         override fun before() = reset()
     })

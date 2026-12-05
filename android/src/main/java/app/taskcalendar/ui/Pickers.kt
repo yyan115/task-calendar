@@ -18,7 +18,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimeInput
-import androidx.compose.material3.TimePicker
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
@@ -119,7 +118,8 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
         title = { Text(label) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                if (compactPickers()) TimeInput(state) else TimePicker(state)
+                // Typed entry: the numbers of a clock face are smaller than a touch target.
+                TimeInput(state)
             }
         },
     )
