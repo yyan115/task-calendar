@@ -15,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -93,6 +94,7 @@ fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
                 NavigationBar {
                     Tab.entries.forEach {
                         NavigationBarItem(
+                            modifier = Modifier.testTag("tab-${it.name}"),
                             selected = tab == it,
                             onClick = { tab = it },
                             icon = { Icon(painterResource(it.icon), contentDescription = null) },

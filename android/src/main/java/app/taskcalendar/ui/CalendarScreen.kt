@@ -62,7 +62,7 @@ fun CalendarScreen(
     // Six weeks starting on Monday.
     val first = month.atDay(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
     val days = (0L until 42).map { first.plusDays(it) }
-    val items = remember(data, first, today) {
+    val marks = remember(data, first, today) {
         calendarItems(data.entries, data.records, first, days.last(), today).groupBy { it.date }
     }
     val selectedItems = remember(data, selected, today) {
@@ -100,7 +100,7 @@ fun CalendarScreen(
                 week.forEach { day ->
                     DayCell(
                         day = day,
-                        items = items[day].orEmpty(),
+                        items = marks[day].orEmpty(),
                         inMonth = YearMonth.from(day) == month,
                         isToday = day == today,
                         isSelected = day == selected,

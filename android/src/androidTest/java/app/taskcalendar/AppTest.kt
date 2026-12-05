@@ -6,6 +6,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -51,6 +52,8 @@ class AppTest {
         app.onNodeWithText(type).performClick()
         app.onNodeWithText(repeat).performScrollTo().performClick()
         app.onNodeWithText("Save").performClick()
+        // Saving finishes after the editor closes.
+        app.waitUntil(10_000) { data().entries.any { it.title == title } }
         await(hasContentDescription("New entry"))
     }
 
@@ -58,7 +61,7 @@ class AppTest {
     fun addTickAndReadHistory() {
         add("Water plants")
         await(hasText("Water plants"))
-        app.onNodeWithText("Due").performClick()
+        app.onNodeWithTag("tab-DUE").performClick()
         await(hasText("Water plants"))
         app.onNodeWithText("Done").performClick()
         app.onNodeWithTag("remark").performTextInput("Used rain water")
@@ -84,7 +87,10 @@ class AppTest {
                 container.repository.tick(it, yesterday, Action.SKIPPED, LocalDate.now(), "Away")
             }
         }
-        // Yesterday may belong to the previous month, which the grid still shows.
+        // The grid starts on a Monday, so on a Monday the 1st yesterday is on the previous page.
+        if (app.onAllNodesWithTag("day-$yesterday").fetchSemanticsNodes().isEmpty()) {
+            app.onNodeWithContentDescription("Previous month").performClick()
+        }
         await(hasTestTag("day-$yesterday"))
         app.onNodeWithTag("day-$yesterday").performClick()
         await(hasText("Away"))

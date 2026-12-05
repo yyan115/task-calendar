@@ -9,7 +9,9 @@ fun env(name: String): String? = providers.environmentVariable(name).orNull?.tak
 
 android {
     namespace = "app.taskcalendar"
-    compileSdk = 37
+    compileSdk {
+        version = release(37) { minorApiLevel = 1 }
+    }
 
     defaultConfig {
         applicationId = "app.taskcalendar"
