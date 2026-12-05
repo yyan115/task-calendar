@@ -26,7 +26,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
   const [startTime, setStartTime] = useState(shortTime(entry?.startTime ?? '09:00'))
   const [endTime, setEndTime] = useState(entry?.endTime ? shortTime(entry.endTime) : '')
   const [unit, setUnit] = useState<RepeatUnit | ''>(entry?.repeat?.unit ?? '')
-  const [interval, setInterval] = useState(String(entry?.repeat?.interval ?? 1))
+  const [every, setEvery] = useState(String(entry?.repeat?.interval ?? 1))
   const [chosenRule, setChosenRule] = useState<NextDateRule | null>(entry?.repeat ? entry.rule : null)
   const [notify, setNotify] = useState(entry ? entry.alertTime !== null : true)
   const [chosenAlert, setChosenAlert] = useState<string | null>(entry?.alertTime ? shortTime(entry.alertTime) : null)
@@ -34,7 +34,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
-  const rule = chosenRule ?? defaultRule(unit, Number(interval))
+  const rule = chosenRule ?? defaultRule(unit, Number(every))
   const alertTime = chosenAlert ?? (allDay ? '12:00' : startTime)
 
   async function submit(event: FormEvent) {
@@ -45,7 +45,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
       date,
       startTime: allDay ? null : startTime,
       endTime: allDay || !endTime ? null : endTime,
-      repeat: unit ? { unit, interval: Number(interval) } : null,
+      repeat: unit ? { unit, interval: Number(every) } : null,
       rule: type === 'TASK' && unit ? rule : 'FIXED',
       alertTime: notify ? alertTime : null,
       notes,
@@ -110,7 +110,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
           {unit && (
             <label className="field">
               Interval
-              <input type="number" required min={1} max={999} value={interval} onChange={(e) => setInterval(e.target.value)} />
+              <input type="number" required min={1} max={999} value={every} onChange={(e) => setEvery(e.target.value)} />
             </label>
           )}
         </div>

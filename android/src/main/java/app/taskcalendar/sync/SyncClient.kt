@@ -77,21 +77,16 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
     suspend fun signOut() = mutex.withLock { settings.token = null }
 
     suspend fun sync(): SyncResult = mutex.withLock {
-        try {
+        val result = try {
             // A second round resends everything when the server reports it does not know this phone.
-            var result: SyncResult? = null
-            var rounds = 0
-            while (result == null) {
-                result = round()
-                if (result == null && ++rounds >= 2) result = SyncResult.Failed("Server keeps resetting")
-            }
-            if (result is SyncResult.Failed) settings.recordError(result.message)
-            result
+            round() ?: round() ?: SyncResult.Failed("Server keeps resetting")
         } catch (error: IOException) {
-            SyncResult.Failed("Server unreachable").also { settings.recordError(it.message) }
+            SyncResult.Failed("Server unreachable")
         } catch (error: IllegalArgumentException) {
-            SyncResult.Failed("Invalid response from server").also { settings.recordError(it.message) }
+            SyncResult.Failed("Invalid response from server")
         }
+        if (result is SyncResult.Failed) settings.recordError(result.message)
+        result
     }
 
     /** One request. Returns null when another round is needed. */

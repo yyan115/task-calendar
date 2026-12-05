@@ -42,5 +42,13 @@ if APP_PASSWORD= docker compose config >/dev/null 2>&1; then
   exit 1
 fi
 
+# The backup commands in the README.
+backup=$(mktemp -d)
+docker compose stop
+docker compose cp task-calendar:/data "$backup/data"
+docker compose start
+[ -s "$backup/data/task-calendar.db" ]
+wait_healthy
+
 docker compose down -v
 echo "Docker Compose check passed"
