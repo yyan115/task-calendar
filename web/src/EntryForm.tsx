@@ -188,11 +188,11 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
           <textarea maxLength={5000} rows={3} value={form.notes} onChange={(e) => set('notes', e.target.value)} />
         </label>
         {error && <p role="alert" className="error">{error}</p>}
-        <footer>
+        <div className="actions">
           <span className="spacer" />
           <button type="button" className="button" onClick={close}>{text.cancel}</button>
           <button type="submit" className="button primary" disabled={busy}>{text.save}</button>
-        </footer>
+        </div>
       </form>
       {discarding && (
         <Confirm

@@ -177,7 +177,7 @@ aside { min-height: 0; overflow: auto; border-left: 1px solid var(--line); }
 .label, dt { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 dl { display: grid; gap: 0.15rem; margin-top: 1rem; }
 dd { margin-bottom: 0.65rem; }
-.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); gap: 0.6rem; }
 .timeline li { display: grid; grid-template-columns: auto 1fr; gap: 0.75rem; position: relative; padding-bottom: 0.9rem; }
 .timeline li:not(:last-child)::before { content: ''; position: absolute; left: calc(0.675rem - 1px); top: 1.5rem; bottom: 0.1rem; width: 2px; background: var(--line); }
 .timeline .done .icon { color: var(--on-done); }
@@ -192,18 +192,18 @@ dd { margin-bottom: 0.65rem; }
 .cover { position: fixed; inset: 0; z-index: 11; overflow: auto; background: var(--bg); }
 
 /* Dialogs and forms */
-dialog { width: min(32rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; border: 0; border-radius: 22px; background: var(--raised); color: var(--text); padding: 1.25rem; box-shadow: var(--shadow); }
+dialog { width: min(32rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5rem); overflow: auto; border: 0; border-radius: 22px; background: var(--raised); color: var(--text); padding: min(1.25rem, 4vw); box-shadow: var(--shadow); }
 dialog::backdrop { background: rgb(0 0 0 / 0.45); }
-dialog header { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.75rem; }
+.dialog-bar { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.75rem; }
 dialog h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
-dialog footer { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-top: 1rem; }
-form { display: grid; gap: 0.85rem; }
-.field { display: grid; gap: 0.3rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); min-width: 0; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-top: 1rem; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); min-width: 0; }
 .field input, .field select, .field textarea {
-  width: 100%; min-height: 2.75rem; padding: 0.55rem 0.75rem; font-size: 0.95rem; font-weight: 400; color: var(--text);
+  width: 100%; min-width: 0; min-height: 2.75rem; padding: 0.55rem min(0.75rem, 2.5vw); font-size: 0.95rem; font-weight: 400; color: var(--text);
   background: var(--bg); border: 1px solid var(--faint); border-radius: 10px;
 }
-.group { display: grid; gap: 0.75rem; padding: 0.85rem; background: var(--panel); border-radius: 16px; }
+.group { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.75rem; padding: min(0.85rem, 2.5vw); background: var(--panel); border-radius: 16px; }
 .check-field { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; }
 .check-field input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
 .segmented { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 0.2rem; margin: 0; padding: 0.2rem; border: 0; background: var(--panel); border-radius: 999px; }

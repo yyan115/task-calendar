@@ -25,12 +25,12 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
         onClose()
       }}
     >
-      <header>
+      <div className="dialog-bar">
         <h2>{title}</h2>
         <button type="button" className="icon-button" aria-label={text.close} onClick={onClose}>
           <Icon name="close" />
         </button>
-      </header>
+      </div>
       {children}
     </dialog>
   )
@@ -48,14 +48,14 @@ export function Confirm(props: {
   return (
     <Dialog title={props.title} onClose={props.onCancel}>
       <p>{props.message}</p>
-      <footer>
+      <div className="actions">
         <button type="button" className="button" onClick={props.onCancel}>
           {props.cancel}
         </button>
         <button type="button" className="button danger" onClick={props.onConfirm}>
           {props.confirm}
         </button>
-      </footer>
+      </div>
     </Dialog>
   )
 }

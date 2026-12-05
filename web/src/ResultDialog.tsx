@@ -61,7 +61,7 @@ export function ResultDialog({ target, onClose, onSaved }: { target: ResultTarge
           <textarea maxLength={1000} rows={3} value={remark} onChange={(e) => setRemark(e.target.value)} />
         </label>
         {error && <p role="alert" className="error">{error}</p>}
-        <footer>
+        <div className="actions">
           {target.record && (
             <button
               type="button"
@@ -75,7 +75,7 @@ export function ResultDialog({ target, onClose, onSaved }: { target: ResultTarge
           <span className="spacer" />
           <button type="button" className="button" onClick={onClose}>{text.cancel}</button>
           <button type="submit" className="button primary" disabled={busy}>{text.save}</button>
-        </footer>
+        </div>
       </form>
     </Dialog>
   )

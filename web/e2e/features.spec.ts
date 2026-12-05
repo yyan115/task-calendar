@@ -178,6 +178,7 @@ test('Back and reloading return to the same month and entry', async ({ page }) =
 test('the calendar works with the keyboard alone', async ({ page, browserName }) => {
   test.skip(browserName === 'webkit', 'Safari moves between buttons with Tab only when set to in the system')
   await page.goto('/')
+  await expect(page.getByLabel('Password')).toBeFocused()
   await page.keyboard.type(password)
   await page.keyboard.press('Enter')
   const add = page.getByRole('button', { name: 'New', exact: true })
