@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -89,6 +90,7 @@ fun gridDays(month: YearMonth): List<LocalDate> {
 }
 
 /** A month that fills the screen, with the names of tasks and events in each day. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarScreen(
     data: CalendarData,

@@ -3,6 +3,7 @@ package app.taskcalendar.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -42,6 +43,7 @@ import java.time.ZoneOffset
  * A labelled value. Tapping anywhere on the row opens its picker. The value moves below the label
  * when both do not fit on one line, as with large text.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun ValueRow(label: String, value: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     FlowRow(
