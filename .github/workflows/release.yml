@@ -37,7 +37,7 @@ jobs:
           VERSION_NAME="${GITHUB_REF_NAME#v}" ./gradlew :android:assembleRelease
           rm "$SIGNING_KEYSTORE"
           cp android/build/outputs/apk/release/android-release.apk "task-calendar-${GITHUB_REF_NAME#v}.apk"
-      - run: scripts/create-avd.sh 36
+      - run: scripts/create-avd.sh 37.0
       - run: scripts/start-emulator.sh
       - run: scripts/check-release.sh "task-calendar-${GITHUB_REF_NAME#v}.apk"
       - name: Publish
