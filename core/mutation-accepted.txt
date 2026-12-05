@@ -1,0 +1,1 @@
+# Planted faults that cannot change behaviour. Format: class | method | mutator | description | reason
