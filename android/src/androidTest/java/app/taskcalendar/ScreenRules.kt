@@ -2,6 +2,7 @@ package app.taskcalendar
 
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.SystemClock
 import android.view.WindowInsets
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
@@ -195,6 +196,9 @@ class ScreenRules(private val app: App) {
     }
 
     private fun save(screen: String) {
+        // Idle means composed and measured. The frame reaches the screen a moment later.
+        device.waitForIdle()
+        SystemClock.sleep(700)
         val bitmap = InstrumentationRegistry.getInstrumentation().uiAutomation.takeScreenshot() ?: return
         val folder = File(context.filesDir, "screens").apply { mkdirs() }
         File(folder, "$config--$screen.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }

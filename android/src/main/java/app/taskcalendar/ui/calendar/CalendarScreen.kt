@@ -171,6 +171,9 @@ private fun MonthGrid(
         // A cell too narrow for a few letters shows dots.
         val letters = with(density) { (maxWidth / 7 - 8.dp).toPx() / (chipStyle.fontSize.toPx() * 0.55f) }
         val dots = letters < 4f || capacity == 0
+        // The room beside the day number, and the width of one character of a count there.
+        val beside = (maxWidth / 7 - numberSize) / 2
+        val character = with(density) { (chipStyle.fontSize.toPx() * 0.62f).toDp() }
 
         Column(if (rowHeight * 6 > maxHeight + 1.dp) Modifier.verticalScroll(rememberScrollState()) else Modifier) {
             days.chunked(7).forEach { week ->
@@ -186,6 +189,8 @@ private fun MonthGrid(
                             numberSize = numberSize,
                             capacity = capacity,
                             dots = dots,
+                            beside = beside,
+                            character = character,
                             onTap = { onDay(day) },
                             modifier = Modifier.weight(1f).fillMaxHeight(),
                         )
@@ -206,6 +211,8 @@ private fun DayCell(
     numberSize: Dp,
     capacity: Int,
     dots: Boolean,
+    beside: Dp,
+    character: Dp,
     onTap: () -> Unit,
     modifier: Modifier,
 ) {
@@ -235,37 +242,40 @@ private fun DayCell(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Box(
-            Modifier.size(numberSize).background(if (isToday) colors.primary else Color.Transparent, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            Text(
-                day.dayOfMonth.toString(),
-                style = MaterialTheme.typography.bodyMedium,
-                fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
-                color = when {
-                    isToday -> colors.onPrimary
-                    inMonth -> colors.onSurface
-                    else -> colors.outline
-                },
-                maxLines = 1,
-                softWrap = false,
-            )
-        }
-        if (dots) {
-            Dots(items)
-        } else {
-            val visible = if (items.size <= capacity) items.size else capacity - 1
-            items.take(visible).forEach { Chip(it) }
-            if (items.size > visible) {
+        // With room for one line only, as in landscape, the first name stays and the count of the
+        // rest moves beside the day number.
+        val countBeside = !dots && capacity == 1 && items.size > 1 &&
+            beside >= character * "+${items.size - 1}".length
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(numberSize).background(if (isToday) colors.primary else Color.Transparent, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
                 Text(
-                    stringResource(R.string.more_items, items.size - visible),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = colors.onSurfaceVariant,
+                    day.dayOfMonth.toString(),
+                    style = MaterialTheme.typography.bodyMedium,
+                    fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
+                    color = when {
+                        isToday -> colors.onPrimary
+                        inMonth -> colors.onSurface
+                        else -> colors.outline
+                    },
                     maxLines = 1,
                     softWrap = false,
                 )
             }
+            if (countBeside) More(items.size - 1, Modifier.align(Alignment.CenterEnd))
+        }
+        if (dots) {
+            Dots(items)
+        } else {
+            val visible = when {
+                items.size <= capacity -> items.size
+                countBeside -> 1
+                else -> capacity - 1
+            }
+            items.take(visible).forEach { Chip(it) }
+            if (!countBeside && items.size > visible) More(items.size - visible)
         }
     }
 }
@@ -298,6 +308,19 @@ private fun Chip(item: AgendaItem) {
             .background(tone.container, RoundedCornerShape(4.dp))
             .padding(horizontal = 3.dp, vertical = 1.dp)
             .testTag("chip"),
+    )
+}
+
+/** How many more items the day has than it names. */
+@Composable
+private fun More(count: Int, modifier: Modifier = Modifier) {
+    Text(
+        stringResource(R.string.more_items, count),
+        modifier = modifier,
+        style = MaterialTheme.typography.labelSmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        softWrap = false,
     )
 }
 
