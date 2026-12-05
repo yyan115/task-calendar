@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -69,53 +70,62 @@ fun CalendarScreen(
         calendarItems(data.entries, data.records, selected, selected, today)
     }
 
-    Column(modifier.fillMaxSize()) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextButton(
-                onClick = { shown = month.minusMonths(1).toString() },
-                modifier = Modifier.semantics { contentDescription = "Previous month" },
-            ) { Text("‹", style = MaterialTheme.typography.titleLarge) }
-            Text(
-                monthTitle(month),
-                style = MaterialTheme.typography.titleMedium,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.weight(1f),
-            )
-            TextButton(
-                onClick = { shown = month.plusMonths(1).toString() },
-                modifier = Modifier.semantics { contentDescription = "Next month" },
-            ) { Text("›", style = MaterialTheme.typography.titleLarge) }
-            TextButton(onClick = {
-                shown = YearMonth.from(today).toString()
-                onSelect(today)
-            }) { Text("Today") }
-        }
-        Row(Modifier.fillMaxWidth()) {
-            weekdays.forEach {
-                Text(it, Modifier.weight(1f), textAlign = TextAlign.Center, style = MaterialTheme.typography.labelSmall)
-            }
-        }
-        days.chunked(7).forEach { week ->
-            Row(Modifier.fillMaxWidth()) {
-                week.forEach { day ->
-                    DayCell(
-                        day = day,
-                        items = marks[day].orEmpty(),
-                        inMonth = YearMonth.from(day) == month,
-                        isToday = day == today,
-                        isSelected = day == selected,
-                        onClick = { onSelect(day) },
+    // One scrolling list, so the day's entries stay reachable on short and wide screens.
+    // The bottom space lets the last card scroll clear of the add button.
+    LazyColumn(modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 88.dp)) {
+        item(key = "month") {
+            Column {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    TextButton(
+                        onClick = { shown = month.minusMonths(1).toString() },
+                        modifier = Modifier.semantics { contentDescription = "Previous month" },
+                    ) { Text("‹", style = MaterialTheme.typography.titleLarge) }
+                    Text(
+                        monthTitle(month),
+                        style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center,
                         modifier = Modifier.weight(1f),
                     )
+                    TextButton(
+                        onClick = { shown = month.plusMonths(1).toString() },
+                        modifier = Modifier.semantics { contentDescription = "Next month" },
+                    ) { Text("›", style = MaterialTheme.typography.titleLarge) }
+                    TextButton(onClick = {
+                        shown = YearMonth.from(today).toString()
+                        onSelect(today)
+                    }) { Text("Today") }
                 }
+                Row(Modifier.fillMaxWidth()) {
+                    weekdays.forEach {
+                        Text(
+                            it,
+                            Modifier.weight(1f),
+                            textAlign = TextAlign.Center,
+                            style = MaterialTheme.typography.labelSmall,
+                        )
+                    }
+                }
+                days.chunked(7).forEach { week ->
+                    Row(Modifier.fillMaxWidth()) {
+                        week.forEach { day ->
+                            DayCell(
+                                day = day,
+                                items = marks[day].orEmpty(),
+                                inMonth = YearMonth.from(day) == month,
+                                isToday = day == today,
+                                isSelected = day == selected,
+                                onClick = { onSelect(day) },
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+                }
+                SectionTitle(shortDate(selected, today))
+                if (selectedItems.isEmpty()) Muted("No entries")
             }
         }
-        SectionTitle(shortDate(selected, today))
-        if (selectedItems.isEmpty()) Muted("No entries")
-        LazyColumn(Modifier.weight(1f)) {
-            items(selectedItems, key = { it.entryId + it.date }) {
-                ItemCard(it, showDate = false, today = today, onOpen = onOpen, onTick = onTick)
-            }
+        items(selectedItems, key = { "${it.entryId}:${it.date}" }) {
+            ItemCard(it, showDate = false, today = today, onOpen = onOpen, onTick = onTick)
         }
     }
 }

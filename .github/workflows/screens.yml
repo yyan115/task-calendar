@@ -32,6 +32,10 @@ jobs:
       - run: scripts/create-avd.sh 37.0
       - run: scripts/start-emulator.sh
       - run: tmp-screens/android.sh "$GITHUB_WORKSPACE/screens"
+      - run: |
+          cp tmp-screens/WidgetShotTest.kt android/src/androidTest/java/app/taskcalendar/
+          ./gradlew :android:connectedDebugAndroidTest -Pandroid.testInstrumentationRunnerArguments.class=app.taskcalendar.WidgetShotTest
+          find android/build/outputs -name widget.png -exec cp {} screens/ \;
       - if: always()
         uses: actions/upload-artifact@v7
         with:

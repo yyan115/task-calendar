@@ -27,15 +27,11 @@ export function monthGrid(year: number, month: number): string[] {
 export const monthTitle = (year: number, month: number) =>
   new Date(year, month, 1).toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
 
+/** "Sat 5 Dec", with the year only when it is not the current one. The phone app matches. */
 export const shortDate = (iso: string) => {
   const date = fromIso(iso)
-  const sameYear = date.getFullYear() === new Date().getFullYear()
-  return date.toLocaleDateString('en-GB', {
-    weekday: 'short',
-    day: 'numeric',
-    month: 'short',
-    year: sameYear ? undefined : 'numeric',
-  })
+  const text = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
+  return date.getFullYear() === new Date().getFullYear() ? text : `${text} ${date.getFullYear()}`
 }
 
 export const shortTime = (time: string) => time.slice(0, 5)

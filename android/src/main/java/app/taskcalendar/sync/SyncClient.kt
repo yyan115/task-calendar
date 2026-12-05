@@ -69,7 +69,7 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
                 null
             }
             401 -> "Wrong password"
-            429 -> "Too many attempts. Try again later."
+            429 -> "Too many attempts. Sign-in is blocked for 5 minutes."
             else -> "Server error ${response.code}"
         }
     }
@@ -79,7 +79,7 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
     suspend fun sync(): SyncResult = mutex.withLock {
         val result = try {
             // A second round resends everything when the server reports it does not know this phone.
-            round() ?: round() ?: SyncResult.Failed("Server keeps resetting")
+            round() ?: round() ?: SyncResult.Failed("Sync failed")
         } catch (error: IOException) {
             SyncResult.Failed("Server unreachable")
         } catch (error: IllegalArgumentException) {
