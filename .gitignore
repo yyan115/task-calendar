@@ -18,13 +18,12 @@ web/screens/
 .signing/
 *.keystore
 *.jks
-
-# Local working notes
-PLAN.md
-PROGRESS.md
-CLAUDE.md
+*.p12
 
 # Editors
 .idea/
 *.iml
 .vscode/
+
+# Python
+__pycache__/
