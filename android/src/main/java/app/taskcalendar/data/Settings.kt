@@ -21,6 +21,11 @@ class Settings(context: Context, name: String = "settings") {
     val setUpAt: Long = preferences.getLong("setUpAt", 0).takeIf { it > 0 }
         ?: System.currentTimeMillis().also { preferences.edit { putLong("setUpAt", it) } }
 
+    /** The notifications that the last plan listed as still to come. */
+    var expectedAlerts: Set<String>
+        get() = preferences.getStringSet("expectedAlerts", null).orEmpty().toSet()
+        set(value) = preferences.edit { putStringSet("expectedAlerts", value) }
+
     private val state = MutableStateFlow(read())
     val status: StateFlow<SyncStatus> = state
 

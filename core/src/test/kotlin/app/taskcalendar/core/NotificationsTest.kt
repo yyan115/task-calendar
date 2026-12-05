@@ -43,6 +43,27 @@ class NotificationsTest {
     }
 
     @Test
+    fun `a notification that was still to come is announced after the phone moves past it`() {
+        val east = ZoneOffset.ofHours(14)
+        for (type in EntryType.entries) {
+            // Saved at 00:00 UTC on 2 January for 12:00, which is 14:00 in the eastern zone.
+            val saved = entry("2027-01-02", weekly, type = type)
+            val before = plan(listOf(saved), "2027-01-02T09:00")
+            assertEquals(LocalDateTime.parse("2027-01-02T12:00"), before.next)
+
+            val now = LocalDateTime.parse("2027-01-02T23:00")
+            val unexpected = planNotifications(listOf(saved), emptyList(), emptySet(), now, setUp, east)
+            assertEquals(emptyList<Alert>(), unexpected.post)
+            val moved = planNotifications(listOf(saved), emptyList(), emptySet(), now, setUp, east, before.ahead)
+            assertEquals(listOf(day("2027-01-02")), moved.post.map { it.date })
+            val again = planNotifications(
+                listOf(saved), emptyList(), moved.post.map { it.key }.toSet(), now, setUp, east, before.ahead,
+            )
+            assertEquals(emptyList<Alert>(), again.post)
+        }
+    }
+
+    @Test
     fun `an entry without a notification time is silent`() {
         val plan = plan(listOf(entry("2027-01-02", alert = null)), "2027-01-02T13:00")
         assertEquals(emptyList<Alert>(), plan.post)

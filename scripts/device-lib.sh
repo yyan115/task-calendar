@@ -13,22 +13,35 @@ step() { echo "== $1"; }
 
 api_level() { adb shell getprop ro.build.version.sdk | tr -d '\r'; }
 
+# Notifications are a permission from Android 13 and a system setting before it.
 allow_notifications() {
   if [ "$(api_level)" -ge 33 ]; then
     adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
   else
-    adb shell appops set "$pkg" POST_NOTIFICATION allow
+    python3 scripts/switch-notifications.py on
+  fi
+}
+
+# Call with the app open for the first time.
+refuse_notifications() {
+  if [ "$(api_level)" -ge 33 ]; then
+    # Dismisses the permission question.
+    adb shell input keyevent KEYCODE_BACK
+  else
+    python3 scripts/switch-notifications.py off
   fi
 }
 
 # A new installation, opened once so that it is no longer in the stopped state.
+# Usage: fresh_install [allowed|refused]
 fresh_install() {
+  local notifications=${1:-allowed}
   adb uninstall "$pkg" >/dev/null 2>&1 || true
   adb install "$apk" >/dev/null
-  [ "${1:-allowed}" = allowed ] && allow_notifications
-  [ "${1:-allowed}" = refused ] && [ "$(api_level)" -lt 33 ] && adb shell appops set "$pkg" POST_NOTIFICATION ignore
+  if [ "$notifications" = allowed ] && [ "$(api_level)" -ge 33 ]; then allow_notifications; fi
   adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
   sleep 4
+  if [ "$notifications" = refused ]; then refuse_notifications; fi
   adb shell input keyevent KEYCODE_HOME
   sleep 1
 }
