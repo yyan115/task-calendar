@@ -29,16 +29,16 @@ class NotificationsTest {
     }
 
     @Test
-    fun `only the latest missed reminder is announced`() {
-        val reminder = entry("2027-01-02", weekly, type = EntryType.REMINDER)
-        val plan = plan(listOf(reminder), "2027-01-23T13:00")
+    fun `only the latest missed event is announced`() {
+        val event = entry("2027-01-02", weekly, type = EntryType.EVENT)
+        val plan = plan(listOf(event), "2027-01-23T13:00")
         assertEquals(listOf(day("2027-01-23")), plan.post.map { it.date })
         assertEquals(LocalDateTime.parse("2027-01-30T12:00"), plan.next)
     }
 
     @Test
     fun `nothing from before the phone was set up is announced`() {
-        val birthday = entry("2000-06-01", yearly, type = EntryType.REMINDER, created = "2026-01-01")
+        val birthday = entry("2000-06-01", yearly, type = EntryType.EVENT, created = "2026-01-01")
         assertEquals(emptyList<Alert>(), plan(listOf(birthday), "2027-01-02T12:00").post)
     }
 

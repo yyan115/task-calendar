@@ -1,0 +1,90 @@
+package app.taskcalendar
+
+import android.Manifest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.AndroidComposeTestRule
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.rules.ActivityScenarioRule
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.rule.GrantPermissionRule
+import androidx.test.uiautomator.UiDevice
+import app.taskcalendar.ui.MainActivity
+import java.time.LocalDate
+import kotlinx.coroutines.runBlocking
+import org.junit.rules.ExternalResource
+import org.junit.rules.RuleChain
+import org.junit.rules.TestRule
+
+typealias App = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>
+
+/** Notifications allowed, no data, then the app. */
+fun appRules(app: App): TestRule = RuleChain
+    .outerRule(GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS))
+    .around(object : ExternalResource() {
+        override fun before() = reset()
+    })
+    .around(app)
+
+fun createApp(): App = createAndroidComposeRule<MainActivity>()
+
+fun data() = runBlocking { container.repository.snapshot() }
+
+val device: UiDevice get() = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
+
+@OptIn(ExperimentalTestApi::class)
+fun App.await(matcher: SemanticsMatcher) = waitUntilAtLeastOneExists(matcher, 10_000)
+
+fun App.awaitTag(tag: String) = await(hasTestTag(tag))
+
+fun App.awaitText(text: String) = await(hasText(text))
+
+fun App.click(text: String) = onNodeWithText(text).performClick()
+
+fun App.clickTag(tag: String) = onNodeWithTag(tag).performClick()
+
+fun App.clickDescription(description: String) = onNodeWithContentDescription(description).performClick()
+
+fun App.back() {
+    device.pressBack()
+    waitForIdle()
+}
+
+fun App.openTab(name: String) = clickTag("tab-$name")
+
+/** Opens the list of a day from the month view, changing month when needed. */
+fun App.openDay(date: LocalDate) {
+    awaitTag("month-title")
+    clickTag("day-$date")
+    awaitTag("day-list")
+}
+
+/** Fills the new entry form that is open and saves it. */
+fun App.fillAndSave(title: String, type: String = "Task", repeat: String? = null) {
+    awaitTag("title")
+    onNodeWithTag("title").performTextInput(title)
+    click(type)
+    if (repeat != null) {
+        onNodeWithTag("repeat").performScrollTo().performClick()
+        click(repeat)
+        click("OK")
+    }
+    click("Save")
+    // Saving finishes after the editor closes.
+    waitUntil(10_000) { data().entries.any { it.title == title } }
+}
+
+fun App.add(title: String, type: String = "Task", repeat: String? = null) {
+    await(hasContentDescription("Add"))
+    clickDescription("Add")
+    fillAndSave(title, type, repeat)
+}

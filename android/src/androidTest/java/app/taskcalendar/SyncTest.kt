@@ -88,9 +88,9 @@ class SyncTest {
 
         network(false)
         runBlocking {
-            assertTrue(first.repository.tick(id, today, Action.DONE, today, "first"))
+            assertTrue(first.repository.record(id, today, Action.DONE, today, "first"))
             Thread.sleep(10)
-            assertTrue(second.repository.tick(id, today, Action.SKIPPED, today, "second"))
+            assertTrue(second.repository.record(id, today, Action.SKIPPED, today, "second"))
         }
         assertTrue(first.sync() is SyncResult.Failed)
         assertEquals("first", first.data().recordsFor(id).single().remark)

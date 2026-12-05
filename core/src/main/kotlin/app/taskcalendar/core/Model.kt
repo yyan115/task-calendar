@@ -4,12 +4,18 @@ package app.taskcalendar.core
 
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
 
-/** A reminder only notifies. A task stays due until it is done or skipped, and keeps history. */
+/** An event only notifies. A task stays due until it is done or skipped, and keeps history. */
 @Serializable
-enum class EntryType { REMINDER, TASK }
+enum class EntryType {
+    /** Stored as REMINDER, the name used by databases and devices since 0.1.0. */
+    @SerialName("REMINDER")
+    EVENT,
+    TASK,
+}
 
 @Serializable
 enum class RepeatUnit { DAY, WEEK, MONTH, YEAR }

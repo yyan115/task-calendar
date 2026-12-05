@@ -14,7 +14,7 @@ import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.core.SyncRequest
 import app.taskcalendar.core.SyncResponse
 import app.taskcalendar.core.createEntry
-import app.taskcalendar.core.tick
+import app.taskcalendar.core.recordResult
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -122,7 +122,7 @@ class ApiTest {
         val created = client.postJson("/api/entries", token, draft()).body<Entry>()
         val id = created.id
 
-        client.postJson("/api/entries/$id/records", token, TickRequest(saturday, Action.DONE, saturday, "fine"))
+        client.postJson("/api/entries/$id/records", token, ResultRequest(saturday, Action.DONE, saturday, "fine"))
         var detail = client.get("/api/entries/$id") { bearerAuth(token) }.body<EntryDetail>()
         assertEquals(saturday.plusWeeks(1), detail.pending)
         assertEquals("fine", detail.records.single().remark)
@@ -162,8 +162,8 @@ class ApiTest {
         val entry = createEntry("shared", draft(), 1000)
         val first = client.postJson("/api/sync", token, SyncRequest(entries = listOf(entry))).body<SyncResponse>()
 
-        val onPhone = tick(entry, emptyList(), saturday, Action.DONE, saturday, "phone", 2000)
-        val onOther = tick(entry, emptyList(), saturday, Action.SKIPPED, saturday, "other", 3000)
+        val onPhone = recordResult(entry, emptyList(), saturday, Action.DONE, saturday, "phone", 2000)
+        val onOther = recordResult(entry, emptyList(), saturday, Action.SKIPPED, saturday, "other", 3000)
         client.postJson("/api/sync", token, SyncRequest(first.serverId, first.cursor, records = listOf(onOther)))
         val answer = client.postJson(
             "/api/sync", token, SyncRequest(first.serverId, first.cursor, records = listOf(onPhone)),
@@ -198,7 +198,7 @@ class ApiTest {
     fun `data survives a restart`() {
         val path = File(dir, "restart.db").path
         val entry = createEntry("kept", draft(), 1)
-        val record: Record = tick(entry, emptyList(), saturday, Action.DONE, saturday, "", 2)
+        val record: Record = recordResult(entry, emptyList(), saturday, Action.DONE, saturday, "", 2)
         val serverId = Store(path).use {
             it.save(entry)
             it.save(record)

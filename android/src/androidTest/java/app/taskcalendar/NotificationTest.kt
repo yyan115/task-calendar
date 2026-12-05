@@ -59,9 +59,9 @@ class NotificationTest {
     }
 
     @Test
-    fun reminderNotificationHasNoButtons() {
-        runBlocking { container.repository.create(dueSoon("Only a reminder", EntryType.REMINDER)) }
-        val shown = waitFor("notification") { notification("Only a reminder") }
+    fun eventNotificationHasNoButtons() {
+        runBlocking { container.repository.create(dueSoon("Only an event", EntryType.EVENT)) }
+        val shown = waitFor("notification") { notification("Only an event") }
         assertEquals(0, shown.notification.actions?.size ?: 0)
     }
 
@@ -69,7 +69,7 @@ class NotificationTest {
     fun tickingInTheAppRemovesTheNotification() {
         val id = runBlocking { container.repository.create(dueSoon("Ticked in app", EntryType.TASK)) }
         waitFor("notification") { notification("Ticked in app") }
-        runBlocking { container.repository.tick(id, LocalDate.now(), Action.DONE, LocalDate.now(), "") }
+        runBlocking { container.repository.record(id, LocalDate.now(), Action.DONE, LocalDate.now(), "") }
         waitFor("notification removed") { Unit.takeIf { notification("Ticked in app") == null } }
     }
 

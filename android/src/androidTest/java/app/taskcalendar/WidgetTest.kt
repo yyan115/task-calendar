@@ -85,7 +85,7 @@ class WidgetTest {
 
         awaitTexts("both entries") { "Late job" in it && "Next job" in it && "Overdue" in it }
 
-        runBlocking { container.repository.tick(late, today.minusDays(1), Action.DONE, today, "") }
+        runBlocking { container.repository.record(late, today.minusDays(1), Action.DONE, today, "") }
         awaitTexts("the tick") { "Late job" !in it && "Overdue" !in it && "Next job" in it }
     }
 }

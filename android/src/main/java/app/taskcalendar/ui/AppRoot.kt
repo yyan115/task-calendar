@@ -1,152 +1,333 @@
 package app.taskcalendar.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationRail
+import androidx.compose.material3.NavigationRailItem
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.taskcalendar.R
+import app.taskcalendar.core.Action
+import app.taskcalendar.data.CalendarData
+import app.taskcalendar.ui.calendar.CalendarScreen
+import app.taskcalendar.ui.calendar.DayList
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 
-private enum class Tab(val label: String, val icon: Int) {
-    CALENDAR("Calendar", R.drawable.ic_calendar),
-    DUE("Due", R.drawable.ic_due),
-    SETTINGS("Settings", R.drawable.ic_settings),
+private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
+    CALENDAR(R.string.calendar, R.drawable.ic_calendar),
+    AGENDA(R.string.agenda, R.drawable.ic_agenda),
+    SETTINGS(R.string.settings, R.drawable.ic_settings),
 }
 
-/** Editor target for a new entry. */
-private const val NEW = ""
+/** Editor targets: "new:<date>" or "edit:<id>". */
+private fun newTarget(date: LocalDate) = "new:$date"
+
+private fun editTarget(id: String) = "edit:$id"
 
 @Composable
 fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
-    val data by viewModel.data.collectAsStateWithLifecycle()
+    val loaded by viewModel.data.collectAsStateWithLifecycle()
+    Surface(Modifier.fillMaxSize()) {
+        loaded?.let { Screens(viewModel, it, openEntry) }
+    }
+}
+
+/**
+ * One screen at a time: the editor, an entry, or the tabs. Each keeps its own saved state, so
+ * going back returns to the same month, scroll position and typed text.
+ */
+@Composable
+private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: MutableStateFlow<String?>) {
     val today by viewModel.today.collectAsStateWithLifecycle()
-    var tab by rememberSaveable { mutableStateOf(Tab.CALENDAR) }
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
-    var selected by rememberSaveable { mutableStateOf(LocalDate.now().toString()) }
-    var ticking by rememberSaveable { mutableStateOf<String?>(null) }
+    var result by rememberSaveable { mutableStateOf<String?>(null) }
+    var sheetDay by rememberSaveable { mutableStateOf<String?>(null) }
+    var selected by rememberSaveable { mutableStateOf(today.toString()) }
+    var tab by rememberSaveable { mutableStateOf(Tab.CALENDAR) }
+    val holder = rememberSaveableStateHolder()
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val markedDone = stringResource(R.string.marked_done)
+    val markedSkipped = stringResource(R.string.marked_skipped)
+    val undo = stringResource(R.string.undo)
 
     val requested by openEntry.collectAsStateWithLifecycle()
     LaunchedEffect(requested) {
+        // An open editor stays, so typed text is not lost. The entry shows when it closes.
         requested?.let {
             detail = it
-            editor = null
+            sheetDay = null
             openEntry.value = null
         }
     }
 
-    val onTick: (TickTarget) -> Unit = { ticking = it.encode() }
+    val actions = ItemActions(
+        open = { detail = it },
+        record = { item, action ->
+            viewModel.record(item.entryId, item.date, action, today, "") { saved ->
+                if (saved) {
+                    scope.launch {
+                        val answer = snackbar.showSnackbar(
+                            if (action == Action.DONE) markedDone else markedSkipped,
+                            actionLabel = undo,
+                            duration = SnackbarDuration.Short,
+                        )
+                        if (answer == SnackbarResult.ActionPerformed) viewModel.undo(item.entryId, item.date)
+                    }
+                }
+            }
+        },
+        edit = { item, action -> result = ResultTarget(item.entryId, item.date, action).encode() },
+    )
+
     val editing = editor
-    val viewing = detail?.let { data.entry(it) }
+    val viewed = detail?.let { data.entry(it) }
+    LaunchedEffect(detail, viewed == null) {
+        if (detail != null && viewed == null) detail = null
+    }
 
     when {
-        editing != null -> {
-            BackHandler { editor = null }
-            val entry = if (editing == NEW) null else data.entry(editing)
-            if (editing == NEW || entry != null) {
+        editing != null -> holder.SaveableStateProvider("editor:$editing") {
+            val entry = if (editing.startsWith("edit:")) data.entry(editing.removePrefix("edit:")) else null
+            fun close() {
+                editor = null
+                holder.removeState("editor:$editing")
+            }
+            if (editing.startsWith("edit:") && entry == null) {
+                // The entry was deleted on another device.
+                LaunchedEffect(editing) { close() }
+            } else {
                 EditorScreen(
                     entry = entry,
                     records = entry?.let { data.recordsFor(it.id) }.orEmpty(),
-                    initialDate = if (tab == Tab.CALENDAR) LocalDate.parse(selected) else today,
-                    onCancel = { editor = null },
+                    initialDate = if (entry == null) LocalDate.parse(editing.removePrefix("new:")) else today,
+                    onCancel = ::close,
                     onSave = { draft ->
                         if (entry == null) viewModel.create(draft) else viewModel.update(entry.id, draft)
-                        editor = null
+                        close()
                     },
                 )
             }
         }
 
-        viewing != null -> {
-            BackHandler { detail = null }
+        viewed != null -> holder.SaveableStateProvider("detail:${viewed.id}") {
+            fun close() {
+                detail = null
+                holder.removeState("detail:${viewed.id}")
+            }
+            BackHandler { close() }
             DetailScreen(
-                entry = viewing,
-                records = data.recordsFor(viewing.id),
+                entry = viewed,
+                records = data.recordsFor(viewed.id),
                 today = today,
-                onBack = { detail = null },
-                onEdit = { editor = viewing.id },
-                onTick = onTick,
+                onBack = ::close,
+                onEdit = { editor = editTarget(viewed.id) },
+                onResult = { result = it.encode() },
                 onDelete = {
-                    viewModel.delete(viewing.id)
-                    detail = null
+                    close()
+                    viewModel.delete(viewed.id)
                 },
             )
         }
 
-        else -> Scaffold(
-            bottomBar = {
-                NavigationBar {
-                    Tab.entries.forEach {
-                        NavigationBarItem(
-                            modifier = Modifier.testTag("tab-${it.name}"),
-                            selected = tab == it,
-                            onClick = { tab = it },
-                            icon = { Icon(painterResource(it.icon), contentDescription = null) },
-                            label = { Text(it.label) },
-                        )
-                    }
-                }
-            },
-            floatingActionButton = {
-                if (tab != Tab.SETTINGS) {
-                    FloatingActionButton(onClick = { editor = NEW }) {
-                        Icon(painterResource(R.drawable.ic_add), contentDescription = "New entry")
-                    }
-                }
-            },
-        ) { padding ->
-            val modifier = Modifier.padding(padding).padding(horizontal = 12.dp)
-            when (tab) {
-                Tab.CALENDAR -> CalendarScreen(
-                    data = data,
-                    today = today,
-                    selected = LocalDate.parse(selected),
-                    onSelect = { selected = it.toString() },
-                    onOpen = { detail = it },
-                    onTick = onTick,
-                    modifier = modifier,
-                )
-                Tab.DUE -> DueScreen(data, today, onOpen = { detail = it }, onTick = onTick, modifier = modifier)
-                Tab.SETTINGS -> SettingsScreen(viewModel, modifier)
-            }
+        else -> holder.SaveableStateProvider("home") {
+            Home(
+                viewModel = viewModel,
+                data = data,
+                today = today,
+                tab = tab,
+                onTab = { tab = it },
+                selected = LocalDate.parse(selected),
+                sheetDay = sheetDay?.let(LocalDate::parse),
+                onDay = {
+                    selected = it.toString()
+                    sheetDay = it.toString()
+                },
+                onCloseSheet = { sheetDay = null },
+                onAdd = { editor = newTarget(it) },
+                actions = actions,
+                snackbar = snackbar,
+            )
         }
     }
 
-    ticking?.let { encoded ->
-        val target = TickTarget.decode(encoded)
+    result?.let { encoded ->
+        val target = ResultTarget.decode(encoded)
         val entry = data.entry(target.entryId)
         if (entry != null) {
-            TickDialog(
+            ResultDialog(
                 title = entry.title,
                 target = target,
                 record = data.recordsFor(entry.id).find { it.dueDate == target.dueDate },
                 today = today,
-                onDismiss = { ticking = null },
+                onDismiss = { result = null },
                 onSave = { action, actedDate, remark ->
-                    viewModel.tick(entry.id, target.dueDate, action, actedDate, remark)
-                    ticking = null
+                    viewModel.record(entry.id, target.dueDate, action, actedDate, remark)
+                    result = null
                 },
                 onRemove = {
                     viewModel.undo(entry.id, target.dueDate)
-                    ticking = null
+                    result = null
                 },
             )
+        }
+    }
+}
+
+/** The tabs. Wide screens get a side rail and show the selected day beside the month. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun Home(
+    viewModel: AppViewModel,
+    data: CalendarData,
+    today: LocalDate,
+    tab: Tab,
+    onTab: (Tab) -> Unit,
+    selected: LocalDate,
+    sheetDay: LocalDate?,
+    onDay: (LocalDate) -> Unit,
+    onCloseSheet: () -> Unit,
+    onAdd: (LocalDate) -> Unit,
+    actions: ItemActions,
+    snackbar: SnackbarHostState,
+) {
+    val tabs = rememberSaveableStateHolder()
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val rail = maxWidth >= 600.dp
+        val twoPane = maxWidth >= 840.dp
+        val sheetShown = !twoPane && sheetDay != null && tab == Tab.CALENDAR
+        // While the sheet is open, messages appear inside it.
+        val messages: @Composable () -> Unit = { if (!sheetShown) SnackbarHost(snackbar) }
+
+        val content: @Composable (Modifier) -> Unit = { modifier ->
+            tabs.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    Tab.CALENDAR -> Row(modifier) {
+                        CalendarScreen(
+                            data = data,
+                            today = today,
+                            selected = selected,
+                            onDay = onDay,
+                            onAdd = { onAdd(if (twoPane) selected else today) },
+                            modifier = Modifier.weight(1.7f).fillMaxHeight(),
+                        )
+                        if (twoPane) {
+                            VerticalDivider()
+                            DayList(
+                                day = selected,
+                                data = data,
+                                today = today,
+                                actions = actions,
+                                onAdd = { onAdd(selected) },
+                                modifier = Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp),
+                            )
+                        }
+                    }
+                    Tab.AGENDA -> AgendaScreen(data, today, actions, onAdd = { onAdd(today) }, modifier = modifier)
+                    Tab.SETTINGS -> {
+                        val status by viewModel.sync.collectAsStateWithLifecycle()
+                        SettingsScreen(
+                            status = status,
+                            onSignIn = { address, password, done -> viewModel.signIn(address, password, done) },
+                            onSync = { viewModel.syncNow() },
+                            onSignOut = { viewModel.signOut() },
+                            modifier = modifier,
+                        )
+                    }
+                }
+            }
+        }
+
+        if (rail) {
+            Row(Modifier.fillMaxSize()) {
+                NavigationRail(Modifier.testTag("rail")) {
+                    Tab.entries.forEach {
+                        NavigationRailItem(
+                            selected = tab == it,
+                            onClick = { onTab(it) },
+                            icon = { Icon(painterResource(it.icon), contentDescription = null) },
+                            label = { Text(stringResource(it.label)) },
+                            modifier = Modifier.testTag("tab-${it.name}"),
+                        )
+                    }
+                }
+                Scaffold(snackbarHost = messages) { padding ->
+                    content(Modifier.padding(padding).consumeWindowInsets(padding))
+                }
+            }
+        } else {
+            Scaffold(
+                snackbarHost = messages,
+                bottomBar = {
+                    NavigationBar(Modifier.testTag("bar")) {
+                        Tab.entries.forEach {
+                            NavigationBarItem(
+                                selected = tab == it,
+                                onClick = { onTab(it) },
+                                icon = { Icon(painterResource(it.icon), contentDescription = null) },
+                                label = { Text(stringResource(it.label)) },
+                                modifier = Modifier.testTag("tab-${it.name}"),
+                            )
+                        }
+                    }
+                },
+            ) { padding ->
+                content(Modifier.padding(padding).consumeWindowInsets(padding))
+            }
+        }
+
+        if (sheetShown && sheetDay != null) {
+            ModalBottomSheet(onDismissRequest = onCloseSheet) {
+                Column(Modifier.navigationBarsPadding()) {
+                    DayList(
+                        day = sheetDay,
+                        data = data,
+                        today = today,
+                        actions = actions,
+                        onAdd = { onAdd(sheetDay) },
+                        modifier = Modifier.weight(1f, fill = false),
+                    )
+                    SnackbarHost(snackbar)
+                }
+            }
         }
     }
 }

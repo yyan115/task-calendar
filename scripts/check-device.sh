@@ -73,7 +73,7 @@ sleep 5
 adb logcat -d -s TaskCalendarDebug | grep -q 'record AlarmTask DONE' || fail "Done was not recorded"
 
 step "Switch off, let a notification come due, switch on"
-later=$(seed LaterReminder REMINDER 420)
+later=$(seed LaterEvent EVENT 420)
 missed=$(seed MissedTask TASK 40)
 seeded_at=$(date +%s)
 sleep 3
@@ -92,9 +92,9 @@ while [ $(($(date +%s) - seeded_at)) -lt 75 ]; do sleep 5; done
 scripts/start-emulator.sh
 
 wait_active "$missed" 300 MissedTask
-active "$later" && fail "future reminder shown too early"
-step "The future reminder still fires after the restart"
-wait_active "$later" 480 LaterReminder
+active "$later" && fail "future event shown too early"
+step "The future event still notifies after the restart"
+wait_active "$later" 480 LaterEvent
 
 adb shell cmd connectivity airplane-mode disable
 echo "Device check passed"

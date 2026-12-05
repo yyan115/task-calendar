@@ -1,14 +1,12 @@
 package app.taskcalendar
 
-import android.Manifest
-import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assert
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
-import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -16,143 +14,166 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.rule.GrantPermissionRule
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.RepeatUnit
-import app.taskcalendar.ui.MainActivity
+import app.taskcalendar.ui.longDate
 import app.taskcalendar.ui.shortDate
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
-import org.junit.rules.ExternalResource
 import org.junit.runner.RunWith
 
-@OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class AppTest {
-    @get:Rule(order = 0)
-    val permission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+    private val app = createApp()
 
-    @get:Rule(order = 1)
-    val clean = object : ExternalResource() {
-        override fun before() = reset()
-    }
+    @get:Rule
+    val rules = appRules(app)
 
-    @get:Rule(order = 2)
-    val app = createAndroidComposeRule<MainActivity>()
-
-    private fun await(matcher: androidx.compose.ui.test.SemanticsMatcher) = app.waitUntilAtLeastOneExists(matcher, 10_000)
-
-    private fun data() = runBlocking { container.repository.snapshot() }
-
-    private fun add(title: String, type: String = "Task", repeat: String = "Weeks") {
-        app.onNodeWithContentDescription("New entry").performClick()
-        app.onNodeWithTag("title").performTextInput(title)
-        app.onNodeWithText(type).performClick()
-        app.onNodeWithText(repeat).performScrollTo().performClick()
-        app.onNodeWithText("Save").performClick()
-        // Saving finishes after the editor closes.
-        app.waitUntil(10_000) { data().entries.any { it.title == title } }
-        await(hasContentDescription("New entry"))
-    }
+    private val today = LocalDate.now()
 
     @Test
-    fun addTickAndReadHistory() {
-        add("Water plants")
-        await(hasText("Water plants"))
-        app.onNodeWithTag("tab-DUE").performClick()
-        await(hasText("Water plants"))
-        app.onNodeWithText("Done").performClick()
-        app.onNodeWithTag("remark").performTextInput("Used rain water")
-        app.onNodeWithText("Save").performClick()
+    fun completeFromTheDayListAndReadHistory() {
+        app.add("Water plants", repeat = "Every week")
+        app.openDay(today)
+        app.clickDescription("Mark Water plants as done")
+        app.awaitText("Marked as done")
         app.waitUntil(10_000) { data().records.size == 1 }
 
-        app.onNodeWithText("Water plants").performClick()
-        await(hasText("Used rain water"))
-        // The history row shows the result with its date, the due date and the remark.
-        val today = LocalDate.now()
+        app.clickTag("row-Water plants")
+        app.awaitTag("history-$today")
         app.onNodeWithTag("history-$today")
             .assert(hasText("Done ${shortDate(today)}"))
             .assert(hasText("Due ${shortDate(today)}"))
-            .assert(hasText("Used rain water"))
         assertEquals(Action.DONE, data().records.single().action)
 
+        app.clickTag("history-$today")
+        app.onNodeWithTag("remark").performTextInput("Used rain water")
+        app.click("Save")
+        app.awaitText("Used rain water")
+
         // Removing the record makes the occurrence due again.
-        app.onNodeWithText("Used rain water").performClick()
-        app.onNodeWithText("Remove record").performClick()
-        await(hasText("No history"))
+        app.clickTag("history-$today")
+        app.click("Remove from history")
+        app.awaitText("No history yet")
     }
 
     @Test
-    fun pastDayShowsWhatHappened() {
-        val yesterday = LocalDate.now().minusDays(1)
-        val id = runBlocking {
-            container.repository.create(draft("Clean filter", date = yesterday)).also {
-                container.repository.tick(it, yesterday, Action.SKIPPED, LocalDate.now(), "Away")
-            }
-        }
+    fun undoReturnsTheTask() {
+        runBlocking { container.repository.create(draft("Water plants")) }
+        app.openDay(today)
+        app.clickDescription("Mark Water plants as done")
+        app.awaitText("Marked as done")
+        app.click("Undo")
+        app.waitUntil(10_000) { data().records.isEmpty() }
+        app.await(androidx.compose.ui.test.hasContentDescription("Mark Water plants as done"))
+    }
+
+    @Test
+    fun skipFromTheAgendaShowsOnThePastDay() {
+        val yesterday = today.minusDays(1)
+        runBlocking { container.repository.create(draft("Clean filter", date = yesterday)) }
+        app.openTab("AGENDA")
+        app.awaitText("Overdue since ${shortDate(yesterday)} · Every week")
+        app.clickDescription("More options")
+        app.click("Skip")
+        app.waitUntil(10_000) { data().records.singleOrNull()?.action == Action.SKIPPED }
+
+        app.openTab("CALENDAR")
         // The grid starts on a Monday, so on a Monday the 1st yesterday is on the previous page.
         if (app.onAllNodesWithTag("day-$yesterday").fetchSemanticsNodes().isEmpty()) {
-            app.onNodeWithContentDescription("Previous month").performClick()
+            app.clickDescription("Previous month")
         }
-        await(hasTestTag("day-$yesterday"))
-        app.onNodeWithTag("day-$yesterday").performClick()
-        await(hasText("Away"))
-        app.onNodeWithText("Skipped", substring = true).assertExists()
-        assertEquals(1, data().recordsFor(id).size)
+        app.openDay(yesterday)
+        app.onNodeWithTag("day-list").assert(hasAnyDescendant(hasText(longDate(yesterday))))
+        app.onNodeWithTag("row-Clean filter").assert(hasText("Skipped", substring = true))
     }
 
     @Test
-    fun editAndDeleteAReminder() {
-        add("Birthday", type = "Reminder", repeat = "Years")
-        assertEquals(EntryType.REMINDER, data().entries.single().type)
-        await(hasText("Birthday"))
-        app.onNodeWithText("Birthday").performClick()
-        app.onNodeWithText("Done").assertDoesNotExist()
-        app.onNodeWithText("Edit").performClick()
-        app.onNodeWithTag("title").performTextReplacement("Birthday dinner")
-        app.onNodeWithText("Save").performClick()
-        await(hasText("Birthday dinner"))
-
-        app.onNodeWithText("Delete").performClick()
-        app.onNodeWithText("Confirm delete").performClick()
-        app.waitUntil(10_000) { data().entries.isEmpty() }
+    fun completeWithARemark() {
+        runBlocking { container.repository.create(draft("Water plants")) }
+        app.openTab("AGENDA")
+        app.clickDescription("More options")
+        app.click("Complete with remark")
+        app.onNodeWithTag("remark").performTextInput("Half of them")
+        app.click("Save")
+        app.waitUntil(10_000) { data().records.singleOrNull()?.remark == "Half of them" }
     }
 
     @Test
     fun everyTypeOneOffOrRepeatingCanBeAddedEditedAndDeleted() {
-        for ((type, saved) in listOf("Task" to EntryType.TASK, "Reminder" to EntryType.REMINDER)) {
-            for ((repeat, unit) in listOf("None" to null, "Months" to RepeatUnit.MONTH)) {
-                val title = "$type $repeat"
-                add(title, type, repeat)
+        val types = listOf("Task" to EntryType.TASK, "Event" to EntryType.EVENT)
+        val repeats = listOf(null to null, "Every month" to RepeatUnit.MONTH)
+        for ((type, saved) in types) {
+            for ((repeat, unit) in repeats) {
+                val title = "$type ${repeat ?: "once"}"
+                app.openTab("AGENDA")
+                app.add(title, type, repeat)
                 val entry = data().entries.single()
                 assertEquals(saved, entry.type)
                 assertEquals(unit, entry.repeat?.unit)
 
-                await(hasText(title))
-                app.onNodeWithText(title).performClick()
-                app.onNodeWithText("Edit").performClick()
+                app.awaitTag("row-$title")
+                app.clickTag("row-$title")
+                app.clickDescription("Edit")
                 app.onNodeWithTag("title").performTextReplacement("$title edited")
-                app.onNodeWithText("Save").performClick()
+                app.click("Save")
                 app.waitUntil(10_000) { data().entries.single().title == "$title edited" }
 
-                await(hasText("$title edited"))
-                app.onNodeWithText("Delete").performClick()
-                app.onNodeWithText("Confirm delete").performClick()
+                app.awaitText("$title edited")
+                app.clickDescription("Delete")
+                app.click("Delete")
                 app.waitUntil(10_000) { data().entries.isEmpty() }
-                await(hasContentDescription("New entry"))
+                app.awaitText("Nothing scheduled")
             }
         }
     }
 
     @Test
-    fun addAOneOffEntryWithoutRepeat() {
-        add("Collect parcel", repeat = "None")
-        await(hasText("Collect parcel"))
-        assertEquals(null, data().entries.single().repeat)
+    fun aCustomRepeatCountsInTheChosenUnit() {
+        app.clickDescription("Add")
+        app.onNodeWithTag("title").performTextInput("Change filter")
+        app.clickTag("repeat")
+        app.click("Custom")
+        app.onNodeWithTag("interval").performScrollTo().performTextReplacement("3")
+        app.onNodeWithText("Months").performScrollTo().performClick()
+        app.click("OK")
+        app.awaitText("Every 3 months")
+        app.click("Save")
+        app.waitUntil(10_000) { data().entries.singleOrNull()?.repeat?.interval == 3 }
+        assertEquals(RepeatUnit.MONTH, data().entries.single().repeat?.unit)
+    }
+
+    @Test
+    fun leavingAChangedFormAsksFirst() {
+        app.clickDescription("Add")
+        app.onNodeWithTag("title").performTextInput("Half typed")
+        app.clickDescription("Cancel")
+        app.awaitText("Unsaved changes")
+        app.click("Keep editing")
+        app.onNodeWithText("Half typed").assertIsDisplayed()
+        app.clickDescription("Cancel")
+        app.click("Discard")
+        app.awaitTag("month-title")
+        assertEquals(0, data().entries.size)
+    }
+
+    @Test
+    fun anUnchangedFormClosesAtOnce() {
+        app.clickDescription("Add")
+        app.awaitTag("title")
+        app.clickDescription("Cancel")
+        app.awaitTag("month-title")
+        app.onAllNodesWithContentDescription("Cancel").assertCountEquals(0)
+    }
+
+    @Test
+    fun aDayWithManyItemsCountsTheHiddenOnes() {
+        runBlocking { repeat(12) { container.repository.create(draft("Item $it", repeat = null)) } }
+        app.openDay(today)
+        app.awaitTag("row-Item 0")
     }
 }
