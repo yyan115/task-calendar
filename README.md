@@ -21,7 +21,7 @@ A calendar with reminders and tickable tasks, for Android and the web, with data
 
 - A missed task stays overdue until it is done or skipped. It is listed and notified once.
 - Each repeating task calculates its next date in one of two ways:
-  - **Fixed schedule:** the next date in the series after the day you tick it.
+  - **Fixed schedule:** the first date in the series after both the due date and the day you tick it.
   - **From completion date:** one interval after the day you tick it.
 - Repeats shorter than four weeks default to a fixed schedule. Longer ones default to the completion date.
 - Changing the date, repeat or type of a task restarts its schedule from the date in the form. History is kept.
@@ -77,6 +77,7 @@ Requires Android 12 or later.
 4. For the widget, press and hold the home screen, then **Widgets**, then **Task Calendar**.
 
 If notifications arrive late, open **Settings**, **Battery settings**, and allow unrestricted battery use.
+Force stopping the app in the system settings cancels its reminders until it is opened again.
 
 Changes from other devices arrive when the app is opened, and about every 15 minutes in the background.
 
@@ -105,8 +106,8 @@ Android 14, 16 and 17 emulators.
 Push a version tag. The release workflow builds a signed APK, starts it on an emulator and publishes it.
 
 ```sh
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.1.0
+git push origin v1.1.0
 ```
 
 The signing key is in the repository secrets `KEYSTORE_BASE64` and `SIGNING_PASSWORD`.
