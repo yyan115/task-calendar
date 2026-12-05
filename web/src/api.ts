@@ -25,8 +25,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     const error = await response.json().catch(() => null)
     throw new ApiError(response.status, error?.error ?? text.requestFailed)
   }
-  const body = await response.text()
-  return (body ? JSON.parse(body) : undefined) as T
+  const answer = await response.text()
+  return (answer ? JSON.parse(answer) : undefined) as T
 }
 
 export const api = {
