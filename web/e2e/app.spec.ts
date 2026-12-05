@@ -70,7 +70,15 @@ test('a task is added, done with a remark, and kept in history', async ({ page }
 
   await done.getByRole('button', { name: title }).click()
   const view = page.getByRole('dialog', { name: title })
-  await expect(view.getByRole('row').filter({ hasText: 'Used rain water' })).toContainText('Done')
+  // Columns: due date, result, tick date, remark.
+  const cells = view.getByRole('row').filter({ hasText: 'Used rain water' }).getByRole('cell')
+  const shownToday = new Date()
+    .toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })
+    .replace(',', '')
+  await expect(cells.nth(0)).toHaveText(shownToday)
+  await expect(cells.nth(1)).toHaveText('Done')
+  await expect(cells.nth(2)).toHaveText(shownToday)
+  await expect(cells.nth(3)).toHaveText('Used rain water')
 
   // Removing the record makes the occurrence due again.
   await view.getByRole('button', { name: 'Edit record' }).click()
@@ -134,3 +142,29 @@ test('a timed one-off entry shows its times', async ({ page }, info) => {
   await form.getByRole('button', { name: 'Save' }).click()
   await expect(section(page, 'Today').getByRole('listitem').filter({ hasText: title })).toContainText('14:30–15:15')
 })
+
+for (const type of ['Task', 'Reminder'] as const) {
+  for (const repeat of ['', 'MONTH']) {
+    const kind = `${repeat ? 'repeating' : 'one-off'} ${type.toLowerCase()}`
+    test(`a ${kind} can be added, edited and deleted`, async ({ page }, info) => {
+      const title = `Matrix ${kind} ${info.project.name}`
+      await signIn(page)
+      await addEntry(page, { title, type, repeat })
+
+      await section(page, 'Today').getByRole('button', { name: title }).click()
+      const view = page.getByRole('dialog', { name: title })
+      await expect(view).toContainText(type)
+      await expect(view).toContainText(repeat ? 'Every month' : 'No repeat')
+      await view.getByRole('button', { name: 'Edit', exact: true }).click()
+      const form = page.getByRole('dialog', { name: 'Edit entry' })
+      await form.getByLabel('Title').fill(`${title} edited`)
+      await form.getByRole('button', { name: 'Save' }).click()
+
+      const edited = page.getByRole('dialog', { name: `${title} edited` })
+      await edited.getByRole('button', { name: 'Delete' }).click()
+      await edited.getByRole('button', { name: 'Confirm delete' }).click()
+      await expect(edited).toBeHidden()
+      await expect(page.getByText(title)).toHaveCount(0)
+    })
+  }
+}
