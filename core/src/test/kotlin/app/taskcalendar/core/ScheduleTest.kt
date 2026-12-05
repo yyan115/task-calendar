@@ -97,6 +97,18 @@ class ScheduleTest {
     }
 
     @Test
+    fun `a yearly task on a leap day uses the 28th until the next leap year`() {
+        val fixed = entry("2024-02-29", yearly)
+        var history = tickPending(fixed, emptyList(), "2024-02-29")
+        assertEquals(day("2025-02-28"), pendingDue(fixed, history))
+        for (date in listOf("2025-02-28", "2026-02-28", "2027-02-28")) history = tickPending(fixed, history, date)
+        assertEquals(day("2028-02-29"), pendingDue(fixed, history))
+
+        val counted = entry("2024-02-29", yearly, NextDateRule.FROM_COMPLETION)
+        assertEquals(day("2025-02-28"), pendingDue(counted, tickPending(counted, emptyList(), "2024-02-29")))
+    }
+
+    @Test
     fun `a one off task ends when ticked and returns when undone`() {
         val task = entry(saturday)
         val history = tickPending(task, emptyList(), saturday)

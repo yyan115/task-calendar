@@ -2,6 +2,7 @@ package app.taskcalendar
 
 import android.Manifest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -18,7 +19,9 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.rule.GrantPermissionRule
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
+import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.ui.MainActivity
+import app.taskcalendar.ui.shortDate
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -70,7 +73,12 @@ class AppTest {
 
         app.onNodeWithText("Water plants").performClick()
         await(hasText("Used rain water"))
-        app.onNodeWithTag("history-${LocalDate.now()}").assertExists()
+        // The history row shows the result with its date, the due date and the remark.
+        val today = LocalDate.now()
+        app.onNodeWithTag("history-$today")
+            .assert(hasText("Done ${shortDate(today)}"))
+            .assert(hasText("Due ${shortDate(today)}"))
+            .assert(hasText("Used rain water"))
         assertEquals(Action.DONE, data().records.single().action)
 
         // Removing the record makes the occurrence due again.
@@ -113,6 +121,32 @@ class AppTest {
         app.onNodeWithText("Delete").performClick()
         app.onNodeWithText("Confirm delete").performClick()
         app.waitUntil(10_000) { data().entries.isEmpty() }
+    }
+
+    @Test
+    fun everyTypeOneOffOrRepeatingCanBeAddedEditedAndDeleted() {
+        for ((type, saved) in listOf("Task" to EntryType.TASK, "Reminder" to EntryType.REMINDER)) {
+            for ((repeat, unit) in listOf("None" to null, "Months" to RepeatUnit.MONTH)) {
+                val title = "$type $repeat"
+                add(title, type, repeat)
+                val entry = data().entries.single()
+                assertEquals(saved, entry.type)
+                assertEquals(unit, entry.repeat?.unit)
+
+                await(hasText(title))
+                app.onNodeWithText(title).performClick()
+                app.onNodeWithText("Edit").performClick()
+                app.onNodeWithTag("title").performTextReplacement("$title edited")
+                app.onNodeWithText("Save").performClick()
+                app.waitUntil(10_000) { data().entries.single().title == "$title edited" }
+
+                await(hasText("$title edited"))
+                app.onNodeWithText("Delete").performClick()
+                app.onNodeWithText("Confirm delete").performClick()
+                app.waitUntil(10_000) { data().entries.isEmpty() }
+                await(hasContentDescription("New entry"))
+            }
+        }
     }
 
     @Test
