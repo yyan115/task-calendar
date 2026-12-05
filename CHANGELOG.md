@@ -30,6 +30,8 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 - Month and scroll position lost after opening an entry and going back
 - Calendar days cut off at large text sizes
 - Dates and times cut off in the pickers on small screens
+- Reminder not shown when a time zone change moved past its time
+- Agenda position lost after rotating the screen
 
 ## [0.1.0] - 2026-12-05
 
