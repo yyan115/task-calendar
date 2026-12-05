@@ -72,9 +72,11 @@ export function ResultDialog({ target, onClose, onSaved }: { target: ResultTarge
               {text.removeFromHistory}
             </button>
           )}
-          <span className="spacer" />
-          <button type="button" className="button" onClick={onClose}>{text.cancel}</button>
-          <button type="submit" className="button primary" data-autofocus disabled={busy}>{text.save}</button>
+          {/* Kept together, so that a narrow screen moves both to the next line. */}
+          <div className="answers">
+            <button type="button" className="button" onClick={onClose}>{text.cancel}</button>
+            <button type="submit" className="button primary" data-autofocus disabled={busy}>{text.save}</button>
+          </div>
         </div>
       </form>
     </Dialog>

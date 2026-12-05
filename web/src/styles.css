@@ -205,6 +205,7 @@ dialog { width: min(32rem, calc(100vw - 1.5rem)); max-height: calc(100dvh - 1.5r
 dialog::backdrop { background: rgb(0 0 0 / 0.45); }
 .dialog-bar { display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.75rem; }
 dialog h2 { font-size: 1.2rem; overflow-wrap: anywhere; }
+.answers { display: flex; gap: 0.5rem; margin-left: auto; }
 .actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-top: 1rem; }
 form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
 .field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.3rem; font-size: 0.85rem; font-weight: 600; color: var(--muted); min-width: 0; }
