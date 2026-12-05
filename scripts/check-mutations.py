@@ -20,7 +20,7 @@ def source_line(mutation):
     lines = (SOURCES / mutation.findtext("sourceFile", "")).read_text().splitlines()
     number = int(mutation.findtext("lineNumber", "0"))
     # Code copied in from the standard library has line numbers past the end of the file.
-    return lines[number - 1].strip() if 0 < number <= len(lines) else "(inlined)"
+    return lines[number - 1].strip() if 0 < number <= len(lines) else f"(inlined line {number})"
 
 
 def key(mutation):

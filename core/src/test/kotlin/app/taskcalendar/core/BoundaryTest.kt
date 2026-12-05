@@ -254,25 +254,28 @@ class BoundaryTest {
 
     @Test
     fun `sync messages keep every field through JSON`() {
-        val request = SyncRequest("server", 5, listOf(entry(saturday)), listOf(record()))
+        // Compared with these lists, not with the message that was sent.
+        val entries = listOf(entry(saturday))
+        val records = listOf(record())
+        val request = SyncRequest("server", 5, entries, records)
         val readRequest = AppJson.decodeFromString(
             SyncRequest.serializer(), AppJson.encodeToString(SyncRequest.serializer(), request),
         )
         assertEquals("server", readRequest.serverId)
         assertEquals(5L, readRequest.cursor)
-        assertEquals(request.entries, readRequest.entries)
-        assertEquals(request.records, readRequest.records)
+        assertEquals(entries, readRequest.entries)
+        assertEquals(records, readRequest.records)
 
         for (reset in listOf(true, false)) {
-            val response = SyncResponse("server", 9, reset, listOf(entry(saturday)), listOf(record()))
+            val response = SyncResponse("server", 9, reset, entries, records)
             val read = AppJson.decodeFromString(
                 SyncResponse.serializer(), AppJson.encodeToString(SyncResponse.serializer(), response),
             )
             assertEquals("server", read.serverId)
             assertEquals(9L, read.cursor)
             assertEquals(reset, read.reset)
-            assertEquals(response.entries, read.entries)
-            assertEquals(response.records, read.records)
+            assertEquals(entries, read.entries)
+            assertEquals(records, read.records)
         }
     }
 }
