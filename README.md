@@ -104,10 +104,11 @@ Android 14, 16 and 17 emulators.
 ## Releases
 
 Push a version tag. The release workflow builds a signed APK, starts it on an emulator and publishes it.
+Version numbers follow [Semantic Versioning](https://semver.org). The app is in 0.x while it is still changing.
 
 ```sh
-git tag v1.1.0
-git push origin v1.1.0
+git tag v0.2.0
+git push origin v0.2.0
 ```
 
 The signing key is in the repository secrets `KEYSTORE_BASE64` and `SIGNING_PASSWORD`.
