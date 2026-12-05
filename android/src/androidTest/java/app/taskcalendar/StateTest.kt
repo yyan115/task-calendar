@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import org.junit.Assert.assertTrue
+import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.ui.monthTitle
 import java.time.LocalDate
@@ -99,6 +100,26 @@ class StateTest {
         recreate()
         app.awaitTag("agenda-list")
         app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+    }
+
+    @Test
+    fun theHistoryScrollPositionSurvivesRecreation() {
+        val weeks = 40L
+        runBlocking {
+            val id = container.repository.create(draft("Long history", date = today.minusWeeks(weeks)))
+            for (week in weeks downTo 1) {
+                val date = today.minusWeeks(week)
+                container.repository.record(id, date, Action.DONE, date, "")
+            }
+        }
+        val oldest = "history-${today.minusWeeks(weeks)}"
+        app.openTab("AGENDA")
+        app.clickTag("row-Long history")
+        app.awaitTag("detail")
+        app.onNodeWithTag("detail").performScrollToNode(hasTestTag(oldest))
+        recreate()
+        app.awaitTag("detail")
+        app.onNodeWithTag(oldest).assertIsDisplayed()
     }
 
     @Test

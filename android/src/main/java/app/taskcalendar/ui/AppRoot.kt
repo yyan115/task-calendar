@@ -1,5 +1,6 @@
 package app.taskcalendar.ui
 
+import android.view.View
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -29,6 +30,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -38,6 +40,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -66,12 +69,31 @@ private fun editTarget(id: String) = "edit:$id"
 @Composable
 fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
     val loaded by viewModel.data.collectAsStateWithLifecycle()
-    // Read in the first composition, so that the system bar sizes are known before the first layout.
-    // A list that is first measured without them loses part of its restored scroll position.
-    WindowInsets.safeDrawing
+    val sized = systemBarsKnown()
     Surface(Modifier.fillMaxSize()) {
-        loaded?.let { Screens(viewModel, it, openEntry) }
+        if (sized) loaded?.let { Screens(viewModel, it, openEntry) }
     }
+}
+
+/**
+ * True once the sizes of the system bars have arrived. A list that is first measured without them is
+ * taller than the screen allows, and loses part of its restored scroll position.
+ */
+@Composable
+private fun systemBarsKnown(): Boolean {
+    // Asked for here, so that the sizes are current when the screens are first composed.
+    WindowInsets.safeDrawing
+    val host = LocalView.current.parent as View
+    var known by remember { mutableStateOf(false) }
+    DisposableEffect(host) {
+        host.setOnApplyWindowInsetsListener { _, insets ->
+            known = true
+            insets
+        }
+        host.requestApplyInsets()
+        onDispose { host.setOnApplyWindowInsetsListener(null) }
+    }
+    return known
 }
 
 /**
