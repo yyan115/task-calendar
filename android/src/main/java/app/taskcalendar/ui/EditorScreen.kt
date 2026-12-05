@@ -276,7 +276,10 @@ fun EditorScreen(
         AlertDialog(
             onDismissRequest = { discarding = false },
             title = { Text(stringResource(R.string.unsaved_changes)) },
-            text = { Text(stringResource(R.string.unsaved_changes_message)) },
+            // Scrolls when the text is large and the screen short.
+            text = {
+                Text(stringResource(R.string.unsaved_changes_message), Modifier.verticalScroll(rememberScrollState()))
+            },
             confirmButton = {
                 TextButton(onClick = {
                     discarding = false

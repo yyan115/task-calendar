@@ -13,7 +13,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -130,7 +132,10 @@ fun DetailScreen(
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(if (task) R.string.delete_task else R.string.delete_event)) },
             text = {
-                Text(stringResource(if (task) R.string.delete_task_message else R.string.delete_event_message))
+                Text(
+                    stringResource(if (task) R.string.delete_task_message else R.string.delete_event_message),
+                    Modifier.verticalScroll(rememberScrollState()),
+                )
             },
             confirmButton = {
                 TextButton(onClick = {
