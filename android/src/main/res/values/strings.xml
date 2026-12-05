@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Task Calendar</string>
+    <string name="widget_name">Due entries</string>
+    <string name="widget_description">Overdue and upcoming entries</string>
+</resources>

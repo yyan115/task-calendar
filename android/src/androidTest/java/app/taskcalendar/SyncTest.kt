@@ -1,0 +1,144 @@
+package app.taskcalendar
+
+import android.content.Context
+import android.net.ConnectivityManager
+import androidx.room.Room
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import app.taskcalendar.core.Action
+import app.taskcalendar.data.AppDatabase
+import app.taskcalendar.data.Repository
+import app.taskcalendar.data.Settings
+import app.taskcalendar.sync.SyncClient
+import app.taskcalendar.sync.SyncResult
+import java.time.LocalDate
+import java.util.UUID
+import kotlinx.coroutines.runBlocking
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Runs against a real server started on the machine that hosts the emulator. */
+@RunWith(AndroidJUnit4::class)
+class SyncTest {
+    private val arguments = InstrumentationRegistry.getArguments()
+    private val url = arguments.getString("serverUrl")
+    private val password = arguments.getString("serverPassword") ?: "test-password"
+    private val today = LocalDate.now()
+
+    /** A second device: its own database and settings, the same app code. */
+    private class Phone {
+        private val name = "phone-${UUID.randomUUID()}"
+        val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
+        val settings = Settings(context, name)
+        val repository = Repository(database)
+        val client = SyncClient(database, settings)
+
+        fun data() = runBlocking { repository.snapshot() }
+
+        fun sync() = runBlocking { client.sync() }
+
+        fun close() {
+            database.close()
+            context.deleteSharedPreferences(name)
+        }
+    }
+
+    private val phones = mutableListOf<Phone>()
+
+    private fun phone(): Phone = Phone().also {
+        phones += it
+        assertEquals(null, runBlocking { it.client.signIn(url!!, password) })
+        assertEquals(SyncResult.Done, it.sync())
+    }
+
+    @Before
+    fun clean() {
+        assertNotNull("Pass -e serverUrl to run the sync tests", url)
+        reset()
+        network(true)
+    }
+
+    @After
+    fun restore() {
+        network(true)
+        phones.forEach { it.close() }
+    }
+
+    private fun network(on: Boolean) {
+        val state = if (on) "enable" else "disable"
+        shell("svc wifi $state")
+        shell("svc data $state")
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        waitFor("network $state", 60_000) { Unit.takeIf { (manager.activeNetwork != null) == on } }
+    }
+
+    @Test
+    fun offlineTicksOnTwoPhonesBecomeOneRecord() {
+        val first = phone()
+        val title = "Shared ${UUID.randomUUID()}"
+        val id = runBlocking { first.repository.create(draft(title, date = today)) }
+        assertEquals(SyncResult.Done, first.sync())
+        val second = phone()
+        assertEquals(title, second.data().entry(id)?.title)
+
+        network(false)
+        runBlocking {
+            assertTrue(first.repository.tick(id, today, Action.DONE, today, "first"))
+            Thread.sleep(10)
+            assertTrue(second.repository.tick(id, today, Action.SKIPPED, today, "second"))
+        }
+        assertTrue(first.sync() is SyncResult.Failed)
+        assertEquals("first", first.data().recordsFor(id).single().remark)
+
+        network(true)
+        assertEquals(SyncResult.Done, first.sync())
+        assertEquals(SyncResult.Done, second.sync())
+        assertEquals(SyncResult.Done, first.sync())
+
+        // The later tick wins everywhere, and there is one record.
+        for (device in listOf(first, second, phone())) {
+            val record = device.data().recordsFor(id).single()
+            assertEquals("second", record.remark)
+            assertEquals(Action.SKIPPED, record.action)
+        }
+    }
+
+    @Test
+    fun editsAndDeletionsReachTheOtherPhone() {
+        val first = phone()
+        val id = runBlocking { first.repository.create(draft("Before", date = today)) }
+        first.sync()
+        val second = phone()
+        runBlocking { second.repository.update(id, draft("After", date = today)) }
+        second.sync()
+        first.sync()
+        assertEquals("After", first.data().entry(id)?.title)
+        runBlocking { first.repository.delete(id) }
+        first.sync()
+        second.sync()
+        assertEquals(null, second.data().entry(id))
+    }
+
+    @Test
+    fun aChangeMadeOfflineIsSentWhenTheNetworkReturns() {
+        // Uses the app's own repository, so the background worker does the sending.
+        assertEquals(null, runBlocking { container.syncClient.signIn(url!!, password) })
+        runBlocking { container.sync() }
+        network(false)
+        val title = "Offline ${UUID.randomUUID()}"
+        val id = runBlocking { container.repository.create(draft(title, date = today)) }
+        network(true)
+
+        val other = phone()
+        waitFor("the background upload", 120_000) {
+            other.sync()
+            other.data().entry(id)
+        }
+        assertEquals(title, other.data().entry(id)?.title)
+    }
+}
