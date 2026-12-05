@@ -41,7 +41,9 @@ for (const scheme of ['light', 'dark'] as const) {
     const project = info.project.name
     await page.emulateMedia({ colorScheme: scheme })
     await seed(page)
+    await page.context().clearCookies()
     await page.goto('/')
+    await expect(page.getByLabel('Password')).toBeVisible()
     await check(page, 'sign-in', project)
     await signIn(page)
     await expect(page.locator('.chip').first()).toBeVisible()

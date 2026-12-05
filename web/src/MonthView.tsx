@@ -99,20 +99,20 @@ export function MonthView({ month, selected, today, items, onMonth, onDay }: Pro
               key={day}
               data-date={day}
               className={classes.filter(Boolean).join(' ')}
-              aria-label={label}
               aria-pressed={day === selected}
               aria-current={day === today ? 'date' : undefined}
               tabIndex={day === tabbable ? 0 : -1}
               onClick={() => onDay(day)}
               onKeyDown={(event) => move(event, day)}
             >
-              <span className="number">{fromIso(day).getDate()}</span>
+              <span className="visually-hidden">{label}</span>
+              <span className="number" aria-hidden="true">{fromIso(day).getDate()}</span>
               {own.slice(0, visible).map((item) => (
-                <span key={`${item.entryId}:${item.date}`} className={`chip ${item.state.toLowerCase()}`}>
+                <span key={`${item.entryId}:${item.date}`} className={`chip ${item.state.toLowerCase()}`} aria-hidden="true">
                   {item.title}
                 </span>
               ))}
-              {own.length > visible && <span className="more">{text.more(own.length - visible)}</span>}
+              {own.length > visible && <span className="more" aria-hidden="true">{text.more(own.length - visible)}</span>}
             </button>
           )
         })}

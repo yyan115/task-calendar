@@ -99,7 +99,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
       <form onSubmit={submit}>
         <label className="field">
           {text.title}
-          <input autoFocus required maxLength={200} value={form.title} onChange={(e) => set('title', e.target.value)} />
+          <input data-autofocus required maxLength={200} value={form.title} onChange={(e) => set('title', e.target.value)} />
         </label>
         <Segmented
           label={text.type}
