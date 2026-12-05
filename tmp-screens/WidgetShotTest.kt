@@ -47,8 +47,7 @@ class WidgetShotTest {
             view.layout(0, 0, 800, 500)
             val bitmap = Bitmap.createBitmap(800, 500, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
-            val dir = File(checkNotNull(InstrumentationRegistry.getArguments().getString("additionalTestOutputDir")))
-            File(dir, "widget.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(context.filesDir, "widget.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         }
     }
 }

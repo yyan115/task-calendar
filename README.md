@@ -48,9 +48,16 @@ After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
 The data is one SQLite database in the `data` volume.
 
 ```sh
-# Backup
+# Backup, into a folder that does not exist yet
 docker compose stop
 docker compose cp task-calendar:/data ./backup
+docker compose start
+
+# Restore
+docker compose stop
+docker compose run --rm --user root --entrypoint sh task-calendar -c 'rm -f /data/*'
+docker compose cp ./backup/. task-calendar:/data
+docker compose run --rm --user root --entrypoint chown task-calendar -R app /data
 docker compose start
 
 # Update
