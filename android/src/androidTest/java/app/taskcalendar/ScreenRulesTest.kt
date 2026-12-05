@@ -9,6 +9,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import android.content.res.Configuration
 import android.provider.Settings as AndroidSettings
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -104,7 +105,8 @@ class ScreenRulesTest {
     fun everyScreenWithData() {
         val rules = ScreenRules(app)
         seed()
-        app.awaitTag("month-title")
+        // The month is drawn before the database reports the new entries.
+        app.await(hasContentDescription("Water plants", substring = true))
         rules.check("calendar")
 
         app.openDay(today)
