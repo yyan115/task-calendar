@@ -74,8 +74,11 @@ fun shownDate(entry: Entry, records: List<Record>): LocalDate = pendingDue(entry
 fun updateEntry(old: Entry, draft: EntryDraft, records: List<Record>, now: Long): Entry {
     validate(draft)?.let { throw IllegalArgumentException(it) }
     val d = normalize(draft)
-    val reschedule = d.date != shownDate(old, records) ||
-        d.repeat != old.repeat || d.rule != old.rule || d.type != old.type
+    // A date that already has history was not typed as a new next date. It is what the form
+    // showed before the occurrence was ticked on another device.
+    val handled = records.any { it.entryId == old.id && !it.deleted && it.dueDate == d.date }
+    val moved = d.date != shownDate(old, records) && !handled
+    val reschedule = moved || d.repeat != old.repeat || d.rule != old.rule || d.type != old.type
     val lastActed = records.filter { it.entryId == old.id }.maxOfOrNull { it.actedAt } ?: 0L
     return old.copy(
         title = d.title,

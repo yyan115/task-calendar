@@ -144,6 +144,18 @@ class ScheduleTest {
     }
 
     @Test
+    fun `saving a form opened before a tick keeps the schedule`() {
+        val task = entry(saturday, monthly, NextDateRule.FROM_COMPLETION)
+        // The form shows the 2nd. The task is then ticked elsewhere before the form is saved.
+        val history = tickPending(task, emptyList(), saturday)
+        val saved = updateEntry(
+            task, draft(saturday, monthly, NextDateRule.FROM_COMPLETION, title = "Renamed"), history, millis("2027-01-03"),
+        )
+        assertEquals(task.scheduleFrom, saved.scheduleFrom)
+        assertEquals(day("2027-02-02"), pendingDue(saved, history))
+    }
+
+    @Test
     fun `changing the date sets the next due date`() {
         val task = entry(saturday, quarterly, NextDateRule.FROM_COMPLETION)
         val history = tickPending(task, emptyList(), saturday)
