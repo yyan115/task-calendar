@@ -20,7 +20,9 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - run: ./gradlew -PskipAndroid :core:test :server:test :server:installDist
+      # --rerun runs the tests even when Gradle has a cached result.
+      - run: ./gradlew -PskipAndroid :core:test --rerun :server:test --rerun :server:installDist
+      - run: python3 scripts/summarize-tests.py core/build/test-results server/build/test-results
       - if: failure()
         uses: actions/upload-artifact@v7
         with:
@@ -75,7 +77,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        api: [34, 36]
+        api: ["34", "36", "37.0"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6
@@ -97,6 +99,7 @@ jobs:
           ./gradlew :android:connectedDebugAndroidTest
           -Pandroid.testInstrumentationRunnerArguments.serverUrl=http://10.0.2.2:8080
           -Pandroid.testInstrumentationRunnerArguments.serverPassword=test-password
+      - run: python3 scripts/summarize-tests.py android/build/outputs/androidTest-results
       - name: Closed app, offline and restart checks
         run: scripts/check-device.sh
       - if: failure()
