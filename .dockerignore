@@ -1,0 +1,16 @@
+**
+!gradlew
+!settings.gradle.kts
+!build.gradle.kts
+!gradle.properties
+!gradle/**
+!core/build.gradle.kts
+!core/src/**
+!server/build.gradle.kts
+!server/src/**
+!web/package.json
+!web/package-lock.json
+!web/tsconfig.json
+!web/vite.config.ts
+!web/index.html
+!web/src/**
