@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.accessibility.disableAccessibilityChecks
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.TextLayoutResult
@@ -26,10 +27,6 @@ class ScreenRules(private val app: App) {
     private val pictures = arguments.getString("screenshots") == "true"
     val violations = mutableListOf<String>()
 
-    init {
-        if (Build.VERSION.SDK_INT >= 34) app.enableAccessibilityChecks()
-    }
-
     fun check(screen: String) {
         app.waitForIdle()
         if (pictures) save(screen)
@@ -42,13 +39,32 @@ class ScreenRules(private val app: App) {
             unmerged.walk { node -> checkText(screen, node) }
             val merged = app.onAllNodes(isRoot())[index].fetchSemanticsNode()
             checkControls(screen, merged, density, bars.takeIf { index == 0 })
-            if (Build.VERSION.SDK_INT >= 34) {
-                try {
-                    app.onAllNodes(isRoot())[index].tryPerformAccessibilityChecks()
-                } catch (error: Throwable) {
-                    report(screen, "accessibility: ${error.message?.take(600)}")
-                }
+            if (Build.VERSION.SDK_INT >= 34) checkAccessibility(screen, index)
+        }
+    }
+
+    /**
+     * Google's accessibility checks: labels, contrast and touch size. A row that is only partly
+     * scrolled into view reports a tiny size at the bottom edge, which is not a fault.
+     */
+    private fun checkAccessibility(screen: String, index: Int) {
+        val screenHeight = context.resources.displayMetrics.heightPixels
+        val minimum = 48 * context.resources.displayMetrics.density
+        app.enableAccessibilityChecks()
+        try {
+            app.onAllNodes(isRoot())[index].tryPerformAccessibilityChecks()
+        } catch (error: Throwable) {
+            val findings = error.message.orEmpty().lines().filter { "View with bounds" in it || "View " in it }
+            val faults = findings.filterNot { line ->
+                val box = Regex("""\[(\d+),(\d+)]\[(\d+),(\d+)]""").find(line)?.destructured
+                box != null && box.component4().toInt() >= screenHeight - 2 &&
+                    box.component4().toInt() - box.component2().toInt() < minimum
             }
+            if (faults.isNotEmpty() || findings.isEmpty()) {
+                report(screen, "accessibility: " + (faults.ifEmpty { listOf(error.message.orEmpty()) }).joinToString().take(600))
+            }
+        } finally {
+            app.disableAccessibilityChecks()
         }
     }
 

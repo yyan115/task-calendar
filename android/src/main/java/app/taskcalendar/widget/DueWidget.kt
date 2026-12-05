@@ -119,7 +119,7 @@ private fun Line(row: WidgetRow) {
         .putExtra(MainActivity.EXTRA_ENTRY, row.entryId)
     val dot = when {
         row.overdue -> GlanceTheme.colors.error
-        row.type == EntryType.EVENT -> GlanceTheme.colors.secondary
+        row.type == EntryType.EVENT -> GlanceTheme.colors.tertiary
         else -> GlanceTheme.colors.primary
     }
     Row(

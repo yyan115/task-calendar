@@ -30,7 +30,9 @@ for nav in gestural threebutton; do
     for night in no yes; do
       adb shell cmd uimode night "$night" >/dev/null
       for rotation in 0 1; do
-        adb shell settings put system user_rotation "$rotation"
+        adb shell wm user-rotation lock "$rotation"
+        # The window size that the test must see.
+        if [ "$rotation" = 0 ]; then width=${size%x*} height=${size#*x}; else width=${size#*x} height=${size%x*}; fi
         config="$1-$nav-font$font-night_$night-rot$rotation"
         # Pictures of a representative set. The rules run on every configuration.
         pictures=false
@@ -38,8 +40,9 @@ for nav in gestural threebutton; do
         [ "$nav" = threebutton ] && [ "$font" = 1.0 ] && [ "$night" = no ] && pictures=true
         sleep 3
         result=$(adb shell am instrument -w -e class app.taskcalendar.ScreenRulesTest \
-          -e config "$config" -e screenshots "$pictures" "$runner" | tr -d '\r')
-        if echo "$result" | grep -q '^OK (2 tests)'; then
+          -e config "$config" -e screenshots "$pictures" -e fontScale "$font" -e night "$night" -e nav "$nav" \
+          -e width "$width" -e height "$height" "$runner" | tr -d '\r')
+        if echo "$result" | grep -qE '^OK \([0-9]+ tests?\)'; then
           echo "passed  $config"
         else
           echo "FAILED  $config"

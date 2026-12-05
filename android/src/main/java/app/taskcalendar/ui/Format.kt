@@ -17,6 +17,7 @@ private val dayMonthYear = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.
 private val longDayMonth = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.UK)
 private val longDayMonthYear = DateTimeFormatter.ofPattern("EEEE d MMMM yyyy", Locale.UK)
 private val monthYear = DateTimeFormatter.ofPattern("MMMM yyyy", Locale.UK)
+private val shortMonthYear = DateTimeFormatter.ofPattern("MMM yyyy", Locale.UK)
 private val hourMinute = DateTimeFormatter.ofPattern("HH:mm", Locale.UK)
 
 /** "Sat 5 Dec", with the year only when it is not the current one. */
@@ -33,6 +34,8 @@ fun timeRange(start: LocalTime?, end: LocalTime?): String =
     if (start == null) "" else shortTime(start) + (end?.let { "–${shortTime(it)}" } ?: "")
 
 fun monthTitle(month: YearMonth): String = month.format(monthYear)
+
+fun shortMonthTitle(month: YearMonth): String = month.format(shortMonthYear)
 
 /** "Every week", "Every 3 months" or "Does not repeat". */
 fun repeatSummary(resources: Resources, repeat: Repeat?): String {

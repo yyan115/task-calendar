@@ -136,7 +136,7 @@ private fun Leading(item: AgendaItem, actions: ItemActions) {
             Box(Modifier.size(10.dp).border(1.5.dp, colors.outline, CircleShape))
         }
         ItemState.EVENT -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(12.dp).background(colors.secondary, CircleShape))
+            Box(Modifier.size(12.dp).background(colors.tertiary, CircleShape))
         }
     }
 }

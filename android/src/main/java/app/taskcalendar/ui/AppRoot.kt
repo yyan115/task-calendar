@@ -246,7 +246,8 @@ private fun Home(
                             today = today,
                             selected = selected,
                             onDay = onDay,
-                            onAdd = { onAdd(if (twoPane) selected else today) },
+                            // On wide screens the list beside the month has the add button.
+                            onAdd = if (twoPane) null else ({ onAdd(today) }),
                             modifier = Modifier.weight(1.7f).fillMaxHeight(),
                         )
                         if (twoPane) {
@@ -257,7 +258,7 @@ private fun Home(
                                 today = today,
                                 actions = actions,
                                 onAdd = { onAdd(selected) },
-                                modifier = Modifier.weight(1f).fillMaxHeight().padding(top = 8.dp),
+                                modifier = Modifier.weight(1.1f).fillMaxHeight().padding(top = 8.dp),
                             )
                         }
                     }

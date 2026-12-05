@@ -56,6 +56,7 @@ import app.taskcalendar.core.calendarItems
 import app.taskcalendar.data.CalendarData
 import app.taskcalendar.ui.longDate
 import app.taskcalendar.ui.monthTitle
+import app.taskcalendar.ui.shortMonthTitle
 import app.taskcalendar.ui.theme.LocalItemTones
 import app.taskcalendar.ui.theme.Tone
 import java.time.DayOfWeek
@@ -74,7 +75,11 @@ private fun pageOf(month: YearMonth) = ChronoUnit.MONTHS.between(firstMonth, mon
 
 private fun monthOf(page: Int): YearMonth = firstMonth.plusMonths(page.toLong())
 
-private val weekdays = DayOfWeek.entries.map { it.getDisplayName(TextStyle.SHORT, Locale.UK) }
+/** Above this font scale, the month and weekday names are abbreviated so that they fit. */
+private const val LARGE_TEXT = 1.25f
+
+private fun weekdays(large: Boolean) =
+    DayOfWeek.entries.map { it.getDisplayName(if (large) TextStyle.NARROW else TextStyle.SHORT, Locale.UK) }
 
 /** The six weeks, Monday first, that are shown for a month. */
 fun gridDays(month: YearMonth): List<LocalDate> {
@@ -89,9 +94,11 @@ fun CalendarScreen(
     today: LocalDate,
     selected: LocalDate,
     onDay: (LocalDate) -> Unit,
-    onAdd: () -> Unit,
+    /** Null when another add button is on screen. */
+    onAdd: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val large = LocalDensity.current.fontScale > LARGE_TEXT
     val pager = rememberPagerState(initialPage = pageOf(YearMonth.from(selected))) { monthCount }
     val scope = rememberCoroutineScope()
     val shown = monthOf(pager.currentPage)
@@ -102,7 +109,7 @@ fun CalendarScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
-                monthTitle(shown),
+                if (large) shortMonthTitle(shown) else monthTitle(shown),
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.weight(1f).testTag("month-title"),
             )
@@ -115,12 +122,14 @@ fun CalendarScreen(
             IconButton(onClick = { scope.launch { pager.scrollToPage(pageOf(YearMonth.from(today))) } }) {
                 Icon(painterResource(R.drawable.ic_today), stringResource(R.string.today))
             }
-            FilledTonalIconButton(onClick = onAdd) {
-                Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
+            if (onAdd != null) {
+                FilledTonalIconButton(onClick = onAdd) {
+                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
+                }
             }
         }
         Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-            weekdays.forEach {
+            weekdays(large).forEach {
                 Text(
                     it,
                     Modifier.weight(1f).clearAndSetSemantics { },

@@ -7,8 +7,11 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import android.content.res.Configuration
+import android.provider.Settings as AndroidSettings
 import androidx.compose.ui.test.hasTestTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.Repeat
@@ -16,6 +19,7 @@ import app.taskcalendar.core.RepeatUnit
 import java.time.LocalDate
 import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -56,6 +60,27 @@ class ScreenRulesTest {
             repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
         }
         repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
+    }
+
+    /** The layout matrix says what it set up. This fails when a setting did not take effect. */
+    @Test
+    fun theConfigurationIsApplied() {
+        val arguments = InstrumentationRegistry.getArguments()
+        val fontScale = arguments.getString("fontScale")?.toFloat() ?: return
+        val configuration = context.resources.configuration
+        assertEquals("font scale", fontScale, configuration.fontScale, 0.01f)
+        val night = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        assertEquals("dark theme", arguments.getString("night") == "yes", night)
+        val mode = AndroidSettings.Secure.getInt(context.contentResolver, "navigation_mode")
+        assertEquals("navigation type", if (arguments.getString("nav") == "gestural") 2 else 0, mode)
+        app.activityRule.scenario.onActivity { activity ->
+            val window = activity.windowManager.currentWindowMetrics.bounds
+            assertEquals(
+                "window size",
+                "${arguments.getString("width")}x${arguments.getString("height")}",
+                "${window.width()}x${window.height()}",
+            )
+        }
     }
 
     @Test
