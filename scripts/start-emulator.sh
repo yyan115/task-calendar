@@ -1,17 +1,24 @@
 #!/usr/bin/env bash
 # Boots the CI emulator and waits until it is ready. Data is kept between boots.
 set -euo pipefail
-export PATH="$ANDROID_HOME/platform-tools:$PATH"
+source "$(dirname "$0")/emulator-env.sh"
 
 nohup "$ANDROID_HOME/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
   -gpu swiftshader_indirect -memory 3072 >>emulator.log 2>&1 &
+emulator_pid=$!
 
-timeout 300 adb wait-for-device
+booted() { [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ]; }
+
 for _ in $(seq 300); do
-  [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+  booted && break
+  if ! kill -0 "$emulator_pid" 2>/dev/null; then
+    tail -40 emulator.log >&2
+    echo "The emulator exited" >&2
+    exit 1
+  fi
   sleep 2
 done
-[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ]
+booted || { tail -40 emulator.log >&2; echo "The emulator did not boot" >&2; exit 1; }
 
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   adb shell settings put global "$scale" 0
