@@ -128,7 +128,7 @@ export function EntryView({ id, version, onClose, onEdit, onTick, onDeleted }: P
       <footer>
         {confirming ? (
           <>
-            <span>Delete this entry and its history?</span>
+            <span>The entry and its history will be deleted.</span>
             <span className="spacer" />
             <button onClick={() => setConfirming(false)}>Cancel</button>
             <button className="danger" onClick={() => void remove()}>Confirm delete</button>

@@ -1,6 +1,5 @@
 package app.taskcalendar.ui
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -9,11 +8,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -74,7 +74,12 @@ fun ItemCard(
     onOpen: (String) -> Unit,
     onTick: (TickTarget) -> Unit,
 ) {
-    Card(Modifier.fillMaxWidth().padding(vertical = 3.dp).clickable { onOpen(item.entryId) }) {
+    Card(
+        onClick = { onOpen(item.entryId) },
+        modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
+        // Stated because dynamic colours can otherwise resolve to the muted text colour.
+        colors = CardDefaults.cardColors(contentColor = MaterialTheme.colorScheme.onSurface),
+    ) {
         Column(Modifier.padding(12.dp).testTag("item-${item.title}")) {
             Text(item.title, style = MaterialTheme.typography.titleMedium)
             val details = listOf(
@@ -91,7 +96,7 @@ fun ItemCard(
             if (item.remark.isNotEmpty()) Muted(item.remark)
             if (item.state == ItemState.DUE || item.state == ItemState.OVERDUE) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    FilledTonalButton(onClick = { onTick(TickTarget(item.entryId, item.date, Action.DONE)) }) {
+                    Button(onClick = { onTick(TickTarget(item.entryId, item.date, Action.DONE)) }) {
                         Text("Done")
                     }
                     OutlinedButton(onClick = { onTick(TickTarget(item.entryId, item.date, Action.SKIPPED)) }) {

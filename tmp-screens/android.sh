@@ -43,6 +43,17 @@ ui tap Calendar
 shot 10-calendar-dark
 adb shell cmd uimode night no
 adb shell input keyevent KEYCODE_HOME
+adb shell am broadcast -n app.taskcalendar/.DebugReceiver -a app.taskcalendar.SEED \
+  --es title "'Water plants'" --es type TASK --ei delay 20
+sleep 35
 adb shell cmd statusbar expand-notifications
 sleep 3
 shot 11-shade
+adb shell cmd statusbar collapse
+adb shell am start -W -n app.taskcalendar/.ui.MainActivity
+adb shell settings put system accelerometer_rotation 0
+adb shell settings put system user_rotation 1
+ui tap Calendar
+sleep 2
+shot 12-landscape
+adb shell settings put system user_rotation 0

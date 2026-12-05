@@ -117,7 +117,7 @@ fun DetailScreen(
         AlertDialog(
             onDismissRequest = { confirming = false },
             title = { Text("Delete entry") },
-            text = { Text("The entry and its history are removed.") },
+            text = { Text("The entry and its history will be deleted.") },
             confirmButton = {
                 TextButton(onClick = {
                     confirming = false

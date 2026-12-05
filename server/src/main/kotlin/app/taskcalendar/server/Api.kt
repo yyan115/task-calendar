@@ -99,7 +99,7 @@ fun Route.api(store: Store, auth: Auth, clock: () -> Long) {
     post("/login") {
         val client = call.request.origin.remoteHost
         if (auth.isBlocked(client)) {
-            call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many attempts. Try again later."))
+            call.respond(HttpStatusCode.TooManyRequests, ErrorResponse("Too many attempts. Sign-in is blocked for 5 minutes."))
             return@post
         }
         val request = call.receive<LoginRequest>()
