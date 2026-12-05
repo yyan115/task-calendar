@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -104,27 +105,30 @@ fun CalendarScreen(
     val shown = monthOf(pager.currentPage)
 
     Column(modifier.fillMaxSize()) {
-        Row(
+        // With large text on a narrow screen the buttons move below the month.
+        FlowRow(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 if (large) shortMonthTitle(shown) else monthTitle(shown),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f).testTag("month-title"),
+                modifier = Modifier.padding(end = 8.dp).testTag("month-title"),
             )
-            IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
-                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_month))
-            }
-            IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
-                Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_month))
-            }
-            IconButton(onClick = { scope.launch { pager.scrollToPage(pageOf(YearMonth.from(today))) } }) {
-                Icon(painterResource(R.drawable.ic_today), stringResource(R.string.today))
-            }
-            if (onAdd != null) {
-                FilledTonalIconButton(onClick = onAdd) {
-                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
+                IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
+                    Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_month))
+                }
+                IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_month))
+                }
+                IconButton(onClick = { scope.launch { pager.scrollToPage(pageOf(YearMonth.from(today))) } }) {
+                    Icon(painterResource(R.drawable.ic_today), stringResource(R.string.today))
+                }
+                if (onAdd != null) {
+                    FilledTonalIconButton(onClick = onAdd) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
+                    }
                 }
             }
         }

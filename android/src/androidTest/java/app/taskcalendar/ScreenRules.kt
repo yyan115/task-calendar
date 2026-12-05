@@ -110,6 +110,7 @@ class ScreenRules(private val app: App) {
         node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
         val layout = results.firstOrNull()
         if (!shortened && layout != null && cutOff(layout, node)) report(screen, "text cut off: \"$text\"")
+        if (!shortened && layout != null && wordSplit(layout)) report(screen, "word split over two lines: \"$text\"")
         if (!node.scrolls() && node.size.width > 0 && !node.whole()) report(screen, "text partly hidden: \"$text\"")
     }
 
@@ -122,6 +123,17 @@ class ScreenRules(private val app: App) {
             layout.getLineEnd(last) < layout.layoutInput.text.length ||
             lines.any { layout.getLineRight(it) - layout.getLineLeft(it) > node.size.width + 1 } ||
             layout.getLineBottom(last) > node.size.height + 1
+    }
+
+    /** A word of ordinary length split over two lines, which means that its column is too narrow. */
+    private fun wordSplit(layout: TextLayoutResult): Boolean {
+        val text = layout.layoutInput.text.text
+        return (0 until layout.lineCount - 1).any { line ->
+            val end = layout.getLineEnd(line)
+            end in 1 until text.length && text[end - 1].isLetter() && text[end].isLetter() &&
+                text.substring(0, end).takeLastWhile(Char::isLetter).length +
+                text.substring(end).takeWhile(Char::isLetter).length <= 15
+        }
     }
 
     private fun name(node: SemanticsNode): String =
