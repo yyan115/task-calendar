@@ -63,14 +63,29 @@ class ScreenRules(private val app: App) {
             report(screen, "the keyboard did not open")
             return
         }
-        // The dialog moves once the size of the keyboard has arrived.
-        SystemClock.sleep(1_000)
-        if (pictures) save("$screen-typing")
-        val top = android.graphics.Rect().also(keyboard::getBoundsInScreen).top
-        for (label in labels) {
-            val button = device.findObject(By.text(label))
-            if (button == null || button.visibleBounds.bottom > top) report(screen, "$label is under the keyboard")
+        // The dialog moves as the keyboard arrives, so what counts is where it comes to rest.
+        fun covered(): List<String> {
+            val window = automation.windows.find { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+                ?: return emptyList()
+            val top = android.graphics.Rect().also(window::getBoundsInScreen).top
+            return labels.mapNotNull { label ->
+                val bottom = device.findObject(By.text(label))?.visibleBounds?.bottom
+                when {
+                    bottom == null -> "$label is out of sight while typing"
+                    bottom > top -> "$label is under the keyboard (button ends at $bottom, keyboard starts at $top)"
+                    else -> null
+                }
+            }
         }
+        SystemClock.sleep(1_000)
+        var faults = covered()
+        var attempts = 0
+        while (faults.isNotEmpty() && attempts++ < 10) {
+            SystemClock.sleep(500)
+            faults = covered()
+        }
+        if (pictures || faults.isNotEmpty()) save("$screen-typing")
+        faults.forEach { report(screen, it) }
     }
 
     /**
