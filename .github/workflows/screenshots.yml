@@ -37,7 +37,7 @@ jobs:
       - run: |
           source scripts/emulator-env.sh
           set_morning
-          scripts/capture-screenshots.sh screens
+          bash -x scripts/capture-screenshots.sh screens
       - name: Web pictures
         run: |
           npx playwright test -c playwright.capture.config.ts
