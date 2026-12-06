@@ -68,7 +68,7 @@ class ScreenRules(private val app: App) {
             val window = automation.windows.find { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
                 ?: return emptyList()
             val top = android.graphics.Rect().also(window::getBoundsInScreen).top
-            return labels.mapNotNull { label ->
+            val buttons = labels.mapNotNull { label ->
                 val bottom = device.findObject(By.text(label))?.visibleBounds?.bottom
                 when {
                     bottom == null -> "$label is out of sight while typing"
@@ -76,6 +76,14 @@ class ScreenRules(private val app: App) {
                     else -> null
                 }
             }
+            // What is typed stays in sight too.
+            val field = device.findObject(By.focused(true))?.visibleBounds
+            val typed = when {
+                field == null -> "the field that is typed in is out of sight"
+                field.bottom > top || field.height() < 24 -> "the field that is typed in is under the keyboard"
+                else -> null
+            }
+            return buttons + listOfNotNull(typed)
         }
         SystemClock.sleep(1_000)
         var faults = covered()

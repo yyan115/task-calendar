@@ -417,7 +417,7 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
                         label = { Text(stringResource(R.string.interval)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth().testTag("interval"),
+                        modifier = Modifier.fillMaxWidth().then(inViewWhileTyping()).testTag("interval"),
                     )
                     unitNames.forEach { (value, label) ->
                         RadioRow(stringResource(label), unit == value) { unit = value }
