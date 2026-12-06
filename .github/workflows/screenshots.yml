@@ -36,6 +36,7 @@ jobs:
       - run: scripts/start-emulator.sh
       - run: |
           source scripts/emulator-env.sh
+          df -h / /home/runner; adb shell df /data; ls -la android/build/outputs/apk/debug/
           set_morning
           bash -x scripts/capture-screenshots.sh screens
       - name: Web pictures
