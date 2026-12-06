@@ -53,6 +53,7 @@ export interface AgendaItem {
   state: ItemState
   actedDate: string | null
   remark: string
+  repeat: Repeat | null
 }
 
 export interface DueList {

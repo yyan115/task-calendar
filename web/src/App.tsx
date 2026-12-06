@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from './api'
-import { CalendarPage } from './CalendarPage'
 import { Login } from './Login'
+import { Planner } from './Planner'
+import { text } from './strings'
 
 type Session = 'checking' | 'signed-in' | 'signed-out'
 
@@ -21,14 +22,14 @@ export function App() {
 
   const signedOut = useCallback(() => setSession('signed-out'), [])
 
-  if (session === 'checking') return <p className="muted banner">Loading</p>
+  if (session === 'checking') return <p className="empty banner">{text.loading}</p>
   if (session === 'signed-out') {
     return (
-      <>
-        {error && <p role="alert" className="error banner">{error}</p>}
+      <main className="login-page">
+        {error && <p role="alert" className="error">{error}</p>}
         <Login onSignedIn={() => setSession('signed-in')} />
-      </>
+      </main>
     )
   }
-  return <CalendarPage onSignedOut={signedOut} />
+  return <Planner onSignedOut={signedOut} />
 }
