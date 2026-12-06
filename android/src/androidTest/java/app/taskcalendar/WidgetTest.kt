@@ -100,9 +100,10 @@ class WidgetTest {
         val late = runBlocking {
             container.repository.create(draft("Replace air filter", date = today.minusDays(1), repeat = null))
         }
-        runBlocking { container.repository.create(draft("Back up laptop", date = today.plusDays(3))) }
+        runBlocking { container.repository.create(draft("Recycling", date = today.plusDays(1))) }
+        runBlocking { container.repository.create(draft("Back up laptop", date = today.plusDays(6))) }
 
-        awaitTexts("both entries") { "Replace air filter" in it && "Back up laptop" in it && "Overdue" in it }
+        awaitTexts("all entries") { "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it && "Overdue" in it }
         if (InstrumentationRegistry.getArguments().getString("screenshots") == "true") save()
 
         runBlocking { container.repository.record(late, today.minusDays(1), Action.DONE, today, "") }

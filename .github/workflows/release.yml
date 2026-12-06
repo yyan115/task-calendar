@@ -80,7 +80,7 @@ jobs:
       - name: Server data from the previous release
         run: scripts/check-server-upgrade.sh "$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')"
       - run: scripts/enable-kvm.sh
-      - run: scripts/create-avd.sh 37.0
+      - run: scripts/create-avd.sh 36
       - run: scripts/start-emulator.sh
       - name: Start the release build
         run: scripts/check-release.sh "dist/task-calendar-$VERSION.apk"

@@ -20,7 +20,7 @@ retry adb shell settings put global sysui_demo_allowed 1
 demo enter
 demo clock -e hhmm 1000
 demo battery -e level 100 -e plugged false
-demo network -e wifi show -e level 4 -e mobile hide
+demo network -e wifi hide -e mobile show -e level 4 -e datatype null -e fully true
 demo notifications -e visible false
 
 scripts/seed-demo.sh
@@ -50,8 +50,9 @@ for scheme in no yes; do
   ui tap Edit
   shot editor$suffix
   ui tap Cancel
+  ui expect "Next due"
   ui tap Back
-  ui back
+  ui tap "Close sheet"
   ui tap Agenda
   shot agenda$suffix
   ui tap Calendar
@@ -64,10 +65,13 @@ adb shell am instrument -w -e class app.taskcalendar.WidgetTest -e screenshots t
   app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
 adb exec-out run-as "$pkg" cat files/screens/widget.png >"$out/widget.png"
 
-# A notification with its buttons.
-demo exit
+# A notification with its buttons, without the notifications of the emulator itself.
+demo notifications -e visible true
 fresh_install
-seed "Water_plants" TASK 15 >/dev/null
+seed "Laundry" TASK 15 >/dev/null
 sleep 25
+for key in $(adb shell cmd notification list | tr -d '\r' | grep -F '|android|'); do
+  adb shell cmd notification snooze --for 3600000 "'$key'" >/dev/null || true
+done
 adb shell cmd statusbar expand-notifications
 shot notification
