@@ -406,7 +406,7 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
         onDismiss = { open = false },
         title = stringResource(R.string.repeat),
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column {
                 choices.forEach { (value, label) ->
                     RadioRow(stringResource(label), choice == value) { choice = value }
                 }

@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -37,6 +39,9 @@ fun shortWindow(): Boolean =
  * A dialog with a text field. Its window covers the screen, so that it is told where the keyboard
  * is and stays above it. The window of an ordinary dialog is not always told, which leaves its
  * buttons underneath.
+ *
+ * [text] scrolls, so it must not scroll itself. The buttons always stay in view. On a low window
+ * the title scrolls with the text, because a phone on its side has little room beside the keyboard.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -58,7 +63,7 @@ fun TypingDialog(
             Modifier.fillMaxSize()
                 .pointerInput(Unit) { detectTapGestures { outside() } }
                 .safeDrawingPadding()
-                .padding(horizontal = 24.dp, vertical = 8.dp),
+                .padding(horizontal = 24.dp, vertical = if (short) 4.dp else 8.dp),
             contentAlignment = Alignment.Center,
         ) {
             Surface(
@@ -68,18 +73,24 @@ fun TypingDialog(
                 color = AlertDialogDefaults.containerColor,
                 tonalElevation = AlertDialogDefaults.TonalElevation,
             ) {
-                Column(Modifier.padding(horizontal = 24.dp, vertical = if (short) 12.dp else 24.dp)) {
-                    if (title != null) {
-                        Text(
-                            title,
-                            style = MaterialTheme.typography.headlineSmall,
-                            modifier = Modifier.padding(bottom = 16.dp).semantics { heading() },
-                        )
+                Column(Modifier.padding(horizontal = 24.dp, vertical = if (short) 4.dp else 24.dp)) {
+                    val heading: @Composable () -> Unit = {
+                        if (title != null) {
+                            Text(
+                                title,
+                                style = MaterialTheme.typography.headlineSmall,
+                                modifier = Modifier.padding(bottom = 16.dp).semantics { heading() },
+                            )
+                        }
                     }
-                    // Takes what is left and scrolls, so that the buttons are always shown.
-                    Column(Modifier.weight(1f, fill = false)) { text() }
+                    if (!short) heading()
+                    // Takes what the buttons leave.
+                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                        if (short) heading()
+                        text()
+                    }
                     FlowRow(
-                        Modifier.align(Alignment.End).padding(top = if (short) 4.dp else 16.dp),
+                        Modifier.align(Alignment.End).padding(top = if (short) 0.dp else 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
                     ) {
                         dismissButton()

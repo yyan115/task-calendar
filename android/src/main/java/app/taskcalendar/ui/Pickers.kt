@@ -109,8 +109,7 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
     TypingDialog(
         onDismiss = { open = false },
-        // With the keyboard open, a phone on its side has no room for the title as well.
-        title = label.takeUnless { shortWindow() },
+        title = label,
         confirmButton = {
             TextButton(onClick = {
                 onChange(LocalTime.of(state.hour, state.minute))
@@ -118,11 +117,7 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
             }) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                // Typed entry: the numbers of a clock face are smaller than a touch target.
-                TimeInput(state)
-            }
-        },
+        // Typed entry: the numbers of a clock face are smaller than a touch target.
+        text = { TimeInput(state) },
     )
 }

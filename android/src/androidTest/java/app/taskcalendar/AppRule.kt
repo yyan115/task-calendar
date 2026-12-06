@@ -2,6 +2,7 @@ package app.taskcalendar
 
 import android.Manifest
 import android.os.Build
+import android.os.SystemClock
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -77,6 +78,14 @@ fun App.clickDescription(description: String): SemanticsNodeInteraction {
 
 fun App.back() {
     device.pressBack()
+    waitForIdle()
+}
+
+/** Waits for a movement that the test framework does not track, such as a keyboard opening. */
+fun App.settle() {
+    waitForIdle()
+    device.waitForIdle()
+    SystemClock.sleep(1_000)
     waitForIdle()
 }
 

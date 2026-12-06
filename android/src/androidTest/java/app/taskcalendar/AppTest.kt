@@ -139,6 +139,8 @@ class AppTest {
         app.clickTag("repeat")
         app.click("Custom")
         app.onNodeWithTag("interval").performScrollTo().performTextReplacement("3")
+        // The dialog moves as the keyboard opens.
+        app.settle()
         app.onNodeWithText("Months").performScrollTo().performClick()
         app.click("OK")
         app.awaitText("Every 3 months")
