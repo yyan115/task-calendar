@@ -52,6 +52,8 @@ class AppTest {
 
         app.clickTag("history-$today")
         app.onNodeWithTag("remark").performTextInput("Used rain water")
+        // The dialog moves as the keyboard opens.
+        app.settle()
         app.click("Save")
         app.awaitText("Used rain water")
 
@@ -99,6 +101,8 @@ class AppTest {
         app.clickDescription("More options")
         app.click("Complete with remark")
         app.onNodeWithTag("remark").performTextInput("Half of them")
+        // The dialog moves as the keyboard opens.
+        app.settle()
         app.click("Save")
         app.waitUntil(10_000) { data().records.singleOrNull()?.remark == "Half of them" }
     }
@@ -141,7 +145,7 @@ class AppTest {
         app.onNodeWithTag("interval").performScrollTo().performTextReplacement("3")
         // The dialog moves as the keyboard opens.
         app.settle()
-        app.onNodeWithText("Months").performScrollTo().performClick()
+        app.awaitStill(app.onNodeWithText("Months").performScrollTo()).performClick()
         app.click("OK")
         app.awaitText("Every 3 months")
         app.click("Save")
