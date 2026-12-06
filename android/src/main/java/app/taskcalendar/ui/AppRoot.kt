@@ -276,7 +276,8 @@ private fun Home(
     val tabs = rememberSaveableStateHolder()
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = maxWidth >= 600.dp
-        val twoPane = maxWidth >= 840.dp
+        // Large text needs a wider screen before the day fits beside the month.
+        val twoPane = maxWidth >= 840.dp * (LocalDensity.current.fontScale - 0.3f).coerceIn(1f, 1.5f)
         val sheetShown = !twoPane && sheetDay != null && tab == Tab.CALENDAR
         // While the sheet is open, messages appear inside it.
         val messages: @Composable () -> Unit = { if (!sheetShown) SnackbarHost(snackbar) }
