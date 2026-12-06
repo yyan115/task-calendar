@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Fails when a planted fault went unnoticed by the tests and is not explained.
+
+core/mutation-accepted.txt lists the faults that cannot change behaviour, one per line:
+    class | method | mutator | description | source line | reason
+The source line is the text of the changed line, so that an entry covers that line only.
+"""
+import sys
+import xml.etree.ElementTree as ET
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+REPORT = ROOT / "core/build/reports/pitest/mutations.xml"
+ACCEPTED = ROOT / "core/mutation-accepted.txt"
+SOURCES = ROOT / "core/src/main/kotlin/app/taskcalendar/core"
+
+
+def source_line(mutation):
+    lines = (SOURCES / mutation.findtext("sourceFile", "")).read_text().splitlines()
+    number = int(mutation.findtext("lineNumber", "0"))
+    # Code copied in from the standard library has line numbers past the end of the file.
+    return lines[number - 1].strip() if 0 < number <= len(lines) else f"(inlined line {number})"
+
+
+def key(mutation):
+    def text(name):
+        return mutation.findtext(name, "").strip()
+
+    return " | ".join(
+        (
+            text("mutatedClass").removeprefix("app.taskcalendar.core."),
+            text("mutatedMethod"),
+            text("mutator").rsplit(".", 1)[-1],
+            text("description"),
+            source_line(mutation),
+        )
+    )
+
+
+def accepted():
+    entries = {}
+    for line in ACCEPTED.read_text().splitlines():
+        if line.strip() and not line.startswith("#"):
+            name, _, reason = line.rpartition(" | ")
+            if not reason.strip():
+                sys.exit(f"No reason given: {line}")
+            entries[name] = reason
+    return entries
+
+
+def main():
+    mutations = list(ET.parse(REPORT).getroot())
+    statuses = Counter(m.get("status") for m in mutations)
+    print(", ".join(f"{status.lower()}: {count}" for status, count in sorted(statuses.items())))
+    explained = accepted()
+    unnoticed = [m for m in mutations if m.get("status") in ("SURVIVED", "NO_COVERAGE")]
+    unexplained = [m for m in unnoticed if key(m) not in explained]
+    for mutation in unexplained:
+        print(f"UNNOTICED  {key(mutation)}  (line {mutation.findtext('lineNumber')})")
+    stale = set(explained) - {key(m) for m in unnoticed}
+    for name in sorted(stale):
+        print(f"NO LONGER NEEDED  {name}")
+    print(f"{len(mutations)} faults planted, {len(unnoticed) - len(unexplained)} explained, {len(unexplained)} unexplained")
+    sys.exit(1 if unexplained or stale or not mutations else 0)
+
+
+if __name__ == "__main__":
+    main()

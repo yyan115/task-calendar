@@ -7,6 +7,12 @@ plugins {
 
 fun env(name: String): String? = providers.environmentVariable(name).orNull?.takeIf { it.isNotBlank() }
 
+// VERSION holds MAJOR.MINOR.PATCH. Each part stays below 1000, so later versions have larger codes.
+val appVersion = rootProject.file("VERSION").readText().trim()
+val appVersionCode = appVersion.split('.').map(String::toInt).let { (major, minor, patch) ->
+    major * 1_000_000 + minor * 1_000 + patch
+}
+
 android {
     namespace = "app.taskcalendar"
     compileSdk {
@@ -17,8 +23,8 @@ android {
         applicationId = "app.taskcalendar"
         minSdk = 31
         targetSdk = 36
-        versionCode = env("VERSION_CODE")?.toInt() ?: 1
-        versionName = env("VERSION_NAME") ?: "0.0.0-dev"
+        versionCode = appVersionCode
+        versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 

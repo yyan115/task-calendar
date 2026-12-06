@@ -2,8 +2,9 @@ package app.taskcalendar.core
 
 import java.time.LocalDateTime
 import java.time.ZoneOffset
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class NotificationsTest {
     private val setUp = LocalDateTime.parse("2027-01-01T00:00")
@@ -77,7 +78,7 @@ class NotificationsTest {
         val history = tickPending(task, emptyList(), "2027-01-02")
         val after = plan(listOf(task), "2027-01-02T12:01", history, before.current)
         assertEquals(emptyList<Alert>(), after.post)
-        assert(before.current.single() !in after.current)
+        assertTrue(before.current.single() !in after.current)
         assertEquals(LocalDateTime.parse("2027-01-09T12:00"), after.next)
     }
 }

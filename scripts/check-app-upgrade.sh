@@ -1,0 +1,70 @@
+#!/usr/bin/env bash
+# Installs the previous release, fills it, installs the new build over it and checks that
+# nothing is lost: synced data, a change never sent to the server, and the sign in.
+# A test server must be running. Usage: check-app-upgrade.sh <previous.apk> <new.apk>
+set -euo pipefail
+source "$(dirname "$0")/emulator-env.sh"
+source "$(dirname "$0")/device-lib.sh"
+
+previous=$1
+new=$2
+base=http://localhost:8080
+ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
+
+token() {
+  curl -fsS -X POST $base/api/login -H 'Content-Type: application/json' -d '{"password":"test-password"}' | jq -r .token
+}
+api() { curl -fsS -H "Authorization: Bearer $(token)" -H 'Content-Type: application/json' "$@"; }
+server_titles() { api -X POST $base/api/sync -d '{}' | jq -r '.entries[] | select(.deleted | not) | .title'; }
+
+api -X POST $base/api/entries -d "{\"title\":\"ServerTask\",\"type\":\"TASK\",\"date\":\"$(date +%F)\"}" >/dev/null
+
+step "Install the previous release and sign in"
+adb uninstall "$pkg" >/dev/null 2>&1 || true
+adb install "$previous" >/dev/null
+allow_notifications
+adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+sleep 5
+ui tap Settings
+ui tap Address
+ui type "http://10.0.2.2:8080"
+ui tap Password
+ui type "test-password"
+ui back
+ui tap "Sign in"
+ui expect "Last sync*"
+
+step "Add an entry that has not been sent"
+adb shell cmd connectivity airplane-mode enable
+sleep 5
+ui tap Calendar
+ui tap "New entry"
+ui tap Title
+ui type LocalOnly
+ui tap Save
+ui tap Due
+ui expect LocalOnly
+ui expect ServerTask
+
+step "Install the new version over it"
+adb install -r "$new" >/dev/null
+adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+sleep 5
+ui tap Agenda
+ui expect LocalOnly
+ui expect ServerTask
+ui tap Settings
+ui expect "Last sync*"
+if server_titles | grep -qx LocalOnly; then fail "the server had the local entry already"; fi
+
+step "The kept entry reaches the server"
+adb shell cmd connectivity airplane-mode disable
+sleep 10
+ui tap "Sync now"
+for _ in $(seq 60); do
+  server_titles | grep -qx LocalOnly && break
+  sleep 2
+done
+server_titles | grep -qx LocalOnly || fail "the local entry never reached the server"
+
+echo "App update check passed"

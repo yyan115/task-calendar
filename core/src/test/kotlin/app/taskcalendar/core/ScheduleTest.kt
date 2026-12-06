@@ -1,8 +1,9 @@
 package app.taskcalendar.core
 
-import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Test
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
 
 class ScheduleTest {
     // 2027-01-02 is a Saturday.
@@ -123,7 +124,7 @@ class ScheduleTest {
         val removed = undo(first, millis(saturday))
         val again = recordResult(task, listOf(removed), day(saturday), Action.SKIPPED, day(saturday), "", millis(saturday))
         assertEquals(first.id, again.id)
-        assert(again.updatedAt > removed.updatedAt)
+        assertTrue(again.updatedAt > removed.updatedAt)
         assertEquals(false, again.deleted)
     }
 
@@ -134,7 +135,7 @@ class ScheduleTest {
         val edited = recordResult(task, listOf(record), record.dueDate, Action.SKIPPED, record.actedDate, "away", 0)
         assertEquals(record.actedAt, edited.actedAt)
         assertEquals("away", edited.remark)
-        assert(edited.updatedAt > record.updatedAt)
+        assertTrue(edited.updatedAt > record.updatedAt)
     }
 
     @Test
