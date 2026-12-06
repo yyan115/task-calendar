@@ -47,7 +47,12 @@ jobs:
       - if: always()
         run: |
           mkdir -p screens
-          adb logcat -d > screens/logcat.txt || true
+          {
+            adb devices; adb shell getprop sys.boot_completed; adb shell uptime; adb shell df /data
+            free -m; df -h /; pgrep -a emulator || echo "no emulator process"
+            sudo dmesg | grep -iE "oom|killed process|kvm" | tail -20
+          } > screens/state.txt 2>&1 || true
+          adb logcat -d -b all > screens/logcat.txt 2>&1 || true
           tail -300 emulator.log > screens/emulator.txt || true
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
