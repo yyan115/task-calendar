@@ -7,10 +7,13 @@ import android.os.SystemClock
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityWindowInfo
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.disableAccessibilityChecks
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
@@ -77,11 +80,20 @@ class ScreenRules(private val app: App) {
                 }
             }
             // What is typed stays in sight too.
-            val field = device.findObject(By.focused(true))?.visibleBounds
-            val typed = when {
-                field == null -> "the field that is typed in is out of sight"
-                field.bottom > top || field.height() < 24 -> "the field that is typed in is under the keyboard"
-                else -> null
+            val field = app.onAllNodes(hasSetTextAction() and isFocused(), useUnmergedTree = true)
+                .fetchSemanticsNodes().firstOrNull()
+            val density = context.resources.displayMetrics.density
+            val typed = if (field == null) {
+                "no field has the focus while typing"
+            } else {
+                val visible = field.boundsInRoot
+                val windowTop = field.layoutInfo.coordinates.positionOnScreen().y - field.positionInRoot.y
+                val bottom = windowTop + visible.bottom
+                when {
+                    bottom > top -> "the field that is typed in is under the keyboard (ends at $bottom, keyboard at $top)"
+                    visible.height < 24 * density -> "the field that is typed in is out of sight (${visible.height} px high)"
+                    else -> null
+                }
             }
             return buttons + listOfNotNull(typed)
         }
