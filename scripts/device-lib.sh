@@ -48,7 +48,7 @@ fresh_install() {
   start_app
   sleep 4
   if [ "$notifications" = refused ]; then refuse_notifications; fi
-  adb shell input keyevent KEYCODE_HOME
+  retry adb shell input keyevent KEYCODE_HOME
   sleep 1
 }
 
