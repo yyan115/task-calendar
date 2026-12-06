@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -403,11 +402,9 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
         RepeatChoice.YEAR to R.string.every_year,
         RepeatChoice.CUSTOM to R.string.custom,
     )
-    AlertDialog(
-        onDismissRequest = { open = false },
-        modifier = Modifier.safeDrawingPadding(),
-        properties = typingDialog(),
-        title = { Text(stringResource(R.string.repeat)) },
+    TypingDialog(
+        onDismiss = { open = false },
+        title = stringResource(R.string.repeat),
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 choices.forEach { (value, label) ->

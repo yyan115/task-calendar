@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -129,7 +128,7 @@ class ScreenRulesTest {
         app.clickTag("history-${today.minusWeeks(1)}")
         app.awaitTag("remark")
         rules.check("result-dialog")
-        app.clickTag("remark")
+        app.onNodeWithTag("remark").performScrollTo().performClick()
         rules.checkAboveKeyboard("result-dialog", "Save", "Cancel")
         app.click("Cancel")
 
@@ -148,11 +147,8 @@ class ScreenRulesTest {
         rules.checkAboveKeyboard("repeat-dialog", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("title").performScrollTo().performTextInput("Changed ")
-        app.back()
-        if (app.onAllNodesWithTag("editor").fetchSemanticsNodes().isNotEmpty()) {
-            // The first back press may only close the keyboard.
-            runCatching { app.awaitText("Unsaved changes") }.onFailure { app.back() }
-        }
+        // The close button: a back press may only close the keyboard.
+        app.clickDescription("Cancel")
         app.awaitText("Unsaved changes")
         rules.check("discard-dialog")
         app.click("Discard")
@@ -179,6 +175,7 @@ class ScreenRulesTest {
         app.click("Cancel")
         app.onNodeWithText("Start time").performScrollTo().performClick()
         rules.check("time-picker")
+        app.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[0].performClick()
         rules.checkAboveKeyboard("time-picker", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("notes").performScrollTo()

@@ -4,10 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -58,12 +56,11 @@ fun ResultDialog(
     var action by rememberSaveable(target.encode()) { mutableStateOf(record?.action ?: target.action) }
     var actedDate by rememberSaveable(target.encode()) { mutableStateOf((record?.actedDate ?: today).toString()) }
     var remark by rememberSaveable(target.encode()) { mutableStateOf(record?.remark.orEmpty()) }
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = Modifier.safeDrawingPadding(),
+    TypingDialog(
+        onDismiss = onDismiss,
         // A typed remark is not thrown away by a touch outside the dialog.
-        properties = typingDialog(dismissOnClickOutside = remark == record?.remark.orEmpty()),
-        title = { Text(title) },
+        dismissOnClickOutside = remark == record?.remark.orEmpty(),
+        title = title,
         text = {
             Column(
                 Modifier.verticalScroll(rememberScrollState()),

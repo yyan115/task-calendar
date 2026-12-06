@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
@@ -34,6 +33,7 @@ import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogProperties
 import app.taskcalendar.R
 import java.time.Instant
 import java.time.LocalDate
@@ -83,7 +83,7 @@ fun DateField(label: String, date: LocalDate, onChange: (LocalDate) -> Unit, lat
     DatePickerDialog(
         onDismissRequest = { open = false },
         modifier = Modifier.safeDrawingPadding(),
-        properties = typingDialog(usePlatformDefaultWidth = false),
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         confirmButton = {
             TextButton(onClick = {
                 state.selectedDateMillis?.let {
@@ -107,12 +107,10 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
     if (!open) return
     val initial = time ?: LocalTime.of(9, 0)
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
-    // With the keyboard open, a phone on its side has no room for the title as well.
-    val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
-    AlertDialog(
-        onDismissRequest = { open = false },
-        modifier = Modifier.safeDrawingPadding(),
-        properties = typingDialog(),
+    TypingDialog(
+        onDismiss = { open = false },
+        // With the keyboard open, a phone on its side has no room for the title as well.
+        title = label.takeUnless { shortWindow() },
         confirmButton = {
             TextButton(onClick = {
                 onChange(LocalTime.of(state.hour, state.minute))
@@ -120,7 +118,6 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
             }) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
-        title = if (short) null else ({ Text(label) }),
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 // Typed entry: the numbers of a clock face are smaller than a touch target.

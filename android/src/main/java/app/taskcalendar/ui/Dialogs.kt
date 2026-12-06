@@ -1,13 +1,92 @@
 package app.taskcalendar.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material3.AlertDialogDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
+/** True when the window is too low for spacious dialogs, as with a phone on its side. */
+@Composable
+fun shortWindow(): Boolean =
+    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+
 /**
- * For a dialog with a text field, together with Modifier.safeDrawingPadding(). A dialog window does
- * not move for the keyboard by itself, which would leave its buttons underneath.
+ * A dialog with a text field. Its window covers the screen, so that it is told where the keyboard
+ * is and stays above it. The window of an ordinary dialog is not always told, which leaves its
+ * buttons underneath.
  */
-fun typingDialog(dismissOnClickOutside: Boolean = true, usePlatformDefaultWidth: Boolean = true) = DialogProperties(
-    dismissOnClickOutside = dismissOnClickOutside,
-    usePlatformDefaultWidth = usePlatformDefaultWidth,
-    decorFitsSystemWindows = false,
-)
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun TypingDialog(
+    onDismiss: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable () -> Unit,
+    title: String? = null,
+    dismissOnClickOutside: Boolean = true,
+    text: @Composable () -> Unit,
+) {
+    val short = shortWindow()
+    val outside by rememberUpdatedState { if (dismissOnClickOutside) onDismiss() }
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        Box(
+            Modifier.fillMaxSize()
+                .pointerInput(Unit) { detectTapGestures { outside() } }
+                .safeDrawingPadding()
+                .padding(horizontal = 24.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center,
+        ) {
+            Surface(
+                // Taps on the card do not reach the area around it.
+                modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).pointerInput(Unit) { detectTapGestures { } },
+                shape = AlertDialogDefaults.shape,
+                color = AlertDialogDefaults.containerColor,
+                tonalElevation = AlertDialogDefaults.TonalElevation,
+            ) {
+                Column(Modifier.padding(horizontal = 24.dp, vertical = if (short) 12.dp else 24.dp)) {
+                    if (title != null) {
+                        Text(
+                            title,
+                            style = MaterialTheme.typography.headlineSmall,
+                            modifier = Modifier.padding(bottom = 16.dp).semantics { heading() },
+                        )
+                    }
+                    // Takes what is left and scrolls, so that the buttons are always shown.
+                    Column(Modifier.weight(1f, fill = false)) { text() }
+                    FlowRow(
+                        Modifier.align(Alignment.End).padding(top = if (short) 4.dp else 16.dp),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+                    ) {
+                        dismissButton()
+                        confirmButton()
+                    }
+                }
+            }
+        }
+    }
+}
