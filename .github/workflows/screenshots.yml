@@ -38,7 +38,7 @@ jobs:
           source scripts/emulator-env.sh
           df -h / /home/runner; adb shell df /data; ls -la android/build/outputs/apk/debug/
           set_morning
-          bash -x scripts/capture-screenshots.sh screens
+          PS4='+ $(date +%T) ' bash -x scripts/capture-screenshots.sh screens
       - name: Web pictures
         run: |
           npx playwright test -c playwright.capture.config.ts
@@ -47,6 +47,7 @@ jobs:
       - if: always()
         run: |
           mkdir -p screens
+          source scripts/emulator-env.sh
           {
             adb devices; adb shell getprop sys.boot_completed; adb shell uptime; adb shell df /data
             free -m; df -h /; pgrep -a emulator || echo "no emulator process"
