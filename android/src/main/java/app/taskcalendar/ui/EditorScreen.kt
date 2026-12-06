@@ -278,7 +278,9 @@ fun EditorScreen(
             title = { Text(stringResource(R.string.unsaved_changes)) },
             // Scrolls when the text is large and the screen short.
             text = {
-                Text(stringResource(R.string.unsaved_changes_message), Modifier.verticalScroll(rememberScrollState()))
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(R.string.unsaved_changes_message))
+                }
             },
             confirmButton = {
                 TextButton(onClick = {

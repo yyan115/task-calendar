@@ -132,10 +132,10 @@ fun DetailScreen(
             onDismissRequest = { confirming = false },
             title = { Text(stringResource(if (task) R.string.delete_task else R.string.delete_event)) },
             text = {
-                Text(
-                    stringResource(if (task) R.string.delete_task_message else R.string.delete_event_message),
-                    Modifier.verticalScroll(rememberScrollState()),
-                )
+                // Scrolls when the text is large and the screen short.
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    Text(stringResource(if (task) R.string.delete_task_message else R.string.delete_event_message))
+                }
             },
             confirmButton = {
                 TextButton(onClick = {
