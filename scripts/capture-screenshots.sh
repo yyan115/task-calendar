@@ -20,7 +20,7 @@ demo notifications -e visible false
 
 scripts/seed-demo.sh
 fresh_install
-adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+start_app
 sleep 5
 ui tap Settings
 ui tap Address
