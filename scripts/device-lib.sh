@@ -32,6 +32,12 @@ refuse_notifications() {
   fi
 }
 
+# Starts the app. Right after an installation the system can answer that the activity does not exist.
+start_app() {
+  local started
+  started=$(retry adb shell am start -W -n "$pkg/.ui.MainActivity") || fail "the app did not start: $started"
+}
+
 # A new installation, opened once so that it is no longer in the stopped state.
 # Usage: fresh_install [allowed|refused]
 fresh_install() {
@@ -39,10 +45,10 @@ fresh_install() {
   adb uninstall "$pkg" >/dev/null 2>&1 || true
   adb install "$apk" >/dev/null
   if [ "$notifications" = allowed ] && [ "$(api_level)" -ge 33 ]; then allow_notifications; fi
-  adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+  start_app
   sleep 4
   if [ "$notifications" = refused ]; then refuse_notifications; fi
-  adb shell input keyevent KEYCODE_HOME
+  retry adb shell input keyevent KEYCODE_HOME
   sleep 1
 }
 

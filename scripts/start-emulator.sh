@@ -21,7 +21,7 @@ done
 booted || { tail -40 emulator.log >&2; echo "The emulator did not boot" >&2; exit 1; }
 
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
-  adb shell settings put global "$scale" 0
+  retry adb shell settings put global "$scale" 0
 done
-adb shell input keyevent KEYCODE_WAKEUP
-adb shell wm dismiss-keyguard
+retry adb shell input keyevent KEYCODE_WAKEUP
+retry adb shell wm dismiss-keyguard

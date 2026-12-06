@@ -1,48 +1,87 @@
-# Task Calendar
+<p align="center">
+  <img src="docs/branding/icon.svg" width="96" alt="Task Calendar icon">
+</p>
 
-A calendar with reminders and tickable tasks, for Android and the web, with data on your own server.
+<h1 align="center">Task Calendar</h1>
+
+<p align="center">A self-hosted calendar for Android and the web, with tasks that keep their history.</p>
+
+<p align="center">
+  <a href="https://github.com/yyan115/task-calendar/actions/workflows/ci.yml"><img src="https://github.com/yyan115/task-calendar/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://github.com/yyan115/task-calendar/releases"><img src="https://img.shields.io/github/v/release/yyan115/task-calendar?include_prereleases" alt="Release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/yyan115/task-calendar" alt="License"></a>
+</p>
+
+Keep recurring jobs and appointments in one calendar. Mark a task as done or skipped, and see later when you last did it. Your data stays on your phone and on your own server.
+
+> [!NOTE]
+> Task Calendar is in early development, so features may change between versions. If you find a bug or have an idea for a feature, please open an issue. Your feedback is welcome!
+
+<p align="center">
+  <img src="docs/screenshots/calendar.png" width="23%" alt="Month view with the names of tasks and events in each day">
+  <img src="docs/screenshots/day.png" width="23%" alt="List of a day with buttons that mark tasks as done">
+  <img src="docs/screenshots/task.png" width="23%" alt="A task with its next date and history">
+  <img src="docs/screenshots/agenda-dark.png" width="23%" alt="Agenda of overdue, today and upcoming entries in the dark theme">
+</p>
+
+<p align="center">
+  <img src="docs/screenshots/web.png" width="93%" alt="Web page with the month and the selected day">
+</p>
 
 ## Features
 
-- Month view, day list and due list (Overdue, Today, Upcoming).
-- Two entry types, one-off or repeating, all day or timed:
+**Tasks and events**
 
-  | Type     | Notification | Done and Skip | History |
-  |----------|--------------|---------------|---------|
-  | Reminder | Yes          | No            | No      |
-  | Task     | Yes          | Yes           | Yes     |
+- Events notify you. Tasks stay due until you mark them as done or skip them.
+- One-off or repeating, all day or at a time, every day, week, month, year or a custom interval.
+- A repeating task keeps a fixed schedule or counts from the day you complete it.
+- History records when each task was due, when you completed or skipped it, and your remark.
+- A missed task stays overdue and is listed once.
 
-- History records the due date, the date ticked, the result and an optional remark.
-- Android notifications work offline, with Done and Skip buttons.
-- Home screen widget for overdue and upcoming entries.
-- Sync between several phones and the web page. The phone app also works without a server.
+**Calendar**
 
-## Rules
+- A month view with names in each day, a list for each day and an agenda.
+- Side by side month and day on tablets, unfolded phones and desktop browsers.
+- Light and dark themes.
 
-- A missed task stays overdue until it is done or skipped. It is listed and notified once.
-- Each repeating task calculates its next date in one of two ways:
-  - **Fixed schedule:** the first date in the series after both the due date and the day you tick it.
-  - **From completion date:** one interval after the day you tick it.
-- Repeats shorter than four weeks default to a fixed schedule. Longer ones default to the completion date.
-- Changing the date, repeat or type of a task restarts its schedule from the date in the form. History is kept.
-- A phone only notifies entries that came due after the app was installed on it.
+**Android**
+
+- Notifications that work offline, with Done and Skip buttons.
+- A home screen widget with overdue and upcoming entries.
+- Works without a server, and syncs with one when you add it.
+
+## Install
+
+Download the APK from the [newest release](https://github.com/yyan115/task-calendar/releases) and open it. Task Calendar needs Android 12 or later. Android may ask you to allow installs from your browser or file manager.
+
+To receive updates automatically, add `https://github.com/yyan115/task-calendar` to [Obtainium](https://obtainium.imranr.dev/) and turn on **Include prereleases**.
+
+Releases are signed with one certificate. Compare it with the fingerprint below before you install, for example with [AppVerifier](https://github.com/soupslurpr/AppVerifier).
+
+```text
+SHA-256  3F:40:41:9A:69:70:FD:AF:C6:1E:8C:17:33:27:0F:62:BF:C0:DD:12:6D:13:2A:FF:05:D2:F7:11:73:CB:0A:03
+```
+
+Each release also includes a `SHA256SUMS` file.
+
+For sync, open **Settings** in the app, enter the server address and password, then **Sign in**. Type `http://` in front of a plain HTTP address. For the widget, press and hold the home screen, then choose **Widgets**.
+
+If notifications arrive late, open **Settings**, **Battery settings** and allow unrestricted battery use. Force stopping the app in the system settings cancels its reminders until you open it again.
 
 ## Server
 
-Requires Docker with Compose.
+The server needs Docker with Compose.
 
 ```sh
 git clone https://github.com/yyan115/task-calendar.git
 cd task-calendar
-cp .env.example .env    # set APP_PASSWORD, and TZ if wanted
+cp .env.example .env    # set APP_PASSWORD
 docker compose up -d --build
 ```
 
-The web page is at `http://<server>:8080`. Change `HOST_PORT` in `.env` to use another port.
-Dates and notification times follow the phone or browser. `TZ` only sets the time zone of the server logs.
+The web page is at `http://<server>:8080`. Set `HOST_PORT` in `.env` to use another port. Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
 
-If the server is reachable from the internet, put it behind a reverse proxy with HTTPS.
-After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
+If the server is reachable from the internet, put it behind a reverse proxy with HTTPS. After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
 
 ### Backup and update
 
@@ -66,50 +105,47 @@ git pull
 docker compose up -d --build
 ```
 
-## Android app
+## Privacy
 
-Requires Android 12 or later.
+Task Calendar has no ads, analytics, crash reporting or account with a third party. The app connects only to the server that you enter, and the server connects to nothing.
 
-1. Download the APK from the [Releases page](https://github.com/yyan115/task-calendar/releases) and install it.
-2. Allow notifications.
-3. For sync, open **Settings**, enter the server address and password, then **Sign in**.
-   Type `http://` in front of a plain HTTP address.
-4. For the widget, press and hold the home screen, then **Widgets**, then **Task Calendar**.
-
-If notifications arrive late, open **Settings**, **Battery settings**, and allow unrestricted battery use.
-Force stopping the app in the system settings cancels its reminders until it is opened again.
-
-Changes from other devices arrive when the app is opened, and about every 15 minutes in the background.
+- The app asks for notifications. It requests no location, contacts, storage or camera permissions.
+- The server reads the password from its settings and stores only your calendar. The app stores a sign-in token, not your password.
+- Android backup excludes the data of the app. Your server holds the copy.
 
 ## Development
 
-| Directory | Contents                                               |
-|-----------|--------------------------------------------------------|
-| `core`    | Model, date rules, notification planning and sync rules |
-| `server`  | Ktor REST API and SQLite storage                       |
-| `web`     | React and TypeScript web page                          |
-| `android` | Kotlin app with Compose, Room, alarms and widget       |
+| Directory | Contents |
+|-----------|----------|
+| `core`    | Model, date rules, notification planning and sync rules, shared by the server and the app |
+| `server`  | Ktor REST API and SQLite storage |
+| `web`     | React and TypeScript web page |
+| `android` | Kotlin app with Compose, Room, alarms and widget |
 
-`core` is shared by the server and the app, so each rule exists once.
+You need JDK 21, and for the app the Android SDK with API 37.
 
 ```sh
 ./gradlew -PskipAndroid :core:test :server:test     # rules and API
+./gradlew -PskipAndroid :core:mutationTest          # mutation testing of the rules
+./gradlew :android:assembleDebug                    # app
 APP_PASSWORD=dev ./gradlew -PskipAndroid :server:run
 cd web && npm ci && npm run dev                     # web page with live reload
 ```
 
-CI runs the unit tests, browser tests, a Docker Compose check, and app tests and device checks on
-Android 14, 16 and 17 emulators.
+Every pull request runs:
+
+- Unit and API tests, date rules over thousands of generated cases and mutation testing
+- App tests on Android 12 to 17, with gesture and three-button navigation
+- Layout checks on six screen sizes, three font sizes, light and dark, portrait and landscape
+- Notification checks with the app closed, offline, after restart, update, time zone and daylight saving changes, and with battery saver
+- Update checks from the previous release for the app and the server
+- Browser tests on Chromium, Firefox and WebKit with accessibility checks
+- Docker Compose, lint, wording and CodeQL checks
 
 ## Releases
 
-Push a version tag. The release workflow builds a signed APK, starts it on an emulator and publishes it.
-Version numbers follow [Semantic Versioning](https://semver.org). The app is in 0.x while it is still changing.
+Version numbers follow [Semantic Versioning](https://semver.org). Changes are listed in [CHANGELOG.md](CHANGELOG.md), and the steps to cut a release are at the top of [the release workflow](.github/workflows/release.yml).
 
-```sh
-git tag v0.2.0
-git push origin v0.2.0
-```
+## License
 
-The signing key is in the repository secrets `KEYSTORE_BASE64` and `SIGNING_PASSWORD`.
-Keep your own copy. Android only installs an update that is signed with the same key.
+[Apache-2.0](LICENSE)

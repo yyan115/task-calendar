@@ -14,3 +14,14 @@ set_morning() {
 restore_clock() {
   adb shell cmd alarm set-time "$(date -u +%s)000" >/dev/null
 }
+
+# Runs a command until it succeeds, for the first moments after boot when the system services
+# restart and answer "Broken pipe". Usage: retry <command...>
+retry() {
+  local attempt
+  for attempt in $(seq 30); do
+    "$@" && return 0
+    sleep 2
+  done
+  return 1
+}

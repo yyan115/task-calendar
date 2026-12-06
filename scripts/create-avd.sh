@@ -9,3 +9,8 @@ yes | "$tools/sdkmanager" --licenses >/dev/null || true
 "$tools/sdkmanager" platform-tools emulator "$image" >/dev/null
 mkdir -p "$ANDROID_AVD_HOME"
 echo no | "$tools/avdmanager" create avd --force --name test --package "$image" --device pixel_6
+
+# The data partition of some system images is under 1 GB, which the app and its tests fill.
+config="$ANDROID_AVD_HOME/test.avd/config.ini"
+sed -i '/^disk.dataPartition.size/d' "$config"
+echo "disk.dataPartition.size=6G" >>"$config"
