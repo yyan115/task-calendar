@@ -1,0 +1,6 @@
+# Planted faults that cannot change behaviour. Format: class | method | mutator | description | source line | reason
+ScheduleKt | firstIndexOnOrAfter | ConditionalsBoundaryMutator | changed conditional boundary | if (date <= anchor) return 0 | For a date equal to the anchor the search below also returns 0
+ScheduleKt | pendingDue | ConditionalsBoundaryMutator | changed conditional boundary | var due = if (counting.isEmpty()) entry.date else repeat.addTo(counting.maxOf { it.actedDate }, 1) | Inside maxOf, either of two equal dates gives the same result
+ScheduleKt | pendingDue | ConditionalsBoundaryMutator | changed conditional boundary | counting.maxOf { maxOf(it.dueDate, it.actedDate) }.plusDays(1) | Inside maxOf, either of two equal dates gives the same result
+ScheduleKt | seriesBetween | EmptyObjectReturnValsMutator | replaced return value with Collections.emptyList for app/taskcalendar/core/ScheduleKt::seriesBetween | if (from > to) return emptyList() | The replacement is the same empty list
+EditingKt | updateEntry | NegateConditionalsMutator | negated conditional | (inlined line 152) | Shortcut for an empty collection inside any, and the loop gives the same answer
