@@ -24,7 +24,7 @@ import kotlinx.serialization.json.put
 sealed interface SyncResult {
     data object Done : SyncResult
     data object NotSignedIn : SyncResult
-    data class Failed(val message: String) : SyncResult
+    data class Failed(val error: SyncError) : SyncResult
 }
 
 private class HttpResult(val code: Int, val body: String)
@@ -39,22 +39,22 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
     private val dao = database.dao()
     private val mutex = Mutex()
 
-    /** Returns an error message, or null on success. */
-    suspend fun signIn(address: String, password: String): String? = mutex.withLock {
+    /** Returns the error, or null on success. */
+    suspend fun signIn(address: String, password: String): SyncError? = mutex.withLock {
         val url = normalizeUrl(address)
-        if (url.isEmpty()) return@withLock "Server address required"
+        if (url.isEmpty()) return@withLock SyncError.AddressRequired
         val response = try {
             post("$url/api/login", null, buildJsonObject { put("password", password) }.toString())
         } catch (error: IOException) {
-            return@withLock "Server unreachable"
+            return@withLock SyncError.Unreachable
         } catch (error: IllegalArgumentException) {
-            return@withLock "Invalid server address"
+            return@withLock SyncError.InvalidAddress
         }
         when (response.code) {
             200 -> {
                 val token = runCatching {
                     AppJson.parseToJsonElement(response.body).jsonObject.getValue("token").jsonPrimitive.content
-                }.getOrNull() ?: return@withLock "Not a Task Calendar server"
+                }.getOrNull() ?: return@withLock SyncError.WrongServer
                 if (url != settings.serverUrl) {
                     // A different server has none of this phone's data yet.
                     database.withTransaction {
@@ -68,9 +68,9 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
                 settings.token = token
                 null
             }
-            401 -> "Wrong password"
-            429 -> "Too many attempts. Sign-in is blocked for 5 minutes."
-            else -> "Server error ${response.code}"
+            401 -> SyncError.WrongPassword
+            429 -> SyncError.TooManyAttempts
+            else -> SyncError.Server(response.code)
         }
     }
 
@@ -79,13 +79,13 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
     suspend fun sync(): SyncResult = mutex.withLock {
         val result = try {
             // A second round resends everything when the server reports it does not know this phone.
-            round() ?: round() ?: SyncResult.Failed("Sync failed")
+            round() ?: round() ?: SyncResult.Failed(SyncError.Failed)
         } catch (error: IOException) {
-            SyncResult.Failed("Server unreachable")
+            SyncResult.Failed(SyncError.Unreachable)
         } catch (error: IllegalArgumentException) {
-            SyncResult.Failed("Invalid response from server")
+            SyncResult.Failed(SyncError.InvalidResponse)
         }
-        if (result is SyncResult.Failed) settings.recordError(result.message)
+        if (result is SyncResult.Failed) settings.recordError(result.error)
         result
     }
 
@@ -100,10 +100,10 @@ class SyncClient(private val database: AppDatabase, private val settings: Settin
         )
         if (response.code == 401) {
             settings.token = null
-            settings.recordError("Sign in required")
+            settings.recordError(SyncError.SignInRequired)
             return SyncResult.NotSignedIn
         }
-        if (response.code != 200) return SyncResult.Failed("Server error ${response.code}")
+        if (response.code != 200) return SyncResult.Failed(SyncError.Server(response.code))
         val answer = AppJson.decodeFromString(SyncResponse.serializer(), response.body)
         apply(request, answer)
         settings.serverId = answer.serverId

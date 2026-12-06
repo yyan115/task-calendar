@@ -20,7 +20,7 @@ const section = (page: Page, name: string) => page.getByRole('complementary').ge
 
 async function addEntry(
   page: Page,
-  options: { title: string; type?: 'Task' | 'Reminder'; date?: string; repeat?: string },
+  options: { title: string; type?: 'Task' | 'Event'; date?: string; repeat?: string },
 ) {
   await page.getByRole('button', { name: 'New entry' }).click()
   const form = page.getByRole('dialog', { name: 'New entry' })
@@ -105,10 +105,10 @@ test('a missed task is overdue until skipped, and past days show the result', as
   await expect(skipped).toContainText('Away')
 })
 
-test('a reminder has no tick buttons and can be edited and deleted', async ({ page }, info) => {
+test('an event has no completion buttons and can be edited and deleted', async ({ page }, info) => {
   const title = `Birthday ${info.project.name}`
   await signIn(page)
-  await addEntry(page, { title, type: 'Reminder', repeat: 'YEAR' })
+  await addEntry(page, { title, type: 'Event', repeat: 'YEAR' })
 
   const item = section(page, 'Today').getByRole('listitem').filter({ hasText: title })
   await expect(item).toBeVisible()
@@ -135,7 +135,7 @@ test('a timed one-off entry shows its times', async ({ page }, info) => {
   await page.getByRole('button', { name: 'New entry' }).click()
   const form = page.getByRole('dialog', { name: 'New entry' })
   await form.getByLabel('Title').fill(title)
-  await form.getByRole('radio', { name: 'Reminder' }).check()
+  await form.getByRole('radio', { name: 'Event' }).check()
   await form.getByLabel('All day').uncheck()
   await form.getByLabel('Start time').fill('14:30')
   await form.getByLabel('End time').fill('15:15')
@@ -143,7 +143,7 @@ test('a timed one-off entry shows its times', async ({ page }, info) => {
   await expect(section(page, 'Today').getByRole('listitem').filter({ hasText: title })).toContainText('14:30–15:15')
 })
 
-for (const type of ['Task', 'Reminder'] as const) {
+for (const type of ['Task', 'Event'] as const) {
   for (const repeat of ['', 'MONTH']) {
     const kind = `${repeat ? 'repeating' : 'one-off'} ${type.toLowerCase()}`
     test(`a ${kind} can be added, edited and deleted`, async ({ page }, info) => {

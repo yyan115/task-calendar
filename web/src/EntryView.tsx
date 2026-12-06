@@ -55,7 +55,7 @@ export function EntryView({ id, version, onClose, onEdit, onTick, onDeleted }: P
     <Dialog title={entry.title} onClose={onClose}>
       <dl>
         <dt>Type</dt>
-        <dd>{entry.type === 'TASK' ? 'Task' : 'Reminder'}</dd>
+        <dd>{entry.type === 'TASK' ? 'Task' : 'Event'}</dd>
         <dt>{entry.type === 'TASK' ? 'Next due' : 'Date'}</dt>
         <dd>{entry.type === 'TASK' ? (pending ? shortDate(pending) : 'Completed') : shortDate(entry.date)}</dd>
         {entry.startTime && (

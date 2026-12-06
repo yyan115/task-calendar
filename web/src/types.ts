@@ -1,10 +1,11 @@
 // Mirrors the server's JSON. Dates are YYYY-MM-DD, times are HH:MM[:SS].
 
+/** Events are stored as REMINDER, the name used since 0.1.0. */
 export type EntryType = 'REMINDER' | 'TASK'
 export type RepeatUnit = 'DAY' | 'WEEK' | 'MONTH' | 'YEAR'
 export type NextDateRule = 'FIXED' | 'FROM_COMPLETION'
 export type Action = 'DONE' | 'SKIPPED'
-export type ItemState = 'REMINDER' | 'DUE' | 'OVERDUE' | 'PLANNED' | 'DONE' | 'SKIPPED'
+export type ItemState = 'EVENT' | 'DUE' | 'OVERDUE' | 'PLANNED' | 'DONE' | 'SKIPPED'
 
 export interface Repeat {
   unit: RepeatUnit

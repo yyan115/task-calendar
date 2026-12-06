@@ -25,11 +25,17 @@ data class NotificationPlan(
     val next: LocalDateTime?,
     /** Keys that are still relevant. A visible notification with another key is out of date. */
     val current: Set<String>,
+    /** Keys of the notifications still to come, to pass back as `expected` at the next plan. */
+    val ahead: Set<String>,
 )
 
 /**
  * Decides which notifications are due. [setUpAt] is when this phone first ran the app:
  * nothing that came due earlier is announced, so a new phone is not flooded.
+ *
+ * [expected] holds the notifications that the previous plan listed as still to come. They are
+ * announced even when a clock or time zone change moves them before [setUpAt] or the last change
+ * of their entry.
  */
 fun planNotifications(
     entries: List<Entry>,
@@ -38,11 +44,13 @@ fun planNotifications(
     now: LocalDateTime,
     setUpAt: LocalDateTime,
     zone: ZoneId,
+    expected: Set<String> = emptySet(),
 ): NotificationPlan {
     val byEntry = records.filter { !it.deleted }.groupBy { it.entryId }
     val post = mutableListOf<Alert>()
     val upcoming = mutableListOf<LocalDateTime>()
     val current = mutableSetOf<String>()
+    val ahead = mutableSetOf<String>()
 
     for (entry in entries) {
         val time = entry.alertTime ?: continue
@@ -50,15 +58,22 @@ fun planNotifications(
         val scheduled = LocalDateTime.ofInstant(Instant.ofEpochMilli(entry.scheduleFrom), zone)
         val earliest = maxOf(scheduled, setUpAt)
 
+        fun alertOn(date: LocalDate) = Alert(entry.id, entry.title, entry.type, date, time, entry.startTime)
+
         fun consider(date: LocalDate) {
-            val alert = Alert(entry.id, entry.title, entry.type, date, time, entry.startTime)
+            val alert = alertOn(date)
             current += alert.key
-            if (date.atTime(time) >= earliest && alert.key !in shown) post += alert
+            if ((date.atTime(time) >= earliest || alert.key in expected) && alert.key !in shown) post += alert
+        }
+
+        fun await(date: LocalDate) {
+            upcoming += date.atTime(time)
+            ahead += alertOn(date).key
         }
 
         if (entry.type == EntryType.TASK) {
             val pending = pendingDue(entry, byEntry[entry.id].orEmpty()) ?: continue
-            if (pending.atTime(time) <= now) consider(pending) else upcoming += pending.atTime(time)
+            if (pending.atTime(time) <= now) consider(pending) else await(pending)
         } else {
             val today = now.toLocalDate()
             var latest = entry.lastOnOrBefore(today)
@@ -68,8 +83,8 @@ fun planNotifications(
             if (following != null && following.atTime(time) <= now) {
                 following = entry.firstOnOrAfter(today.plusDays(1))
             }
-            if (following != null) upcoming += following.atTime(time)
+            if (following != null) await(following)
         }
     }
-    return NotificationPlan(post, upcoming.minOrNull(), current)
+    return NotificationPlan(post, upcoming.minOrNull(), current, ahead)
 }

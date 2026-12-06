@@ -14,8 +14,8 @@ class ScheduleTest {
     }
 
     @Test
-    fun `a reminder has no pending occurrence`() {
-        assertNull(pendingDue(entry(saturday, weekly, type = EntryType.REMINDER), emptyList()))
+    fun `an event has no pending occurrence`() {
+        assertNull(pendingDue(entry(saturday, weekly, type = EntryType.EVENT), emptyList()))
     }
 
     @Test
@@ -88,7 +88,7 @@ class ScheduleTest {
 
     @Test
     fun `a leap day repeats on the 28th in other years`() {
-        val birthday = entry("2024-02-29", yearly, type = EntryType.REMINDER)
+        val birthday = entry("2024-02-29", yearly, type = EntryType.EVENT)
         val dates = birthday.seriesBetween(day("2025-01-01"), day("2028-12-31"))
         assertEquals(
             listOf("2025-02-28", "2026-02-28", "2027-02-28", "2028-02-29").map(::day),
@@ -121,7 +121,7 @@ class ScheduleTest {
         val task = entry(saturday, weekly)
         val first = tickPending(task, emptyList(), saturday).single()
         val removed = undo(first, millis(saturday))
-        val again = tick(task, listOf(removed), day(saturday), Action.SKIPPED, day(saturday), "", millis(saturday))
+        val again = recordResult(task, listOf(removed), day(saturday), Action.SKIPPED, day(saturday), "", millis(saturday))
         assertEquals(first.id, again.id)
         assert(again.updatedAt > removed.updatedAt)
         assertEquals(false, again.deleted)
@@ -131,7 +131,7 @@ class ScheduleTest {
     fun `editing history keeps the tick time`() {
         val task = entry(saturday, weekly)
         val record = tickPending(task, emptyList(), saturday).single()
-        val edited = tick(task, listOf(record), record.dueDate, Action.SKIPPED, record.actedDate, "away", 0)
+        val edited = recordResult(task, listOf(record), record.dueDate, Action.SKIPPED, record.actedDate, "away", 0)
         assertEquals(record.actedAt, edited.actedAt)
         assertEquals("away", edited.remark)
         assert(edited.updatedAt > record.updatedAt)
@@ -140,7 +140,7 @@ class ScheduleTest {
     @Test
     fun `a tick on a device with a slow clock still counts`() {
         val task = entry(saturday, weekly)
-        val record = tick(task, emptyList(), day(saturday), Action.DONE, day(saturday), "", now = 0)
+        val record = recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), "", now = 0)
         assertEquals(day("2027-01-09"), pendingDue(task, listOf(record)))
     }
 
@@ -211,8 +211,8 @@ class ScheduleTest {
     fun `due list groups the next occurrence of every entry`() {
         val late = entry("2027-01-01", monthly, id = "a", title = "A")
         val now = entry("2027-01-10", id = "b", title = "B")
-        val birthday = entry("2000-03-05", yearly, type = EntryType.REMINDER, id = "c", title = "C")
-        val past = entry("2027-01-02", type = EntryType.REMINDER, id = "d", title = "D")
+        val birthday = entry("2000-03-05", yearly, type = EntryType.EVENT, id = "c", title = "C")
+        val past = entry("2027-01-02", type = EntryType.EVENT, id = "d", title = "D")
         val due = dueList(listOf(late, now, birthday, past), emptyList(), day("2027-01-10"))
         assertEquals(listOf("a"), due.overdue.map { it.entryId })
         assertEquals(listOf("b"), due.today.map { it.entryId })
@@ -221,8 +221,8 @@ class ScheduleTest {
 
     @Test
     fun `invalid drafts are rejected`() {
-        assertEquals("Title required", validate(draft(saturday, title = "  ")))
-        assertEquals("Repeat interval must be 1 to 999", validate(draft(saturday, Repeat(RepeatUnit.DAY, 0))))
+        assertEquals(DraftError.TITLE_REQUIRED, validate(draft(saturday, title = "  ")))
+        assertEquals(DraftError.INTERVAL_OUT_OF_RANGE, validate(draft(saturday, Repeat(RepeatUnit.DAY, 0))))
         assertNull(validate(draft(saturday)))
     }
 

@@ -1,6 +1,165 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Task Calendar</string>
-    <string name="widget_name">Due entries</string>
-    <string name="widget_description">Overdue and upcoming entries</string>
+
+    <!-- Navigation -->
+    <string name="calendar">Calendar</string>
+    <string name="agenda">Agenda</string>
+    <string name="settings">Settings</string>
+
+    <!-- Common actions -->
+    <string name="add">Add</string>
+    <string name="back">Back</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="edit">Edit</string>
+    <string name="delete">Delete</string>
+    <string name="ok">OK</string>
+    <string name="undo">Undo</string>
+    <string name="done">Done</string>
+    <string name="skip">Skip</string>
+    <string name="more_options">More options</string>
+    <string name="today">Today</string>
+    <string name="previous_month">Previous month</string>
+    <string name="next_month">Next month</string>
+
+    <!-- Entry types and states -->
+    <string name="task">Task</string>
+    <string name="event">Event</string>
+    <string name="new_task">New task</string>
+    <string name="new_event">New event</string>
+    <string name="edit_task">Edit task</string>
+    <string name="edit_event">Edit event</string>
+    <string name="overdue">Overdue</string>
+    <string name="upcoming">Upcoming</string>
+    <string name="skipped">Skipped</string>
+    <string name="all_day">All day</string>
+
+    <!-- Lists -->
+    <string name="nothing_scheduled">Nothing scheduled</string>
+    <string name="nothing_due_today">Nothing due today</string>
+    <string name="mark_done">Mark %1$s as done</string>
+    <string name="edit_record_of">Edit the record of %1$s</string>
+    <string name="marked_done">Marked as done</string>
+    <string name="marked_skipped">Marked as skipped</string>
+    <string name="done_with_remark">Complete with remark</string>
+    <string name="overdue_since">Overdue since %1$s</string>
+    <string name="done_on">Done %1$s</string>
+    <string name="skipped_on">Skipped %1$s</string>
+    <string name="due_on">Due %1$s</string>
+    <string name="more_items">+%1$d</string>
+    <plurals name="day_items">
+        <item quantity="one">%1$d item</item>
+        <item quantity="other">%1$d items</item>
+    </plurals>
+
+    <!-- Entry page -->
+    <string name="history">History</string>
+    <string name="no_history">No history yet</string>
+    <string name="next_due">Next due</string>
+    <string name="completed">Completed</string>
+    <string name="delete_task">Delete task</string>
+    <string name="delete_event">Delete event</string>
+    <string name="delete_task_message">Its history is deleted too</string>
+    <string name="delete_event_message">The event is removed from the calendar</string>
+
+    <!-- Editor -->
+    <string name="title">Title</string>
+    <string name="date">Date</string>
+    <string name="next_due_date">Next due date</string>
+    <string name="start_time">Start time</string>
+    <string name="end_time">End time</string>
+    <string name="none">None</string>
+    <string name="clear_end_time">Clear end time</string>
+    <string name="repeat">Repeat</string>
+    <string name="does_not_repeat">Does not repeat</string>
+    <string name="every_day">Every day</string>
+    <string name="every_week">Every week</string>
+    <string name="every_month">Every month</string>
+    <string name="every_year">Every year</string>
+    <plurals name="every_days">
+        <item quantity="one">Every %1$d day</item>
+        <item quantity="other">Every %1$d days</item>
+    </plurals>
+    <plurals name="every_weeks">
+        <item quantity="one">Every %1$d week</item>
+        <item quantity="other">Every %1$d weeks</item>
+    </plurals>
+    <plurals name="every_months">
+        <item quantity="one">Every %1$d month</item>
+        <item quantity="other">Every %1$d months</item>
+    </plurals>
+    <plurals name="every_years">
+        <item quantity="one">Every %1$d year</item>
+        <item quantity="other">Every %1$d years</item>
+    </plurals>
+    <string name="custom">Custom</string>
+    <string name="interval">Interval</string>
+    <string name="days">Days</string>
+    <string name="weeks">Weeks</string>
+    <string name="months">Months</string>
+    <string name="years">Years</string>
+    <string name="next_date">Next date</string>
+    <string name="fixed_schedule">Fixed schedule</string>
+    <string name="after_completion">After completion</string>
+    <string name="notification">Notification</string>
+    <string name="notification_time">Notification time</string>
+    <string name="notification_off">Off</string>
+    <string name="notes">Notes</string>
+    <string name="unsaved_changes">Unsaved changes</string>
+    <string name="unsaved_changes_message">Your changes will be lost</string>
+    <string name="discard">Discard</string>
+    <string name="keep_editing">Keep editing</string>
+
+    <!-- Editor errors -->
+    <string name="error_title_required">Title required</string>
+    <string name="error_title_too_long">Title too long</string>
+    <string name="error_notes_too_long">Notes too long</string>
+    <string name="error_date_range">Date out of range</string>
+    <string name="error_interval">Repeat interval must be 1 to 999</string>
+    <string name="error_start_required">Start time required</string>
+    <string name="error_end_before_start">End time must be after start time</string>
+
+    <!-- Completion dialog -->
+    <string name="result">Result</string>
+    <string name="completion_date">Date</string>
+    <string name="remark">Remark</string>
+    <string name="remove_from_history">Remove from history</string>
+
+    <!-- Settings -->
+    <string name="server">Server</string>
+    <string name="address">Address</string>
+    <string name="address_example">https://calendar.example.com</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sync_now">Sync now</string>
+    <string name="last_sync">Last sync: %1$s</string>
+    <string name="never">Never</string>
+    <string name="notifications">Notifications</string>
+    <string name="allowed">Allowed</string>
+    <string name="blocked">Blocked</string>
+    <string name="notification_settings">Notification settings</string>
+    <string name="battery_settings">Battery settings</string>
+    <string name="about">About</string>
+    <string name="version">Version %1$s</string>
+
+    <!-- Sync errors -->
+    <string name="sync_address_required">Server address required</string>
+    <string name="sync_unreachable">Server unreachable</string>
+    <string name="sync_invalid_address">Invalid server address</string>
+    <string name="sync_wrong_server">Not a Task Calendar server</string>
+    <string name="sync_wrong_password">Wrong password</string>
+    <string name="sync_too_many_attempts">Too many attempts, sign-in blocked for 5 minutes</string>
+    <string name="sync_server_error">Server error %1$d</string>
+    <string name="sync_invalid_response">Invalid response from server</string>
+    <string name="sync_failed">Sync failed</string>
+    <string name="sync_sign_in_required">Sign in required</string>
+
+    <!-- Notifications and widget -->
+    <string name="channel_reminders">Reminders</string>
+    <string name="due_today">Due today</string>
+    <string name="missed_on">Missed on %1$s</string>
+    <string name="widget_name">Upcoming</string>
+    <string name="widget_description">Overdue and upcoming tasks and events</string>
 </resources>

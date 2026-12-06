@@ -1,9 +1,7 @@
 package app.taskcalendar
 
-import android.Manifest
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.UiDevice
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
@@ -14,13 +12,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
+import org.junit.rules.TestRule
 import org.junit.Test
 import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class NotificationTest {
     @get:Rule
-    val permission: GrantPermissionRule = GrantPermissionRule.grant(Manifest.permission.POST_NOTIFICATIONS)
+    val permission: TestRule = notificationPermission()
 
     @Before
     fun clean() {
@@ -59,9 +58,9 @@ class NotificationTest {
     }
 
     @Test
-    fun reminderNotificationHasNoButtons() {
-        runBlocking { container.repository.create(dueSoon("Only a reminder", EntryType.REMINDER)) }
-        val shown = waitFor("notification") { notification("Only a reminder") }
+    fun eventNotificationHasNoButtons() {
+        runBlocking { container.repository.create(dueSoon("Only an event", EntryType.EVENT)) }
+        val shown = waitFor("notification") { notification("Only an event") }
         assertEquals(0, shown.notification.actions?.size ?: 0)
     }
 
@@ -69,7 +68,7 @@ class NotificationTest {
     fun tickingInTheAppRemovesTheNotification() {
         val id = runBlocking { container.repository.create(dueSoon("Ticked in app", EntryType.TASK)) }
         waitFor("notification") { notification("Ticked in app") }
-        runBlocking { container.repository.tick(id, LocalDate.now(), Action.DONE, LocalDate.now(), "") }
+        runBlocking { container.repository.record(id, LocalDate.now(), Action.DONE, LocalDate.now(), "") }
         waitFor("notification removed") { Unit.takeIf { notification("Ticked in app") == null } }
     }
 

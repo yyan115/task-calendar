@@ -40,7 +40,7 @@ fun checkSyncRequest(request: SyncRequest) {
                 entry.title, entry.type, entry.date, entry.startTime, entry.endTime,
                 entry.repeat, entry.rule, entry.alertTime, entry.notes,
             )
-            validate(draft)?.let { throw IllegalArgumentException(it) }
+            validate(draft)?.let { throw IllegalArgumentException(it.message) }
         }
     }
     for (record in request.records) {

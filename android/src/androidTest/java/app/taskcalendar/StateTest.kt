@@ -1,0 +1,175 @@
+package app.taskcalendar
+
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextContains
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.Assert.assertTrue
+import app.taskcalendar.core.Action
+import app.taskcalendar.core.EntryType
+import app.taskcalendar.ui.monthTitle
+import java.time.LocalDate
+import java.time.YearMonth
+import kotlinx.coroutines.runBlocking
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Going back, rotating and recreating the screen keep the place and what was typed. */
+@RunWith(AndroidJUnit4::class)
+class StateTest {
+    private val app = createApp()
+
+    @get:Rule
+    val rules = appRules(app)
+
+    private val today = LocalDate.now()
+
+    private fun recreate() {
+        app.activityRule.scenario.recreate()
+        app.waitForIdle()
+    }
+
+    private fun showsMonth(month: YearMonth) {
+        // A new activity draws its screens a moment after it is created.
+        app.awaitTag("month-title")
+        app.onNodeWithTag("month-title").assertTextContains(monthTitle(month))
+    }
+
+    @Test
+    fun theMonthSurvivesOpeningAnEntryAndComingBack() {
+        val later = YearMonth.from(today).plusMonths(2)
+        val day = later.atDay(15)
+        runBlocking { container.repository.create(draft("Far away", date = day, repeat = null)) }
+        app.clickDescription("Next month")
+        app.waitForIdle()
+        app.clickDescription("Next month")
+        app.waitForIdle()
+        showsMonth(later)
+
+        app.openDay(day)
+        app.clickTag("row-Far away")
+        app.awaitTag("detail")
+        app.back()
+        app.awaitTag("day-list")
+        app.back()
+        showsMonth(later)
+
+        app.openTab("AGENDA")
+        app.openTab("CALENDAR")
+        showsMonth(later)
+
+        recreate()
+        showsMonth(later)
+    }
+
+    @Test
+    fun aBrowsedMonthWithoutASelectedDaySurvives() {
+        val earlier = YearMonth.from(today).minusMonths(1)
+        app.clickDescription("Previous month")
+        app.waitForIdle()
+        showsMonth(earlier)
+        app.openTab("SETTINGS")
+        app.openTab("CALENDAR")
+        showsMonth(earlier)
+        app.clickDescription("Add")
+        app.awaitTag("title")
+        app.back()
+        showsMonth(earlier)
+    }
+
+    @Test
+    fun theAgendaScrollPositionSurvives() {
+        runBlocking {
+            repeat(40) {
+                container.repository.create(
+                    draft("Event $it", EntryType.EVENT, date = today.plusDays(it.toLong()), repeat = null),
+                )
+            }
+        }
+        app.openTab("AGENDA")
+        app.awaitTag("agenda-list")
+        app.onNodeWithTag("agenda-list").performScrollToNode(hasTestTag("row-Event 39"))
+        app.clickTag("row-Event 39")
+        app.awaitTag("detail")
+        app.back()
+        app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+        app.openTab("CALENDAR")
+        app.openTab("AGENDA")
+        app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+        recreate()
+        app.awaitTag("agenda-list")
+        app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+    }
+
+    @Test
+    fun theHistoryScrollPositionSurvivesRecreation() {
+        val weeks = 40L
+        runBlocking {
+            val id = container.repository.create(draft("Long history", date = today.minusWeeks(weeks)))
+            for (week in weeks downTo 1) {
+                val date = today.minusWeeks(week)
+                container.repository.record(id, date, Action.DONE, date, "")
+            }
+        }
+        val oldest = "history-${today.minusWeeks(weeks)}"
+        app.openTab("AGENDA")
+        app.clickTag("row-Long history")
+        app.awaitTag("detail")
+        app.onNodeWithTag("detail").performScrollToNode(hasTestTag(oldest))
+        recreate()
+        app.awaitTag("detail")
+        app.onNodeWithTag(oldest).assertIsDisplayed()
+    }
+
+    @Test
+    fun typedFormFieldsSurviveRecreation() {
+        app.clickDescription("Add")
+        // Chosen first: typing further down scrolls the type buttons out of view.
+        app.awaitTag("title")
+        app.click("Event")
+        app.onNodeWithTag("title").performTextInput("Typed title")
+        app.onNodeWithTag("notes").performTextInput("Typed notes")
+        recreate()
+        app.awaitTag("title")
+        app.onNodeWithTag("title").assertTextContains("Typed title")
+        app.onNodeWithTag("notes").assertTextContains("Typed notes")
+        // The type stays chosen, and the bar that names it stays on screen above the keyboard.
+        app.awaitText("New event")
+        val title = app.onNodeWithText("New event").fetchSemanticsNode()
+        val screen = app.onNodeWithTag("title").fetchSemanticsNode()
+        assertTrue(
+            "title at ${title.positionInRoot} size ${title.size}, visible ${title.boundsInRoot}, " +
+                "field at ${screen.positionInRoot}",
+            title.boundsInRoot.height > 0 && title.positionInRoot.y >= 0,
+        )
+    }
+
+    @Test
+    fun aTypedRemarkSurvivesRecreation() {
+        runBlocking { container.repository.create(draft("Water plants")) }
+        app.openTab("AGENDA")
+        app.clickDescription("More options")
+        app.click("Complete with remark")
+        app.onNodeWithTag("remark").performTextInput("Half typed")
+        recreate()
+        app.awaitTag("remark")
+        app.onNodeWithTag("remark").assertTextContains("Half typed")
+    }
+
+    @Test
+    fun typedServerAddressSurvivesTabsAndRecreation() {
+        app.openTab("SETTINGS")
+        app.onNodeWithTag("address").performTextInput("https://calendar.example.org")
+        app.openTab("AGENDA")
+        app.openTab("SETTINGS")
+        app.onNodeWithTag("address").assertTextContains("https://calendar.example.org")
+        recreate()
+        app.awaitTag("address")
+        app.onNodeWithTag("address").assertTextContains("https://calendar.example.org")
+    }
+}

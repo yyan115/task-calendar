@@ -42,6 +42,6 @@ fun tickPending(
     remark: String = "",
 ): List<Record> {
     val due = checkNotNull(pendingDue(entry, records)) { "Nothing is due" }
-    val record = tick(entry, records, due, action, day(on), remark, millis(on) + 1)
+    val record = recordResult(entry, records, due, action, day(on), remark, millis(on) + 1)
     return records.filter { it.id != record.id } + record
 }

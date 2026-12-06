@@ -8,7 +8,7 @@ import app.taskcalendar.core.Record
 import app.taskcalendar.core.createEntry
 import app.taskcalendar.core.deleteEntry
 import app.taskcalendar.core.recordId
-import app.taskcalendar.core.tick as tickOccurrence
+import app.taskcalendar.core.recordResult
 import app.taskcalendar.core.undo as undoRecord
 import app.taskcalendar.core.updateEntry
 import java.time.LocalDate
@@ -58,13 +58,13 @@ class Repository(
         true
     }
 
-    /** Returns false when the occurrence is no longer due, for example after a tick elsewhere. */
-    suspend fun tick(id: String, dueDate: LocalDate, action: Action, actedDate: LocalDate, remark: String): Boolean =
+    /** Returns false when the occurrence is no longer due, for example when completed elsewhere. */
+    suspend fun record(id: String, dueDate: LocalDate, action: Action, actedDate: LocalDate, remark: String): Boolean =
         change(id) { entry ->
             val records = dao.recordsFor(id).map { it.decode() }
-            val record = runCatching { tickOccurrence(entry, records, dueDate, action, actedDate, remark, clock()) }
+            val result = runCatching { recordResult(entry, records, dueDate, action, actedDate, remark, clock()) }
                 .getOrNull() ?: return@change false
-            dao.put(RecordRow.of(record, dirty = true))
+            dao.put(RecordRow.of(result, dirty = true))
             true
         }
 

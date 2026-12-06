@@ -40,7 +40,7 @@ class Scheduler(
             val now = LocalDateTime.now()
             val setUpAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(settings.setUpAt), zone)
             val plan = planNotifications(
-                data.entries, data.records, dao.shownKeys().toSet(), now, setUpAt, zone,
+                data.entries, data.records, dao.shownKeys().toSet(), now, setUpAt, zone, settings.expectedAlerts,
             )
 
             Notifications.cancelStale(context, plan.current)
@@ -48,6 +48,9 @@ class Scheduler(
             if (Notifications.enabled(context)) {
                 plan.post.forEach { Notifications.post(context, it, now.toLocalDate()) }
                 dao.addShown(plan.post.map { ShownRow(it.key) })
+                settings.expectedAlerts = plan.ahead
+            } else {
+                settings.expectedAlerts = plan.ahead + plan.post.map { it.key }
             }
 
             // Midnight at the latest, so the widget and overdue state follow the date.

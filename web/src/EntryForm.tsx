@@ -74,7 +74,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
             <input type="radio" checked={type === 'TASK'} onChange={() => setType('TASK')} /> Task
           </label>
           <label>
-            <input type="radio" checked={type === 'REMINDER'} onChange={() => setType('REMINDER')} /> Reminder
+            <input type="radio" checked={type === 'REMINDER'} onChange={() => setType('REMINDER')} /> Event
           </label>
         </fieldset>
         <label className="field">

@@ -26,7 +26,8 @@ object Notifications {
     private const val ID = 1
 
     fun createChannel(context: Context) {
-        val channel = NotificationChannel(CHANNEL, "Due entries", NotificationManager.IMPORTANCE_DEFAULT)
+        val name = context.getString(R.string.channel_reminders)
+        val channel = NotificationChannel(CHANNEL, name, NotificationManager.IMPORTANCE_DEFAULT)
         manager(context).createNotificationChannel(channel)
     }
 
@@ -38,16 +39,21 @@ object Notifications {
 
     fun post(context: Context, alert: Alert, today: LocalDate) {
         val task = alert.type == EntryType.TASK
+        val start = alert.startTime
         val text = when {
-            alert.date < today -> (if (task) "Overdue since " else "Missed on ") + shortDate(alert.date, today)
-            alert.startTime != null -> shortTime(alert.startTime!!)
-            else -> if (task) "Due today" else "Today"
+            alert.date < today -> context.getString(
+                if (task) R.string.overdue_since else R.string.missed_on,
+                shortDate(alert.date, today),
+            )
+            start != null -> shortTime(start)
+            else -> context.getString(if (task) R.string.due_today else R.string.today)
         }
         val open = Intent(context, MainActivity::class.java)
             .setData(Uri.parse("taskcalendar://entry/${alert.entryId}"))
             .putExtra(MainActivity.EXTRA_ENTRY, alert.entryId)
         val builder = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.accent))
             .setContentTitle(alert.title)
             .setContentText(text)
             .setCategory(Notification.CATEGORY_REMINDER)
@@ -55,8 +61,8 @@ object Notifications {
             .setAutoCancel(true)
             .setOnlyAlertOnce(true)
         if (task) {
-            builder.addAction(action(context, alert, Action.DONE, "Done"))
-            builder.addAction(action(context, alert, Action.SKIPPED, "Skip"))
+            builder.addAction(action(context, alert, Action.DONE, context.getString(R.string.done)))
+            builder.addAction(action(context, alert, Action.SKIPPED, context.getString(R.string.skip)))
         }
         manager(context).notify(alert.key, ID, builder.build())
     }

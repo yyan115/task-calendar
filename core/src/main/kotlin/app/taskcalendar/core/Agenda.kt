@@ -9,8 +9,8 @@ import kotlinx.serialization.UseSerializers
 
 @Serializable
 enum class ItemState {
-    /** An occurrence of a reminder. */
-    REMINDER,
+    /** An occurrence of an event. */
+    EVENT,
 
     /** The pending occurrence of a task, today or later. */
     DUE,
@@ -36,6 +36,7 @@ data class AgendaItem(
     val state: ItemState,
     val actedDate: LocalDate? = null,
     val remark: String = "",
+    val repeat: Repeat? = null,
 )
 
 @Serializable
@@ -59,6 +60,7 @@ private fun Entry.item(date: LocalDate, state: ItemState, record: Record? = null
     state = state,
     actedDate = record?.actedDate,
     remark = record?.remark.orEmpty(),
+    repeat = repeat,
 )
 
 /** Everything shown on the calendar between [from] and [to], both included. */
@@ -80,9 +82,9 @@ fun calendarItems(
                 items += entry.item(record.dueDate, state, record)
             }
         }
-        if (entry.type == EntryType.REMINDER) {
+        if (entry.type == EntryType.EVENT) {
             entry.seriesBetween(maxOf(from, entry.date), to).forEach {
-                items += entry.item(it, ItemState.REMINDER)
+                items += entry.item(it, ItemState.EVENT)
             }
             continue
         }
@@ -111,8 +113,8 @@ fun calendarItems(
 fun dueList(entries: List<Entry>, records: List<Record>, today: LocalDate): DueList {
     val byEntry = records.filter { !it.deleted }.groupBy { it.entryId }
     val items = entries.filter { !it.deleted }.mapNotNull { entry ->
-        if (entry.type == EntryType.REMINDER) {
-            entry.firstOnOrAfter(today)?.let { entry.item(it, ItemState.REMINDER) }
+        if (entry.type == EntryType.EVENT) {
+            entry.firstOnOrAfter(today)?.let { entry.item(it, ItemState.EVENT) }
         } else {
             pendingDue(entry, byEntry[entry.id].orEmpty())?.let {
                 entry.item(it, if (it < today) ItemState.OVERDUE else ItemState.DUE)

@@ -15,7 +15,7 @@ import app.taskcalendar.core.deleteEntry
 import app.taskcalendar.core.dueList
 import app.taskcalendar.core.pendingDue
 import app.taskcalendar.core.recordId
-import app.taskcalendar.core.tick
+import app.taskcalendar.core.recordResult
 import app.taskcalendar.core.undo
 import app.taskcalendar.core.updateEntry
 import io.ktor.http.Cookie
@@ -52,7 +52,7 @@ data class LoginResponse(val token: String)
 data class ErrorResponse(val error: String)
 
 @Serializable
-data class TickRequest(
+data class ResultRequest(
     val dueDate: LocalDate,
     val action: Action,
     val actedDate: LocalDate,
@@ -159,10 +159,10 @@ fun Route.api(store: Store, auth: Auth, clock: () -> Long) {
         }
 
         post("/entries/{id}/records") {
-            val request = call.receive<TickRequest>()
+            val request = call.receive<ResultRequest>()
             val record = store.locked {
                 val entry = store.activeEntry(call.parameters["id"])
-                tick(
+                recordResult(
                     entry, store.recordsFor(entry.id), request.dueDate, request.action,
                     request.actedDate, request.remark, clock(),
                 ).also { store.save(it) }
