@@ -34,7 +34,11 @@ class StateTest {
         app.waitForIdle()
     }
 
-    private fun showsMonth(month: YearMonth) = app.onNodeWithTag("month-title").assertTextContains(monthTitle(month))
+    private fun showsMonth(month: YearMonth) {
+        // A new activity draws its screens a moment after it is created.
+        app.awaitTag("month-title")
+        app.onNodeWithTag("month-title").assertTextContains(monthTitle(month))
+    }
 
     @Test
     fun theMonthSurvivesOpeningAnEntryAndComingBack() {
