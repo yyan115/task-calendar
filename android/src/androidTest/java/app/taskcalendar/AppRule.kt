@@ -3,6 +3,8 @@ package app.taskcalendar
 import android.Manifest
 import android.os.Build
 import android.os.SystemClock
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -18,6 +20,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.IntSize
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
@@ -60,20 +63,42 @@ fun App.awaitTag(tag: String) = await(hasTestTag(tag))
 
 fun App.awaitText(text: String) = await(hasText(text))
 
+/**
+ * Waits until a node stays where it is. A window that opens, a keyboard that slides in and system
+ * bars that arrive late all move the content, and a tap at the old place would miss the target.
+ */
+fun App.awaitStill(target: SemanticsNodeInteraction): SemanticsNodeInteraction {
+    var last: Pair<Offset, IntSize>? = null
+    var samples = 0
+    val deadline = SystemClock.uptimeMillis() + 5_000
+    while (samples < STILL_SAMPLES && SystemClock.uptimeMillis() < deadline) {
+        waitForIdle()
+        val node = target.fetchSemanticsNode()
+        val now = node.layoutInfo.coordinates.positionOnScreen() to node.size
+        samples = if (now == last) samples + 1 else 0
+        last = now
+        SystemClock.sleep(STILL_INTERVAL_MILLIS)
+    }
+    return target
+}
+
+private const val STILL_SAMPLES = 3
+private const val STILL_INTERVAL_MILLIS = 50L
+
 /** The clicks wait for their target, which may follow the first load of the data. */
 fun App.click(text: String): SemanticsNodeInteraction {
     awaitText(text)
-    return onNodeWithText(text).performClick()
+    return awaitStill(onNodeWithText(text)).performClick()
 }
 
 fun App.clickTag(tag: String): SemanticsNodeInteraction {
     awaitTag(tag)
-    return onNodeWithTag(tag).performClick()
+    return awaitStill(onNodeWithTag(tag)).performClick()
 }
 
 fun App.clickDescription(description: String): SemanticsNodeInteraction {
     await(hasContentDescription(description))
-    return onNodeWithContentDescription(description).performClick()
+    return awaitStill(onNodeWithContentDescription(description)).performClick()
 }
 
 fun App.back() {
