@@ -8,11 +8,10 @@ out=$1
 mkdir -p "$out"
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 shot() { sleep 2; adb exec-out screencap -p >"$out/$1.png"; }
-# The broadcast can end with a non-zero status even when the demo mode accepts it.
-demo() { adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null || true; }
+demo() { retry adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 
 # A tidy status bar.
-adb shell settings put global sysui_demo_allowed 1
+retry adb shell settings put global sysui_demo_allowed 1
 demo enter
 demo clock -e hhmm 1000
 demo battery -e level 100 -e plugged false
