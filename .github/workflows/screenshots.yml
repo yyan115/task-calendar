@@ -3,8 +3,6 @@ name: Screenshots
 # Takes the pictures used in docs/screenshots. Download the artifact and commit what changed.
 on:
   workflow_dispatch:
-  push:
-    branches: [project-setup]
 
 permissions:
   contents: read
