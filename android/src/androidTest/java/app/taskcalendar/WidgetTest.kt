@@ -4,6 +4,8 @@ import android.appwidget.AppWidgetHost
 import android.appwidget.AppWidgetHostView
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
@@ -11,6 +13,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.core.Action
 import app.taskcalendar.widget.DueWidgetReceiver
+import java.io.File
 import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
@@ -66,6 +69,22 @@ class WidgetTest {
         return found
     }
 
+    /** For the README: the widget as the host draws it. */
+    private fun save() {
+        instrumentation.runOnMainSync {
+            // The size of a widget three cells wide and two high.
+            view.measure(
+                View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(420, View.MeasureSpec.EXACTLY),
+            )
+            view.layout(0, 0, 900, 420)
+            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
+            view.draw(Canvas(bitmap))
+            val folder = File(context.filesDir, "screens").apply { mkdirs() }
+            File(folder, "widget.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        }
+    }
+
     private fun awaitTexts(what: String, condition: (List<String>) -> Boolean) {
         var last = emptyList<String>()
         try {
@@ -79,13 +98,15 @@ class WidgetTest {
     fun showsOverdueAndUpcomingAndFollowsATick() {
         val today = LocalDate.now()
         val late = runBlocking {
-            container.repository.create(draft("Late job", date = today.minusDays(1), repeat = null))
+            container.repository.create(draft("Replace air filter", date = today.minusDays(1), repeat = null))
         }
-        runBlocking { container.repository.create(draft("Next job", date = today.plusDays(3))) }
+        runBlocking { container.repository.create(draft("Recycling", date = today.plusDays(1))) }
+        runBlocking { container.repository.create(draft("Back up laptop", date = today.plusDays(6))) }
 
-        awaitTexts("both entries") { "Late job" in it && "Next job" in it && "Overdue" in it }
+        awaitTexts("all entries") { "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it && "Overdue" in it }
+        if (InstrumentationRegistry.getArguments().getString("screenshots") == "true") save()
 
         runBlocking { container.repository.record(late, today.minusDays(1), Action.DONE, today, "") }
-        awaitTexts("the tick") { "Late job" !in it && "Overdue" !in it && "Next job" in it }
+        awaitTexts("the tick") { "Replace air filter" !in it && "Overdue" !in it && "Back up laptop" in it }
     }
 }

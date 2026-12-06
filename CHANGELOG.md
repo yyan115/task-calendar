@@ -1,0 +1,41 @@
+# Changelog
+
+All notable changes to Task Calendar are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [0.2.0] - 2026-12-06
+
+### Added
+
+- Names of tasks and events in the days of the month view, with a count of the rest
+- Day list that opens from a day, with a round button to mark a task as done
+- Undo after marking a task as done or skipped
+- Custom repeat intervals
+- Question before a changed form is closed
+- Month and day side by side on tablets and unfolded phones
+- Agenda view, entry details and history on the web page
+
+### Changed
+
+- New design of the app, widget, notification and web page, in light and dark
+- Reminder type renamed to Event
+- Due tab renamed to Agenda
+- Widget renamed to Upcoming
+- "From completion date" renamed to "After completion"
+- Message text of the sign-in and delete dialogs
+
+### Fixed
+
+- Month and scroll position lost after opening an entry and going back
+- Calendar days cut off at large text sizes
+- Dates and times cut off in the pickers on small screens
+- Reminder not shown when a time zone change moved past its time
+- Agenda position lost after rotating the screen
+- Buttons of a dialog hidden behind the keyboard
+
+## [0.1.0] - 2026-12-05
+
+### Added
+
+- First release
