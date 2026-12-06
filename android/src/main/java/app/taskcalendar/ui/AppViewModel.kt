@@ -7,16 +7,21 @@ import app.taskcalendar.app
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryDraft
 import app.taskcalendar.data.CalendarData
-import app.taskcalendar.sync.SyncResult
+import app.taskcalendar.sync.SyncError
 import java.time.LocalDate
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class AppViewModel(application: Application) : AndroidViewModel(application) {
     private val container = application.app
 
-    val data = container.repository.data.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CalendarData())
+    /** Null until the database has been read, so screens do not flash an empty state. */
+    val data: StateFlow<CalendarData?> = container.repository.data
+        .map<CalendarData, CalendarData?> { it }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val today = container.today
     val sync = container.settings.status
 
@@ -26,8 +31,14 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun delete(id: String) = launch { container.repository.delete(id) }
 
-    fun tick(id: String, dueDate: LocalDate, action: Action, actedDate: LocalDate, remark: String) =
-        launch { container.repository.tick(id, dueDate, action, actedDate, remark) }
+    fun record(
+        id: String,
+        dueDate: LocalDate,
+        action: Action,
+        actedDate: LocalDate,
+        remark: String,
+        done: (Boolean) -> Unit = {},
+    ) = launch { done(container.repository.record(id, dueDate, action, actedDate, remark)) }
 
     fun undo(id: String, dueDate: LocalDate) = launch { container.repository.undo(id, dueDate) }
 
@@ -37,7 +48,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         container.sync()
     }
 
-    fun signIn(address: String, password: String, onResult: (String?) -> Unit) = launch {
+    fun signIn(address: String, password: String, onResult: (SyncError?) -> Unit) = launch {
         val error = container.syncClient.signIn(address, password)
         if (error == null) container.sync()
         onResult(error)
@@ -45,7 +56,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     fun signOut() = launch { container.syncClient.signOut() }
 
-    fun syncNow(onResult: (SyncResult) -> Unit = {}) = launch { onResult(container.sync()) }
+    fun syncNow() = launch { container.sync() }
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }

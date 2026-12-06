@@ -11,6 +11,8 @@ import app.taskcalendar.data.Repository
 import app.taskcalendar.data.Settings
 import app.taskcalendar.sync.SyncClient
 import app.taskcalendar.sync.SyncResult
+import java.net.HttpURLConnection
+import java.net.URL
 import java.time.LocalDate
 import java.util.UUID
 import kotlinx.coroutines.runBlocking
@@ -75,7 +77,17 @@ class SyncTest {
         shell("svc data $state")
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         waitFor("network $state", 60_000) { Unit.takeIf { (manager.activeNetwork != null) == on } }
+        // A network can be listed before it carries traffic.
+        if (on) waitFor("the test server", 60_000) { Unit.takeIf { serverAnswers() } }
     }
+
+    private fun serverAnswers(): Boolean = runCatching {
+        val connection = URL("$url/api/session").openConnection() as HttpURLConnection
+        connection.connectTimeout = 2_000
+        connection.readTimeout = 2_000
+        connection.responseCode
+        connection.disconnect()
+    }.isSuccess
 
     @Test
     fun offlineTicksOnTwoPhonesBecomeOneRecord() {
@@ -88,9 +100,9 @@ class SyncTest {
 
         network(false)
         runBlocking {
-            assertTrue(first.repository.tick(id, today, Action.DONE, today, "first"))
+            assertTrue(first.repository.record(id, today, Action.DONE, today, "first"))
             Thread.sleep(10)
-            assertTrue(second.repository.tick(id, today, Action.SKIPPED, today, "second"))
+            assertTrue(second.repository.record(id, today, Action.SKIPPED, today, "second"))
         }
         assertTrue(first.sync() is SyncResult.Failed)
         assertEquals("first", first.data().recordsFor(id).single().remark)

@@ -1,0 +1,38 @@
+package app.taskcalendar
+
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import app.taskcalendar.data.Settings
+import app.taskcalendar.sync.SyncError
+import app.taskcalendar.ui.syncErrorText
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Every error can be stored, read back and shown. */
+@RunWith(AndroidJUnit4::class)
+class SyncErrorTest {
+    private val errors = listOf(
+        SyncError.AddressRequired, SyncError.Unreachable, SyncError.InvalidAddress, SyncError.WrongServer,
+        SyncError.WrongPassword, SyncError.TooManyAttempts, SyncError.Server(502), SyncError.InvalidResponse,
+        SyncError.Failed, SyncError.SignInRequired,
+    )
+
+    @Test
+    fun errorsSurviveStorage() {
+        val settings = Settings(context, "sync-error-test")
+        for (error in errors) {
+            settings.recordError(error)
+            assertEquals(error, Settings(context, "sync-error-test").status.value.error)
+            assertTrue(syncErrorText(context.resources, error).isNotBlank())
+        }
+        context.deleteSharedPreferences("sync-error-test")
+    }
+
+    @Test
+    fun textStoredByAnEarlierVersionIsIgnored() {
+        assertNull(SyncError.fromCode("Server unreachable"))
+        assertNull(SyncError.fromCode("SERVER:abc"))
+    }
+}

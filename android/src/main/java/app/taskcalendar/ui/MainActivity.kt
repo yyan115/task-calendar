@@ -10,6 +10,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
+import app.taskcalendar.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
@@ -25,9 +26,11 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // With three-button navigation the system would otherwise draw a band behind the buttons.
+        window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
         setContent { AppTheme { AppRoot(viewModel, openEntry) } }
-        if (Build.VERSION.SDK_INT >= 33 &&
+        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
         ) {
             permission.launch(Manifest.permission.POST_NOTIFICATIONS)

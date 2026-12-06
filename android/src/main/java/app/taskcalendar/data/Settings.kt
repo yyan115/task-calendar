@@ -2,6 +2,7 @@ package app.taskcalendar.data
 
 import android.content.Context
 import androidx.core.content.edit
+import app.taskcalendar.sync.SyncError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -9,7 +10,7 @@ data class SyncStatus(
     val serverUrl: String = "",
     val signedIn: Boolean = false,
     val lastSync: Long = 0,
-    val error: String? = null,
+    val error: SyncError? = null,
 )
 
 /** Device settings. Kept in app-private storage, which is not backed up. */
@@ -19,6 +20,11 @@ class Settings(context: Context, name: String = "settings") {
     /** When this phone first ran the app. Nothing that came due earlier is notified. */
     val setUpAt: Long = preferences.getLong("setUpAt", 0).takeIf { it > 0 }
         ?: System.currentTimeMillis().also { preferences.edit { putLong("setUpAt", it) } }
+
+    /** The notifications that the last plan listed as still to come. */
+    var expectedAlerts: Set<String>
+        get() = preferences.getStringSet("expectedAlerts", null).orEmpty().toSet()
+        set(value) = preferences.edit { putStringSet("expectedAlerts", value) }
 
     private val state = MutableStateFlow(read())
     val status: StateFlow<SyncStatus> = state
@@ -44,7 +50,7 @@ class Settings(context: Context, name: String = "settings") {
         remove("error")
     }
 
-    fun recordError(message: String) = write { putString("error", message) }
+    fun recordError(error: SyncError) = write { putString("error", error.code) }
 
     private fun write(change: android.content.SharedPreferences.Editor.() -> Unit) {
         preferences.edit(action = change)
@@ -55,6 +61,6 @@ class Settings(context: Context, name: String = "settings") {
         serverUrl = preferences.getString("serverUrl", "").orEmpty(),
         signedIn = preferences.getString("token", null) != null,
         lastSync = preferences.getLong("lastSync", 0),
-        error = preferences.getString("error", null),
+        error = preferences.getString("error", null)?.let(SyncError::fromCode),
     )
 }

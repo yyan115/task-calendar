@@ -39,7 +39,7 @@ class ActionReceiver : BroadcastReceiver() {
         val action = intent.getStringExtra(EXTRA_ACTION)?.let(Action::valueOf) ?: return
         val key = intent.getStringExtra(EXTRA_KEY) ?: return
         runInBackground(context) {
-            repository.tick(entryId, date, action, LocalDate.now(), "")
+            repository.record(entryId, date, action, LocalDate.now(), "")
             Notifications.cancel(context.applicationContext, key)
         }
     }

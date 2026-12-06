@@ -1,53 +1,32 @@
 #!/usr/bin/env bash
 # End to end on an emulator, with the app closed and the network off:
 # a notification arrives, Done works from it, and reminders survive the phone being switched off.
+# First, typed text survives the system closing the app.
 set -euo pipefail
-export PATH="$ANDROID_HOME/platform-tools:$PATH"
+source "$(dirname "$0")/emulator-env.sh"
 
-apk=android/build/outputs/apk/debug/android-debug.apk
-pkg=app.taskcalendar
+source "$(dirname "$0")/device-lib.sh"
 
-fail() {
-  echo "FAILED: $1" >&2
-  adb shell cmd notification list >&2 || true
-  adb logcat -d -t 400 | grep -iE 'taskcalendar|AndroidRuntime' >&2 || true
-  exit 1
-}
-
-step() { echo "== $1"; }
-
-# Creates an entry through the debug receiver and prints its id.
-seed() {
-  local title=$1 type=$2 delay=$3 id
-  adb logcat -c
-  adb shell am broadcast -n "$pkg/.DebugReceiver" -a "$pkg.SEED" \
-    --es title "$title" --es type "$type" --ei delay "$delay" >/dev/null
-  for _ in $(seq 30); do
-    id=$(adb logcat -d -s TaskCalendarDebug | sed -n "s/.*seeded $title \([0-9a-f-]*\).*/\1/p" | tail -1)
-    [ -n "$id" ] && { echo "$id"; return; }
-    sleep 1
-  done
-  fail "could not create $title"
-}
-
-# Reads the system's list of active notifications, which does not start the app.
-active() { adb shell cmd notification list | grep -F "|$pkg|" | grep -qF "$1|"; }
-
-wait_active() {
-  local id=$1 seconds=$2 name=$3
-  for _ in $(seq "$seconds"); do
-    active "$id" && return
-    sleep 1
-  done
-  fail "$name did not appear within ${seconds}s"
-}
+step "Typed text is still there after the system closes the app in the background"
+fresh_install
+adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+python3 scripts/ui.py tap Add
+python3 scripts/ui.py tap Title
+python3 scripts/ui.py type KeptTitle
+adb shell input keyevent KEYCODE_HOME
+sleep 3
+before=$(adb shell pidof "$pkg" | tr -d '\r')
+adb shell am kill "$pkg"
+sleep 2
+[ -z "$(adb shell pidof "$pkg" || true)" ] || fail "the app was not closed"
+# Opened from the launcher, as a person would.
+adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$pkg/.ui.MainActivity" >/dev/null
+[ "$(adb shell pidof "$pkg" | tr -d '\r')" != "$before" ] || fail "the app was not started again"
+python3 scripts/ui.py expect "New task"
+python3 scripts/ui.py expect KeptTitle
 
 step "Install and set up"
-adb install -r "$apk" >/dev/null
-adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
-adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
-sleep 5
-adb shell input keyevent KEYCODE_HOME
+fresh_install
 adb shell cmd connectivity airplane-mode enable
 
 step "Notification arrives with the app closed and no network"
@@ -73,7 +52,7 @@ sleep 5
 adb logcat -d -s TaskCalendarDebug | grep -q 'record AlarmTask DONE' || fail "Done was not recorded"
 
 step "Switch off, let a notification come due, switch on"
-later=$(seed LaterReminder REMINDER 420)
+later=$(seed LaterEvent EVENT 420)
 missed=$(seed MissedTask TASK 40)
 seeded_at=$(date +%s)
 sleep 3
@@ -92,9 +71,9 @@ while [ $(($(date +%s) - seeded_at)) -lt 75 ]; do sleep 5; done
 scripts/start-emulator.sh
 
 wait_active "$missed" 300 MissedTask
-active "$later" && fail "future reminder shown too early"
-step "The future reminder still fires after the restart"
-wait_active "$later" 480 LaterReminder
+active "$later" && fail "future event shown too early"
+step "The future event still notifies after the restart"
+wait_active "$later" 480 LaterEvent
 
 adb shell cmd connectivity airplane-mode disable
 echo "Device check passed"
