@@ -9,3 +9,8 @@ set_morning() {
   adb shell cmd alarm set-timezone UTC >/dev/null
   adb shell cmd alarm set-time "$(date -u -d "$(date -u +%F) 10:00:00" +%s)000" >/dev/null
 }
+
+# The real time again. A restart returns to it, so checks that restart must start from it.
+restore_clock() {
+  adb shell cmd alarm set-time "$(date -u +%s)000" >/dev/null
+}

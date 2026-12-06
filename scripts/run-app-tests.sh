@@ -5,6 +5,7 @@ set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 
 set_morning
+trap restore_clock EXIT
 adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"
 sleep 5
 
