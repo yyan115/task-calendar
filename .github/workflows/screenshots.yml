@@ -36,7 +36,7 @@ jobs:
       - run: scripts/start-emulator.sh
       - run: |
           source scripts/emulator-env.sh
-          adb shell cmd alarm set-timezone Etc/UTC
+          set_morning
           scripts/capture-screenshots.sh screens
       - name: Web pictures
         run: |
