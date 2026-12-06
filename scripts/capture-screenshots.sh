@@ -10,6 +10,11 @@ ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 shot() { sleep 2; adb exec-out screencap -p >"$out/$1.png"; }
 demo() { retry adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 
+# The screen stays on, which the pictures need.
+retry adb shell svc power stayon true
+retry adb shell input keyevent KEYCODE_WAKEUP
+retry adb shell wm dismiss-keyguard
+
 # A tidy status bar.
 retry adb shell settings put global sysui_demo_allowed 1
 demo enter

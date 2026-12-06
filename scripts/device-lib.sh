@@ -32,13 +32,13 @@ refuse_notifications() {
   fi
 }
 
-# A new installation, opened once so that it is no longer in the stopped state.
 # Starts the app. Right after an installation the system can answer that the activity does not exist.
 start_app() {
   local started
   started=$(retry adb shell am start -W -n "$pkg/.ui.MainActivity") || fail "the app did not start: $started"
 }
 
+# A new installation, opened once so that it is no longer in the stopped state.
 # Usage: fresh_install [allowed|refused]
 fresh_install() {
   local notifications=${1:-allowed}
