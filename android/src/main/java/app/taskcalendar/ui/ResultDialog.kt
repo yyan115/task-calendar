@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -24,7 +25,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.MAX_REMARK
@@ -60,8 +60,9 @@ fun ResultDialog(
     var remark by rememberSaveable(target.encode()) { mutableStateOf(record?.remark.orEmpty()) }
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.safeDrawingPadding(),
         // A typed remark is not thrown away by a touch outside the dialog.
-        properties = DialogProperties(dismissOnClickOutside = remark == record?.remark.orEmpty()),
+        properties = typingDialog(dismissOnClickOutside = remark == record?.remark.orEmpty()),
         title = { Text(title) },
         text = {
             Column(

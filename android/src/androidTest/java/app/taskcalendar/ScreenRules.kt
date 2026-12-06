@@ -1,9 +1,11 @@
 package app.taskcalendar
 
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.SystemClock
 import android.view.WindowInsets
+import android.view.accessibility.AccessibilityWindowInfo
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
@@ -15,6 +17,7 @@ import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
 import java.io.File
 
 /**
@@ -41,6 +44,32 @@ class ScreenRules(private val app: App) {
             val merged = app.onAllNodes(isRoot())[index].fetchSemanticsNode()
             checkControls(screen, merged, density, bars.takeIf { index == 0 }, behind = index < count - 1)
             if (Build.VERSION.SDK_INT >= 34) checkAccessibility(screen, index)
+        }
+    }
+
+    /** The buttons of a dialog stay reachable while the keyboard is open. */
+    fun checkAboveKeyboard(screen: String, vararg labels: String) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.serviceInfo = automation.serviceInfo.apply {
+            flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+        }
+        app.waitForIdle()
+        val keyboard = runCatching {
+            waitFor("the keyboard", 10_000) {
+                automation.windows.find { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
+            }
+        }.getOrNull()
+        if (keyboard == null) {
+            report(screen, "the keyboard did not open")
+            return
+        }
+        // The dialog moves once the size of the keyboard has arrived.
+        SystemClock.sleep(1_000)
+        if (pictures) save("$screen-typing")
+        val top = android.graphics.Rect().also(keyboard::getBoundsInScreen).top
+        for (label in labels) {
+            val button = device.findObject(By.text(label))
+            if (button == null || button.visibleBounds.bottom > top) report(screen, "$label is under the keyboard")
         }
     }
 

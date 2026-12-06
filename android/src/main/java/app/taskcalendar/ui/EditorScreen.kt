@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -66,9 +67,9 @@ import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.core.defaultRule
 import app.taskcalendar.core.shownDate
 import app.taskcalendar.core.validate
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlinx.serialization.Serializable
 
 /** Everything typed into the form, saved so that rotating or reopening keeps it. */
 @Serializable
@@ -404,6 +405,8 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
     )
     AlertDialog(
         onDismissRequest = { open = false },
+        modifier = Modifier.safeDrawingPadding(),
+        properties = typingDialog(),
         title = { Text(stringResource(R.string.repeat)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {

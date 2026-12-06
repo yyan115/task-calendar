@@ -1,5 +1,12 @@
 package app.taskcalendar
 
+import android.content.res.Configuration
+import android.provider.Settings as AndroidSettings
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -7,26 +14,22 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
-import android.content.res.Configuration
-import android.provider.Settings as AndroidSettings
-import androidx.compose.ui.test.hasContentDescription
-import androidx.compose.ui.test.hasTestTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
-import org.junit.Assert.assertEquals
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.LocalTime
 
 private const val LONG = "Annual check of the smoke alarms, the fire extinguisher and the first aid box"
 
@@ -126,6 +129,8 @@ class ScreenRulesTest {
         app.clickTag("history-${today.minusWeeks(1)}")
         app.awaitTag("remark")
         rules.check("result-dialog")
+        app.clickTag("remark")
+        rules.checkAboveKeyboard("result-dialog", "Save", "Cancel")
         app.click("Cancel")
 
         app.clickDescription("Delete")
@@ -139,6 +144,8 @@ class ScreenRulesTest {
         app.onNodeWithTag("repeat").performScrollTo().performClick()
         app.onNodeWithText("Custom").performScrollTo().performClick()
         rules.check("repeat-dialog")
+        app.onNodeWithTag("interval").performScrollTo().performClick()
+        rules.checkAboveKeyboard("repeat-dialog", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("title").performScrollTo().performTextInput("Changed ")
         app.back()
@@ -163,9 +170,16 @@ class ScreenRulesTest {
         rules.check("editor-event")
         app.onNodeWithText("Date").performScrollTo().performClick()
         rules.check("date-picker")
+        // Small screens type the date.
+        val dateField = app.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        if (dateField.fetchSemanticsNodes().isNotEmpty()) {
+            dateField[0].performClick()
+            rules.checkAboveKeyboard("date-picker", "OK", "Cancel")
+        }
         app.click("Cancel")
         app.onNodeWithText("Start time").performScrollTo().performClick()
         rules.check("time-picker")
+        rules.checkAboveKeyboard("time-picker", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("notes").performScrollTo()
         rules.check("editor-bottom")

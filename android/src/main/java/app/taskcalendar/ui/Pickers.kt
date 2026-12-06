@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -81,6 +82,8 @@ fun DateField(label: String, date: LocalDate, onChange: (LocalDate) -> Unit, lat
     )
     DatePickerDialog(
         onDismissRequest = { open = false },
+        modifier = Modifier.safeDrawingPadding(),
+        properties = typingDialog(usePlatformDefaultWidth = false),
         confirmButton = {
             TextButton(onClick = {
                 state.selectedDateMillis?.let {
@@ -104,8 +107,12 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
     if (!open) return
     val initial = time ?: LocalTime.of(9, 0)
     val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
+    // With the keyboard open, a phone on its side has no room for the title as well.
+    val short = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
     AlertDialog(
         onDismissRequest = { open = false },
+        modifier = Modifier.safeDrawingPadding(),
+        properties = typingDialog(),
         confirmButton = {
             TextButton(onClick = {
                 onChange(LocalTime.of(state.hour, state.minute))
@@ -113,7 +120,7 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
             }) { Text(stringResource(R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
-        title = { Text(label) },
+        title = if (short) null else ({ Text(label) }),
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 // Typed entry: the numbers of a clock face are smaller than a touch target.
