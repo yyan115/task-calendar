@@ -45,7 +45,7 @@ for nav in gestural threebutton; do
           echo "passed  $config"
         else
           echo "FAILED  $config"
-          echo "$result" | grep -vE '^\s+at ' | head -60
+          echo "$result" | grep -vE '^\s+at (androidx|android|java|kotlin|kotlinx|org|com|libcore|dalvik)[.]' | head -60
           failed=$((failed + 1))
         fi
       done
