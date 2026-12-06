@@ -19,6 +19,7 @@ mkdir -p "$out"
 runner=app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
 failed=0
 
+set_morning
 adb shell wm size "$size"
 adb shell wm density "$density"
 

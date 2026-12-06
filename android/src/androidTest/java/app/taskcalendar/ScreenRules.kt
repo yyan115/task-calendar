@@ -39,7 +39,7 @@ class ScreenRules(private val app: App) {
             val unmerged = roots[index].fetchSemanticsNode()
             unmerged.walk { node -> checkText(screen, node) }
             val merged = app.onAllNodes(isRoot())[index].fetchSemanticsNode()
-            checkControls(screen, merged, density, bars.takeIf { index == 0 })
+            checkControls(screen, merged, density, bars.takeIf { index == 0 }, behind = index < count - 1)
             if (Build.VERSION.SDK_INT >= 34) checkAccessibility(screen, index)
         }
     }
@@ -142,7 +142,7 @@ class ScreenRules(private val app: App) {
             ?: node.config.getOrNull(SemanticsProperties.TestTag)
             ?: "node ${node.id}"
 
-    private fun checkControls(screen: String, root: SemanticsNode, density: Float, bars: Bars?) {
+    private fun checkControls(screen: String, root: SemanticsNode, density: Float, bars: Bars?, behind: Boolean) {
         val controls = mutableListOf<SemanticsNode>()
         root.walk { if (it.config.contains(SemanticsActions.OnClick) && it.size.width > 0) controls += it }
         // The dimmed area behind a sheet covers the whole window and is not a control to aim at.
@@ -156,6 +156,8 @@ class ScreenRules(private val app: App) {
             // Text fields and sheet scrims size themselves.
             if (control.config.contains(SemanticsProperties.EditableText)) continue
             val touch = control.touchBoundsInRoot
+            // A window behind a dialog takes no touches, and may report no touch area at all.
+            if (behind && touch.isEmpty) continue
             if (touch.width < minimum || touch.height < minimum) {
                 report(
                     screen,

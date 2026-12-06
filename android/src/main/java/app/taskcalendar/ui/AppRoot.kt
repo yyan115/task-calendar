@@ -1,6 +1,5 @@
 package app.taskcalendar.ui
 
-import android.os.SystemClock
 import androidx.activity.compose.BackHandler
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
@@ -38,7 +37,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -55,7 +54,9 @@ import app.taskcalendar.ui.calendar.CalendarScreen
 import app.taskcalendar.ui.calendar.DayList
 import java.time.LocalDate
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     CALENDAR(R.string.calendar, R.drawable.ic_calendar),
@@ -93,18 +94,19 @@ private fun systemBarsKnown(): Boolean {
     val view = LocalView.current
     var known by remember { mutableStateOf(false) }
     LaunchedEffect(view) {
-        val deadline = SystemClock.uptimeMillis() + SIZES_WAIT_MILLIS
-        while (SystemClock.uptimeMillis() < deadline) {
-            val actual = view.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.systemBars())
-            if (actual != null &&
-                actual.top == bars.getTop(density) &&
-                actual.bottom == bars.getBottom(density) &&
-                actual.left == bars.getLeft(density, direction) &&
-                actual.right == bars.getRight(density, direction)
-            ) {
-                break
+        // The limit keeps the screens from waiting for ever.
+        withTimeoutOrNull(SIZES_WAIT_MILLIS) {
+            snapshotFlow {
+                listOf(
+                    bars.getLeft(density, direction),
+                    bars.getTop(density),
+                    bars.getRight(density, direction),
+                    bars.getBottom(density),
+                )
+            }.first { sizes ->
+                val actual = view.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.systemBars())
+                actual != null && sizes == listOf(actual.left, actual.top, actual.right, actual.bottom)
             }
-            withFrameNanos { }
         }
         known = true
     }
