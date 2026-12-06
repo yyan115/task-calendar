@@ -53,7 +53,7 @@ jobs:
         working-directory: web
       - run: npm run build
         working-directory: web
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium firefox webkit
         working-directory: web
       - run: scripts/start-test-server.sh "$PWD/web/dist"
       - run: npm run e2e
@@ -66,6 +66,12 @@ jobs:
             web/playwright-report
             web/test-results
             server.log
+      - if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: screens-web
+          path: web/screens
+          retention-days: 7
 
   compose:
     name: Docker Compose

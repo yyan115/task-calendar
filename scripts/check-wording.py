@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Checks the interface text of the Android app.
+"""Checks the interface text of the Android app and the web page.
 
-All text on screen comes from string resources, and the resources follow the wording rules:
-labels are not questions or exclamations, and a single sentence has no full stop.
+All text on screen comes from one place (strings.xml, strings.ts), and that text follows the
+wording rules: labels are not questions or exclamations, and a single sentence has no full stop.
 """
 import re
 import sys
@@ -12,6 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SOURCES = ROOT / "android/src/main/java"
 STRINGS = ROOT / "android/src/main/res/values/strings.xml"
+WEB = ROOT / "web/src"
+
+# Text between tags, or in an attribute that is read or shown, written outside strings.ts.
+WEB_LITERAL = re.compile(r'(?:(?<![=\-])>\s*|(?:aria-label|title|placeholder|label)=")[A-Z][a-z]{2,}[^<{}"=()]*[<"]')
 
 # Calls and arguments that put text on screen.
 LITERAL = re.compile(
@@ -29,22 +33,39 @@ def literals():
             yield f"{path.relative_to(ROOT)}:{line}: text outside string resources: {match.group(0).strip()}"
 
 
+def web_literals():
+    for path in sorted(WEB.glob("*.tsx")):
+        source = path.read_text()
+        for match in WEB_LITERAL.finditer(source):
+            line = source.count("\n", 0, match.start()) + 1
+            yield f"{path.relative_to(ROOT)}:{line}: text outside strings.ts: {match.group(0).strip()}"
+
+
+def judge(name, text):
+    if "?" in text or "!" in text:
+        yield f"{name}: a label is not a question or an exclamation: {text}"
+    if text.endswith(".") and not re.search(r"[.!?] ", text):
+        yield f"{name}: a single sentence has no full stop: {text}"
+    if re.search(r"\b[Tt]ick(ed|s|able)?\b|\b[Pp]lease\b", text):
+        yield f"{name}: casual wording: {text}"
+
+
+def web_wording():
+    source = (WEB / "strings.ts").read_text()
+    for match in re.finditer(r"(\w+): (?:\([^)]*\) =>[^'`]*)?['`]([^'`\n]*)['`]", source):
+        yield from judge(match.group(1), match.group(2).strip())
+
+
 def wording():
     for element in ET.parse(STRINGS).getroot():
         name = element.get("name")
         texts = [element.text] if element.tag == "string" else [item.text for item in element]
         for text in texts:
-            text = (text or "").strip()
-            if "?" in text or "!" in text:
-                yield f"{name}: a label is not a question or an exclamation: {text}"
-            if text.endswith(".") and not re.search(r"[.!?] ", text):
-                yield f"{name}: a single sentence has no full stop: {text}"
-            if re.search(r"\b[Tt]ick(ed|s|able)?\b|\b[Pp]lease\b", text):
-                yield f"{name}: casual wording: {text}"
+            yield from judge(name, (text or "").strip())
 
 
 def main():
-    problems = [*literals(), *wording()]
+    problems = [*literals(), *wording(), *web_literals(), *web_wording()]
     for problem in problems:
         print(problem)
     print(f"{len(problems)} wording problems")

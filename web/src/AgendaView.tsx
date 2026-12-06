@@ -1,0 +1,46 @@
+import { ItemRow, type ItemActions } from './ItemRow'
+import { text } from './strings'
+import type { AgendaItem, DueList } from './types'
+
+function Group({ title, items, empty, actions, tone }: {
+  title: string
+  items: AgendaItem[]
+  empty?: string
+  actions: ItemActions
+  tone?: 'alert'
+}) {
+  if (items.length === 0 && !empty) return null
+  return (
+    <section aria-label={title}>
+      <h3 className={tone}>{title}</h3>
+      {items.length === 0 ? (
+        <p className="empty">{empty}</p>
+      ) : (
+        <ul className="rows grouped">
+          {items.map((item) => (
+            <ItemRow key={item.entryId} item={item} showDate actions={actions} />
+          ))}
+        </ul>
+      )}
+    </section>
+  )
+}
+
+/** The next occurrence of everything: overdue, today and upcoming. */
+export function AgendaView({ due, actions }: { due: DueList; actions: ItemActions }) {
+  const nothing = due.overdue.length + due.today.length + due.upcoming.length === 0
+  return (
+    <div className="agenda">
+      <h2>{text.agenda}</h2>
+      {nothing ? (
+        <p className="empty">{text.nothingScheduled}</p>
+      ) : (
+        <>
+          <Group title={text.overdue} items={due.overdue} actions={actions} tone="alert" />
+          <Group title={text.today} items={due.today} empty={text.nothingDueToday} actions={actions} />
+          <Group title={text.upcoming} items={due.upcoming} actions={actions} />
+        </>
+      )}
+    </div>
+  )
+}
