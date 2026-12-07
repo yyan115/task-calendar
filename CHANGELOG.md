@@ -4,6 +4,8 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-07
+
 ### Added
 
 - Week and Day views with an all-day strip, an hour axis, overlapping items side by side and a line for the current time. A tap on an empty place starts an item at that time
