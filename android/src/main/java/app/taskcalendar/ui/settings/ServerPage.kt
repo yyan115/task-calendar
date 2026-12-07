@@ -26,13 +26,10 @@ import androidx.compose.ui.unit.dp
 import app.taskcalendar.data.SyncStatus
 import app.taskcalendar.R
 import app.taskcalendar.sync.SyncError
+import app.taskcalendar.ui.dateTime
 import app.taskcalendar.ui.syncErrorText
-import java.time.format.DateTimeFormatter
 import java.time.Instant
 import java.time.ZoneId
-import java.util.Locale
-
-private val syncTime = DateTimeFormatter.ofPattern("d MMM HH:mm", Locale.UK)
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -53,7 +50,7 @@ fun ServerPage(
         val last = if (status.lastSync == 0L) {
             stringResource(R.string.never)
         } else {
-            Instant.ofEpochMilli(status.lastSync).atZone(ZoneId.systemDefault()).format(syncTime)
+            dateTime(Instant.ofEpochMilli(status.lastSync).atZone(ZoneId.systemDefault()).toLocalDateTime())
         }
         Text(stringResource(R.string.last_sync, last), color = MaterialTheme.colorScheme.onSurfaceVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -22,6 +22,30 @@
     <string name="today">Today</string>
     <string name="previous_month">Previous month</string>
     <string name="next_month">Next month</string>
+    <string name="date_time">Date and time</string>
+    <string name="time_format">Time format</string>
+    <string name="week_start">First day of the week</string>
+    <string name="format_system">System</string>
+    <string name="format_12">12-hour</string>
+    <string name="format_24">24-hour</string>
+    <string name="follows_phone">Follows the phone settings</string>
+    <string name="date_time_summary">%1$s · %2$s</string>
+    <string name="view_month">Month</string>
+    <string name="view_week">Week</string>
+    <string name="view_day">Day</string>
+    <string name="change_view">View</string>
+    <string name="choose_date">Choose month</string>
+    <string name="go_to_date">Go to date</string>
+    <string name="previous_week">Previous week</string>
+    <string name="next_week">Next week</string>
+    <string name="previous_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="previous_year">Previous year</string>
+    <string name="next_year">Next year</string>
+    <string name="open_day">Open day</string>
+    <string name="open_item">Open</string>
+    <string name="hour">Hour</string>
+    <string name="minute">Minute</string>
 
     <!-- Entry types and states -->
     <string name="task">Task</string>
