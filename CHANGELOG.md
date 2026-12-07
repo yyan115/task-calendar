@@ -4,6 +4,10 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- New app icon
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
