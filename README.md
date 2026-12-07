@@ -25,7 +25,7 @@ The app works on its own. If you want your phones and a web page to share one ca
 
 ## Install
 
-Get the latest APK from the [Releases](https://github.com/yyan115/task-calendar/releases) page and open it. It needs Android 12 or later. Android will ask whether your browser or file manager may install apps.
+Get the latest APK from the [Releases](https://github.com/yyan115/task-calendar/releases) page and open it. It needs Android 12 or later. Android will ask you to confirm that the app you downloaded it with (a browser or a file manager) may install apps.
 
 Every release is signed with the same certificate, and the checksum of its APK is in `SHA256SUMS`. The certificate fingerprint is:
 
