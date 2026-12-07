@@ -61,6 +61,10 @@ fun shortTime(time: LocalTime): String = time.format(formatter(if (Display.use24
 /** "14:00" or "2 PM". */
 fun hourLabel(hour: Int): String = LocalTime.of(hour, 0).format(formatter(if (Display.use24Hours) "Hm" else "ha"))
 
+/** The word before or after noon, such as "AM" or "PM". */
+fun periodName(afternoon: Boolean): String =
+    LocalTime.of(if (afternoon) 13 else 1, 0).format(DateTimeFormatter.ofPattern("a", Display.locale))
+
 fun timeRange(start: LocalTime?, end: LocalTime?): String =
     if (start == null) "" else shortTime(start) + (end?.let { "–${shortTime(it)}" } ?: "")
 

@@ -4,14 +4,21 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.taskcalendar.core.EntryType
@@ -274,6 +281,24 @@ class CalendarViewsTest {
         app.clickTag("time-system")
         app.clickTag("week-system")
         app.waitUntil(10_000) { container.settings.formats.value == Formats() }
+    }
+
+    @Test
+    fun aTimeIsTypedOnATwelveHourClock() {
+        container.settings.setFormats(Formats(time = TimeFormat.H12))
+        timed("Lunch", LocalTime.of(12, 0), LocalTime.of(13, 0))
+        app.openTab("AGENDA")
+        app.clickTag("row-Lunch")
+        app.clickDescription("Edit")
+        app.awaitTag("editor")
+        app.onNodeWithText("Start time").performScrollTo().performClick()
+        val fields = app.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        fields[0].performTextReplacement("2")
+        fields[1].performTextReplacement("15")
+        app.click("PM")
+        app.click("OK")
+        app.click("Save")
+        app.waitUntil(10_000) { data().entries.single().startTime == LocalTime.of(14, 15) }
     }
 
     private companion object {

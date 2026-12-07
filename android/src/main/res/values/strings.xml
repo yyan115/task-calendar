@@ -44,6 +44,8 @@
     <string name="next_year">Next year</string>
     <string name="open_day">Open day</string>
     <string name="open_item">Open</string>
+    <string name="hour">Hour</string>
+    <string name="minute">Minute</string>
 
     <!-- Entry types and states -->
     <string name="task">Task</string>
