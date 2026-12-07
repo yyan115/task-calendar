@@ -50,7 +50,7 @@ step "Install the new version over it"
 adb install -r "$new" >/dev/null
 adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
 sleep 5
-ui tap Agenda
+ui tap Schedule
 ui expect LocalOnly
 ui expect ServerTask
 ui tap Settings

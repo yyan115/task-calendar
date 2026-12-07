@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -64,6 +65,41 @@ class AppTest {
     }
 
     @Test
+    fun aOneTimeTaskShowsItsDueDateAndNoRepeat() {
+        runBlocking { container.repository.create(draft("Pay rent", repeat = null)) }
+        app.openTab("SCHEDULE")
+        app.clickTag("row-Pay rent")
+        app.awaitTag("detail")
+        app.awaitText("Due")
+        app.onAllNodesWithText("Next due").assertCountEquals(0)
+        app.onAllNodesWithText("Repeat").assertCountEquals(0)
+        app.clickDescription("Edit")
+        app.awaitTag("repeat")
+        app.onNodeWithTag("repeat").assert(hasText("Never"))
+    }
+
+    @Test
+    fun aRepeatingTaskShowsTheNextDueDateAndItsRepeat() {
+        runBlocking { container.repository.create(draft("Water plants")) }
+        app.openTab("SCHEDULE")
+        app.clickTag("row-Water plants")
+        app.awaitTag("detail")
+        app.awaitText("Next due")
+        app.awaitText("Repeat")
+    }
+
+    @Test
+    fun emptyScreensHaveNoAddButtonInTheBody() {
+        app.openTab("SCHEDULE")
+        app.awaitText("Nothing scheduled")
+        app.onAllNodesWithText("Add").assertCountEquals(0)
+        app.onAllNodesWithContentDescription("Add").assertCountEquals(1)
+        app.openTab("CALENDAR")
+        app.openDay(today)
+        app.onAllNodesWithText("Add").assertCountEquals(0)
+    }
+
+    @Test
     fun undoReturnsTheTask() {
         runBlocking { container.repository.create(draft("Water plants")) }
         app.openDay(today)
@@ -75,10 +111,10 @@ class AppTest {
     }
 
     @Test
-    fun skipFromTheAgendaShowsOnThePastDay() {
+    fun skipFromTheScheduleShowsOnThePastDay() {
         val yesterday = today.minusDays(1)
         runBlocking { container.repository.create(draft("Clean filter", date = yesterday)) }
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.awaitText("Overdue since ${shortDate(yesterday)} · Every week")
         app.clickDescription("More options")
         app.click("Skip")
@@ -97,7 +133,7 @@ class AppTest {
     @Test
     fun completeWithARemark() {
         runBlocking { container.repository.create(draft("Water plants")) }
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.clickDescription("More options")
         app.click("Complete with remark")
         app.onNodeWithTag("remark").performTextInput("Half of them")
@@ -114,7 +150,7 @@ class AppTest {
         for ((type, saved) in types) {
             for ((repeat, unit) in repeats) {
                 val title = "$type ${repeat ?: "once"}"
-                app.openTab("AGENDA")
+                app.openTab("SCHEDULE")
                 app.add(title, type, repeat)
                 val entry = data().entries.single()
                 assertEquals(saved, entry.type)

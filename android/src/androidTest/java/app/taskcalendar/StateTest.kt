@@ -63,7 +63,7 @@ class StateTest {
         app.back()
         showsMonth(later)
 
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.openTab("CALENDAR")
         showsMonth(later)
 
@@ -87,7 +87,7 @@ class StateTest {
     }
 
     @Test
-    fun theAgendaScrollPositionSurvives() {
+    fun theScheduleScrollPositionSurvives() {
         runBlocking {
             repeat(40) {
                 container.repository.create(
@@ -95,18 +95,18 @@ class StateTest {
                 )
             }
         }
-        app.openTab("AGENDA")
-        app.awaitTag("agenda-list")
-        app.onNodeWithTag("agenda-list").performScrollToNode(hasTestTag("row-Event 39"))
+        app.openTab("SCHEDULE")
+        app.awaitTag("schedule-list")
+        app.onNodeWithTag("schedule-list").performScrollToNode(hasTestTag("row-Event 39"))
         app.clickTag("row-Event 39")
         app.awaitTag("detail")
         app.back()
         app.onNodeWithTag("row-Event 39").assertIsDisplayed()
         app.openTab("CALENDAR")
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.onNodeWithTag("row-Event 39").assertIsDisplayed()
         recreate()
-        app.awaitTag("agenda-list")
+        app.awaitTag("schedule-list")
         app.onNodeWithTag("row-Event 39").assertIsDisplayed()
     }
 
@@ -121,7 +121,7 @@ class StateTest {
             }
         }
         val oldest = "history-${today.minusWeeks(weeks)}"
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.clickTag("row-Long history")
         app.awaitTag("detail")
         app.onNodeWithTag("detail").performScrollToNode(hasTestTag(oldest))
@@ -156,7 +156,7 @@ class StateTest {
     @Test
     fun aTypedRemarkSurvivesRecreation() {
         runBlocking { container.repository.create(draft("Water plants")) }
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.clickDescription("More options")
         app.click("Complete with remark")
         app.onNodeWithTag("remark").performTextInput("Half typed")
@@ -186,7 +186,7 @@ class StateTest {
         app.openTab("SETTINGS")
         app.clickTag("settings-server")
         app.onNodeWithTag("address").performTextInput("https://calendar.example.org")
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.openTab("SETTINGS")
         app.onNodeWithTag("address").assertTextContains("https://calendar.example.org")
         recreate()

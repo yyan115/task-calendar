@@ -88,9 +88,9 @@ fun weekHeading(first: LocalDate, today: LocalDate = LocalDate.now()): String {
 /** "Sat 5 Dec 14:30", for a time in the past or the future such as the last sync. */
 fun dateTime(moment: java.time.LocalDateTime): String = moment.format(formatter(if (Display.use24Hours) "dMMMHm" else "dMMMhm"))
 
-/** "Every week", "Every 3 months" or "Does not repeat". */
+/** "Every week", "Every 3 months" or "Never". */
 fun repeatSummary(resources: Resources, repeat: Repeat?): String {
-    if (repeat == null) return resources.getString(R.string.does_not_repeat)
+    if (repeat == null) return resources.getString(R.string.never)
     if (repeat.interval == 1) {
         return resources.getString(
             when (repeat.unit) {
