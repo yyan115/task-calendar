@@ -9,10 +9,10 @@ for (const scheme of ['light', 'dark'] as const) {
     await expect(page.locator('.chip').first()).toBeVisible()
     await page.mouse.move(700, 28)
     await page.screenshot({ path: `screens/web-calendar-${scheme}.png` })
-    await page.goto('/#/agenda')
+    await page.goto('/#/schedule')
     await page.getByRole('button', { name: /^Water plants/ }).click()
     await expect(page.getByRole('region', { name: 'Water plants' }).getByText('Added fertiliser')).toBeVisible()
     await page.mouse.move(700, 28)
-    await page.screenshot({ path: `screens/web-agenda-${scheme}.png` })
+    await page.screenshot({ path: `screens/web-schedule-${scheme}.png` })
   })
 }

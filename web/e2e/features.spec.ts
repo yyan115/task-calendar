@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { clearData, create, dayCell, iso, isWide, openAgenda, openDay, password, shortToday, signIn, weekly } from './support'
+import { clearData, create, dayCell, iso, isWide, openSchedule, openDay, password, shortToday, signIn, weekly } from './support'
 
 test.beforeEach(async ({ page }) => {
   await clearData(page.context().request)
@@ -34,8 +34,9 @@ test('a task is added, done, undone and kept in history with a remark', async ({
   await day.getByRole('button', { name: /^Water plants/ }).click()
   const panel = page.getByRole('region', { name: 'Water plants' })
   const record = panel.getByRole('listitem').filter({ hasText: 'Done' })
-  await expect(record).toContainText(`Done ${shortToday()}`)
-  await expect(record).toContainText(`Due ${shortToday()}`)
+  const today = await shortToday(page)
+  await expect(record).toContainText(`Done ${today}`)
+  await expect(record).toContainText(`Due ${today}`)
 
   await record.getByRole('button').click()
   const result = page.getByRole('dialog', { name: 'Water plants' })
@@ -51,7 +52,7 @@ test('a task is added, done, undone and kept in history with a remark', async ({
 test('a missed task is overdue until skipped, and the past day shows it', async ({ page }) => {
   await create(page.request, { title: 'Clean filter', date: iso(-1), repeat: weekly })
   await signIn(page)
-  await openAgenda(page)
+  await openSchedule(page)
   const overdue = page.getByRole('region', { name: 'Overdue' })
   await expect(overdue).toContainText('Overdue since')
   await overdue.getByRole('button', { name: 'More options' }).click()
@@ -67,7 +68,7 @@ test('completing with a remark saves both', async ({ page }) => {
   await signIn(page)
   await create(page.request, { title: 'Water plants', repeat: weekly })
   await page.reload()
-  await openAgenda(page)
+  await openSchedule(page)
   await page.getByRole('region', { name: 'Today' }).getByRole('button', { name: 'More options' }).click()
   await page.getByRole('button', { name: 'Complete with remark' }).click()
   const result = page.getByRole('dialog', { name: 'Water plants' })
@@ -91,11 +92,17 @@ for (const type of ['Task', 'Event'] as const) {
       await named.getByRole('button', { name: 'Save' }).click()
       await expect(named).toBeHidden()
 
-      await openAgenda(page)
+      await openSchedule(page)
       await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
       const panel = page.getByRole('region', { name: title })
       await expect(panel.locator('.tag')).toHaveText(type)
-      await expect(panel).toContainText(repeat === 'NONE' ? 'Does not repeat' : 'Every month')
+      if (repeat === 'NONE') {
+        await expect(panel.getByText('Repeat', { exact: true })).toHaveCount(0)
+        if (type === 'Task') await expect(panel.getByText('Due', { exact: true })).toBeVisible()
+      } else {
+        await expect(panel).toContainText('Every month')
+        if (type === 'Task') await expect(panel.getByText('Next due', { exact: true })).toBeVisible()
+      }
       if (type === 'Event') await expect(panel.getByRole('button', { name: 'Done' })).toHaveCount(0)
 
       await panel.getByRole('button', { name: 'Edit' }).click()
@@ -123,8 +130,10 @@ test('a custom repeat and times are saved', async ({ page }) => {
   await form.getByLabel('Interval').fill('3')
   await form.getByLabel('Unit').selectOption('MONTH')
   await form.getByLabel('All day').uncheck()
-  await form.getByLabel('Start time').fill('14:30')
-  await form.getByLabel('End time').fill('15:15')
+  await form.getByRole('group', { name: 'Start time' }).getByLabel('Hour').selectOption('14')
+  await form.getByRole('group', { name: 'Start time' }).getByLabel('Minute').selectOption('30')
+  await form.getByRole('group', { name: 'End time' }).getByLabel('Hour').selectOption('15')
+  await form.getByRole('group', { name: 'End time' }).getByLabel('Minute').selectOption('15')
   await form.getByRole('button', { name: 'Save' }).click()
   const day = await openDay(page, iso())
   await expect(day.getByRole('listitem')).toContainText('14:30–15:15 · Every 3 months')

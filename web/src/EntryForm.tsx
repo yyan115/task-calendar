@@ -1,9 +1,11 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from './api'
 import { Confirm, Dialog } from './Dialog'
-import { shortTime } from './format'
+import { hhmm } from './format'
+import { Select } from './Select'
 import { Segmented } from './Segmented'
 import { text } from './strings'
+import { TimeField } from './TimeField'
 import type { Entry, EntryDraft, EntryType, NextDateRule, Repeat, RepeatUnit } from './types'
 
 const unitDays: Record<RepeatUnit, number> = { DAY: 1, WEEK: 7, MONTH: 30, YEAR: 365 }
@@ -21,24 +23,26 @@ interface Props {
   entry?: Entry
   /** Date shown in the form: the next due date, or the selected day for a new entry. */
   date: string
+  /** The start time of a new entry, when it was started from a place on the hours. */
+  time?: string
   onClose: () => void
   onSaved: () => void
 }
 
-export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props) {
+export function EntryForm({ entry, date: initialDate, time: initialTime, onClose, onSaved }: Props) {
   const [initial] = useState(() => ({
     title: entry?.title ?? '',
     type: (entry?.type ?? 'TASK') as EntryType,
     date: initialDate,
-    allDay: !entry?.startTime,
-    startTime: shortTime(entry?.startTime ?? '09:00'),
-    endTime: entry?.endTime ? shortTime(entry.endTime) : '',
+    allDay: !entry?.startTime && !initialTime,
+    startTime: hhmm(entry?.startTime ?? initialTime ?? '09:00'),
+    endTime: entry?.endTime ? hhmm(entry.endTime) : '',
     choice: choiceOf(entry?.repeat),
     interval: String(entry?.repeat?.interval ?? 2),
     unit: (entry?.repeat?.unit ?? 'MONTH') as RepeatUnit,
     rule: (entry?.repeat ? entry.rule : null) as NextDateRule | null,
     notify: entry ? entry.alertTime !== null : true,
-    alertTime: (entry?.alertTime ? shortTime(entry.alertTime) : null) as string | null,
+    alertTime: (entry?.alertTime ? hhmm(entry.alertTime) : null) as string | null,
     notes: entry?.notes ?? '',
   }))
   const [form, setForm] = useState(initial)
@@ -112,7 +116,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
         />
         <div className="group">
           <label className="field">
-            {entry && task ? text.nextDueDate : text.date}
+            {entry?.repeat && task ? text.nextDueDate : text.date}
             <input type="date" required value={form.date} onChange={(e) => set('date', e.target.value)} />
           </label>
           <label className="check-field">
@@ -121,28 +125,22 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
           </label>
           {!form.allDay && (
             <div className="pair">
-              <label className="field">
-                {text.startTime}
-                <input type="time" required value={form.startTime} onChange={(e) => set('startTime', e.target.value)} />
-              </label>
-              <label className="field">
-                {text.endTime}
-                <input type="time" value={form.endTime} onChange={(e) => set('endTime', e.target.value)} />
-              </label>
+              <TimeField label={text.startTime} value={form.startTime} onChange={(value) => set('startTime', value)} />
+              <TimeField label={text.endTime} value={form.endTime} optional onChange={(value) => set('endTime', value)} />
             </div>
           )}
         </div>
         <div className="group">
           <label className="field">
             {text.repeat}
-            <select value={form.choice} onChange={(e) => set('choice', e.target.value as Choice)}>
-              <option value="NONE">{text.doesNotRepeat}</option>
+            <Select value={form.choice} onChange={(e) => set('choice', e.target.value as Choice)}>
+              <option value="NONE">{text.never}</option>
               <option value="DAY">{text.everyDay}</option>
               <option value="WEEK">{text.everyWeek}</option>
               <option value="MONTH">{text.everyMonth}</option>
               <option value="YEAR">{text.everyYear}</option>
               <option value="CUSTOM">{text.custom}</option>
-            </select>
+            </Select>
           </label>
           {form.choice === 'CUSTOM' && (
             <div className="pair">
@@ -152,22 +150,22 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
               </label>
               <label className="field">
                 {text.unit}
-                <select value={form.unit} onChange={(e) => set('unit', e.target.value as RepeatUnit)}>
+                <Select value={form.unit} onChange={(e) => set('unit', e.target.value as RepeatUnit)}>
                   <option value="DAY">{text.days}</option>
                   <option value="WEEK">{text.weeks}</option>
                   <option value="MONTH">{text.months}</option>
                   <option value="YEAR">{text.years}</option>
-                </select>
+                </Select>
               </label>
             </div>
           )}
           {task && repeat && (
             <label className="field">
               {text.nextDate}
-              <select value={rule} onChange={(e) => set('rule', e.target.value as NextDateRule)}>
+              <Select value={rule} onChange={(e) => set('rule', e.target.value as NextDateRule)}>
                 <option value="FIXED">{text.fixedSchedule}</option>
                 <option value="FROM_COMPLETION">{text.afterCompletion}</option>
-              </select>
+              </Select>
             </label>
           )}
         </div>
@@ -177,10 +175,7 @@ export function EntryForm({ entry, date: initialDate, onClose, onSaved }: Props)
             {text.notification}
           </label>
           {form.notify && (
-            <label className="field">
-              {text.notificationTime}
-              <input type="time" required value={alertTime} onChange={(e) => set('alertTime', e.target.value)} />
-            </label>
+            <TimeField label={text.notificationTime} value={alertTime} onChange={(value) => set('alertTime', value)} />
           )}
         </div>
         <label className="field">
