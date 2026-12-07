@@ -1,8 +1,6 @@
 package app.taskcalendar.ui
 
 import android.content.res.Resources
-import android.icu.text.DateIntervalFormat
-import android.icu.util.DateInterval
 import android.text.format.DateFormat
 import app.taskcalendar.core.DraftError
 import app.taskcalendar.core.Repeat
@@ -13,7 +11,6 @@ import java.time.format.DateTimeFormatter
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
-import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import java.util.Locale
 
@@ -45,6 +42,8 @@ private fun plainPattern(skeleton: String) = when (skeleton) {
     "EEEEdMMMMy" -> "EEEE d MMMM y"
     "MMMy" -> "MMM y"
     "LLLL" -> "LLLL"
+    "LLL" -> "LLL"
+    "MMMMy" -> "MMMM y"
     else -> "d MMM y"
 }
 
@@ -68,21 +67,27 @@ fun periodName(afternoon: Boolean): String =
 fun timeRange(start: LocalTime?, end: LocalTime?): String =
     if (start == null) "" else shortTime(start) + (end?.let { "–${shortTime(it)}" } ?: "")
 
-fun shortMonthTitle(month: YearMonth): String = month.format(formatter("MMMy"))
+// The title of the calendar names the month that is shown. The dates are in the grid below it.
 
-// The titles of the calendar are short, so that they share a line with the buttons on a phone.
-
-/** "December", and "Dec 2027" in another year. */
-fun monthHeading(month: YearMonth, today: LocalDate = LocalDate.now()): String =
-    if (month.year == today.year) month.format(formatter("LLLL")) else shortMonthTitle(month)
-
-/** "6 – 12 Dec", the days that a week covers, with the year only when it is not the current one. */
-fun weekHeading(first: LocalDate, today: LocalDate = LocalDate.now()): String {
-    val last = first.plusDays(6)
-    val skeleton = if (first.year == today.year && last.year == today.year) "MMMd" else "yMMMd"
-    val zone = ZoneId.systemDefault()
-    fun noon(date: LocalDate) = date.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
-    return DateIntervalFormat.getInstance(skeleton, Display.locale).format(DateInterval(noon(first), noon(last)))
+/** The titles for the days from [first] to [last], longest first. The header shows the first that fits. */
+fun calendarTitles(first: LocalDate, last: LocalDate, today: LocalDate = LocalDate.now()): List<String> {
+    val from = YearMonth.from(first)
+    val to = YearMonth.from(last)
+    if (from == to) {
+        val current = from.year == today.year
+        return listOf(
+            from.format(formatter(if (current) "LLLL" else "MMMMy")),
+            from.format(formatter(if (current) "LLL" else "MMMy")),
+        )
+    }
+    // A week that runs into the next month, such as "Nov – Dec".
+    val short = from.format(formatter("LLL")) + " – " + to.format(formatter("LLL"))
+    val long = when {
+        from.year != to.year -> from.format(formatter("MMMy")) + " – " + to.format(formatter("MMMy"))
+        to.year != today.year -> from.format(formatter("LLL")) + " – " + to.format(formatter("MMMy"))
+        else -> short
+    }
+    return listOf(long, short)
 }
 
 /** "Sat 5 Dec 14:30", for a time in the past or the future such as the last sync. */

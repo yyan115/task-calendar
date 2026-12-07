@@ -4,16 +4,28 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
 ### Added
 
+- Week and Day views with an all-day strip, an hour axis, overlapping items side by side and a line for the current time. A tap on an empty place starts an item at that time
+- A month and year picker that opens from the title of the calendar, with Go to date
+- Today button that shows the day number and appears when the view is away from today
+- Time format (system, 12-hour or 24-hour) and first day of the week, in Settings under Date and time
 - Six colour themes and a pure black option, in Settings under Appearance
 - Export and import of tasks, events and history as a file, in Settings under Data
 - A page that asks for notifications and battery use at the first start, and the same under Permissions in Settings
 - About page with links and licenses
-- Settings opens pages for Appearance, Permissions, Server, Data and About
+- Settings opens pages for Appearance, Date and time, Permissions, Server, Data and About
+- Web page: the same themes, views and wording, and settings for the theme, the time format and the first day of the week, kept in the browser
 
 ### Changed
 
+- Dates and times follow the language of the phone or browser
+- The server is connected in Settings under Server, and nothing else in the app mentions it before that
+- Agenda is now Schedule
+- "Does not repeat" is now "Never", and a task that does not repeat shows "Due" and no repeat line
+- Empty screens have no Add button, the one in the top bar adds
 - New app icon
 - New typeface, shapes and menus
 - Round button of a task fills and draws a tick when it is marked as done

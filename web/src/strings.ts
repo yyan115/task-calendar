@@ -33,7 +33,6 @@ export const text = {
   hour: 'Hour',
   minute: 'Minute',
   period: 'AM or PM',
-  none: 'None',
 
   settings: 'Settings',
   appearance: 'Appearance',
