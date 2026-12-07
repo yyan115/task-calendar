@@ -37,13 +37,14 @@ fun layoutSpans(spans: List<Span>): List<Slot> {
         if (group.isEmpty()) return
         val columnEnds = ArrayList<Int>()
         val columns = IntArray(group.size)
-        group.forEachIndexed { index, span ->
+        for (index in group.indices) {
+            val span = group[index]
             val free = columnEnds.indexOfFirst { it <= span.start }
             val column = if (free >= 0) free else columnEnds.size
             if (column == columnEnds.size) columnEnds.add(span.end) else columnEnds[column] = span.end
             columns[index] = column
         }
-        group.forEachIndexed { index, span -> result.add(Slot(span.id, columns[index], columnEnds.size)) }
+        for (index in group.indices) result.add(Slot(group[index].id, columns[index], columnEnds.size))
         group = ArrayList()
     }
 

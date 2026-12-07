@@ -94,6 +94,27 @@ class TimeLayoutTest {
     }
 
     @Test
+    fun `an item that starts when a group of two columns ends has the whole width`() {
+        val result = slots(span("a", 0, 60), span("b", 30, 90), span("c", 90, 120))
+        assertEquals(Slot("a", 0, 2), result["a"])
+        assertEquals(Slot("b", 1, 2), result["b"])
+        assertEquals(Slot("c", 0, 1), result["c"])
+    }
+
+    @Test
+    fun `an item far after a group of two columns has the whole width`() {
+        val result = slots(span("a", 0, 60), span("b", 30, 90), span("c", 200, 260))
+        assertEquals(Slot("c", 0, 1), result["c"])
+    }
+
+    @Test
+    fun `items with the same time are ordered by their id whatever the input order`() {
+        val result = slots(span("b", 60, 120), span("a", 60, 120))
+        assertEquals(Slot("a", 0, 2), result["a"])
+        assertEquals(Slot("b", 1, 2), result["b"])
+    }
+
+    @Test
     fun `the order of the input does not matter`() {
         val forward = slots(span("a", 0, 60), span("b", 30, 90), span("c", 60, 120))
         val backward = slots(span("c", 60, 120), span("b", 30, 90), span("a", 0, 60))
