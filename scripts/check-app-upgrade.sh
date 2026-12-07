@@ -38,11 +38,11 @@ step "Add an entry that has not been sent"
 adb shell cmd connectivity airplane-mode enable
 sleep 5
 ui tap Calendar
-ui tap "New entry"
+ui tap Add
 ui tap Title
 ui type LocalOnly
 ui tap Save
-ui tap Due
+ui tap Agenda
 ui expect LocalOnly
 ui expect ServerTask
 

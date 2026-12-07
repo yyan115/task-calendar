@@ -53,7 +53,8 @@ export function TimeGrid({ days, items, today, onOpen, onAddAt, onDay }: Props) 
     if (!element || !hours || placed.current) return
     placed.current = true
     const hour = days.includes(today) ? Math.max(0, Math.floor(now / 60) - 1) : FIRST_HOUR_SHOWN
-    element.scrollTop = (hours.offsetHeight / 24) * hour
+    // The label of an hour is centred on its line, so the scrolling stops a little above the hour.
+    element.scrollTop = Math.max(0, (hours.offsetHeight / 24) * hour - 12)
   }, [days, today, now])
 
   const byDay = days.map((day) => items.filter((item) => item.date === day))

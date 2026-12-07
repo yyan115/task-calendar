@@ -4,6 +4,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
@@ -30,6 +31,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +40,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.taskcalendar.data.CalendarView
@@ -59,13 +62,13 @@ private fun name(view: CalendarView) = when (view) {
 }
 
 /**
- * The title of what is shown, which opens the picker, then the buttons. With large text the buttons
- * move below the title.
+ * The title of what is shown, which opens the picker, then the buttons. The longest title that shares
+ * the line with the buttons is shown. With large text, when none does, the buttons move below it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarHeader(
-    title: String,
+    titles: List<String>,
     view: CalendarView,
     showToday: Boolean,
     today: LocalDate,
@@ -77,34 +80,42 @@ fun CalendarHeader(
     /** Null when another add button is on screen. */
     onAdd: (() -> Unit)?,
 ) {
-    FlowRow(
-        Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
-        itemVerticalAlignment = Alignment.CenterVertically,
-    ) {
-        Row(
-            Modifier
-                .clip(MaterialTheme.shapes.small)
-                .clickable(role = Role.Button, onClickLabel = stringResource(R.string.choose_date), onClick = onTitle)
-                .semantics { heading() }
-                .testTag("month-title"),
-            verticalAlignment = Alignment.CenterVertically,
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val measurer = rememberTextMeasurer()
+        val style = MaterialTheme.typography.titleLarge
+        val buttons = 3 + (if (showToday) 1 else 0) + (if (onAdd != null) 1 else 0)
+        // What the padding, the buttons and the arrow after the title leave for the title.
+        val room = with(LocalDensity.current) { (maxWidth - 16.dp - 48.dp * buttons - 24.dp).roundToPx() }
+        val title = titles.firstOrNull { measurer.measure(it, style).size.width <= room } ?: titles.last()
+        FlowRow(
+            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
-            // The arrow keeps its place when a long title takes two lines.
-            Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f, fill = false))
-            Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(24.dp))
-        }
-        Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevious) {
-                Icon(painterResource(R.drawable.ic_chevron_left), stringResource(previousLabel(view)))
+            Row(
+                Modifier
+                    .clip(MaterialTheme.shapes.small)
+                    .clickable(role = Role.Button, onClickLabel = stringResource(R.string.choose_date), onClick = onTitle)
+                    .semantics { heading() }
+                    .testTag("month-title"),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // The arrow keeps its place when a long title takes two lines.
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f, fill = false))
+                Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(24.dp))
             }
-            IconButton(onClick = onNext) {
-                Icon(painterResource(R.drawable.ic_chevron_right), stringResource(nextLabel(view)))
-            }
-            if (showToday) TodayButton(today, onToday)
-            ViewMenu(view, onView)
-            if (onAdd != null) {
-                FilledTonalIconButton(onClick = onAdd) {
-                    Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onPrevious) {
+                    Icon(painterResource(R.drawable.ic_chevron_left), stringResource(previousLabel(view)))
+                }
+                IconButton(onClick = onNext) {
+                    Icon(painterResource(R.drawable.ic_chevron_right), stringResource(nextLabel(view)))
+                }
+                if (showToday) TodayButton(today, onToday)
+                ViewMenu(view, onView)
+                if (onAdd != null) {
+                    FilledTonalIconButton(onClick = onAdd) {
+                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
+                    }
                 }
             }
         }

@@ -92,7 +92,5 @@ jobs:
           scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-$VERSION.apk"
       - name: Create the draft
         run: |
-          flags=()
-          case "$VERSION" in 0.*) flags+=(--prerelease) ;; esac
-          gh release create "v$VERSION" dist/* --draft "${flags[@]}" --target "$GITHUB_SHA" \
+          gh release create "v$VERSION" dist/* --draft --target "$GITHUB_SHA" \
             --title "Task Calendar $VERSION" --notes-file notes.md

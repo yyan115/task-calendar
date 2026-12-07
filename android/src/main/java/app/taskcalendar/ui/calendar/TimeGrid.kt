@@ -82,6 +82,7 @@ val HourHeight = 56.dp
 
 /** A tap on an empty place starts an item at the half hour before it. */
 private const val SNAP_MINUTES = 30
+private val NARROW_BLOCK = 64.dp
 private const val WEEK_TEXT_SCALE = 1.0f
 private const val FIRST_HOUR_SHOWN = 7
 private const val CLOCK_REFRESH_MS = 30_000L
@@ -466,19 +467,23 @@ private fun Block(item: AgendaItem, wide: Boolean, onOpen: () -> Unit, modifier:
                 testTag = "block"
                 customActions = listOf(CustomAccessibilityAction(openLabel) { onOpen(); true })
             }
-            .padding(horizontal = 4.dp, vertical = 2.dp),
+            .padding(horizontal = 3.dp, vertical = 2.dp),
     ) {
         val line = with(LocalDensity.current) { style.lineHeight.toDp() }
         val lines = (maxHeight / line).toInt().coerceAtLeast(1)
+        // A block too narrow for words has one word on each line, cut at the edge, so that no
+        // word is broken apart.
+        val narrow = maxWidth < NARROW_BLOCK
         Column {
             Text(
-                item.title,
+                if (narrow) item.title.replace(' ', '\n') else item.title,
                 style = style,
                 fontWeight = FontWeight.Medium,
                 color = tone.content,
                 textDecoration = if (item.state == ItemState.DONE) TextDecoration.LineThrough else null,
                 maxLines = if (wide && lines > 1) lines - 1 else lines,
-                overflow = TextOverflow.Ellipsis,
+                softWrap = !narrow,
+                overflow = if (narrow) TextOverflow.Clip else TextOverflow.Ellipsis,
                 modifier = Modifier.testTag("chip"),
             )
             if (wide && lines > 1) {

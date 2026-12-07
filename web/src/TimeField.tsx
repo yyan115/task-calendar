@@ -44,7 +44,7 @@ export function TimeField({ label, value, onChange, optional }: Props) {
             set(twentyFour ? chosen : fromClock(chosen, afternoon), minute)
           }}
         >
-          {optional && <option value="">{text.none}</option>}
+          {optional && <option value="">–</option>}
           {(twentyFour ? hours(0, 23) : hours(1, 12)).map((choice) => (
             <option key={choice} value={choice}>{twentyFour ? pad(choice) : choice}</option>
           ))}

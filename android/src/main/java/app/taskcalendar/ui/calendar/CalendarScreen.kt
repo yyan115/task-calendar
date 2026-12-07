@@ -58,13 +58,11 @@ import app.taskcalendar.core.ItemState
 import app.taskcalendar.data.CalendarData
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.R
+import app.taskcalendar.ui.calendarTitles
 import app.taskcalendar.ui.Display
 import app.taskcalendar.ui.longDate
-import app.taskcalendar.ui.monthHeading
-import app.taskcalendar.ui.shortDate
 import app.taskcalendar.ui.theme.LocalItemTones
 import app.taskcalendar.ui.theme.Tone
-import app.taskcalendar.ui.weekHeading
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 import java.time.LocalDate
@@ -132,15 +130,15 @@ fun CalendarScreen(
         CalendarView.WEEK -> startOfWeek(anchor) != startOfWeek(today)
         CalendarView.DAY -> anchor != today
     }
-    val title = when (view) {
-        CalendarView.MONTH -> monthHeading(YearMonth.from(anchor), today)
-        CalendarView.WEEK -> weekHeading(startOfWeek(anchor), today)
-        CalendarView.DAY -> shortDate(anchor, today)
+    val titles = when (view) {
+        CalendarView.MONTH -> YearMonth.from(anchor).let { calendarTitles(it.atDay(1), it.atEndOfMonth(), today) }
+        CalendarView.WEEK -> startOfWeek(anchor).let { calendarTitles(it, it.plusDays(6), today) }
+        CalendarView.DAY -> calendarTitles(anchor, anchor, today)
     }
 
     Column(modifier.fillMaxSize()) {
         CalendarHeader(
-            title = title,
+            titles = titles,
             view = view,
             showToday = away,
             today = today,
