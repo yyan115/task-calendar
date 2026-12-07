@@ -1,16 +1,33 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { AgendaView } from './AgendaView'
 import { api, ApiError } from './api'
+import { CalendarBar } from './CalendarBar'
 import { DayPanel } from './DayPanel'
 import { EntryForm } from './EntryForm'
 import { EntryPanel } from './EntryPanel'
-import { monthGrid, monthOf, todayIso } from './format'
+import {
+  addDays,
+  inMonth,
+  longDate,
+  monthGrid,
+  monthOf,
+  monthTitle,
+  shiftMonths,
+  startOfWeek,
+  todayIso,
+  weekDays,
+  weekTitle,
+} from './format'
 import { Icon } from './Icon'
 import type { ItemActions } from './ItemRow'
+import { MonthPicker } from './MonthPicker'
 import { MonthView } from './MonthView'
 import { ResultDialog, type ResultTarget } from './ResultDialog'
 import { useRoute } from './route'
+import { ScheduleView } from './ScheduleView'
+import { SettingsDialog } from './SettingsDialog'
+import { updateSettings, type CalendarMode } from './settings'
 import { text } from './strings'
+import { TimeGrid } from './TimeGrid'
 import type { AgendaItem, DueList, EntryDetail } from './types'
 import { useMedia } from './useMedia'
 
@@ -22,7 +39,7 @@ interface Message {
   dueDate: string
 }
 
-/** The signed in page: month or agenda, with the selected day or entry beside it. */
+/** The signed in page: the calendar by month, week or day, or the schedule, with the selected day or entry beside it. */
 export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
   const { route, go, close } = useRoute()
   const wide = useMedia('(min-width: 60rem)')
@@ -31,14 +48,18 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
   const [due, setDue] = useState<DueList>(noDue)
   const [version, setVersion] = useState(0)
   const [error, setError] = useState('')
-  const [form, setForm] = useState<{ detail?: EntryDetail; date: string } | null>(null)
+  const [form, setForm] = useState<{ detail?: EntryDetail; date: string; time?: string } | null>(null)
+  const [picking, setPicking] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
   const [result, setResult] = useState<ResultTarget | null>(null)
   const [message, setMessage] = useState<Message | null>(null)
   const timer = useRef(0)
 
-  const days = monthGrid(route.month)
+  const { mode, anchor } = route
+  const month = monthOf(anchor)
+  const days = mode === 'month' ? monthGrid(month) : mode === 'week' ? weekDays(anchor) : [anchor]
   const [from, to] = [days[0], days[days.length - 1]]
-  const selected = route.day ?? (monthOf(today) === route.month ? today : `${route.month}-01`)
+  const selected = route.day ?? (monthOf(today) === month ? today : `${month}-01`)
 
   const reload = useCallback(() => {
     setToday(todayIso())
@@ -121,7 +142,7 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
     onSignedOut()
   }
 
-  const add = (date: string) => setForm({ date })
+  const add = (date: string, time?: string) => setForm({ date, time })
   const saved = () => {
     setForm(null)
     setResult(null)
@@ -149,6 +170,18 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
   )
   const calendar = route.view === 'calendar'
 
+  const step = (by: number) =>
+    mode === 'month' ? shiftMonths(anchor, by) : addDays(anchor, mode === 'week' ? 7 * by : by)
+  const away =
+    mode === 'month' ? month !== monthOf(today) : mode === 'week' ? startOfWeek(anchor) !== startOfWeek(today) : anchor !== today
+  const title = mode === 'month' ? monthTitle(month) : mode === 'week' ? weekTitle(startOfWeek(anchor)) : longDate(anchor)
+  const chooseMode = (next: CalendarMode) => {
+    updateSettings({ view: next })
+    go({ mode: next, day: null, entry: null })
+  }
+  // The month has the list of the selected day beside it. The week and the day have no list.
+  const withDay = calendar && mode === 'month'
+
   return (
     <div className="app">
       <header className="top">
@@ -157,14 +190,20 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
           <button aria-current={calendar ? 'page' : undefined} onClick={() => go({ view: 'calendar', entry: null }, true)}>
             {text.calendar}
           </button>
-          <button aria-current={!calendar ? 'page' : undefined} onClick={() => go({ view: 'agenda', entry: null, day: null }, true)}>
-            {text.agenda}
+          <button aria-current={!calendar ? 'page' : undefined} onClick={() => go({ view: 'schedule', entry: null, day: null }, true)}>
+            {text.schedule}
           </button>
         </nav>
         <span className="spacer" />
-        <button className="button primary compact" onClick={() => add(calendar ? selected : today)}>
+        <button className="button primary compact" onClick={() => add(!calendar ? today : mode === 'month' ? selected : anchor)}>
           <Icon name="add" />
           <span>{text.newButton}</span>
+        </button>
+        <button className="button compact" onClick={() => setSettingsOpen(true)}>
+          <span className="narrow-only">
+            <Icon name="settings" />
+          </span>
+          <span>{text.settings}</span>
         </button>
         <button className="button compact" onClick={() => void signOut()}>
           <span className="narrow-only">
@@ -174,24 +213,50 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
         </button>
       </header>
       {error && <p role="alert" className="error banner">{error}</p>}
-      <div className={`body ${calendar ? 'with-calendar' : 'with-agenda'}`}>
+      <div className="body">
         <main>
           {calendar ? (
-            <MonthView
-              month={route.month}
-              selected={route.day || wide ? selected : null}
-              today={today}
-              items={items}
-              onMonth={(month) => go({ month, day: null })}
-              onDay={(day) => go({ day, month: monthOf(day), entry: null }, !wide && !route.day)}
-            />
+            <>
+              <CalendarBar
+                title={title}
+                mode={mode}
+                away={away}
+                today={today}
+                onTitle={() => setPicking(true)}
+                onStep={(by) => go({ anchor: step(by), day: null })}
+                onToday={() => go({ anchor: today, day: null })}
+                onMode={chooseMode}
+              />
+              {mode === 'month' ? (
+                <MonthView
+                  month={month}
+                  selected={route.day || wide ? selected : null}
+                  today={today}
+                  items={items}
+                  onAnchor={(date) => go({ anchor: date, day: null })}
+                  onDay={(day) => go({ day, anchor: day, entry: null }, !wide && !route.day)}
+                />
+              ) : (
+                <TimeGrid
+                  days={days}
+                  items={items}
+                  today={today}
+                  onOpen={actions.open}
+                  onAddAt={add}
+                  onDay={(day) => {
+                    updateSettings({ view: 'day' })
+                    go({ mode: 'day', anchor: day, day: null }, true)
+                  }}
+                />
+              )}
+            </>
           ) : (
-            <AgendaView due={due} actions={actions} />
+            <ScheduleView due={due} actions={actions} />
           )}
         </main>
-        {wide && (calendar || entry) && <aside>{entry || dayPanel()}</aside>}
+        {wide && (withDay || entry) && <aside>{entry || dayPanel()}</aside>}
       </div>
-      {!wide && !entry && calendar && route.day && (
+      {!wide && !entry && withDay && route.day && (
         <div className="sheet">
           {/* The Close button of the panel is the way to close it from the keyboard. */}
           <div className="scrim" aria-hidden="true" onClick={() => close({ day: null })} />
@@ -200,8 +265,24 @@ export function Planner({ onSignedOut }: { onSignedOut: () => void }) {
       )}
       {!wide && entry && <div className="cover">{entry}</div>}
       {form && (
-        <EntryForm entry={form.detail?.entry} date={form.date} onClose={() => setForm(null)} onSaved={saved} />
+        <EntryForm entry={form.detail?.entry} date={form.date} time={form.time} onClose={() => setForm(null)} onSaved={saved} />
       )}
+      {picking && (
+        <MonthPicker
+          month={month}
+          today={today}
+          onMonth={(next) => {
+            setPicking(false)
+            go({ anchor: inMonth(anchor, next), day: null })
+          }}
+          onDate={(date) => {
+            setPicking(false)
+            go({ anchor: date, day: null })
+          }}
+          onClose={() => setPicking(false)}
+        />
+      )}
+      {settingsOpen && <SettingsDialog onClose={() => setSettingsOpen(false)} />}
       {result && <ResultDialog target={result} onClose={() => setResult(null)} onSaved={saved} />}
       <div role="status" className="toast-area">
         {message && (

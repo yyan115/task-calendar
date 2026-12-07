@@ -1,34 +1,47 @@
 import { useCallback, useEffect, useState } from 'react'
 import { isIsoDate, monthOf, todayIso } from './format'
+import { calendarModes, getSettings, type CalendarMode } from './settings'
 
 /** What is shown, kept in the address, so that Back and reloading return to the same place. */
 export interface Route {
-  view: 'calendar' | 'agenda'
-  month: string
+  view: 'calendar' | 'schedule'
+  /** Month, week or day. */
+  mode: CalendarMode
+  /** A date inside what the calendar shows. */
+  anchor: string
   /** The selected day. */
   day: string | null
   /** The entry whose details are open. */
   entry: string | null
 }
 
+const isMonth = (value: string | undefined): value is string => /^\d{4}-(0[1-9]|1[0-2])$/.test(value ?? '')
+
 export function parseRoute(hash: string): Route {
   const [path, query] = hash.replace(/^#\/?/, '').split('?')
-  const [view, month] = path.split('/')
+  const [view, first, second] = path.split('/')
   const params = new URLSearchParams(query)
   const day = params.get('day')
-  return {
-    view: view === 'agenda' ? 'agenda' : 'calendar',
-    month: /^\d{4}-(0[1-9]|1[0-2])$/.test(month ?? '') ? month : monthOf(todayIso()),
+  const today = todayIso()
+  const base = {
     day: day && isIsoDate(day) ? day : null,
     entry: params.get('entry'),
   }
+  // Earlier versions called the schedule the agenda.
+  if (view === 'schedule' || view === 'agenda') return { ...base, view: 'schedule', mode: getSettings().view, anchor: today }
+  // Earlier versions had the month only: calendar/2026-12.
+  if (isMonth(first)) {
+    return { ...base, view: 'calendar', mode: 'month', anchor: monthOf(today) === first ? today : `${first}-01` }
+  }
+  const mode = calendarModes.find((value) => value === first) ?? getSettings().view
+  return { ...base, view: 'calendar', mode, anchor: second && isIsoDate(second) ? second : today }
 }
 
 export function formatRoute(route: Route): string {
   const params = new URLSearchParams()
   if (route.day) params.set('day', route.day)
   if (route.entry) params.set('entry', route.entry)
-  const path = route.view === 'calendar' ? `calendar/${route.month}` : 'agenda'
+  const path = route.view === 'calendar' ? `calendar/${route.mode}/${route.anchor}` : 'schedule'
   const query = params.toString()
   return `#/${path}${query ? `?${query}` : ''}`
 }

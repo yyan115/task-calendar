@@ -10,8 +10,36 @@ export function iso(offset = 0) {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
 }
 
-export const shortToday = () =>
-  new Date().toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '')
+/** Today as the page writes it, in the language of the browser. */
+export const shortToday = (page: Page) =>
+  page.evaluate(() => new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))
+
+export const long = 'Annual check of the smoke alarms, the fire extinguisher and the first aid box'
+
+export async function seed(page: Page) {
+  const request = page.context().request
+  await clearData(request)
+  const plants = await create(request, { title: 'Water plants', date: iso(-14), repeat: weekly })
+  const record = (dueDate: string, action: string, actedDate: string, remark: string) =>
+    request.post(`/api/entries/${plants}/records`, { data: { dueDate, action, actedDate, remark } })
+  await record(iso(-14), 'DONE', iso(-14), '')
+  await record(iso(-7), 'SKIPPED', iso(-6), 'Away for the whole week, so a neighbour looked after the plants instead')
+  await create(request, { title: 'Replace air filter', date: iso(-3), repeat: { unit: 'MONTH', interval: 3 } })
+  await create(request, { title: long, repeat: { unit: 'YEAR', interval: 1 } })
+  await create(request, { title: 'Take out recycling', repeat: weekly })
+  await create(request, {
+    title: 'Library visit with a rather long title',
+    type: 'REMINDER',
+    startTime: '14:30',
+    endTime: '15:30',
+    notes: `Return the two books and ask about the reservation. ${long}`,
+  })
+  await create(request, { title: 'Dentist appointment', type: 'REMINDER', startTime: '15:00', endTime: '16:00' })
+  await create(request, { title: 'Call the bank', type: 'REMINDER', startTime: '09:00' })
+  for (const title of ['🎂 Birthday', 'عيد ميلاد', 'Bins', 'Rent', 'Bank', 'Averyveryverylongwordwithoutanyspacesatallinit']) {
+    await create(request, { title, type: 'REMINDER', date: iso(2) })
+  }
+}
 
 /** Signs the request context in and deletes every entry. */
 export async function clearData(request: APIRequestContext) {
@@ -56,9 +84,31 @@ export async function openDay(page: Page, date: string) {
   return panel
 }
 
-export const openAgenda = async (page: Page) => {
-  await page.getByRole('button', { name: 'Agenda', exact: true }).click()
-  await expect(page.locator('.agenda')).toBeVisible()
+export const openSchedule = async (page: Page) => {
+  await page.getByRole('button', { name: 'Schedule', exact: true }).click()
+  await expect(page.locator('.schedule')).toBeVisible()
+}
+
+/** Changes the settings of the browser, then loads the page again so that it starts with them. */
+export async function applySettings(page: Page, settings: Record<string, unknown>) {
+  await page.evaluate((change) => {
+    const key = 'task-calendar.settings'
+    const current = JSON.parse(localStorage.getItem(key) ?? '{}')
+    localStorage.setItem(key, JSON.stringify({ ...current, ...change }))
+  }, settings)
+  await page.reload()
+}
+
+/** Opens a view of the calendar from the address, as a reload or a link would. */
+export async function openCalendar(page: Page, mode: 'month' | 'week' | 'day', date = iso()) {
+  await page.goto(`/#/calendar/${mode}/${date}`)
+  await expect(page.locator(mode === 'month' ? '.month' : '.timegrid')).toBeVisible()
+}
+
+/** A view of the calendar from its switch. */
+export async function chooseView(page: Page, name: 'Month' | 'Week' | 'Day') {
+  await page.getByRole('radio', { name }).check({ force: true })
+  await expect(page.locator(name === 'Month' ? '.month' : '.timegrid')).toBeVisible()
 }
 
 /** No automatically detectable accessibility fault. */
@@ -89,7 +139,7 @@ export async function checkLayout(page: Page, screen: string) {
       const style = getComputedStyle(element)
       if (box.width === 0 || box.height === 0 || style.visibility === 'hidden') continue
       if (element.closest('.visually-hidden') || style.clipPath === 'inset(50%)') continue
-      const shortened = element.matches('.chip, .more')
+      const shortened = element.matches('.chip, .more, .block, .block *')
       if (!shortened && (box.right > width + 1 || box.left < -1)) found.push(`outside the window: ${describe(element)}`)
       const holdsText = [...element.childNodes].some((node) => node.nodeType === 3 && node.textContent?.trim())
       if (holdsText && !shortened && !element.matches('option, select, textarea, input')) {

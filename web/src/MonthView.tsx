@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
-import { addDays, addMonths, fromIso, longDate, monthGrid, monthOf, monthTitle } from './format'
-import { Icon } from './Icon'
+import { addDays, fromIso, longDate, monthGrid, monthOf, weekdayName } from './format'
 import { text } from './strings'
 import type { AgendaItem } from './types'
-
-const weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
 
 interface Props {
   month: string
   selected: string | null
   today: string
   items: AgendaItem[]
-  onMonth: (month: string) => void
+  /** Moves the calendar to a date, which may be in another month. */
+  onAnchor: (date: string) => void
   onDay: (day: string) => void
 }
 
@@ -40,7 +38,7 @@ function useCapacity() {
   return { grid, capacity }
 }
 
-export function MonthView({ month, selected, today, items, onMonth, onDay }: Props) {
+export function MonthView({ month, selected, today, items, onAnchor, onDay }: Props) {
   const { grid, capacity } = useCapacity()
   const days = monthGrid(month)
   const focusDay = useRef<string | null>(null)
@@ -60,7 +58,7 @@ export function MonthView({ month, selected, today, items, onMonth, onDay }: Pro
     event.preventDefault()
     const next = addDays(day, step)
     focusDay.current = next
-    if (monthOf(next) !== month) onMonth(monthOf(next))
+    if (monthOf(next) !== month) onAnchor(next)
     else {
       grid.current?.querySelector<HTMLElement>(`[data-date="${next}"]`)?.focus()
       focusDay.current = null
@@ -69,21 +67,9 @@ export function MonthView({ month, selected, today, items, onMonth, onDay }: Pro
 
   return (
     <section className="month" aria-label={text.calendar}>
-      <header className="month-bar">
-        <h2 aria-live="polite">{monthTitle(month)}</h2>
-        <button className="icon-button" aria-label={text.previousMonth} onClick={() => onMonth(addMonths(month, -1))}>
-          <Icon name="left" />
-        </button>
-        <button className="icon-button" aria-label={text.nextMonth} onClick={() => onMonth(addMonths(month, 1))}>
-          <Icon name="right" />
-        </button>
-        <button className="button" onClick={() => onMonth(monthOf(today))}>
-          {text.today}
-        </button>
-      </header>
       <div className="weekdays" aria-hidden="true">
-        {weekdays.map((name) => (
-          <span key={name}>{name}</span>
+        {days.slice(0, 7).map((day) => (
+          <span key={day}>{weekdayName(day, 'short')}</span>
         ))}
       </div>
       <div className="grid" ref={grid}>

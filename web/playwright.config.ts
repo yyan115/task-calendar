@@ -8,6 +8,8 @@ export default defineConfig({
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL: process.env.BASE_URL ?? 'http://localhost:8080',
+    // Dates and times follow the language of the browser. The tests use one with a 24-hour clock and weeks that start on Monday.
+    locale: 'en-GB',
     trace: 'retain-on-failure',
   },
   projects: [

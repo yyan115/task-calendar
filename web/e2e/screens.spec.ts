@@ -1,30 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
-import { checkAccessibility, checkLayout, clearData, create, iso, openAgenda, openDay, signIn, weekly } from './support'
-
-const long = 'Annual check of the smoke alarms, the fire extinguisher and the first aid box'
-
-async function seed(page: Page) {
-  const request = page.context().request
-  await clearData(request)
-  const plants = await create(request, { title: 'Water plants', date: iso(-14), repeat: weekly })
-  const record = (dueDate: string, action: string, actedDate: string, remark: string) =>
-    request.post(`/api/entries/${plants}/records`, { data: { dueDate, action, actedDate, remark } })
-  await record(iso(-14), 'DONE', iso(-14), '')
-  await record(iso(-7), 'SKIPPED', iso(-6), 'Away for the whole week, so a neighbour looked after the plants instead')
-  await create(request, { title: 'Replace air filter', date: iso(-3), repeat: { unit: 'MONTH', interval: 3 } })
-  await create(request, { title: long, repeat: { unit: 'YEAR', interval: 1 } })
-  await create(request, { title: 'Take out recycling', repeat: weekly })
-  await create(request, {
-    title: 'Library visit with a rather long title',
-    type: 'REMINDER',
-    startTime: '14:30',
-    endTime: '15:30',
-    notes: `Return the two books and ask about the reservation. ${long}`,
-  })
-  for (const title of ['🎂 Birthday', 'عيد ميلاد', 'Bins', 'Rent', 'Bank', 'Averyveryverylongwordwithoutanyspacesatallinit']) {
-    await create(request, { title, type: 'REMINDER', date: iso(2) })
-  }
-}
+import { paletteNames } from '../src/themes'
+import { applySettings, checkAccessibility, checkLayout, chooseView, clearData, iso, openDay, openSchedule, seed, signIn } from './support'
 
 async function check(page: Page, name: string, project: string) {
   await checkLayout(page, name)
@@ -48,6 +24,18 @@ for (const scheme of ['light', 'dark'] as const) {
     await signIn(page)
     await expect(page.locator('.chip').first()).toBeVisible()
     await check(page, 'calendar', project)
+
+    await page.locator('.month-bar h2').getByRole('button').click()
+    await check(page, 'month-picker', project)
+    await page.getByRole('dialog', { name: 'Choose month' }).getByRole('button', { name: 'Close' }).click()
+    await chooseView(page, 'Week')
+    await check(page, 'week', project)
+    await chooseView(page, 'Day')
+    await check(page, 'day-view', project)
+    await chooseView(page, 'Month')
+    await page.getByRole('button', { name: 'Settings', exact: true }).click()
+    await check(page, 'settings', project)
+    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).click()
 
     const day = await openDay(page, iso())
     await check(page, 'day', project)
@@ -74,22 +62,27 @@ for (const scheme of ['light', 'dark'] as const) {
     await check(page, 'result', project)
     await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
 
-    await page.goto('/#/agenda')
-    await openAgenda(page)
+    await page.goto('/#/schedule')
+    await openSchedule(page)
     await expect(page.getByRole('region', { name: 'Overdue' })).toBeVisible()
-    await check(page, 'agenda', project)
+    await check(page, 'schedule', project)
     await page.getByRole('region', { name: 'Overdue' }).getByRole('button', { name: 'More options' }).click()
     await check(page, 'menu', project)
   })
 }
 
-test('an empty calendar and agenda', async ({ page }, info) => {
+test('an empty calendar and schedule', async ({ page }, info) => {
   await clearData(page.context().request)
   await signIn(page)
   await check(page, 'empty-calendar', info.project.name)
-  await openAgenda(page)
+  await chooseView(page, 'Week')
+  await check(page, 'empty-week', info.project.name)
+  await chooseView(page, 'Day')
+  await check(page, 'empty-day-view', info.project.name)
+  await chooseView(page, 'Month')
+  await openSchedule(page)
   await expect(page.getByText('Nothing scheduled')).toBeVisible()
-  await check(page, 'empty-agenda', info.project.name)
+  await check(page, 'empty-schedule', info.project.name)
 })
 
 test('every width from a small phone to a large monitor', async ({ page }, info) => {
@@ -103,9 +96,14 @@ test('every width from a small phone to a large monitor', async ({ page }, info)
     await page.goto('/#/calendar/' + iso().slice(0, 7))
     await expect(page.locator('.chip, .more').first()).toBeVisible()
     await checkLayout(page, `calendar at ${width}x${height}`)
-    await page.goto('/#/agenda')
-    await expect(page.locator('.agenda')).toBeVisible()
-    await checkLayout(page, `agenda at ${width}x${height}`)
+    for (const mode of ['week', 'day'] as const) {
+      await page.goto(`/#/calendar/${mode}/${iso()}`)
+      await expect(page.locator('.timegrid')).toBeVisible()
+      await checkLayout(page, `${mode} at ${width}x${height}`)
+    }
+    await page.goto('/#/schedule')
+    await expect(page.locator('.schedule')).toBeVisible()
+    await checkLayout(page, `schedule at ${width}x${height}`)
   }
 })
 
@@ -114,8 +112,34 @@ test('large browser text keeps everything readable', async ({ page }) => {
   await signIn(page)
   await page.addStyleTag({ content: ':root { font-size: 200% !important }' })
   await checkLayout(page, 'calendar with large text')
-  await openAgenda(page)
-  await checkLayout(page, 'agenda with large text')
+  await chooseView(page, 'Week')
+  await checkLayout(page, 'week with large text')
+  await chooseView(page, 'Day')
+  await checkLayout(page, 'day with large text')
+  await openSchedule(page)
+  await checkLayout(page, 'schedule with large text')
   await page.getByRole('button', { name: 'New', exact: true }).click()
   await checkLayout(page, 'editor with large text')
+})
+
+test('every palette is readable and complete in light, dark and black', async ({ page }, info) => {
+  test.skip(!['chromium', 'android-phone'].includes(info.project.name), 'two projects are enough for the colours')
+  test.setTimeout(240_000)
+  await seed(page)
+  await signIn(page)
+  for (const palette of paletteNames) {
+    for (const [mode, pureBlack] of [['light', false], ['dark', false], ['dark', true]] as const) {
+      const name = `${palette} ${mode}${pureBlack ? ' black' : ''}`
+      await applySettings(page, { palette, mode, pureBlack })
+      await expect(page.locator('.chip').first()).toBeVisible()
+      await checkLayout(page, `calendar in ${name}`)
+      await checkAccessibility(page, `calendar in ${name}`)
+      await chooseView(page, 'Week')
+      await checkAccessibility(page, `week in ${name}`)
+      await chooseView(page, 'Month')
+      await page.getByRole('button', { name: 'Settings', exact: true }).click()
+      await checkAccessibility(page, `settings in ${name}`)
+      await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).click()
+    }
+  }
 })
