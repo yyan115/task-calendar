@@ -11,6 +11,8 @@ import app.taskcalendar.core.EntryDraft
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
+import app.taskcalendar.data.CalendarView
+import app.taskcalendar.data.Formats
 import java.time.LocalDate
 import java.time.LocalDateTime
 import kotlinx.coroutines.runBlocking
@@ -38,6 +40,8 @@ fun dueSoon(title: String, type: EntryType, seconds: Long = 6): EntryDraft {
 /** No data, and the page that asks for permissions already dealt with unless [onboarded] is false. */
 fun reset(onboarded: Boolean = true) = runBlocking {
     container.settings.markPermissionsShown(onboarded)
+    container.settings.setFormats(Formats())
+    container.settings.calendarView = CalendarView.MONTH
     container.syncClient.signOut()
     container.database.clearAllTables()
     context.getSystemService(NotificationManager::class.java).cancelAll()

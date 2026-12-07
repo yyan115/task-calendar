@@ -7,13 +7,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
@@ -21,26 +20,28 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.testTag
@@ -48,27 +49,29 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.max
-import app.taskcalendar.R
 import app.taskcalendar.core.AgendaItem
-import app.taskcalendar.core.ItemState
 import app.taskcalendar.core.calendarItems
+import app.taskcalendar.core.ItemState
 import app.taskcalendar.data.CalendarData
+import app.taskcalendar.data.CalendarView
+import app.taskcalendar.R
+import app.taskcalendar.ui.Display
 import app.taskcalendar.ui.longDate
 import app.taskcalendar.ui.monthTitle
 import app.taskcalendar.ui.shortMonthTitle
 import app.taskcalendar.ui.theme.LocalItemTones
 import app.taskcalendar.ui.theme.Tone
+import app.taskcalendar.ui.weekTitle
 import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.YearMonth
-import java.time.temporal.ChronoUnit
 import java.time.format.TextStyle
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
-import java.util.Locale
-import kotlinx.coroutines.launch
+import java.time.YearMonth
 
 private val firstMonth = YearMonth.of(1900, 1)
 private val monthCount = ChronoUnit.MONTHS.between(firstMonth, YearMonth.of(2200, 12)).toInt() + 1
@@ -78,79 +81,149 @@ private fun pageOf(month: YearMonth) = ChronoUnit.MONTHS.between(firstMonth, mon
 private fun monthOf(page: Int): YearMonth = firstMonth.plusMonths(page.toLong())
 
 /** Above this font scale, the month and weekday names are abbreviated so that they fit. */
-private const val LARGE_TEXT = 1.25f
+internal const val LARGE_TEXT = 1.25f
 
-private fun weekdays(large: Boolean) =
-    DayOfWeek.entries.map { it.getDisplayName(if (large) TextStyle.NARROW else TextStyle.SHORT, Locale.UK) }
+private fun weekdays(large: Boolean): List<String> {
+    val first = Display.firstDay
+    return (0L until 7L).map { first.plus(it).getDisplayName(if (large) TextStyle.NARROW else TextStyle.SHORT, Display.locale) }
+}
 
-/** The six weeks, Monday first, that are shown for a month. */
-fun gridDays(month: YearMonth): List<LocalDate> {
-    val first = month.atDay(1).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+/** The six weeks that are shown for a month, starting on the first day of the week. */
+fun gridDays(month: YearMonth, firstDay: DayOfWeek = Display.firstDay): List<LocalDate> {
+    val first = month.atDay(1).with(TemporalAdjusters.previousOrSame(firstDay))
     return (0L until 42).map { first.plusDays(it) }
 }
 
-/** A month that fills the screen, with the names of tasks and events in each day. */
+/**
+ * The calendar in one of its views. [anchor] is a day inside what is shown, and moving to another
+ * month, week or day changes it. [selected] is the day whose list is open.
+ */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarScreen(
     data: CalendarData,
     today: LocalDate,
+    anchor: LocalDate,
     selected: LocalDate,
+    view: CalendarView,
+    onView: (CalendarView) -> Unit,
+    onAnchor: (LocalDate) -> Unit,
     onDay: (LocalDate) -> Unit,
+    onOpen: (String) -> Unit,
     /** Null when another add button is on screen. */
     onAdd: (() -> Unit)?,
+    onAddAt: (LocalDate, LocalTime) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val large = LocalDensity.current.fontScale > LARGE_TEXT
-    val pager = rememberPagerState(initialPage = pageOf(YearMonth.from(selected))) { monthCount }
-    val scope = rememberCoroutineScope()
-    val shown = monthOf(pager.currentPage)
+    var picking by rememberSaveable { mutableStateOf(false) }
+
+    // Each view moves by its own step, and keeps the day of the month when it can.
+    fun step(by: Int) = when (view) {
+        CalendarView.MONTH -> {
+            val month = YearMonth.from(anchor).plusMonths(by.toLong())
+            month.atDay(minOf(anchor.dayOfMonth, month.lengthOfMonth()))
+        }
+        CalendarView.WEEK -> anchor.plusWeeks(by.toLong())
+        CalendarView.DAY -> anchor.plusDays(by.toLong())
+    }
+    val away = when (view) {
+        CalendarView.MONTH -> YearMonth.from(anchor) != YearMonth.from(today)
+        CalendarView.WEEK -> startOfWeek(anchor) != startOfWeek(today)
+        CalendarView.DAY -> anchor != today
+    }
+    val title = when (view) {
+        CalendarView.MONTH -> if (large) shortMonthTitle(YearMonth.from(anchor)) else monthTitle(YearMonth.from(anchor))
+        CalendarView.WEEK -> weekTitle(startOfWeek(anchor))
+        CalendarView.DAY -> longDate(anchor, today)
+    }
 
     Column(modifier.fillMaxSize()) {
-        // With large text on a narrow screen the buttons move below the month.
-        FlowRow(
-            Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                if (large) shortMonthTitle(shown) else monthTitle(shown),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(end = 8.dp).testTag("month-title"),
+        CalendarHeader(
+            title = title,
+            view = view,
+            showToday = away,
+            today = today,
+            onTitle = { picking = true },
+            onPrevious = { onAnchor(step(-1)) },
+            onNext = { onAnchor(step(1)) },
+            onToday = { onAnchor(today) },
+            onView = onView,
+            onAdd = onAdd,
+        )
+        when (view) {
+            CalendarView.MONTH -> MonthPager(data, today, anchor, selected, onAnchor, onDay, large)
+            CalendarView.WEEK, CalendarView.DAY -> TimePager(
+                data = data,
+                today = today,
+                anchor = anchor,
+                days = if (view == CalendarView.WEEK) DAYS_IN_WEEK else 1,
+                onAnchor = onAnchor,
+                onOpen = onOpen,
+                onAddAt = onAddAt,
+                onDay = { onAnchor(it); onView(CalendarView.DAY) },
             )
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End) {
-                IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage - 1) } }) {
-                    Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_month))
-                }
-                IconButton(onClick = { scope.launch { pager.animateScrollToPage(pager.currentPage + 1) } }) {
-                    Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_month))
-                }
-                IconButton(onClick = { scope.launch { pager.scrollToPage(pageOf(YearMonth.from(today))) } }) {
-                    Icon(painterResource(R.drawable.ic_today), stringResource(R.string.today))
-                }
-                if (onAdd != null) {
-                    FilledTonalIconButton(onClick = onAdd) {
-                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
-                    }
-                }
+        }
+    }
+
+    if (picking) {
+        MonthPicker(
+            current = YearMonth.from(anchor),
+            today = today,
+            onPick = { month ->
+                picking = false
+                onAnchor(month.atDay(minOf(anchor.dayOfMonth, month.lengthOfMonth())))
+            },
+            onDate = { picking = false; onAnchor(it) },
+            onDismiss = { picking = false },
+        )
+    }
+}
+
+/** The months, one page each. Swiping to another month moves the anchor. */
+@Composable
+private fun MonthPager(
+    data: CalendarData,
+    today: LocalDate,
+    anchor: LocalDate,
+    selected: LocalDate,
+    onAnchor: (LocalDate) -> Unit,
+    onDay: (LocalDate) -> Unit,
+    large: Boolean,
+) {
+    val pager = rememberPagerState(initialPage = pageOf(YearMonth.from(anchor))) { monthCount }
+    val currentAnchor by rememberUpdatedState(anchor)
+    val report by rememberUpdatedState(onAnchor)
+    // The anchor moves the pager, for the arrows, Today and the picker.
+    LaunchedEffect(anchor) {
+        val target = pageOf(YearMonth.from(anchor))
+        if (pager.currentPage != target) pager.scrollToPage(target)
+    }
+    // A swipe moves the anchor.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { page ->
+            val month = monthOf(page)
+            if (YearMonth.from(currentAnchor) != month) {
+                report(month.atDay(minOf(currentAnchor.dayOfMonth, month.lengthOfMonth())))
             }
         }
-        Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
-            weekdays(large).forEach {
-                Text(
-                    it,
-                    Modifier.weight(1f).clearAndSetSemantics { },
-                    textAlign = TextAlign.Center,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    softWrap = false,
-                    overflow = TextOverflow.Visible,
-                )
-            }
+    }
+    Row(Modifier.fillMaxWidth().padding(bottom = 4.dp)) {
+        weekdays(large).forEach {
+            Text(
+                it,
+                Modifier.weight(1f).clearAndSetSemantics { },
+                textAlign = TextAlign.Center,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Visible,
+            )
         }
-        HorizontalPager(state = pager, modifier = Modifier.weight(1f)) { page ->
-            MonthGrid(monthOf(page), data, today, selected, onDay)
-        }
+    }
+    HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
+        MonthGrid(monthOf(page), data, today, selected, onDay)
     }
 }
 
@@ -162,7 +235,7 @@ private fun MonthGrid(
     selected: LocalDate,
     onDay: (LocalDate) -> Unit,
 ) {
-    val days = remember(month) { gridDays(month) }
+    val days = remember(month, Display.firstDay) { gridDays(month) }
     val items = remember(data, month, today) {
         calendarItems(data.entries, data.records, days.first(), days.last(), today).groupBy { it.date }
     }
@@ -225,6 +298,7 @@ private fun DayCell(
     val colors = MaterialTheme.colorScheme
     val resources = LocalResources.current
     val isToday = day == today
+    val todayTone = LocalItemTones.current.today
     val description = buildString {
         append(longDate(day, today))
         if (items.isNotEmpty()) {
@@ -254,7 +328,7 @@ private fun DayCell(
             beside >= character * "+${items.size - 1}".length
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
             Box(
-                Modifier.size(numberSize).background(if (isToday) colors.primary else Color.Transparent, CircleShape),
+                Modifier.size(numberSize).background(if (isToday) todayTone.container else Color.Transparent, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -262,7 +336,7 @@ private fun DayCell(
                     style = MaterialTheme.typography.bodyMedium,
                     fontWeight = if (isToday) FontWeight.Bold else FontWeight.Normal,
                     color = when {
-                        isToday -> colors.onPrimary
+                        isToday -> todayTone.content
                         inMonth -> colors.onSurface
                         else -> colors.outline
                     },
@@ -287,7 +361,7 @@ private fun DayCell(
 }
 
 @Composable
-private fun toneOf(item: AgendaItem): Tone {
+internal fun toneOf(item: AgendaItem): Tone {
     val tones = LocalItemTones.current
     return when (item.state) {
         ItemState.EVENT -> tones.event

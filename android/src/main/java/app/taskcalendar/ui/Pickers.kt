@@ -70,30 +70,41 @@ private fun compactPickers(): Boolean {
     return height < 640.dp || width < 400.dp || density.fontScale > 1.15f
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DateField(label: String, date: LocalDate, onChange: (LocalDate) -> Unit, latest: LocalDate? = null) {
     var open by rememberSaveable { mutableStateOf(false) }
     ValueRow(label, shortDate(date), onClick = { open = true })
-    if (!open) return
+    if (open) {
+        DateDialog(
+            date = date,
+            onPick = {
+                onChange(if (latest != null && it > latest) latest else it)
+                open = false
+            },
+            onDismiss = { open = false },
+        )
+    }
+}
+
+/** The system date picker, in a dialog that keeps clear of the keyboard and the system bars. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DateDialog(date: LocalDate, onPick: (LocalDate) -> Unit, onDismiss: () -> Unit) {
     val state = rememberDatePickerState(
         initialSelectedDateMillis = date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli(),
         initialDisplayMode = if (compactPickers()) DisplayMode.Input else DisplayMode.Picker,
     )
     DatePickerDialog(
-        onDismissRequest = { open = false },
+        onDismissRequest = onDismiss,
         modifier = Modifier.safeDrawingPadding(),
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
         confirmButton = {
             TextButton(onClick = {
-                state.selectedDateMillis?.let {
-                    val picked = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()
-                    onChange(if (latest != null && picked > latest) latest else picked)
-                }
-                open = false
+                state.selectedDateMillis?.let { onPick(Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate()) }
+                    ?: onDismiss()
             }) { Text(stringResource(R.string.ok)) }
         },
-        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
     ) {
         Column(Modifier.verticalScroll(rememberScrollState())) { DatePicker(state) }
     }
@@ -106,7 +117,7 @@ fun TimeField(label: String, time: LocalTime?, onChange: (LocalTime) -> Unit) {
     ValueRow(label, time?.let(::shortTime) ?: stringResource(R.string.none), onClick = { open = true })
     if (!open) return
     val initial = time ?: LocalTime.of(9, 0)
-    val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = true)
+    val state = rememberTimePickerState(initial.hour, initial.minute, is24Hour = Display.use24Hours)
     TypingDialog(
         onDismiss = { open = false },
         title = label,

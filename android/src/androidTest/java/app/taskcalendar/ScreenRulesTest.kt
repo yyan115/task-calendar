@@ -7,6 +7,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -95,6 +96,13 @@ class ScreenRulesTest {
                 notes = "Return the two books and ask about the reservation. " + LONG,
             ),
         )
+        repository.create(
+            draft("Dentist appointment", EntryType.EVENT, today, null).copy(
+                startTime = LocalTime.of(15, 0),
+                endTime = LocalTime.of(16, 0),
+            ),
+        )
+        repository.create(draft("Call the bank", EntryType.EVENT, today, null).copy(startTime = LocalTime.of(9, 0)))
         for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
             repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
         }
@@ -129,6 +137,35 @@ class ScreenRulesTest {
         // The month is drawn before the database reports the new entries.
         app.await(hasContentDescription("Water plants", substring = true))
         rules.check("calendar")
+
+        app.clickTag("month-title")
+        app.awaitTag("month-picker")
+        rules.check("month-picker")
+        app.clickTag("go-to-date")
+        app.awaitText("OK")
+        rules.check("go-to-date")
+        app.click("Cancel")
+        app.awaitTag("month-picker")
+        app.click("Cancel")
+
+        app.clickTag("view-menu")
+        app.awaitTag("view-week")
+        rules.check("view-menu")
+        app.clickTag("view-week")
+        app.awaitTag("week-view")
+        rules.check("week")
+        app.onAllNodesWithTag("block")[0].performScrollTo()
+        rules.check("week-blocks")
+        app.clickTag("view-menu")
+        app.clickTag("view-day")
+        app.awaitTag("day-view")
+        rules.check("day")
+        app.onAllNodesWithTag("block")[0].performScrollTo()
+        rules.check("day-blocks")
+        app.clickTag("view-menu")
+        app.clickTag("view-month")
+        app.awaitTag("month-title")
+        app.await(hasContentDescription("Water plants", substring = true))
 
         app.openDay(today)
         rules.check("day-sheet")
@@ -206,7 +243,7 @@ class ScreenRulesTest {
         app.openTab("SETTINGS")
         app.awaitTag("settings")
         rules.check("settings")
-        for (page in listOf("appearance", "permissions", "server", "data", "about")) {
+        for (page in listOf("appearance", "date_time", "permissions", "server", "data", "about")) {
             // With large text the lower rows are off screen.
             app.onNodeWithTag("settings-$page").performScrollTo()
             app.clickTag("settings-$page")
@@ -231,6 +268,17 @@ class ScreenRulesTest {
         val rules = ScreenRules(app)
         app.awaitTag("month-title")
         rules.check("empty-calendar")
+        app.clickTag("view-menu")
+        app.clickTag("view-week")
+        app.awaitTag("week-view")
+        rules.check("empty-week")
+        app.clickTag("view-menu")
+        app.clickTag("view-day")
+        app.awaitTag("day-view")
+        rules.check("empty-day-view")
+        app.clickTag("view-menu")
+        app.clickTag("view-month")
+        app.awaitTag("month-title")
         app.openDay(today)
         rules.check("empty-day")
         app.closeDay()

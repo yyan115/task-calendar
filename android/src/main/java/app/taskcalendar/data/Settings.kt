@@ -42,6 +42,22 @@ class Settings(context: Context, name: String = "settings") {
         asked.value = shown
     }
 
+    private val written = MutableStateFlow(readFormats())
+    val formats: StateFlow<Formats> = written
+
+    fun setFormats(value: Formats) {
+        preferences.edit {
+            putString("timeFormat", value.time.code)
+            putString("weekStart", value.weekStart.code)
+        }
+        written.value = value
+    }
+
+    /** The view that the calendar was last left in. */
+    var calendarView: CalendarView
+        get() = CalendarView.fromCode(preferences.getString("calendarView", null))
+        set(value) = preferences.edit { putString("calendarView", value.code) }
+
     private val look = MutableStateFlow(readAppearance())
     val appearance: StateFlow<Appearance> = look
 
@@ -81,6 +97,11 @@ class Settings(context: Context, name: String = "settings") {
         preferences.edit(action = change)
         state.value = read()
     }
+
+    private fun readFormats() = Formats(
+        time = TimeFormat.fromCode(preferences.getString("timeFormat", null)),
+        weekStart = WeekStart.fromCode(preferences.getString("weekStart", null)),
+    )
 
     private fun readAppearance() = Appearance(
         mode = ThemeMode.fromCode(preferences.getString("themeMode", null)),

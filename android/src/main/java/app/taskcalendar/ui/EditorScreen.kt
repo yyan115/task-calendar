@@ -109,12 +109,12 @@ private val formSaver = Saver<Form, String>(
     restore = { AppJson.decodeFromString(Form.serializer(), it) },
 )
 
-private fun formOf(entry: Entry?, records: List<Record>, initialDate: LocalDate) = Form(
+private fun formOf(entry: Entry?, records: List<Record>, initialDate: LocalDate, initialTime: LocalTime?) = Form(
     title = entry?.title.orEmpty(),
     type = entry?.type ?: EntryType.TASK,
     date = (entry?.let { shownDate(it, records) } ?: initialDate).toString(),
-    allDay = entry?.startTime == null,
-    start = (entry?.startTime ?: LocalTime.of(9, 0)).toString(),
+    allDay = entry?.startTime == null && initialTime == null,
+    start = (entry?.startTime ?: initialTime ?: LocalTime.of(9, 0)).toString(),
     end = entry?.endTime?.toString(),
     unit = entry?.repeat?.unit,
     interval = entry?.repeat?.interval ?: 1,
@@ -130,10 +130,11 @@ fun EditorScreen(
     entry: Entry?,
     records: List<Record>,
     initialDate: LocalDate,
+    initialTime: LocalTime? = null,
     onCancel: () -> Unit,
     onSave: (EntryDraft) -> Unit,
 ) {
-    val original = rememberSaveable(saver = formSaver) { formOf(entry, records, initialDate) }
+    val original = rememberSaveable(saver = formSaver) { formOf(entry, records, initialDate, initialTime) }
     var form by rememberSaveable(stateSaver = formSaver) { mutableStateOf(original) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var discarding by rememberSaveable { mutableStateOf(false) }
