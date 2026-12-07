@@ -76,6 +76,19 @@ test('a new group starts when the earlier one is over', () => {
   expect(result.c.column).toBe(0)
 })
 
+test('an item that starts when a group of two columns ends has the whole width', () => {
+  const result = slots(span('a', 0, 60), span('b', 30, 90), span('c', 90, 120))
+  expect(result.a).toEqual(slot('a', 0, 2))
+  expect(result.b).toEqual(slot('b', 1, 2))
+  expect(result.c).toEqual(slot('c', 0, 1))
+})
+
+test('items with the same time are ordered by their id whatever the input order', () => {
+  const result = slots(span('b', 60, 120), span('a', 60, 120))
+  expect(result.a).toEqual(slot('a', 0, 2))
+  expect(result.b).toEqual(slot('b', 1, 2))
+})
+
 test('the order of the input does not matter', () => {
   const forward = slots(span('a', 0, 60), span('b', 30, 90), span('c', 60, 120))
   const backward = slots(span('c', 60, 120), span('b', 30, 90), span('a', 0, 60))
