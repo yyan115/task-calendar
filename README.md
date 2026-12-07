@@ -1,76 +1,55 @@
 <p align="center">
-  <img src="docs/branding/icon.svg" width="96" alt="Task Calendar icon">
+  <img src="docs/branding/icon.png" width="96" alt="Task Calendar icon">
 </p>
 
 <h1 align="center">Task Calendar</h1>
 
-<p align="center">A self-hosted calendar for Android and the web, with tasks that keep their history.</p>
+<p align="center">A calendar for Android where tasks stay on your list until you do them.</p>
 
 <p align="center">
   <a href="https://github.com/yyan115/task-calendar/actions/workflows/ci.yml"><img src="https://github.com/yyan115/task-calendar/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/yyan115/task-calendar/releases"><img src="https://img.shields.io/github/v/release/yyan115/task-calendar?include_prereleases" alt="Release"></a>
+  <a href="https://github.com/yyan115/task-calendar/releases"><img src="https://img.shields.io/github/v/release/yyan115/task-calendar" alt="Release"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/yyan115/task-calendar" alt="License"></a>
 </p>
 
-Keep recurring jobs and appointments in one calendar. Mark a task as done or skipped, and see later when you last did it. Your data stays on your phone and on your own server.
+Task Calendar is for things that come back: filters to change, plants to water, bills, appointments. Events work like in any calendar app. Tasks stay on your schedule until you mark them done or skip them, and a repeating task can count its next date from the day you actually did it, so "every 3 months" stays three months apart. Each task keeps a history of when it was done or skipped, with an optional note.
 
-> [!NOTE]
-> Task Calendar is in early development, so features may change between versions. If you find a bug or have an idea for a feature, please open an issue. Your feedback is welcome!
+The app works on its own. If you want your phones and a web page to share one calendar, you can run the small server from this repo and connect it in Settings.
 
 <p align="center">
   <img src="docs/screenshots/calendar.png" width="23%" alt="Month view with the names of tasks and events in each day">
   <img src="docs/screenshots/day.png" width="23%" alt="List of a day with buttons that mark tasks as done">
   <img src="docs/screenshots/task.png" width="23%" alt="A task with its next date and history">
-  <img src="docs/screenshots/agenda-dark.png" width="23%" alt="Agenda of overdue, today and upcoming entries in the dark theme">
+  <img src="docs/screenshots/agenda-dark.png" width="23%" alt="Overdue, today and upcoming items in the dark theme">
 </p>
-
-<p align="center">
-  <img src="docs/screenshots/web.png" width="93%" alt="Web page with the month and the selected day">
-</p>
-
-## Features
-
-**Tasks and events**
-
-- Events notify you. Tasks stay due until you mark them as done or skip them.
-- One-off or repeating, all day or at a time, every day, week, month, year or a custom interval.
-- A repeating task keeps a fixed schedule or counts from the day you complete it.
-- History records when each task was due, when you completed or skipped it, and your remark.
-- A missed task stays overdue and is listed once.
-
-**Calendar**
-
-- A month view with names in each day, a list for each day and an agenda.
-- Side by side month and day on tablets, unfolded phones and desktop browsers.
-- Light and dark themes.
-
-**Android**
-
-- Notifications that work offline, with Done and Skip buttons.
-- A home screen widget with overdue and upcoming entries.
-- Works without a server, and syncs with one when you add it.
 
 ## Install
 
-Download the APK from the [newest release](https://github.com/yyan115/task-calendar/releases) and open it. Task Calendar needs Android 12 or later. Android may ask you to allow installs from your browser or file manager.
+Get the latest APK from the [Releases](https://github.com/yyan115/task-calendar/releases) page and open it. It needs Android 12 or later. Android will ask you to confirm that the app you downloaded it with (a browser or a file manager) may install apps.
 
-To receive updates automatically, add `https://github.com/yyan115/task-calendar` to [Obtainium](https://obtainium.imranr.dev/) and turn on **Include prereleases**.
-
-Releases are signed with one certificate. Compare it with the fingerprint below before you install, for example with [AppVerifier](https://github.com/soupslurpr/AppVerifier).
+Every release is signed with the same certificate, and the checksum of its APK is in `SHA256SUMS`. The certificate fingerprint is:
 
 ```text
 SHA-256  3F:40:41:9A:69:70:FD:AF:C6:1E:8C:17:33:27:0F:62:BF:C0:DD:12:6D:13:2A:FF:05:D2:F7:11:73:CB:0A:03
 ```
 
-Each release also includes a `SHA256SUMS` file.
+## Using it
 
-For sync, open **Settings** in the app, enter the server address and password, then **Sign in**. Type `http://` in front of a plain HTTP address. For the widget, press and hold the home screen, then choose **Widgets**.
+Tap + to add a task or an event. Tap a day in the month to see its list, and tap the circle next to a task to mark it done. The menu next to a task skips it or finishes it with a note. Open a task to see its history. For the home screen widget, press and hold the home screen and choose Widgets.
 
-If notifications arrive late, open **Settings**, **Battery settings** and allow unrestricted battery use. Force stopping the app in the system settings cancels its reminders until you open it again.
+If reminders arrive late, open Settings, Battery settings and allow unrestricted battery use. Force stopping the app in Android's settings cancels its reminders until you open it again.
+
+## Features
+
+- Month view with the names of tasks and events in each day, and a list for the selected day. A separate list shows what is overdue, due today and coming up.
+- Repeat every day, week, month or year, or at a custom interval, counted from the schedule or from the day you finish.
+- Reminders at a time you choose, with Done and Skip buttons in the notification. They are scheduled on the phone, so they work offline and survive restarts, updates and time zone changes.
+- Home screen widget with overdue and upcoming items.
+- Light and dark theme. Tablets and unfolded phones show the month and the selected day side by side.
 
 ## Server
 
-The server needs Docker with Compose.
+The server is optional. It keeps one copy of your calendar so several phones and a web page can use it, and it needs Docker with Compose.
 
 ```sh
 git clone https://github.com/yyan115/task-calendar.git
@@ -79,11 +58,9 @@ cp .env.example .env    # set APP_PASSWORD
 docker compose up -d --build
 ```
 
-The web page is at `http://<server>:8080`. Set `HOST_PORT` in `.env` to use another port. Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
+In the app, open Settings, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address. The web page is at `http://<server>:8080`, and `HOST_PORT` in `.env` changes the port. Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
 
 If the server is reachable from the internet, put it behind a reverse proxy with HTTPS. After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
-
-### Backup and update
 
 The data is one SQLite database in the `data` volume.
 
@@ -107,45 +84,22 @@ docker compose up -d --build
 
 ## Privacy
 
-Task Calendar has no ads, analytics, crash reporting or account with a third party. The app connects only to the server that you enter, and the server connects to nothing.
+There are no ads, analytics or accounts. The app only connects to the server you enter, and the server connects to nothing else. The app asks for notifications and requests no location, contacts, storage or camera access. Android backup is turned off for the app.
 
-- The app asks for notifications. It requests no location, contacts, storage or camera permissions.
-- The server reads the password from its settings and stores only your calendar. The app stores a sign-in token, not your password.
-- Android backup excludes the data of the app. Your server holds the copy.
+## Build
 
-## Development
-
-| Directory | Contents |
-|-----------|----------|
-| `core`    | Model, date rules, notification planning and sync rules, shared by the server and the app |
-| `server`  | Ktor REST API and SQLite storage |
-| `web`     | React and TypeScript web page |
-| `android` | Kotlin app with Compose, Room, alarms and widget |
-
-You need JDK 21, and for the app the Android SDK with API 37.
+The repo has four modules: `core` (date rules and sync rules shared by the app and the server), `server` (Ktor and SQLite), `web` (React) and `android` (Kotlin and Compose). Building needs JDK 21, plus the Android SDK 37 for the app.
 
 ```sh
 ./gradlew -PskipAndroid :core:test :server:test     # rules and API
-./gradlew -PskipAndroid :core:mutationTest          # mutation testing of the rules
+./gradlew -PskipAndroid :core:mutationTest          # mutation tests of the rules
 ./gradlew :android:assembleDebug                    # app
 APP_PASSWORD=dev ./gradlew -PskipAndroid :server:run
 cd web && npm ci && npm run dev                     # web page with live reload
 ```
 
-Every pull request runs:
-
-- Unit and API tests, date rules over thousands of generated cases and mutation testing
-- App tests on Android 12 to 17, with gesture and three-button navigation
-- Layout checks on six screen sizes, three font sizes, light and dark, portrait and landscape
-- Notification checks with the app closed, offline, after restart, update, time zone and daylight saving changes, and with battery saver
-- Update checks from the previous release for the app and the server
-- Browser tests on Chromium, Firefox and WebKit with accessibility checks
-- Docker Compose, lint, wording and CodeQL checks
-
-## Releases
-
-Version numbers follow [Semantic Versioning](https://semver.org). Changes are listed in [CHANGELOG.md](CHANGELOG.md), and the steps to cut a release are at the top of [the release workflow](.github/workflows/release.yml).
+Pull requests run the unit and mutation tests, the app tests on Android 12 to 17 on emulators, the browser tests, and CodeQL.
 
 ## License
 
-[Apache-2.0](LICENSE)
+Task Calendar is released under the [Apache License 2.0](LICENSE). You can use, change and redistribute it, including commercially, as long as you keep the license and copyright notice. Third-party notices are in [NOTICE](NOTICE).
