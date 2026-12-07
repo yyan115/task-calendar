@@ -1,14 +1,10 @@
 package app.taskcalendar.ui
 
-import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -22,10 +18,6 @@ class MainActivity : ComponentActivity() {
     /** An entry requested by a notification or the widget. */
     private val openEntry = MutableStateFlow<String?>(null)
 
-    private val permission = registerForActivityResult(ActivityResultContracts.RequestPermission()) {
-        viewModel.refresh()
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -35,11 +27,6 @@ class MainActivity : ComponentActivity() {
         setContent {
             val appearance by applicationContext.app.settings.appearance.collectAsState()
             AppTheme(appearance) { AppRoot(viewModel, openEntry) }
-        }
-        if (savedInstanceState == null && Build.VERSION.SDK_INT >= 33 &&
-            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
-        ) {
-            permission.launch(Manifest.permission.POST_NOTIFICATIONS)
         }
     }
 

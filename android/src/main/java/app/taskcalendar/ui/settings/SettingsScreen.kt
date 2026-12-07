@@ -35,20 +35,28 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.taskcalendar.BuildConfig
 import app.taskcalendar.data.Appearance
+import app.taskcalendar.data.ExportedFile
+import app.taskcalendar.data.ImportOutcome
 import app.taskcalendar.data.SyncStatus
-import app.taskcalendar.notify.Notifications
 import app.taskcalendar.R
 import app.taskcalendar.sync.SyncError
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
+import app.taskcalendar.ui.permissions.Permissions
 
 /** The pages that open from the list of settings. */
-private enum class Page(@StringRes val title: Int, val icon: Int) {
+private enum class Page(@StringRes val title: Int, val icon: Int, val parent: Page? = null) {
     APPEARANCE(R.string.appearance, R.drawable.ic_palette),
-    NOTIFICATIONS(R.string.notifications, R.drawable.ic_bell),
+    PERMISSIONS(R.string.permissions, R.drawable.ic_lock),
     SERVER(R.string.server, R.drawable.ic_cloud),
+    DATA(R.string.data, R.drawable.ic_storage),
     ABOUT(R.string.about, R.drawable.ic_info),
+    LICENSES(R.string.licenses, R.drawable.ic_info, parent = ABOUT),
+    ;
+
+    /** Pages that open from the list. The others open from another page. */
+    val listed get() = parent == null
 }
 
 /** A list of settings. Each row opens a page, and going back returns to the list. */
@@ -60,24 +68,26 @@ fun SettingsScreen(
     onSignIn: (String, String, (SyncError?) -> Unit) -> Unit,
     onSync: () -> Unit,
     onSignOut: () -> Unit,
+    onExport: suspend () -> ExportedFile,
+    onImport: suspend (String) -> ImportOutcome,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
     var page by rememberSaveable { mutableStateOf<Page?>(null) }
-    var allowed by remember { mutableStateOf(Notifications.enabled(context)) }
-    // The permission may have changed in the system settings.
+    var allowed by remember { mutableStateOf(Permissions.all(context)) }
+    // The permissions may have changed in the system settings.
     LifecycleResumeEffect(Unit) {
-        allowed = Notifications.enabled(context)
+        allowed = Permissions.all(context)
         onPauseOrDispose { }
     }
-    BackHandler(enabled = page != null) { page = null }
+    BackHandler(enabled = page != null) { page = page?.parent }
 
     Column(
         modifier.fillMaxSize().imePadding().testTag("settings"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
-            Header(page, onBack = { page = null })
+            Header(page, onBack = { page = page?.parent })
             Column(
                 Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -86,14 +96,16 @@ fun SettingsScreen(
                     null -> Home(
                         subtitles = mapOf(
                             Page.APPEARANCE to appearanceSummary(appearance),
-                            Page.NOTIFICATIONS to stringResource(if (allowed) R.string.allowed else R.string.blocked),
+                            Page.PERMISSIONS to stringResource(if (allowed) R.string.permissions_all else R.string.permissions_some),
                             Page.SERVER to (status.serverUrl.takeIf { status.signedIn } ?: stringResource(R.string.not_connected)),
+                            Page.DATA to stringResource(R.string.data_summary),
                             Page.ABOUT to stringResource(R.string.version, BuildConfig.VERSION_NAME),
                         ),
                         onOpen = { page = it },
                     )
                     Page.APPEARANCE -> AppearancePage(appearance, onAppearance)
-                    Page.NOTIFICATIONS -> NotificationsPage(allowed)
+                    Page.PERMISSIONS -> PermissionsPage()
+                    Page.DATA -> DataPage(onExport, onImport)
                     Page.SERVER -> Surface(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         shape = MaterialTheme.shapes.large,
@@ -103,7 +115,8 @@ fun SettingsScreen(
                             ServerPage(status, onSignIn, onSync, onSignOut)
                         }
                     }
-                    Page.ABOUT -> AboutPage()
+                    Page.ABOUT -> AboutPage(onLicenses = { page = Page.LICENSES })
+                    Page.LICENSES -> LicensesPage()
                 }
             }
         }
@@ -131,8 +144,9 @@ private fun Header(page: Page?, onBack: () -> Unit) {
 
 @Composable
 private fun Home(subtitles: Map<Page, String>, onOpen: (Page) -> Unit) {
+    val listed = Page.entries.filter { it.listed }
     RowGroup {
-        Page.entries.forEachIndexed { index, page ->
+        listed.forEachIndexed { index, page ->
             NavigationRow(
                 icon = page.icon,
                 title = stringResource(page.title),
@@ -140,7 +154,7 @@ private fun Home(subtitles: Map<Page, String>, onOpen: (Page) -> Unit) {
                 onClick = { onOpen(page) },
                 modifier = Modifier.testTag("settings-${page.name.lowercase()}"),
             )
-            if (index < Page.entries.lastIndex) RowDivider()
+            if (index < listed.lastIndex) RowDivider()
         }
     }
 }

@@ -7,7 +7,10 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 ### Added
 
 - Six colour themes and a pure black option, in Settings under Appearance
-- Settings opens pages for Appearance, Notifications, Server and About
+- Export and import of tasks, events and history as a file, in Settings under Data
+- A page that asks for notifications and battery use at the first start, and the same under Permissions in Settings
+- About page with links and licenses
+- Settings opens pages for Appearance, Permissions, Server, Data and About
 
 ### Changed
 

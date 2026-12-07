@@ -17,6 +17,9 @@ data class SyncStatus(
 class Settings(context: Context, name: String = "settings") {
     private val preferences = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
 
+    /** True when an earlier version of the app already ran here, which has asked for its permissions. */
+    private val ranBefore = preferences.contains("setUpAt")
+
     /** When this phone first ran the app. Nothing that came due earlier is notified. */
     val setUpAt: Long = preferences.getLong("setUpAt", 0).takeIf { it > 0 }
         ?: System.currentTimeMillis().also { preferences.edit { putLong("setUpAt", it) } }
@@ -28,6 +31,16 @@ class Settings(context: Context, name: String = "settings") {
 
     private val state = MutableStateFlow(read())
     val status: StateFlow<SyncStatus> = state
+
+    private val asked = MutableStateFlow(preferences.getBoolean("permissionsShown", ranBefore))
+
+    /** Whether the page that asks for permissions has been dealt with. */
+    val permissionsShown: StateFlow<Boolean> = asked
+
+    fun markPermissionsShown(shown: Boolean = true) {
+        preferences.edit { putBoolean("permissionsShown", shown) }
+        asked.value = shown
+    }
 
     private val look = MutableStateFlow(readAppearance())
     val appearance: StateFlow<Appearance> = look

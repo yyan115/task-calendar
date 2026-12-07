@@ -39,6 +39,7 @@ start_app() {
 }
 
 # A new installation, opened once so that it is no longer in the stopped state.
+# The page that asks for permissions comes first, and Continue leaves it without answering.
 # Usage: fresh_install [allowed|refused]
 fresh_install() {
   local notifications=${1:-allowed}
@@ -47,6 +48,7 @@ fresh_install() {
   if [ "$notifications" = allowed ] && [ "$(api_level)" -ge 33 ]; then allow_notifications; fi
   start_app
   sleep 4
+  python3 "$(dirname "${BASH_SOURCE[0]}")/ui.py" tap Continue
   if [ "$notifications" = refused ]; then refuse_notifications; fi
   retry adb shell input keyevent KEYCODE_HOME
   sleep 1

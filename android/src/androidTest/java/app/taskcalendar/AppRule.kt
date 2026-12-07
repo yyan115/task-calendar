@@ -43,10 +43,10 @@ fun notificationPermission(): TestRule =
     }
 
 /** Notifications allowed, no data, then the app. */
-fun appRules(app: App): TestRule = RuleChain
+fun appRules(app: App, onboarded: Boolean = true): TestRule = RuleChain
     .outerRule(notificationPermission())
     .around(object : ExternalResource() {
-        override fun before() = reset()
+        override fun before() = reset(onboarded)
     })
     .around(app)
 

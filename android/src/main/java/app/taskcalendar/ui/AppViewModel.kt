@@ -5,9 +5,12 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.taskcalendar.app
 import app.taskcalendar.core.Action
+import app.taskcalendar.core.BackupException
 import app.taskcalendar.core.EntryDraft
+import app.taskcalendar.core.readBackup
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.CalendarData
+import app.taskcalendar.data.ImportOutcome
 import app.taskcalendar.sync.SyncError
 import java.time.LocalDate
 import kotlinx.coroutines.flow.map
@@ -28,6 +31,19 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val appearance = container.settings.appearance
 
     fun setAppearance(value: Appearance) = container.settings.setAppearance(value)
+
+    val permissionsShown = container.settings.permissionsShown
+
+    fun markPermissionsShown() = container.settings.markPermissionsShown()
+
+    suspend fun exportBackup() = container.repository.exportBackup()
+
+    suspend fun importBackup(text: String): ImportOutcome = try {
+        val plan = container.repository.importBackup(readBackup(text))
+        ImportOutcome.Done(plan.entries.size, plan.records.size)
+    } catch (e: BackupException) {
+        ImportOutcome.Failed(e.problem)
+    }
 
     fun create(draft: EntryDraft) = launch { container.repository.create(draft) }
 
