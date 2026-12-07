@@ -4,7 +4,7 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
-## [0.3.0] - 2026-12-07
+## [0.3.0] - 2026-12-08
 
 ### Added
 
