@@ -18,9 +18,9 @@ The app works on its own. If you want your phones and a web page to share one ca
 
 <p align="center">
   <img src="docs/screenshots/calendar.png" width="23%" alt="Month view with the names of tasks and events in each day">
-  <img src="docs/screenshots/day.png" width="23%" alt="List of a day with buttons that mark tasks as done">
+  <img src="docs/screenshots/week.png" width="23%" alt="Week view with items placed at their times">
   <img src="docs/screenshots/task.png" width="23%" alt="A task with its next date and history">
-  <img src="docs/screenshots/agenda-dark.png" width="23%" alt="Overdue, today and upcoming items in the dark theme">
+  <img src="docs/screenshots/schedule-dark.png" width="23%" alt="Overdue, today and upcoming items in the dark theme">
 </p>
 
 ## Install
@@ -35,17 +35,22 @@ SHA-256  3F:40:41:9A:69:70:FD:AF:C6:1E:8C:17:33:27:0F:62:BF:C0:DD:12:6D:13:2A:FF
 
 ## Using it
 
-Tap + to add a task or an event. Tap a day in the month to see its list, and tap the circle next to a task to mark it done. The menu next to a task skips it or finishes it with a note. Open a task to see its history. For the home screen widget, press and hold the home screen and choose Widgets.
+On the first start the app asks for notifications and unrestricted battery use, so that reminders arrive on time. You can skip this and change it later in Settings, Permissions.
 
-If reminders arrive late, open Settings, Battery settings and allow unrestricted battery use. Force stopping the app in Android's settings cancels its reminders until you open it again.
+Tap + to add a task or an event. Tap a day in the month to see its list, and tap the circle next to a task to mark it done. The menu next to a task skips it or finishes it with a note. Open a task to see its history. The button in the top bar switches between month, week and day, and tapping the title jumps to any month or date. For the home screen widget, press and hold the home screen and choose Widgets.
+
+Force stopping the app in Android's settings cancels its reminders until you open it again.
 
 ## Features
 
-- Month view with the names of tasks and events in each day, and a list for the selected day. A separate list shows what is overdue, due today and coming up.
+- Month, week and day views, and a Schedule list of what is overdue, due today and coming up.
 - Repeat every day, week, month or year, or at a custom interval, counted from the schedule or from the day you finish.
 - Reminders at a time you choose, with Done and Skip buttons in the notification. They are scheduled on the phone, so they work offline and survive restarts, updates and time zone changes.
 - Home screen widget with overdue and upcoming items.
-- Light and dark theme. Tablets and unfolded phones show the month and the selected day side by side.
+- Six colour themes in light, dark or pure black.
+- 12-hour or 24-hour times and your choice of first day of the week. Dates follow the language of the phone.
+- Export and import of everything, history included, as one file.
+- Tablets and unfolded phones show the month and the selected day side by side.
 
 ## Server
 
@@ -58,7 +63,7 @@ cp .env.example .env    # set APP_PASSWORD
 docker compose up -d --build
 ```
 
-In the app, open Settings, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address. The web page is at `http://<server>:8080`, and `HOST_PORT` in `.env` changes the port. Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
+In the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address. The web page has the same views and themes as the app. It is at `http://<server>:8080`, and `HOST_PORT` in `.env` changes the port. Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
 
 If the server is reachable from the internet, put it behind a reverse proxy with HTTPS. After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
 
@@ -84,7 +89,7 @@ docker compose up -d --build
 
 ## Privacy
 
-There are no ads, analytics or accounts. The app only connects to the server you enter, and the server connects to nothing else. The app asks for notifications and requests no location, contacts, storage or camera access. Android backup is turned off for the app.
+There are no ads, analytics or accounts. The app connects to nothing unless you enter a server, and the server connects to nothing else. The app asks for no location, contacts, storage or camera access. Android backup is turned off for the app, so use Settings, Data to export a copy.
 
 ## Build
 
