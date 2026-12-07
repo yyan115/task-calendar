@@ -44,7 +44,17 @@ for scheme in no yes; do
   ui tap Calendar
   suffix=$([ $scheme = yes ] && echo -dark || echo "")
   [ $scheme = yes ] && shot calendar$suffix
-  ui tap "$(date +'%A %-d %B')*"
+  ui tap View
+  ui tap Week
+  sleep 2
+  shot week$suffix
+  ui tap View
+  ui tap Day
+  sleep 2
+  shot hours$suffix
+  ui tap View
+  ui tap Month
+  ui tap "$(date +'%A, %B %-d')*"
   shot day$suffix
   ui tap "Water plants"
   shot task$suffix
@@ -56,6 +66,11 @@ for scheme in no yes; do
   ui tap "Close sheet"
   ui tap Schedule
   shot schedule$suffix
+  ui tap Settings
+  shot settings$suffix
+  ui tap Appearance
+  shot appearance$suffix
+  ui back
   ui tap Calendar
 done
 adb shell cmd uimode night no >/dev/null
