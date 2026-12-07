@@ -35,7 +35,9 @@ fun dueSoon(title: String, type: EntryType, seconds: Long = 6): EntryDraft {
 }
 
 /** Removes all data, notifications and server settings left by an earlier test. */
-fun reset() = runBlocking {
+/** No data, and the page that asks for permissions already dealt with unless [onboarded] is false. */
+fun reset(onboarded: Boolean = true) = runBlocking {
+    container.settings.markPermissionsShown(onboarded)
     container.syncClient.signOut()
     container.database.clearAllTables()
     context.getSystemService(NotificationManager::class.java).cancelAll()

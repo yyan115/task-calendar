@@ -206,12 +206,20 @@ class ScreenRulesTest {
         app.openTab("SETTINGS")
         app.awaitTag("settings")
         rules.check("settings")
-        for (page in listOf("appearance", "notifications", "server", "about")) {
+        for (page in listOf("appearance", "permissions", "server", "data", "about")) {
             // With large text the lower rows are off screen.
             app.onNodeWithTag("settings-$page").performScrollTo()
             app.clickTag("settings-$page")
             app.settle()
             rules.check("settings-$page")
+            if (page == "about") {
+                app.onNodeWithTag("licenses").performScrollTo()
+                app.clickTag("licenses")
+                app.settle()
+                rules.check("settings-licenses")
+                app.back()
+                app.awaitTag("licenses")
+            }
             app.back()
             app.awaitTag("settings-$page")
         }

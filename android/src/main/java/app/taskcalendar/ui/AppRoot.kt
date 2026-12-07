@@ -44,6 +44,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalView
@@ -57,6 +58,8 @@ import app.taskcalendar.data.CalendarData
 import app.taskcalendar.R
 import app.taskcalendar.ui.calendar.CalendarScreen
 import app.taskcalendar.ui.calendar.DayList
+import app.taskcalendar.ui.permissions.FirstRunScreen
+import app.taskcalendar.ui.permissions.Permissions
 import app.taskcalendar.ui.settings.SettingsScreen
 import java.time.LocalDate
 import kotlinx.coroutines.flow.first
@@ -79,8 +82,19 @@ private fun editTarget(id: String) = "edit:$id"
 fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
     val loaded by viewModel.data.collectAsStateWithLifecycle()
     val sized = systemBarsKnown()
+    val context = LocalContext.current
+    val asked by viewModel.permissionsShown.collectAsStateWithLifecycle()
+    // Nothing to ask for when everything is allowed already.
+    val askNow = !asked && !Permissions.all(context)
+    LaunchedEffect(asked, askNow) {
+        if (!asked && !askNow) viewModel.markPermissionsShown()
+    }
     Surface(Modifier.fillMaxSize()) {
-        if (sized) loaded?.let { Screens(viewModel, it, openEntry) }
+        if (askNow) {
+            FirstRunScreen(onContinue = { viewModel.markPermissionsShown() })
+        } else if (sized) {
+            loaded?.let { Screens(viewModel, it, openEntry) }
+        }
     }
 }
 
@@ -321,6 +335,8 @@ private fun Home(
                             status = status,
                             appearance = appearance,
                             onAppearance = { viewModel.setAppearance(it) },
+                            onExport = { viewModel.exportBackup() },
+                            onImport = { viewModel.importBackup(it) },
                             onSignIn = { address, password, done -> viewModel.signIn(address, password, done) },
                             onSync = { viewModel.syncNow() },
                             onSignOut = { viewModel.signOut() },
