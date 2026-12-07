@@ -6,12 +6,13 @@ import androidx.lifecycle.viewModelScope
 import app.taskcalendar.app
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryDraft
+import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.CalendarData
 import app.taskcalendar.sync.SyncError
 import java.time.LocalDate
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -24,6 +25,9 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val today = container.today
     val sync = container.settings.status
+    val appearance = container.settings.appearance
+
+    fun setAppearance(value: Appearance) = container.settings.setAppearance(value)
 
     fun create(draft: EntryDraft) = launch { container.repository.create(draft) }
 

@@ -2,6 +2,6 @@
 <!-- Colours used outside Compose. The widget and the system bars follow the values in ui/theme. -->
 <resources>
     <color name="icon_background">#132138</color>
-    <color name="accent">#4F46E5</color>
-    <color name="window_background">#FFFFFF</color>
+    <color name="accent">#0A6F64</color>
+    <color name="window_background">#F4F7FB</color>
 </resources>

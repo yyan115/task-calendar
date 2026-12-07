@@ -5,21 +5,26 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemColors
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationRailItem
+import androidx.compose.material3.NavigationRailItemColors
+import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -29,8 +34,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -47,14 +52,15 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.data.CalendarData
+import app.taskcalendar.R
 import app.taskcalendar.ui.calendar.CalendarScreen
 import app.taskcalendar.ui.calendar.DayList
+import app.taskcalendar.ui.settings.SettingsScreen
 import java.time.LocalDate
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -310,8 +316,11 @@ private fun Home(
                     Tab.AGENDA -> AgendaScreen(data, today, actions, onAdd = { onAdd(today) }, modifier = modifier)
                     Tab.SETTINGS -> {
                         val status by viewModel.sync.collectAsStateWithLifecycle()
+                        val appearance by viewModel.appearance.collectAsStateWithLifecycle()
                         SettingsScreen(
                             status = status,
+                            appearance = appearance,
+                            onAppearance = { viewModel.setAppearance(it) },
                             onSignIn = { address, password, done -> viewModel.signIn(address, password, done) },
                             onSync = { viewModel.syncNow() },
                             onSignOut = { viewModel.signOut() },
@@ -324,13 +333,17 @@ private fun Home(
 
         if (rail) {
             Row(Modifier.fillMaxSize()) {
-                NavigationRail(Modifier.testTag("rail")) {
+                NavigationRail(
+                    Modifier.testTag("rail"),
+                    containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                ) {
                     Tab.entries.forEach {
                         NavigationRailItem(
                             selected = tab == it,
                             onClick = { onTab(it) },
                             icon = { Icon(painterResource(it.icon), contentDescription = null) },
                             label = { Text(stringResource(it.label)) },
+                            colors = tabColors(),
                             modifier = Modifier.testTag("tab-${it.name}"),
                         )
                     }
@@ -343,13 +356,18 @@ private fun Home(
             Scaffold(
                 snackbarHost = messages,
                 bottomBar = {
-                    NavigationBar(Modifier.testTag("bar")) {
+                    NavigationBar(
+                        Modifier.testTag("bar"),
+                        containerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        tonalElevation = 0.dp,
+                    ) {
                         Tab.entries.forEach {
                             NavigationBarItem(
                                 selected = tab == it,
                                 onClick = { onTab(it) },
                                 icon = { Icon(painterResource(it.icon), contentDescription = null) },
                                 label = { Text(stringResource(it.label)) },
+                                colors = barColors(),
                                 modifier = Modifier.testTag("tab-${it.name}"),
                             )
                         }
@@ -376,4 +394,29 @@ private fun Home(
             }
         }
     }
+}
+
+/** The selected tab sits in a pill of the primary container colour. */
+@Composable
+private fun barColors(): NavigationBarItemColors {
+    val colors = MaterialTheme.colorScheme
+    return NavigationBarItemDefaults.colors(
+        selectedIconColor = colors.onPrimaryContainer,
+        selectedTextColor = colors.onSurface,
+        indicatorColor = colors.primaryContainer,
+        unselectedIconColor = colors.onSurfaceVariant,
+        unselectedTextColor = colors.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun tabColors(): NavigationRailItemColors {
+    val colors = MaterialTheme.colorScheme
+    return NavigationRailItemDefaults.colors(
+        selectedIconColor = colors.onPrimaryContainer,
+        selectedTextColor = colors.onSurface,
+        indicatorColor = colors.primaryContainer,
+        unselectedIconColor = colors.onSurfaceVariant,
+        unselectedTextColor = colors.onSurfaceVariant,
+    )
 }

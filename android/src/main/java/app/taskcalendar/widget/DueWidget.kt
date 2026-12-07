@@ -42,8 +42,9 @@ import app.taskcalendar.core.dueList
 import app.taskcalendar.data.CalendarData
 import app.taskcalendar.ui.MainActivity
 import app.taskcalendar.ui.shortDate
-import app.taskcalendar.ui.theme.darkScheme
-import app.taskcalendar.ui.theme.lightScheme
+import app.taskcalendar.data.Appearance
+import app.taskcalendar.data.ThemeMode
+import app.taskcalendar.ui.theme.colorSchemeFor
 import java.time.LocalDate
 
 data class WidgetRow(
@@ -69,7 +70,16 @@ fun widgetRows(context: Context, data: CalendarData, today: LocalDate): List<Wid
     }
 }
 
-private val widgetColors = ColorProviders(light = lightScheme, dark = darkScheme)
+/** The widget uses the colours of the app: the chosen palette, light or dark as the app is set. */
+private fun widgetColors(context: Context, appearance: Appearance): ColorProviders {
+    val light = colorSchemeFor(appearance, false, context)
+    val dark = colorSchemeFor(appearance, true, context)
+    return when (appearance.mode) {
+        ThemeMode.LIGHT -> ColorProviders(light = light, dark = light)
+        ThemeMode.DARK -> ColorProviders(light = dark, dark = dark)
+        ThemeMode.SYSTEM -> ColorProviders(light = light, dark = dark)
+    }
+}
 
 class DueWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -79,7 +89,8 @@ class DueWidget : GlanceAppWidget() {
             // Collected here so a visible widget follows later changes.
             val data by container.repository.data.collectAsState(initial)
             val today by container.today.collectAsState()
-            GlanceTheme(colors = widgetColors) { WidgetContent(widgetRows(LocalContext.current, data, today)) }
+            val appearance by container.settings.appearance.collectAsState()
+            GlanceTheme(colors = widgetColors(context, appearance)) { WidgetContent(widgetRows(LocalContext.current, data, today)) }
         }
     }
 }

@@ -19,16 +19,19 @@ import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
+import app.taskcalendar.data.Appearance
+import app.taskcalendar.data.Palette
+import app.taskcalendar.data.ThemeMode
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
-import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
-import java.time.LocalTime
+import org.junit.Test
 
 private const val LONG = "Annual check of the smoke alarms, the fire extinguisher and the first aid box"
 
@@ -53,6 +56,22 @@ class ScreenRulesTest {
     @After
     fun releaseRotation() {
         if (rotation != null) device.unfreezeRotation()
+    }
+
+    private val palette = InstrumentationRegistry.getArguments().getString("palette")
+
+    /** The palette of the run, as the runs of the theme check choose it. */
+    @Before
+    fun choosePalette() {
+        if (palette == null) return
+        val black = InstrumentationRegistry.getArguments().getString("black") == "true"
+        container.settings.setAppearance(Appearance(ThemeMode.SYSTEM, Palette.fromCode(palette), black))
+        app.waitForIdle()
+    }
+
+    @After
+    fun restoreAppearance() {
+        if (palette != null) container.settings.setAppearance(Appearance())
     }
 
     private val today = LocalDate.now()
@@ -187,6 +206,13 @@ class ScreenRulesTest {
         app.openTab("SETTINGS")
         app.awaitTag("settings")
         rules.check("settings")
+        for (page in listOf("appearance", "notifications", "server", "about")) {
+            app.clickTag("settings-$page")
+            app.settle()
+            rules.check("settings-$page")
+            app.back()
+            app.awaitTag("settings-$page")
+        }
         assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
     }
 
