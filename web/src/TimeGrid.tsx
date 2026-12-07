@@ -78,8 +78,9 @@ export function TimeGrid({ days, items, today, onOpen, onAddAt, onDay }: Props) 
             {days.map((day) => {
               const content = (
                 <>
-                  <span className="tg-weekday">{weekdayName(day, 'short')}</span>
-                  <span className={`number${day === today ? ' is-today' : ''}`}>{fromIso(day).getDate()}</span>
+                  <span className="visually-hidden">{longDate(day)}</span>
+                  <span className="tg-weekday" aria-hidden="true">{weekdayName(day, 'short')}</span>
+                  <span className={`number${day === today ? ' is-today' : ''}`} aria-hidden="true">{fromIso(day).getDate()}</span>
                 </>
               )
               return week ? (
@@ -87,7 +88,6 @@ export function TimeGrid({ days, items, today, onOpen, onAddAt, onDay }: Props) 
                   key={day}
                   className="tg-day"
                   data-date={day}
-                  aria-label={longDate(day)}
                   aria-current={day === today ? 'date' : undefined}
                   onClick={() => onDay(day)}
                 >
