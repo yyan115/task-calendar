@@ -4,15 +4,15 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -34,24 +34,24 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import app.taskcalendar.R
+import androidx.compose.ui.unit.LayoutDirection
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.NextDateRule
-import app.taskcalendar.core.Record
 import app.taskcalendar.core.pendingDue
+import app.taskcalendar.core.Record
+import app.taskcalendar.R
 import app.taskcalendar.ui.theme.LocalItemTones
 import java.time.LocalDate
 
@@ -191,7 +191,7 @@ private fun Pending(entry: Entry, pending: LocalDate, today: LocalDate, onResult
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Column {
                 Text(
-                    stringResource(R.string.next_due),
+                    stringResource(if (entry.repeat == null) R.string.due else R.string.next_due),
                     style = MaterialTheme.typography.labelLarge,
                     color = colors.onSurfaceVariant,
                 )
@@ -220,12 +220,14 @@ private fun Pending(entry: Entry, pending: LocalDate, today: LocalDate, onResult
 private fun Facts(entry: Entry) {
     val resources = LocalResources.current
     Column(Modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        var repeat = repeatSummary(resources, entry.repeat)
-        if (entry.type == EntryType.TASK && entry.repeat != null) {
-            val rule = if (entry.rule == NextDateRule.FIXED) R.string.fixed_schedule else R.string.after_completion
-            repeat = "$repeat · ${stringResource(rule)}"
+        if (entry.repeat != null) {
+            var repeat = repeatSummary(resources, entry.repeat)
+            if (entry.type == EntryType.TASK) {
+                val rule = if (entry.rule == NextDateRule.FIXED) R.string.fixed_schedule else R.string.after_completion
+                repeat = "$repeat · ${stringResource(rule)}"
+            }
+            Fact(stringResource(R.string.repeat), repeat)
         }
-        Fact(stringResource(R.string.repeat), repeat)
         Fact(
             stringResource(R.string.notification),
             entry.alertTime?.let(::shortTime) ?: stringResource(R.string.notification_off),

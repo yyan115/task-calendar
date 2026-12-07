@@ -259,7 +259,7 @@ class CalendarViewsTest {
     fun theTimeFormatChangesEveryTime() {
         timed("Lunch", LocalTime.of(14, 30), LocalTime.of(15, 30))
         container.settings.setFormats(Formats(time = TimeFormat.H12))
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.awaitTag("row-Lunch")
         app.onNodeWithTag("row-Lunch").assert(hasText("2:30", substring = true) and hasText("PM", substring = true))
         assertFalse(Display.use24Hours)
