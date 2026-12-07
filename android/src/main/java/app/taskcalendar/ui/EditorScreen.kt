@@ -2,15 +2,14 @@ package app.taskcalendar.ui
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -38,8 +37,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -51,9 +50,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import app.taskcalendar.R
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.DEFAULT_ALERT_TIME
+import app.taskcalendar.core.defaultRule
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryDraft
 import app.taskcalendar.core.EntryType
@@ -63,12 +62,12 @@ import app.taskcalendar.core.NextDateRule
 import app.taskcalendar.core.Record
 import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
-import app.taskcalendar.core.defaultRule
 import app.taskcalendar.core.shownDate
 import app.taskcalendar.core.validate
-import kotlinx.serialization.Serializable
+import app.taskcalendar.R
 import java.time.LocalDate
 import java.time.LocalTime
+import kotlinx.serialization.Serializable
 
 /** Everything typed into the form, saved so that rotating or reopening keeps it. */
 @Serializable
@@ -204,7 +203,7 @@ fun EditorScreen(
                 TypeSelector(form.type) { form = form.copy(type = it) }
                 Group {
                     DateField(
-                        stringResource(if (entry != null && task) R.string.next_due_date else R.string.date),
+                        stringResource(if (entry?.repeat != null && task) R.string.next_due_date else R.string.date),
                         LocalDate.parse(form.date),
                         { form = form.copy(date = it.toString()) },
                     )
@@ -396,7 +395,7 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
     if (!open) return
 
     val choices = listOf(
-        RepeatChoice.NONE to R.string.does_not_repeat,
+        RepeatChoice.NONE to R.string.never,
         RepeatChoice.DAY to R.string.every_day,
         RepeatChoice.WEEK to R.string.every_week,
         RepeatChoice.MONTH to R.string.every_month,

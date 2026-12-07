@@ -71,7 +71,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     CALENDAR(R.string.calendar, R.drawable.ic_calendar),
-    AGENDA(R.string.agenda, R.drawable.ic_agenda),
+    SCHEDULE(R.string.schedule, R.drawable.ic_schedule),
     SETTINGS(R.string.settings, R.drawable.ic_settings),
 }
 
@@ -356,7 +356,7 @@ private fun Home(
                             )
                         }
                     }
-                    Tab.AGENDA -> AgendaScreen(data, today, actions, onAdd = { onAdd(today) }, modifier = modifier)
+                    Tab.SCHEDULE -> ScheduleScreen(data, today, actions, onAdd = { onAdd(today) }, modifier = modifier)
                     Tab.SETTINGS -> {
                         val status by viewModel.sync.collectAsStateWithLifecycle()
                         val appearance by viewModel.appearance.collectAsStateWithLifecycle()

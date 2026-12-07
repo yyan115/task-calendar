@@ -4,7 +4,7 @@
 
     <!-- Navigation -->
     <string name="calendar">Calendar</string>
-    <string name="agenda">Agenda</string>
+    <string name="schedule">Schedule</string>
     <string name="settings">Settings</string>
 
     <!-- Common actions -->
@@ -81,6 +81,7 @@
     <string name="history">History</string>
     <string name="no_history">No history yet</string>
     <string name="next_due">Next due</string>
+    <string name="due">Due</string>
     <string name="completed">Completed</string>
     <string name="delete_task">Delete task</string>
     <string name="delete_event">Delete event</string>
@@ -96,7 +97,6 @@
     <string name="none">None</string>
     <string name="clear_end_time">Clear end time</string>
     <string name="repeat">Repeat</string>
-    <string name="does_not_repeat">Does not repeat</string>
     <string name="every_day">Every day</string>
     <string name="every_week">Every week</string>
     <string name="every_month">Every month</string>

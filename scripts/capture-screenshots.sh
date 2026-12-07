@@ -54,8 +54,8 @@ for scheme in no yes; do
   ui expect "Next due"
   ui tap Back
   ui tap "Close sheet"
-  ui tap Agenda
-  shot agenda$suffix
+  ui tap Schedule
+  shot schedule$suffix
   ui tap Calendar
 done
 adb shell cmd uimode night no >/dev/null
