@@ -27,6 +27,20 @@ def matches(node, wanted):
     return wanted in values
 
 
+def tap(node):
+    left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
+    adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+
+
+def wait_out_stalled_system(root):
+    """A slow emulator can say that a part of the system stopped responding. Wait closes the question."""
+    if any("isn't responding" in node.get("text", "") for node in root.iter("node")):
+        for node in root.iter("node"):
+            if node.get("text") == "Wait":
+                tap(node)
+                return
+
+
 def find(wanted, attempts=30):
     seen = []
     for _ in range(attempts):
@@ -38,6 +52,7 @@ def find(wanted, attempts=30):
         found = [n for n in root.iter("node") if matches(n, wanted)]
         if found:
             return found[-1]
+        wait_out_stalled_system(root)
         seen = [n.get("text") or n.get("content-desc") for n in root.iter("node")]
         time.sleep(1)
     sys.exit(f"Not on screen: {wanted}. Screen shows: {[s for s in seen if s]}")
@@ -46,8 +61,7 @@ def find(wanted, attempts=30):
 def main():
     command = sys.argv[1]
     if command == "tap":
-        left, top, right, bottom = map(int, re.findall(r"\d+", find(sys.argv[2]).get("bounds")))
-        adb("shell", "input", "tap", str((left + right) // 2), str((top + bottom) // 2))
+        tap(find(sys.argv[2]))
         time.sleep(1.5)
     elif command == "expect":
         find(sys.argv[2])
