@@ -257,6 +257,8 @@ private fun DayHeader(date: LocalDate, today: LocalDate, week: Boolean, onDay: (
     val large = LocalDensity.current.fontScale > LARGE_TEXT
     val open = stringResource(R.string.open_day)
     val description = longDate(date, today)
+    // The circle grows with the number inside it.
+    val circle = max(32.dp, with(LocalDensity.current) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } + 8.dp)
     val name = date.dayOfWeek.getDisplayName(if (large) TextStyle.NARROW else TextStyle.SHORT, Display.locale)
     Column(
         modifier
@@ -277,7 +279,7 @@ private fun DayHeader(date: LocalDate, today: LocalDate, week: Boolean, onDay: (
             softWrap = false,
         )
         Box(
-            Modifier.size(32.dp).background(if (isToday) tone.container else Color.Transparent, CircleShape),
+            Modifier.size(circle).background(if (isToday) tone.container else Color.Transparent, CircleShape),
             contentAlignment = Alignment.Center,
         ) {
             Text(

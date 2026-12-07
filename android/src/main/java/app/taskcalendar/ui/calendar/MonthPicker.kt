@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
@@ -22,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,6 +60,8 @@ fun MonthPicker(
         return
     }
     val colors = MaterialTheme.colorScheme
+    // Two months in a row when large text would not fit three.
+    val columns = if (LocalDensity.current.fontScale > 1.5f) 2 else 3
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -66,7 +71,11 @@ fun MonthPicker(
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
         text = {
-            Column(Modifier.testTag("month-picker"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Scrolls on short screens, such as a phone on its side.
+            Column(
+                Modifier.verticalScroll(rememberScrollState()).testTag("month-picker"),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (year > FIRST_YEAR) year-- }) {
                         Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_year))
@@ -81,7 +90,7 @@ fun MonthPicker(
                         Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_year))
                     }
                 }
-                Month.entries.chunked(3).forEach { row ->
+                Month.entries.chunked(columns).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { month ->
                             val target = YearMonth.of(year, month)
