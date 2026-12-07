@@ -8,6 +8,7 @@ import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import app.taskcalendar.app
 import app.taskcalendar.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) read(intent)
         setContent {
             val appearance by applicationContext.app.settings.appearance.collectAsState()
+            val formats by applicationContext.app.settings.formats.collectAsState()
+            LaunchedEffect(formats) { Display.update(applicationContext, formats) }
             AppTheme(appearance) { AppRoot(viewModel, openEntry) }
         }
     }
@@ -37,6 +40,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
+        // The phone may have changed between 12 and 24 hours while the app was away.
+        Display.update(this, applicationContext.app.settings.formats.value)
         viewModel.refresh()
     }
 

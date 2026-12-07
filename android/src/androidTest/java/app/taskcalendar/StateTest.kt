@@ -13,7 +13,7 @@ import app.taskcalendar.core.EntryType
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
-import app.taskcalendar.ui.monthTitle
+import app.taskcalendar.ui.monthHeading
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
@@ -41,7 +41,7 @@ class StateTest {
     private fun showsMonth(month: YearMonth) {
         // A new activity draws its screens a moment after it is created.
         app.awaitTag("month-title")
-        app.onNodeWithTag("month-title").assertTextContains(monthTitle(month))
+        app.onNodeWithTag("month-title").assertTextContains(monthHeading(month))
     }
 
     @Test

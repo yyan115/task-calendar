@@ -36,6 +36,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.taskcalendar.BuildConfig
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.ExportedFile
+import app.taskcalendar.data.Formats
 import app.taskcalendar.data.ImportOutcome
 import app.taskcalendar.data.SyncStatus
 import app.taskcalendar.R
@@ -48,6 +49,7 @@ import app.taskcalendar.ui.permissions.Permissions
 /** The pages that open from the list of settings. */
 private enum class Page(@StringRes val title: Int, val icon: Int, val parent: Page? = null) {
     APPEARANCE(R.string.appearance, R.drawable.ic_palette),
+    DATE_TIME(R.string.date_time, R.drawable.ic_today),
     PERMISSIONS(R.string.permissions, R.drawable.ic_lock),
     SERVER(R.string.server, R.drawable.ic_cloud),
     DATA(R.string.data, R.drawable.ic_storage),
@@ -65,6 +67,8 @@ fun SettingsScreen(
     status: SyncStatus,
     appearance: Appearance,
     onAppearance: (Appearance) -> Unit,
+    formats: Formats,
+    onFormats: (Formats) -> Unit,
     onSignIn: (String, String, (SyncError?) -> Unit) -> Unit,
     onSync: () -> Unit,
     onSignOut: () -> Unit,
@@ -96,6 +100,7 @@ fun SettingsScreen(
                     null -> Home(
                         subtitles = mapOf(
                             Page.APPEARANCE to appearanceSummary(appearance),
+                            Page.DATE_TIME to dateTimeSummary(formats),
                             Page.PERMISSIONS to stringResource(if (allowed) R.string.permissions_all else R.string.permissions_some),
                             Page.SERVER to (status.serverUrl.takeIf { status.signedIn } ?: stringResource(R.string.not_connected)),
                             Page.DATA to stringResource(R.string.data_summary),
@@ -104,6 +109,7 @@ fun SettingsScreen(
                         onOpen = { page = it },
                     )
                     Page.APPEARANCE -> AppearancePage(appearance, onAppearance)
+                    Page.DATE_TIME -> DateTimePage(formats, onFormats)
                     Page.PERMISSIONS -> PermissionsPage()
                     Page.DATA -> DataPage(onExport, onImport)
                     Page.SERVER -> Surface(

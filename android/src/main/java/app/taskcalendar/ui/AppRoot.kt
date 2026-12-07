@@ -56,12 +56,14 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.taskcalendar.core.Action
 import app.taskcalendar.data.CalendarData
 import app.taskcalendar.R
+import app.taskcalendar.data.CalendarView
 import app.taskcalendar.ui.calendar.CalendarScreen
 import app.taskcalendar.ui.calendar.DayList
 import app.taskcalendar.ui.permissions.FirstRunScreen
 import app.taskcalendar.ui.permissions.Permissions
 import app.taskcalendar.ui.settings.SettingsScreen
 import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
@@ -73,8 +75,8 @@ private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
     SETTINGS(R.string.settings, R.drawable.ic_settings),
 }
 
-/** Editor targets: "new:<date>" or "edit:<id>". */
-private fun newTarget(date: LocalDate) = "new:$date"
+/** Editor targets: "new:<date>", "new:<date>@<time>" or "edit:<id>". */
+private fun newTarget(date: LocalDate, time: LocalTime? = null) = "new:$date" + (time?.let { "@$it" } ?: "")
 
 private fun editTarget(id: String) = "edit:$id"
 
@@ -145,6 +147,8 @@ private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: Muta
     var result by rememberSaveable { mutableStateOf<String?>(null) }
     var sheetDay by rememberSaveable { mutableStateOf<String?>(null) }
     var selected by rememberSaveable { mutableStateOf(today.toString()) }
+    var anchor by rememberSaveable { mutableStateOf(today.toString()) }
+    var view by rememberSaveable { mutableStateOf(viewModel.calendarView) }
     var tab by rememberSaveable { mutableStateOf(Tab.CALENDAR) }
     val holder = rememberSaveableStateHolder()
     val snackbar = remember { SnackbarHostState() }
@@ -202,7 +206,12 @@ private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: Muta
                 EditorScreen(
                     entry = entry,
                     records = entry?.let { data.recordsFor(it.id) }.orEmpty(),
-                    initialDate = if (entry == null) LocalDate.parse(editing.removePrefix("new:")) else today,
+                    initialDate = if (entry == null) LocalDate.parse(editing.removePrefix("new:").substringBefore('@')) else today,
+                    initialTime = if (entry == null) {
+                        editing.substringAfter('@', "").takeIf { it.isNotEmpty() }?.let(LocalTime::parse)
+                    } else {
+                        null
+                    },
                     onCancel = ::close,
                     onSave = { draft ->
                         if (entry == null) viewModel.create(draft) else viewModel.update(entry.id, draft)
@@ -240,6 +249,13 @@ private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: Muta
                 tab = tab,
                 onTab = { tab = it },
                 selected = LocalDate.parse(selected),
+                anchor = LocalDate.parse(anchor),
+                view = view,
+                onAnchor = { anchor = it.toString() },
+                onView = {
+                    view = it
+                    viewModel.calendarView = it
+                },
                 sheetDay = sheetDay?.let(LocalDate::parse),
                 onDay = {
                     selected = it.toString()
@@ -247,6 +263,7 @@ private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: Muta
                 },
                 onCloseSheet = { sheetDay = null },
                 onAdd = { editor = newTarget(it) },
+                onAddAt = { date, time -> editor = newTarget(date, time) },
                 actions = actions,
                 snackbar = snackbar,
             )
@@ -286,10 +303,15 @@ private fun Home(
     tab: Tab,
     onTab: (Tab) -> Unit,
     selected: LocalDate,
+    anchor: LocalDate,
+    view: CalendarView,
+    onAnchor: (LocalDate) -> Unit,
+    onView: (CalendarView) -> Unit,
     sheetDay: LocalDate?,
     onDay: (LocalDate) -> Unit,
     onCloseSheet: () -> Unit,
     onAdd: (LocalDate) -> Unit,
+    onAddAt: (LocalDate, LocalTime) -> Unit,
     actions: ItemActions,
     snackbar: SnackbarHostState,
 ) {
@@ -297,7 +319,8 @@ private fun Home(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = maxWidth >= 600.dp
         // Large text needs a wider screen before the day fits beside the month.
-        val twoPane = maxWidth >= 840.dp * (LocalDensity.current.fontScale - 0.3f).coerceIn(1f, 1.5f)
+        val twoPane = view == CalendarView.MONTH &&
+            maxWidth >= 840.dp * (LocalDensity.current.fontScale - 0.3f).coerceIn(1f, 1.5f)
         val sheetShown = !twoPane && sheetDay != null && tab == Tab.CALENDAR
         // While the sheet is open, messages appear inside it.
         val messages: @Composable () -> Unit = { if (!sheetShown) SnackbarHost(snackbar) }
@@ -309,10 +332,16 @@ private fun Home(
                         CalendarScreen(
                             data = data,
                             today = today,
+                            anchor = anchor,
                             selected = selected,
+                            view = view,
+                            onView = onView,
+                            onAnchor = onAnchor,
                             onDay = onDay,
+                            onOpen = actions.open,
                             // On wide screens the list beside the month has the add button.
-                            onAdd = if (twoPane) null else ({ onAdd(today) }),
+                            onAdd = if (twoPane) null else ({ onAdd(if (view == CalendarView.MONTH) today else anchor) }),
+                            onAddAt = onAddAt,
                             modifier = Modifier.weight(1.7f).fillMaxHeight(),
                         )
                         if (twoPane) {
@@ -331,10 +360,13 @@ private fun Home(
                     Tab.SETTINGS -> {
                         val status by viewModel.sync.collectAsStateWithLifecycle()
                         val appearance by viewModel.appearance.collectAsStateWithLifecycle()
+                        val formats by viewModel.formats.collectAsStateWithLifecycle()
                         SettingsScreen(
                             status = status,
                             appearance = appearance,
                             onAppearance = { viewModel.setAppearance(it) },
+                            formats = formats,
+                            onFormats = { viewModel.setFormats(it) },
                             onExport = { viewModel.exportBackup() },
                             onImport = { viewModel.importBackup(it) },
                             onSignIn = { address, password, done -> viewModel.signIn(address, password, done) },

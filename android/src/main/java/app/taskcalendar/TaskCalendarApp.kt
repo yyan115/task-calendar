@@ -10,12 +10,13 @@ import app.taskcalendar.notify.Scheduler
 import app.taskcalendar.sync.SyncClient
 import app.taskcalendar.sync.SyncResult
 import app.taskcalendar.sync.SyncWorker
+import app.taskcalendar.ui.Display
 import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.SupervisorJob
 
 /** The objects shared by screens, receivers, the sync worker and the widget. */
 class AppContainer(context: Context) {
@@ -48,6 +49,7 @@ class TaskCalendarApp : Application() {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        Display.update(this, container.settings.formats.value)
         Notifications.createChannel(this)
         SyncWorker.schedulePeriodic(this)
         container.scope.launch { container.scheduler.refresh() }

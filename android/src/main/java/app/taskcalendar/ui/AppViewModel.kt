@@ -10,6 +10,8 @@ import app.taskcalendar.core.EntryDraft
 import app.taskcalendar.core.readBackup
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.CalendarData
+import app.taskcalendar.data.CalendarView
+import app.taskcalendar.data.Formats
 import app.taskcalendar.data.ImportOutcome
 import app.taskcalendar.sync.SyncError
 import java.time.LocalDate
@@ -31,6 +33,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
     val appearance = container.settings.appearance
 
     fun setAppearance(value: Appearance) = container.settings.setAppearance(value)
+
+    val formats = container.settings.formats
+
+    fun setFormats(value: Formats) = container.settings.setFormats(value)
+
+    /** The view of the calendar that was used last. */
+    var calendarView: CalendarView
+        get() = container.settings.calendarView
+        set(value) {
+            container.settings.calendarView = value
+        }
 
     val permissionsShown = container.settings.permissionsShown
 
