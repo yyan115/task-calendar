@@ -5,9 +5,8 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.ExperimentalTestApi
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -20,13 +19,17 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.unit.IntSize
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.UiDevice
+import app.taskcalendar.ui.calendarTitles
 import app.taskcalendar.ui.MainActivity
 import java.time.LocalDate
+import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
@@ -115,6 +118,14 @@ fun App.settle() {
 }
 
 fun App.openTab(name: String) = clickTag("tab-$name")
+
+/** The header of the calendar shows the longest title that fits, so any of them may be on screen. */
+fun App.assertTitle(first: LocalDate, last: LocalDate = first) {
+    val titles = calendarTitles(first, last).map { hasText(it) }
+    onNodeWithTag("month-title").assert(titles.reduce { any, next -> any or next })
+}
+
+fun App.assertTitle(month: YearMonth) = assertTitle(month.atDay(1), month.atEndOfMonth())
 
 /** Opens the list of a day from the month view, changing month when needed. */
 fun App.openDay(date: LocalDate) {
