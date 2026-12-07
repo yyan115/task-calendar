@@ -53,6 +53,8 @@ export function useRoute() {
     const read = () => setRoute(parseRoute(window.location.hash))
     window.addEventListener('popstate', read)
     window.addEventListener('hashchange', read)
+    // The address may have changed between the first drawing of the page and now.
+    read()
     return () => {
       window.removeEventListener('popstate', read)
       window.removeEventListener('hashchange', read)
