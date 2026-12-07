@@ -4,18 +4,18 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,16 +60,21 @@ private fun paletteName(palette: Palette) = when (palette) {
 fun appearanceSummary(appearance: Appearance): String =
     stringResource(paletteName(appearance.palette)) + " · " + stringResource(modeName(appearance.mode))
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun AppearancePage(appearance: Appearance, onChange: (Appearance) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GroupLabel(stringResource(R.string.theme))
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().testTag("mode")) {
-            ThemeMode.entries.forEachIndexed { index, mode ->
-                SegmentedButton(
+        // Chips go on to the next line when the words need the room, as with large text.
+        FlowRow(
+            Modifier.fillMaxWidth().testTag("mode"),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            ThemeMode.entries.forEach { mode ->
+                FilterChip(
                     selected = appearance.mode == mode,
                     onClick = { onChange(appearance.copy(mode = mode)) },
-                    shape = SegmentedButtonDefaults.itemShape(index, ThemeMode.entries.size),
                     label = { Text(stringResource(modeName(mode))) },
                 )
             }
