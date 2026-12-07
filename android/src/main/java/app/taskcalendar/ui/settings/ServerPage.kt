@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import app.taskcalendar.data.SyncStatus
 import app.taskcalendar.R
 import app.taskcalendar.sync.SyncError
+import app.taskcalendar.ui.syncErrorText
 import java.time.format.DateTimeFormatter
 import java.time.Instant
 import java.time.ZoneId
