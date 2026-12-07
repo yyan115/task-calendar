@@ -19,11 +19,11 @@ import app.taskcalendar.data.Formats
 import app.taskcalendar.data.Settings
 import app.taskcalendar.data.TimeFormat
 import app.taskcalendar.data.WeekStart
-import app.taskcalendar.ui.Display
 import app.taskcalendar.ui.calendar.startOfWeek
-import app.taskcalendar.ui.longDate
-import app.taskcalendar.ui.monthTitle
-import app.taskcalendar.ui.weekTitle
+import app.taskcalendar.ui.Display
+import app.taskcalendar.ui.monthHeading
+import app.taskcalendar.ui.shortDate
+import app.taskcalendar.ui.weekHeading
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
@@ -33,8 +33,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.Test
 
 /** Opens a view of the calendar from the menu in the top bar. */
 private fun App.openView(name: String) {
@@ -169,26 +169,26 @@ class CalendarViewsTest {
         app.awaitTag("header-$today")
         app.onNodeWithTag("header-$today").performTouchInput { click() }
         app.awaitTag("day-view")
-        app.onNodeWithTag("month-title").assertTextContains(longDate(today, today))
+        app.onNodeWithTag("month-title").assertTextContains(shortDate(today, today))
     }
 
     @Test
     fun theArrowsMoveByTheLengthOfTheView() {
         app.openView("day")
         app.clickDescription("Next day")
-        app.onNodeWithTag("month-title").assertTextContains(longDate(today.plusDays(1), today))
+        app.onNodeWithTag("month-title").assertTextContains(shortDate(today.plusDays(1), today))
         app.clickDescription("Previous day")
         app.clickDescription("Previous day")
-        app.onNodeWithTag("month-title").assertTextContains(longDate(today.minusDays(1), today))
+        app.onNodeWithTag("month-title").assertTextContains(shortDate(today.minusDays(1), today))
         app.openView("week")
         val week = startOfWeek(today.minusDays(1))
-        app.onNodeWithTag("month-title").assertTextContains(weekTitle(week))
+        app.onNodeWithTag("month-title").assertTextContains(weekHeading(week))
         app.clickDescription("Next week")
-        app.onNodeWithTag("month-title").assertTextContains(weekTitle(week.plusWeeks(1)))
+        app.onNodeWithTag("month-title").assertTextContains(weekHeading(week.plusWeeks(1)))
         app.awaitTag("header-${week.plusWeeks(1)}")
         app.openView("month")
         app.clickDescription("Next month")
-        app.onNodeWithTag("month-title").assertTextContains(monthTitle(YearMonth.from(today.minusDays(1).plusWeeks(1)).plusMonths(1)))
+        app.onNodeWithTag("month-title").assertTextContains(monthHeading(YearMonth.from(today.minusDays(1).plusWeeks(1)).plusMonths(1)))
     }
 
     @Test
@@ -199,7 +199,7 @@ class CalendarViewsTest {
         app.onNodeWithContentDescription("Today").assert(hasText(today.dayOfMonth.toString()))
         app.clickDescription("Today")
         app.waitUntil(10_000) { app.onAllNodesWithContentDescription("Today").fetchSemanticsNodes().isEmpty() }
-        app.onNodeWithTag("month-title").assertTextContains(monthTitle(YearMonth.from(today)))
+        app.onNodeWithTag("month-title").assertTextContains(monthHeading(YearMonth.from(today)))
 
         app.openView("week")
         assertEquals(0, app.onAllNodesWithContentDescription("Today").fetchSemanticsNodes().size)
@@ -217,7 +217,7 @@ class CalendarViewsTest {
         app.onNodeWithTag("picker-year").assertTextContains((today.year + 1).toString())
         app.clickTag("month-3")
         app.waitUntil(10_000) { app.onAllNodesWithTag("month-picker").fetchSemanticsNodes().isEmpty() }
-        app.onNodeWithTag("month-title").assertTextContains(monthTitle(YearMonth.of(today.year + 1, 3)))
+        app.onNodeWithTag("month-title").assertTextContains(monthHeading(YearMonth.of(today.year + 1, 3)))
         app.awaitTag("day-${YearMonth.of(today.year + 1, 3).atDay(15)}")
     }
 
@@ -230,7 +230,7 @@ class CalendarViewsTest {
         app.awaitText("OK")
         app.click("OK")
         val first = YearMonth.from(today).atDay(1)
-        app.onNodeWithTag("month-title").assertTextContains(longDate(first, today))
+        app.onNodeWithTag("month-title").assertTextContains(shortDate(first, today))
     }
 
     @Test

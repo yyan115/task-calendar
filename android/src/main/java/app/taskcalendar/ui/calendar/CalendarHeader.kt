@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -94,10 +95,11 @@ fun CalendarHeader(
             Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(24.dp))
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onPrevious) {
+            // The arrows are narrow so that everything fits beside the title. Their touch area stays full size.
+            IconButton(onClick = onPrevious, modifier = Modifier.width(40.dp)) {
                 Icon(painterResource(R.drawable.ic_chevron_left), stringResource(previousLabel(view)))
             }
-            IconButton(onClick = onNext) {
+            IconButton(onClick = onNext, modifier = Modifier.width(40.dp)) {
                 Icon(painterResource(R.drawable.ic_chevron_right), stringResource(nextLabel(view)))
             }
             if (showToday) TodayButton(today, onToday)
@@ -128,7 +130,7 @@ private fun nextLabel(view: CalendarView) = when (view) {
 private fun TodayButton(today: LocalDate, onClick: () -> Unit) {
     val description = stringResource(R.string.today)
     Box(
-        Modifier.size(48.dp)
+        Modifier.size(width = 40.dp, height = 48.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },

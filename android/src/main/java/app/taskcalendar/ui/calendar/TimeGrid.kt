@@ -133,8 +133,12 @@ internal fun TimePager(
             val hourHeight = max(HourHeight, with(density) { MaterialTheme.typography.labelSmall.lineHeight.toDp() } * 3)
             val axis = axisWidth()
             val now = rememberNow()
+            // The label of an hour is centred on its line, so the first one shown starts a little above.
             val scroll = rememberScrollState(
-                with(density) { (hourHeight * (if (anchor == today) maxOf(now.hour - 1, 0) else FIRST_HOUR_SHOWN)).roundToPx() },
+                with(density) {
+                    val hour = if (anchor == today) maxOf(now.hour - 1, 0) else FIRST_HOUR_SHOWN
+                    maxOf((hourHeight * hour - 12.dp).roundToPx(), 0)
+                },
             )
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                 TimePage(

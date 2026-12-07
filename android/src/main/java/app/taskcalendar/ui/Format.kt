@@ -1,6 +1,8 @@
 package app.taskcalendar.ui
 
 import android.content.res.Resources
+import android.icu.text.DateIntervalFormat
+import android.icu.util.DateInterval
 import android.text.format.DateFormat
 import app.taskcalendar.core.DraftError
 import app.taskcalendar.core.Repeat
@@ -11,6 +13,7 @@ import java.time.format.DateTimeFormatter
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
+import java.time.ZoneId
 import java.util.concurrent.ConcurrentHashMap
 import java.util.Locale
 
@@ -40,9 +43,8 @@ private fun plainPattern(skeleton: String) = when (skeleton) {
     "EEEdMMMy" -> "EEE d MMM y"
     "EEEEdMMMM" -> "EEEE d MMMM"
     "EEEEdMMMMy" -> "EEEE d MMMM y"
-    "MMMMy" -> "MMMM y"
     "MMMy" -> "MMM y"
-    "dMMM" -> "d MMM"
+    "LLLL" -> "LLLL"
     else -> "d MMM y"
 }
 
@@ -62,19 +64,25 @@ fun hourLabel(hour: Int): String = LocalTime.of(hour, 0).format(formatter(if (Di
 fun timeRange(start: LocalTime?, end: LocalTime?): String =
     if (start == null) "" else shortTime(start) + (end?.let { "–${shortTime(it)}" } ?: "")
 
-fun monthTitle(month: YearMonth): String = month.format(formatter("MMMMy"))
-
 fun shortMonthTitle(month: YearMonth): String = month.format(formatter("MMMy"))
+
+// The titles of the calendar are short, so that they share a line with the buttons on a phone.
+
+/** "December", and "Dec 2027" in another year. */
+fun monthHeading(month: YearMonth, today: LocalDate = LocalDate.now()): String =
+    if (month.year == today.year) month.format(formatter("LLLL")) else shortMonthTitle(month)
+
+/** "6 – 12 Dec", the days that a week covers, with the year only when it is not the current one. */
+fun weekHeading(first: LocalDate, today: LocalDate = LocalDate.now()): String {
+    val last = first.plusDays(6)
+    val skeleton = if (first.year == today.year && last.year == today.year) "MMMd" else "yMMMd"
+    val zone = ZoneId.systemDefault()
+    fun noon(date: LocalDate) = date.atTime(12, 0).atZone(zone).toInstant().toEpochMilli()
+    return DateIntervalFormat.getInstance(skeleton, Display.locale).format(DateInterval(noon(first), noon(last)))
+}
 
 /** "Sat 5 Dec 14:30", for a time in the past or the future such as the last sync. */
 fun dateTime(moment: java.time.LocalDateTime): String = moment.format(formatter(if (Display.use24Hours) "dMMMHm" else "dMMMhm"))
-
-/** "5 Dec" and "29 Nov – 5 Dec 2026", the days that a week covers. */
-fun weekTitle(first: LocalDate): String {
-    val last = first.plusDays(6)
-    val start = first.format(formatter(if (first.year == last.year) "dMMM" else "dMMMy"))
-    return start + " – " + last.format(formatter("dMMMy"))
-}
 
 /** "Every week", "Every 3 months" or "Does not repeat". */
 fun repeatSummary(resources: Resources, repeat: Repeat?): String {
