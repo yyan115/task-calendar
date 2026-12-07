@@ -58,7 +58,10 @@ def main():
     unexplained = [m for m in unnoticed if key(m) not in explained]
     for mutation in unexplained:
         print(f"UNNOTICED  {key(mutation)}  (line {mutation.findtext('lineNumber')})")
-    stale = set(explained) - {key(m) for m in unnoticed}
+    # A fault that ran out of time counts as noticed, but how often depends on how busy the machine is.
+    # Its entry is kept until a run kills it for sure.
+    undecided = {key(m) for m in mutations if m.get("status") == "TIMED_OUT"}
+    stale = set(explained) - {key(m) for m in unnoticed} - undecided
     for name in sorted(stale):
         print(f"NO LONGER NEEDED  {name}")
     print(f"{len(mutations)} faults planted, {len(unnoticed) - len(unexplained)} explained, {len(unexplained)} unexplained")

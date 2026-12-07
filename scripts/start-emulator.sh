@@ -20,6 +20,15 @@ for _ in $(seq 300); do
 done
 booted || { tail -40 emulator.log >&2; echo "The emulator did not boot" >&2; exit 1; }
 
+# Shortly after the first boot the system can restart its services once or twice, and every command
+# that runs meanwhile fails. Wait until the system server and the compositor keep their process ids.
+services() { adb shell 'pidof system_server surfaceflinger' 2>/dev/null | tr -d '\r'; }
+for _ in $(seq 30); do
+  first=$(services)
+  sleep 10
+  [ -n "$first" ] && [ "$first" = "$(services)" ] && adb shell pm path android >/dev/null 2>&1 && break
+done
+
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   retry adb shell settings put global "$scale" 0
 done
