@@ -150,7 +150,6 @@ export function TimeGrid({ days, items, today, onOpen, onAddAt, onDay }: Props) 
                     <button
                       key={item.entryId}
                       className={`block ${item.state.toLowerCase()}`}
-                      aria-label={`${item.title}, ${when}`}
                       style={{
                         top: `calc(var(--hour) * ${span.start} / 60)`,
                         height: `calc(var(--hour) * ${span.end - span.start} / 60)`,
@@ -160,8 +159,9 @@ export function TimeGrid({ days, items, today, onOpen, onAddAt, onDay }: Props) 
                       } as CSSProperties}
                       onClick={() => onOpen(item.entryId)}
                     >
-                      <span className="block-title">{item.title}</span>
-                      {showTime && <span className="block-time">{when}</span>}
+                      {/* The name of the button is its text, so the time is there even when it is not drawn. */}
+                      <span className="block-title">{item.title}</span>{' '}
+                      <span className={showTime ? 'block-time' : 'visually-hidden'}>{when}</span>
                     </button>
                   )
                 })}

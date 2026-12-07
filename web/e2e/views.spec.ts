@@ -92,7 +92,7 @@ test('a click on an empty place starts an item at that time', async ({ page }) =
   await expect(form.getByRole('group', { name: 'Start time' }).getByLabel('Minute')).toHaveValue('0')
   await form.getByLabel('Title').fill('Planning')
   await form.getByRole('button', { name: 'Save' }).click()
-  await expect(page.getByRole('button', { name: /^Planning, 10:00/ })).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Planning\s*10:00/ })).toBeVisible()
 })
 
 test('a click on a block opens the item', async ({ page }) => {
@@ -227,12 +227,12 @@ test.describe('the settings of the browser', () => {
     await event(page.context().request, 'Lunch', '14:30', '15:30')
     await signIn(page)
     await openCalendar(page, 'day')
-    await expect(page.getByRole('button', { name: /^Lunch, 14:30/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Lunch\s*14:30/ })).toBeVisible()
 
     const settings = await open(page)
     await settings.getByRole('radio', { name: '12-hour' }).check()
     await settings.getByRole('button', { name: 'Close' }).first().click()
-    await expect(page.getByRole('button', { name: /^Lunch, 2:30\s?pm/i })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Lunch\s*2:30\s?pm/i })).toBeVisible()
     await expect(page.locator('.tg-axis span').filter({ hasText: /^2\s?pm$/i })).toHaveCount(1)
 
     await page.getByRole('button', { name: 'New', exact: true }).click()
@@ -243,7 +243,7 @@ test.describe('the settings of the browser', () => {
     await page.getByRole('button', { name: 'Discard' }).click()
 
     await (await open(page)).getByRole('radio', { name: '24-hour' }).check()
-    await expect(page.getByRole('button', { name: /^Lunch, 14:30/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Lunch\s*14:30/ })).toBeVisible()
     await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).first().click()
     await page.getByRole('button', { name: 'New', exact: true }).click()
     await page.getByRole('dialog', { name: 'New task' }).getByLabel('All day').uncheck()
@@ -272,6 +272,6 @@ test.describe('a browser in American English', () => {
     await openCalendar(page, 'week')
     const first = await page.locator('.tg-day').first().getAttribute('data-date')
     expect(dateOf(first!).getDay()).toBe(0)
-    await expect(page.getByRole('button', { name: /^Lunch, 2:30\s?PM/ })).toBeVisible()
+    await expect(page.getByRole('button', { name: /^Lunch\s*2:30\s?PM/ })).toBeVisible()
   })
 })
