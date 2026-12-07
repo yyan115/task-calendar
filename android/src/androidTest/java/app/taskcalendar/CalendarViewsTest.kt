@@ -287,7 +287,7 @@ class CalendarViewsTest {
     fun aTimeIsTypedOnATwelveHourClock() {
         container.settings.setFormats(Formats(time = TimeFormat.H12))
         timed("Lunch", LocalTime.of(12, 0), null)
-        app.openTab("AGENDA")
+        app.openTab("SCHEDULE")
         app.clickTag("row-Lunch")
         app.clickDescription("Edit")
         app.awaitTag("editor")
