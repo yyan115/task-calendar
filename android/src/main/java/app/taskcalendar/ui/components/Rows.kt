@@ -54,9 +54,16 @@ fun GroupLabel(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** A row that opens a page. */
+/** A row that opens a page, or with another [trailing] icon something outside the app. */
 @Composable
-fun NavigationRow(icon: Int, title: String, subtitle: String?, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun NavigationRow(
+    icon: Int?,
+    title: String,
+    subtitle: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    trailing: Int? = R.drawable.ic_chevron_right,
+) {
     val colors = MaterialTheme.colorScheme
     Row(
         modifier.fillMaxWidth()
@@ -65,19 +72,21 @@ fun NavigationRow(icon: Int, title: String, subtitle: String?, onClick: () -> Un
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        if (icon != null) {
+            Icon(painterResource(icon), contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
+        }
+        Column(
+            Modifier.weight(1f).padding(start = if (icon != null) 16.dp else 0.dp, end = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(title, style = MaterialTheme.typography.titleMedium)
             if (subtitle != null) {
                 Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
         }
-        Icon(
-            painterResource(R.drawable.ic_chevron_right),
-            contentDescription = null,
-            tint = colors.outline,
-            modifier = Modifier.size(20.dp),
-        )
+        if (trailing != null) {
+            Icon(painterResource(trailing), contentDescription = null, tint = colors.outline, modifier = Modifier.size(20.dp))
+        }
     }
 }
 

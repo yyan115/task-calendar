@@ -2,19 +2,24 @@ package app.taskcalendar.data
 
 import androidx.room.withTransaction
 import app.taskcalendar.core.Action
-import app.taskcalendar.core.Entry
-import app.taskcalendar.core.EntryDraft
-import app.taskcalendar.core.Record
+import app.taskcalendar.core.Backup
+import app.taskcalendar.core.BackupProblem
 import app.taskcalendar.core.createEntry
 import app.taskcalendar.core.deleteEntry
+import app.taskcalendar.core.Entry
+import app.taskcalendar.core.EntryDraft
+import app.taskcalendar.core.ImportPlan
+import app.taskcalendar.core.planImport
+import app.taskcalendar.core.Record
 import app.taskcalendar.core.recordId
 import app.taskcalendar.core.recordResult
 import app.taskcalendar.core.undo as undoRecord
 import app.taskcalendar.core.updateEntry
+import app.taskcalendar.core.writeBackup
 import java.time.LocalDate
 import java.util.UUID
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.Flow
 
 /** Entries and history that have not been deleted. */
 data class CalendarData(val entries: List<Entry> = emptyList(), val records: List<Record> = emptyList()) {
@@ -28,6 +33,15 @@ private fun calendarData(entries: List<EntryRow>, records: List<RecordRow>) = Ca
     records.map { it.decode() }.filter { !it.deleted },
 )
 
+class ExportedFile(val text: String, val entries: Int)
+
+/** What happened to a file that a person asked to import. */
+sealed interface ImportOutcome {
+    class Done(val entries: Int, val records: Int) : ImportOutcome
+
+    class Failed(val problem: BackupProblem) : ImportOutcome
+}
+
 /** All changes made on this phone. The rules themselves live in the shared core module. */
 class Repository(
     private val database: AppDatabase,
@@ -39,6 +53,26 @@ class Repository(
     val data: Flow<CalendarData> = combine(dao.entriesFlow(), dao.recordsFlow(), ::calendarData)
 
     suspend fun snapshot(): CalendarData = database.withTransaction { calendarData(dao.entries(), dao.records()) }
+
+    /** The text of an export of everything that is not deleted, and how many entries it holds. */
+    suspend fun exportBackup(): ExportedFile {
+        val current = snapshot()
+        return ExportedFile(writeBackup(current.entries, current.records, clock()), current.entries.size)
+    }
+
+    /** Adds what an export holds. A stored item is replaced only by a later edit of the same item. */
+    suspend fun importBackup(backup: Backup): ImportPlan {
+        val plan = database.withTransaction {
+            val entries = dao.entries().map { it.decode() }.associateBy { it.id }
+            val records = dao.records().map { it.decode() }.associateBy { it.id }
+            planImport(backup, entries, records).also { plan ->
+                plan.entries.forEach { dao.put(EntryRow.of(it, dirty = true)) }
+                plan.records.forEach { dao.put(RecordRow.of(it, dirty = true)) }
+            }
+        }
+        onChanged()
+        return plan
+    }
 
     suspend fun create(draft: EntryDraft): String {
         val entry = createEntry(UUID.randomUUID().toString(), draft, clock())
