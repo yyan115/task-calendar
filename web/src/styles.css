@@ -88,7 +88,8 @@ aside { min-height: 0; overflow: auto; border-left: 1px solid var(--line); }
 }
 .today-icon::before { content: ''; position: absolute; left: 0; right: 0; top: 0.25rem; border-top: 2px solid currentColor; }
 .month-bar .segmented { margin-left: 0.5rem; }
-.month-bar .segmented span { padding: 0 0.75rem; }
+/* The padding and the text of the switch stop growing on a narrow window, so that it stays inside. */
+.month-bar .segmented span { padding: 0 min(0.75rem, 2vw); font-size: min(1rem, 4.5vw); }
 .weekdays, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .weekdays { text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--muted); padding-bottom: 0.25rem; }
 .grid { flex: 1; min-height: 0; grid-template-rows: repeat(6, minmax(3.5rem, 1fr)); }
