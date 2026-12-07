@@ -28,6 +28,7 @@ fresh_install
 start_app
 sleep 5
 ui tap Settings
+ui tap Server
 ui tap Address
 ui type "http://10.0.2.2:8080"
 ui tap Password

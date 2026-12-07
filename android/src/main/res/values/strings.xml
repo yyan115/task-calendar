@@ -162,4 +162,19 @@
     <string name="missed_on">Missed on %1$s</string>
     <string name="widget_name">Upcoming</string>
     <string name="widget_description">Overdue and upcoming tasks and events</string>
+    <string name="appearance">Appearance</string>
+    <string name="theme">Theme</string>
+    <string name="mode_system">System</string>
+    <string name="mode_light">Light</string>
+    <string name="mode_dark">Dark</string>
+    <string name="colours">Colours</string>
+    <string name="palette_navy">Navy</string>
+    <string name="palette_indigo">Indigo</string>
+    <string name="palette_forest">Forest</string>
+    <string name="palette_rose">Rose</string>
+    <string name="palette_graphite">Graphite</string>
+    <string name="palette_dynamic">Wallpaper</string>
+    <string name="pure_black">Pure black</string>
+    <string name="pure_black_text">A black background in the dark theme</string>
+    <string name="not_connected">Not connected</string>
 </resources>
