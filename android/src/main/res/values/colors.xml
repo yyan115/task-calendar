@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Colours used outside Compose. The widget and the system bars follow the values in ui/theme. -->
 <resources>
-    <color name="icon_background">#4F46E5</color>
+    <color name="icon_background">#132138</color>
     <color name="accent">#4F46E5</color>
     <color name="window_background">#FFFFFF</color>
 </resources>
