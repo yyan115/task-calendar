@@ -240,6 +240,7 @@ test.describe('the settings of the browser', () => {
     await form.getByLabel('All day').uncheck()
     await expect(form.getByRole('group', { name: 'Start time' }).getByLabel('AM or PM')).toBeVisible()
     await form.getByRole('button', { name: 'Cancel' }).click()
+    await page.getByRole('button', { name: 'Discard' }).click()
 
     await (await open(page)).getByRole('radio', { name: '24-hour' }).check()
     await expect(page.getByRole('button', { name: /^Lunch, 14:30/ })).toBeVisible()
