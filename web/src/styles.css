@@ -88,6 +88,7 @@ aside { min-height: 0; overflow: auto; border-left: 1px solid var(--line); }
 }
 .today-icon::before { content: ''; position: absolute; left: 0; right: 0; top: 0.25rem; border-top: 2px solid currentColor; }
 .month-bar .segmented { margin-left: 0.5rem; }
+.month-bar .segmented span { padding: 0 0.75rem; }
 .weekdays, .grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
 .weekdays { text-align: center; font-size: 0.75rem; font-weight: 600; color: var(--muted); padding-bottom: 0.25rem; }
 .grid { flex: 1; min-height: 0; grid-template-rows: repeat(6, minmax(3.5rem, 1fr)); }
@@ -241,6 +242,9 @@ form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
   border: 1px solid var(--bg); border-radius: 6px;
 }
 .block-title { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--lines, 1); overflow: hidden; overflow-wrap: anywhere; font-size: 0.75rem; line-height: 1.1rem; font-weight: 550; }
+/* A narrow day of the week keeps its words whole and cuts them at the edge. */
+.timegrid.week .block { padding: 2px; }
+.timegrid.week .block-title { overflow-wrap: normal; word-break: keep-all; }
 .block-time { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.7rem; line-height: 1.1rem; }
 .tg-now { position: absolute; left: 0; right: 0; height: 2px; transform: translateY(-1px); background: var(--today); pointer-events: none; z-index: 1; }
 .tg-now::before { content: ''; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 999px; background: var(--today); }
