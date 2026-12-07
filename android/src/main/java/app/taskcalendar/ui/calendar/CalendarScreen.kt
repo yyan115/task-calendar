@@ -338,7 +338,7 @@ private fun DayCell(
                     color = when {
                         isToday -> todayTone.content
                         inMonth -> colors.onSurface
-                        else -> colors.outline
+                        else -> colors.onSurfaceVariant
                     },
                     maxLines = 1,
                     softWrap = false,
