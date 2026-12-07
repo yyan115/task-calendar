@@ -97,7 +97,7 @@ export function EntryPanel({ id, version, today, onClose, onEdit, onResult, onDe
       </p>
       {pending && (
         <div className="card">
-          <span className="label">{text.nextDue}</span>
+          <span className="label">{entry.repeat ? text.nextDue : text.due}</span>
           <strong className={pending < today ? 'alert' : undefined}>
             {pending < today ? text.overdueSince(shortDate(pending)) : longDate(pending)}
           </strong>
@@ -108,8 +108,12 @@ export function EntryPanel({ id, version, today, onClose, onEdit, onResult, onDe
         </div>
       )}
       <dl>
-        <dt>{text.repeat}</dt>
-        <dd>{ruleText(entry)}</dd>
+        {entry.repeat && (
+          <>
+            <dt>{text.repeat}</dt>
+            <dd>{ruleText(entry)}</dd>
+          </>
+        )}
         <dt>{text.notification}</dt>
         <dd>{entry.alertTime ? shortTime(entry.alertTime) : text.off}</dd>
         {entry.notes && (

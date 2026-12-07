@@ -3,6 +3,7 @@
 
 Every colour of the app comes from ui/theme/Palettes.kt, so that each theme applies to every screen.
 The XML colours that the system reads before the app starts are the only other place.
+The web page has the same palettes in web/src/themes.ts, and nothing else there names a colour.
 """
 import re
 import sys
@@ -37,8 +38,51 @@ def problems():
                         yield f"{relative}:{number}: a colour outside the palettes: {found}"
 
 
+PALETTES = ROOT / "android/src/main/java/app/taskcalendar/ui/theme/Palettes.kt"
+THEMES = ROOT / "web/src/themes.ts"
+WEB_COLOUR = re.compile(r"#[0-9A-Fa-f]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|color-mix)\(")
+
+
+def kotlin_specs():
+    """{palette: {light: {field: RRGGBB}, dark: {...}}} from Palettes.kt."""
+    found = {}
+    for name, mode, body in re.findall(r"private val (\w+?)(Light|Dark) = Spec\((.*?)\n\)\n", PALETTES.read_text(), re.S):
+        found.setdefault(name, {})[mode.lower()] = dict(re.findall(r"(\w+) = c\(0x([0-9A-Fa-f]{6})\)", body))
+    return found
+
+
+def web_specs():
+    """The same table from themes.ts."""
+    source = THEMES.read_text()
+    table = source[source.index("export const palettes"):source.index("export const paletteNames")]
+    found = {}
+    for name, body in re.findall(r"^  (\w+): \{\n(.*?)\n  \},$", table, re.S | re.M):
+        for mode, fields in re.findall(r"^    (light|dark): \{\n(.*?)\n    \},$", body, re.S | re.M):
+            found.setdefault(name, {})[mode] = dict(re.findall(r"(\w+): '#([0-9A-Fa-f]{6})'", fields))
+    return found
+
+
+def web_problems():
+    for path in sorted([*(ROOT / "web/src").rglob("*"), ROOT / "web/index.html"]):
+        if path.suffix not in {".ts", ".tsx", ".css", ".html"} or path == THEMES:
+            continue
+        for number, line in enumerate(path.read_text().splitlines(), 1):
+            if WEB_COLOUR.search(line):
+                yield f"{path.relative_to(ROOT)}:{number}: a colour outside the palettes: {line.strip()}"
+    phone, web = kotlin_specs(), web_specs()
+    if set(phone) != set(web):
+        yield f"web/src/themes.ts: palettes {sorted(web)} differ from the phone app {sorted(phone)}"
+    for name in sorted(set(phone) & set(web)):
+        for mode in ("light", "dark"):
+            first = {key: value.upper() for key, value in phone[name][mode].items()}
+            second = {key: value.upper() for key, value in web[name][mode].items()}
+            for key in sorted(set(first) | set(second)):
+                if first.get(key) != second.get(key):
+                    yield f"web/src/themes.ts: {name} {mode} {key} is {second.get(key)}, the phone app has {first.get(key)}"
+
+
 def main():
-    found = list(problems())
+    found = [*problems(), *web_problems()]
     for line in found:
         print(line)
     print(f"{len(found)} colour problems")

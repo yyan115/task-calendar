@@ -27,11 +27,11 @@ function Group({ title, items, empty, actions, tone }: {
 }
 
 /** The next occurrence of everything: overdue, today and upcoming. */
-export function AgendaView({ due, actions }: { due: DueList; actions: ItemActions }) {
+export function ScheduleView({ due, actions }: { due: DueList; actions: ItemActions }) {
   const nothing = due.overdue.length + due.today.length + due.upcoming.length === 0
   return (
-    <div className="agenda">
-      <h2>{text.agenda}</h2>
+    <div className="schedule">
+      <h2>{text.schedule}</h2>
       {nothing ? (
         <p className="empty">{text.nothingScheduled}</p>
       ) : (

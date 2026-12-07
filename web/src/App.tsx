@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, ApiError } from './api'
 import { Login } from './Login'
 import { Planner } from './Planner'
+import { useSettings } from './settings'
 import { text } from './strings'
 
 type Session = 'checking' | 'signed-in' | 'signed-out'
 
 export function App() {
+  // Everything is drawn again when a setting changes, so that dates and times are written anew.
+  useSettings()
   const [session, setSession] = useState<Session>('checking')
   const [error, setError] = useState('')
 
