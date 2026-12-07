@@ -8,16 +8,20 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertTrue
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
+import app.taskcalendar.data.Appearance
+import app.taskcalendar.data.Palette
+import app.taskcalendar.data.ThemeMode
 import app.taskcalendar.ui.monthTitle
 import java.time.LocalDate
 import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.Test
 import org.junit.runner.RunWith
+import org.junit.Test
 
 /** Going back, rotating and recreating the screen keep the place and what was typed. */
 @RunWith(AndroidJUnit4::class)
@@ -162,8 +166,25 @@ class StateTest {
     }
 
     @Test
+    fun theChosenAppearanceIsKept() {
+        try {
+            app.openTab("SETTINGS")
+            app.clickTag("settings-appearance")
+            app.clickTag("palette-forest")
+            app.clickTag("pure-black")
+            waitFor("the choice") { container.settings.appearance.value.takeIf { it.palette == Palette.FOREST && it.pureBlack } }
+            recreate()
+            app.awaitTag("palette-forest")
+            assertEquals(Appearance(ThemeMode.SYSTEM, Palette.FOREST, true), container.settings.appearance.value)
+        } finally {
+            container.settings.setAppearance(Appearance())
+        }
+    }
+
+    @Test
     fun typedServerAddressSurvivesTabsAndRecreation() {
         app.openTab("SETTINGS")
+        app.clickTag("settings-server")
         app.onNodeWithTag("address").performTextInput("https://calendar.example.org")
         app.openTab("AGENDA")
         app.openTab("SETTINGS")

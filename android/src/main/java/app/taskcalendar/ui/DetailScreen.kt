@@ -262,7 +262,7 @@ private fun HistoryRow(record: Record, today: LocalDate, last: Boolean, onClick:
         Icon(
             painterResource(if (done) R.drawable.ic_check_circle else R.drawable.ic_skip_circle),
             contentDescription = null,
-            tint = if (done) LocalItemTones.current.done.content else colors.outline,
+            tint = if (done) colors.primary else colors.outline,
             modifier = Modifier.size(24.dp),
         )
         Column(Modifier.padding(start = 16.dp, bottom = 20.dp)) {

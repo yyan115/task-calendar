@@ -29,6 +29,18 @@ class Settings(context: Context, name: String = "settings") {
     private val state = MutableStateFlow(read())
     val status: StateFlow<SyncStatus> = state
 
+    private val look = MutableStateFlow(readAppearance())
+    val appearance: StateFlow<Appearance> = look
+
+    fun setAppearance(value: Appearance) {
+        preferences.edit {
+            putString("themeMode", value.mode.code)
+            putString("palette", value.palette.code)
+            putBoolean("pureBlack", value.pureBlack)
+        }
+        look.value = value
+    }
+
     var serverUrl: String
         get() = preferences.getString("serverUrl", "").orEmpty()
         set(value) = write { putString("serverUrl", value) }
@@ -56,6 +68,12 @@ class Settings(context: Context, name: String = "settings") {
         preferences.edit(action = change)
         state.value = read()
     }
+
+    private fun readAppearance() = Appearance(
+        mode = ThemeMode.fromCode(preferences.getString("themeMode", null)),
+        palette = Palette.fromCode(preferences.getString("palette", null)),
+        pureBlack = preferences.getBoolean("pureBlack", false),
+    )
 
     private fun read() = SyncStatus(
         serverUrl = preferences.getString("serverUrl", "").orEmpty(),

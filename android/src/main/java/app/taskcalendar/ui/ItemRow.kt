@@ -5,14 +5,12 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -20,21 +18,27 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.AgendaItem
 import app.taskcalendar.core.ItemState
-import app.taskcalendar.ui.theme.LocalItemTones
+import app.taskcalendar.R
+import app.taskcalendar.ui.components.AppMenu
+import app.taskcalendar.ui.components.AppMenuItem
+import app.taskcalendar.ui.components.CheckCircle
+import app.taskcalendar.ui.theme.onColor
 import java.time.LocalDate
 
 /** What can be done with an item from a list. */
@@ -109,27 +113,35 @@ private fun details(item: AgendaItem, today: LocalDate, showDate: Boolean): Stri
 @Composable
 private fun Leading(item: AgendaItem, actions: ItemActions) {
     val colors = MaterialTheme.colorScheme
-    val tones = LocalItemTones.current
+    val haptics = LocalHapticFeedback.current
     when (item.state) {
         ItemState.DUE, ItemState.OVERDUE -> {
-            val description = stringResource(R.string.mark_done, item.title)
-            IconButton(onClick = { actions.record(item, Action.DONE) }) {
-                Icon(
-                    painterResource(R.drawable.ic_circle),
-                    contentDescription = description,
-                    tint = if (item.state == ItemState.OVERDUE) colors.error else colors.primary,
-                )
-            }
+            // The ring fills when it is tapped, before the list has caught up with the change.
+            var tapped by remember(item.state) { mutableStateOf(false) }
+            val tone = if (item.state == ItemState.OVERDUE) colors.error else colors.primary
+            CheckCircle(
+                checked = tapped,
+                color = tone,
+                onColor = onColor(tone),
+                description = stringResource(R.string.mark_done, item.title),
+                onClick = {
+                    tapped = true
+                    haptics.performHapticFeedback(HapticFeedbackType.Confirm)
+                    actions.record(item, Action.DONE)
+                },
+            )
         }
-        ItemState.DONE, ItemState.SKIPPED -> {
-            val done = item.state == ItemState.DONE
+        ItemState.DONE -> CheckCircle(
+            checked = true,
+            color = colors.primary,
+            onColor = onColor(colors.primary),
+            description = stringResource(R.string.edit_record_of, item.title),
+            onClick = { actions.edit(item, Action.DONE) },
+        )
+        ItemState.SKIPPED -> {
             val description = stringResource(R.string.edit_record_of, item.title)
-            IconButton(onClick = { actions.edit(item, if (done) Action.DONE else Action.SKIPPED) }) {
-                Icon(
-                    painterResource(if (done) R.drawable.ic_check_circle else R.drawable.ic_skip_circle),
-                    contentDescription = description,
-                    tint = if (done) tones.done.content else colors.outline,
-                )
+            IconButton(onClick = { actions.edit(item, Action.SKIPPED) }) {
+                Icon(painterResource(R.drawable.ic_skip_circle), contentDescription = description, tint = colors.outline)
             }
         }
         ItemState.PLANNED -> Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
@@ -152,16 +164,18 @@ private fun Overflow(item: AgendaItem, actions: ItemActions) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.skip)) },
+        AppMenu(expanded = open, onDismiss = { open = false }) {
+            AppMenuItem(
+                text = stringResource(R.string.skip),
+                icon = R.drawable.ic_skip_circle,
                 onClick = {
                     open = false
                     actions.record(item, Action.SKIPPED)
                 },
             )
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.done_with_remark)) },
+            AppMenuItem(
+                text = stringResource(R.string.done_with_remark),
+                icon = R.drawable.ic_edit,
                 onClick = {
                     open = false
                     actions.edit(item, Action.DONE)

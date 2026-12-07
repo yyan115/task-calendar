@@ -3,47 +3,49 @@ package app.taskcalendar.widget
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.glance.action.clickable
+import androidx.glance.appwidget.action.actionStartActivity
+import androidx.glance.appwidget.cornerRadius
+import androidx.glance.appwidget.GlanceAppWidget
+import androidx.glance.appwidget.GlanceAppWidgetReceiver
+import androidx.glance.appwidget.lazy.items
+import androidx.glance.appwidget.lazy.LazyColumn
+import androidx.glance.appwidget.provideContent
+import androidx.glance.background
+import androidx.glance.color.ColorProviders
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
-import androidx.glance.LocalContext
-import androidx.glance.action.clickable
-import androidx.glance.appwidget.GlanceAppWidget
-import androidx.glance.appwidget.GlanceAppWidgetReceiver
-import androidx.glance.appwidget.action.actionStartActivity
-import androidx.glance.appwidget.cornerRadius
-import androidx.glance.appwidget.lazy.LazyColumn
-import androidx.glance.appwidget.lazy.items
-import androidx.glance.appwidget.provideContent
-import androidx.glance.background
 import androidx.glance.layout.Alignment
 import androidx.glance.layout.Box
 import androidx.glance.layout.Column
-import androidx.glance.layout.Row
-import androidx.glance.layout.Spacer
 import androidx.glance.layout.fillMaxSize
 import androidx.glance.layout.fillMaxWidth
 import androidx.glance.layout.padding
+import androidx.glance.layout.Row
 import androidx.glance.layout.size
+import androidx.glance.layout.Spacer
 import androidx.glance.layout.width
+import androidx.glance.LocalContext
 import androidx.glance.material3.ColorProviders
 import androidx.glance.text.FontWeight
 import androidx.glance.text.Text
 import androidx.glance.text.TextStyle
-import app.taskcalendar.R
 import app.taskcalendar.app
-import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.dueList
+import app.taskcalendar.core.EntryType
+import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.CalendarData
+import app.taskcalendar.data.ThemeMode
+import app.taskcalendar.R
 import app.taskcalendar.ui.MainActivity
 import app.taskcalendar.ui.shortDate
-import app.taskcalendar.ui.theme.darkScheme
-import app.taskcalendar.ui.theme.lightScheme
+import app.taskcalendar.ui.theme.colorSchemeFor
 import java.time.LocalDate
 
 data class WidgetRow(
@@ -69,7 +71,16 @@ fun widgetRows(context: Context, data: CalendarData, today: LocalDate): List<Wid
     }
 }
 
-private val widgetColors = ColorProviders(light = lightScheme, dark = darkScheme)
+/** The widget uses the colours of the app: the chosen palette, light or dark as the app is set. */
+private fun widgetColors(context: Context, appearance: Appearance): ColorProviders {
+    val light = colorSchemeFor(appearance, false, context)
+    val dark = colorSchemeFor(appearance, true, context)
+    return when (appearance.mode) {
+        ThemeMode.LIGHT -> ColorProviders(light = light, dark = light)
+        ThemeMode.DARK -> ColorProviders(light = dark, dark = dark)
+        ThemeMode.SYSTEM -> ColorProviders(light = light, dark = dark)
+    }
+}
 
 class DueWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -79,7 +90,8 @@ class DueWidget : GlanceAppWidget() {
             // Collected here so a visible widget follows later changes.
             val data by container.repository.data.collectAsState(initial)
             val today by container.today.collectAsState()
-            GlanceTheme(colors = widgetColors) { WidgetContent(widgetRows(LocalContext.current, data, today)) }
+            val appearance by container.settings.appearance.collectAsState()
+            GlanceTheme(colors = widgetColors(context, appearance)) { WidgetContent(widgetRows(LocalContext.current, data, today)) }
         }
     }
 }

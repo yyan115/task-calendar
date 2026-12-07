@@ -54,6 +54,7 @@ ui tap Agenda
 ui expect LocalOnly
 ui expect ServerTask
 ui tap Settings
+ui tap Server
 ui expect "Last sync*"
 if server_titles | grep -qx LocalOnly; then fail "the server had the local entry already"; fi
 

@@ -4,9 +4,16 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Added
+
+- Six colour themes and a pure black option, in Settings under Appearance
+- Settings opens pages for Appearance, Notifications, Server and About
+
 ### Changed
 
 - New app icon
+- New typeface, shapes and menus
+- Round button of a task fills and draws a tick when it is marked as done
 
 ## [0.2.0] - 2026-12-06
 
