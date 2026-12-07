@@ -36,6 +36,8 @@ ui type "test-password"
 ui back
 ui tap "Sign in"
 ui expect "Last sync*"
+# Settings remembers its page, so go back to the list before leaving.
+ui tap Back
 ui tap Calendar
 shot calendar
 for scheme in no yes; do
