@@ -4,6 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
@@ -97,11 +98,13 @@ class CalendarViewsTest {
         assertEquals(3, blocks.size)
         val slot = app.onNodeWithTag("slot-$today").fetchSemanticsNode()
         val (alpha, beta, gamma) = blocks
-        assertEquals("two columns", slot.size.width / 2f, alpha.size.width.toFloat(), 2f)
-        assertEquals("two columns", slot.size.width / 2f, beta.size.width.toFloat(), 2f)
-        assertTrue("side by side", beta.positionInRoot.x >= alpha.positionInRoot.x + alpha.size.width - 2f)
-        assertEquals("alone, so the whole width", slot.size.width.toFloat(), gamma.size.width.toFloat(), 2f)
-        assertEquals("starts at the same place as the day", slot.positionInRoot.x, gamma.positionInRoot.x, 2f)
+        // A block leaves a gap of one dp on each side.
+        val gap = 2 * context.resources.displayMetrics.density
+        assertEquals("two columns", slot.size.width / 2f - gap, alpha.size.width.toFloat(), 2f)
+        assertEquals("two columns", slot.size.width / 2f - gap, beta.size.width.toFloat(), 2f)
+        assertTrue("side by side", beta.positionInRoot.x >= alpha.positionInRoot.x + alpha.size.width)
+        assertEquals("alone, so the whole width", slot.size.width - gap, gamma.size.width.toFloat(), 2f)
+        assertEquals("starts at the same place as the day", slot.positionInRoot.x + gap / 2, gamma.positionInRoot.x, 2f)
     }
 
     @Test
@@ -110,8 +113,9 @@ class CalendarViewsTest {
         app.openView("day")
         app.await(hasContentDescription("Short", substring = true))
         val block = app.onNodeWithTag("block").fetchSemanticsNode()
-        val hour = HOUR_DP * context.resources.displayMetrics.density
-        assertEquals(hour / 2, block.size.height.toFloat(), 3f)
+        val density = context.resources.displayMetrics.density
+        // Half an hour, less the gap of one dp above and below.
+        assertEquals((HOUR_DP / 2 - 2) * density, block.size.height.toFloat(), 3f)
     }
 
     @Test
@@ -139,10 +143,12 @@ class CalendarViewsTest {
         app.openView("day")
         app.awaitTag("slot-$today")
         val slot = app.onNodeWithTag("slot-$today")
-        val viewport = app.onNodeWithTag("time-scroll").fetchSemanticsNode().boundsInRoot
-        val y = (viewport.top + viewport.bottom) / 2f - slot.fetchSemanticsNode().positionInRoot.y
+        // Touches are placed within the part of the day that is on screen.
+        val node = slot.fetchSemanticsNode()
+        val visible = node.boundsInRoot
+        val y = visible.height / 2f
         val hour = HOUR_DP * context.resources.displayMetrics.density
-        val half = (y / hour * 2).toInt()
+        val half = ((visible.top + y - node.positionInRoot.y) / hour * 2).toInt()
         val expected = LocalTime.of(half / 2, half % 2 * 30)
         slot.performTouchInput { click(Offset(width / 2f, y)) }
         app.awaitTag("editor")
@@ -159,7 +165,7 @@ class CalendarViewsTest {
         app.await(hasContentDescription("Standup", substring = true))
         app.onNodeWithTag("block").performTouchInput { click() }
         app.awaitTag("detail")
-        app.onNodeWithTag("detail").assert(hasText("Standup", substring = true))
+        app.onNodeWithTag("detail").assert(hasAnyDescendant(hasText("Standup")))
     }
 
     @Test

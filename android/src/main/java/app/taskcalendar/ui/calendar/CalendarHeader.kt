@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -79,11 +78,11 @@ fun CalendarHeader(
     onAdd: (() -> Unit)?,
 ) {
     FlowRow(
-        Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 4.dp),
+        Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
         itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         Row(
-            Modifier.padding(end = 8.dp)
+            Modifier
                 .clip(MaterialTheme.shapes.small)
                 .clickable(role = Role.Button, onClickLabel = stringResource(R.string.choose_date), onClick = onTitle)
                 .semantics { heading() }
@@ -95,11 +94,10 @@ fun CalendarHeader(
             Icon(painterResource(R.drawable.ic_expand_more), contentDescription = null, modifier = Modifier.size(24.dp))
         }
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-            // The arrows are narrow so that everything fits beside the title. Their touch area stays full size.
-            IconButton(onClick = onPrevious, modifier = Modifier.width(40.dp)) {
+            IconButton(onClick = onPrevious) {
                 Icon(painterResource(R.drawable.ic_chevron_left), stringResource(previousLabel(view)))
             }
-            IconButton(onClick = onNext, modifier = Modifier.width(40.dp)) {
+            IconButton(onClick = onNext) {
                 Icon(painterResource(R.drawable.ic_chevron_right), stringResource(nextLabel(view)))
             }
             if (showToday) TodayButton(today, onToday)
@@ -130,7 +128,7 @@ private fun nextLabel(view: CalendarView) = when (view) {
 private fun TodayButton(today: LocalDate, onClick: () -> Unit) {
     val description = stringResource(R.string.today)
     Box(
-        Modifier.size(width = 40.dp, height = 48.dp)
+        Modifier.size(48.dp)
             .clip(CircleShape)
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
