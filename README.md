@@ -16,6 +16,9 @@ Task Calendar is for things that come back: filters to change, plants to water, 
 
 The app works on its own. If you want your phones and a web page to share one calendar, you can run the small server from this repo and connect it in Settings.
 
+> [!NOTE]
+> This app is currently VERY work in progress. Expect many features to change between versions.
+
 <p align="center">
   <img src="docs/screenshots/calendar.png" width="23%" alt="Month view with the names of tasks and events in each day">
   <img src="docs/screenshots/week.png" width="23%" alt="Week view with items placed at their times">
