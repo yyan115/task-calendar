@@ -8,7 +8,6 @@ import app.taskcalendar.data.ThemeMode
 import app.taskcalendar.ui.theme.colorSchemeFor
 import app.taskcalendar.ui.theme.contrast
 import app.taskcalendar.ui.theme.fixedPalettes
-import app.taskcalendar.ui.theme.todayColor
 import org.junit.Assert.assertTrue
 import org.junit.runner.RunWith
 import org.junit.Test
@@ -50,8 +49,6 @@ class ThemeTest {
                     need("$name task", 4.5f, scheme.onPrimaryContainer, scheme.primaryContainer)
                     need("$name event", 4.5f, scheme.onTertiaryContainer, scheme.tertiaryContainer)
                     need("$name overdue", 4.5f, scheme.onErrorContainer, scheme.errorContainer)
-                    val today = todayColor(appearance, dark)
-                    need("$name today", 3f, today, scheme.background)
                 }
             }
         }

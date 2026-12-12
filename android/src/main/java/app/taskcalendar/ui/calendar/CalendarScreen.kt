@@ -239,11 +239,12 @@ private fun MonthGrid(
     }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val density = LocalDensity.current
-        val chipStyle = MaterialTheme.typography.labelSmall
+        val chipStyle = cellTextStyle()
         // Sizes follow the font size, so large text gets fewer names instead of clipped ones.
-        val chipLine = with(density) { chipStyle.lineHeight.toDp() } + 2.dp
-        val numberSize = max(24.dp, with(density) { MaterialTheme.typography.bodyMedium.lineHeight.toDp() } + 4.dp)
-        val rowHeight = max(maxHeight / 6, max(48.dp, numberSize + chipLine + 8.dp))
+        val chipLine = lineHeightOf(chipStyle) + 2.dp
+        val numberSize = max(24.dp, lineHeightOf(MaterialTheme.typography.bodyMedium) + 4.dp)
+        // The smallest row holds the day number and one name, with 1dp to spare when sizes round to pixels.
+        val rowHeight = max(maxHeight / 6, max(48.dp, numberSize + chipLine + 9.dp))
         val capacity = ((rowHeight - numberSize - 6.dp) / (chipLine + 2.dp)).toInt().coerceAtLeast(0)
         // A cell too narrow for a few letters shows dots.
         val letters = with(density) { (maxWidth / 7 - 8.dp).toPx() / (chipStyle.fontSize.toPx() * 0.55f) }
@@ -376,7 +377,7 @@ private fun Chip(item: AgendaItem) {
     val tone = toneOf(item)
     Text(
         item.title,
-        style = MaterialTheme.typography.labelSmall,
+        style = cellTextStyle(),
         color = tone.content,
         textDecoration = if (item.state == ItemState.DONE) TextDecoration.LineThrough else null,
         maxLines = 1,
@@ -395,7 +396,7 @@ private fun More(count: Int, modifier: Modifier = Modifier) {
     Text(
         stringResource(R.string.more_items, count),
         modifier = modifier,
-        style = MaterialTheme.typography.labelSmall,
+        style = cellTextStyle(),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         maxLines = 1,
         softWrap = false,

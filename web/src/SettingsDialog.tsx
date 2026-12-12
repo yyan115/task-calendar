@@ -54,7 +54,7 @@ export function SettingsDialog({ onClose }: { onClose: () => void }) {
                     onChange={() => updateSettings({ palette: name })}
                   />
                   <span className="swatches" aria-hidden="true">
-                    {[colours.primary, colours.event, colours.today].map((colour) => (
+                    {[colours.primary, colours.event, colours.primaryContainer].map((colour) => (
                       <span key={colour} style={{ background: colour }} />
                     ))}
                   </span>

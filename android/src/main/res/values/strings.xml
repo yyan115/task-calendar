@@ -240,8 +240,6 @@
     <string name="privacy_text">No ads, analytics or accounts. The app connects only to the server that you enter under Server.</string>
     <string name="license_app">Task Calendar</string>
     <string name="license_app_text">Apache License 2.0</string>
-    <string name="license_font">Figtree typeface</string>
-    <string name="license_font_text">SIL Open Font License 1.1</string>
     <string name="license_androidx">Jetpack Compose, Room, WorkManager, Glance and other AndroidX libraries</string>
     <string name="license_androidx_text">Apache License 2.0</string>
     <string name="license_kotlin">Kotlin, coroutines and serialization</string>

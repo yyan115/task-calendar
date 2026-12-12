@@ -38,7 +38,6 @@ import app.taskcalendar.ui.components.SwitchRow
 import app.taskcalendar.ui.theme.colorSchemeFor
 import app.taskcalendar.ui.theme.LocalDarkTheme
 import app.taskcalendar.ui.theme.swatch
-import app.taskcalendar.ui.theme.todayColor
 
 private fun modeName(mode: ThemeMode) = when (mode) {
     ThemeMode.SYSTEM -> R.string.mode_system
@@ -113,7 +112,7 @@ private fun PaletteCard(palette: Palette, selected: Boolean, onClick: () -> Unit
     val context = LocalContext.current
     val dots: List<Color> = if (palette == Palette.DYNAMIC) {
         val scheme = colorSchemeFor(Appearance(palette = Palette.DYNAMIC), dark, context)
-        listOf(scheme.primary, scheme.tertiary, todayColor(Appearance(palette = Palette.DYNAMIC), dark))
+        listOf(scheme.primary, scheme.tertiary, scheme.primaryContainer)
     } else {
         swatch(palette, dark)
     }

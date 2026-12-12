@@ -35,8 +35,8 @@ data class ItemTones(
     val today: Tone,
 )
 
-/** Items that are over, or not yet due, are muted. Today is amber in every palette. */
-fun tonesFor(scheme: ColorScheme, today: Color): ItemTones {
+/** Items that are over, or not yet due, are muted. Today uses the primary colour. */
+fun tonesFor(scheme: ColorScheme): ItemTones {
     val muted = Tone(scheme.surfaceContainerHigh, scheme.onSurfaceVariant)
     return ItemTones(
         task = Tone(scheme.primaryContainer, scheme.onPrimaryContainer),
@@ -45,7 +45,7 @@ fun tonesFor(scheme: ColorScheme, today: Color): ItemTones {
         done = muted,
         skipped = muted,
         planned = muted,
-        today = Tone(today, onColor(today)),
+        today = Tone(scheme.primary, scheme.onPrimary),
     )
 }
 
@@ -64,7 +64,7 @@ fun AppTheme(appearance: Appearance, content: @Composable () -> Unit) {
     }
     val context = LocalContext.current
     val scheme = remember(appearance, dark) { colorSchemeFor(appearance, dark, context) }
-    val tones = remember(scheme, appearance, dark) { tonesFor(scheme, todayColor(appearance, dark)) }
+    val tones = remember(scheme) { tonesFor(scheme) }
 
     // The system bars and the window behind the first frame follow the theme, not only the system setting.
     val view = LocalView.current
@@ -78,11 +78,6 @@ fun AppTheme(appearance: Appearance, content: @Composable () -> Unit) {
     }
 
     CompositionLocalProvider(LocalItemTones provides tones, LocalDarkTheme provides dark) {
-        MaterialTheme(
-            colorScheme = scheme,
-            typography = appTypography,
-            shapes = appShapes,
-            content = content,
-        )
+        MaterialTheme(colorScheme = scheme, content = content)
     }
 }

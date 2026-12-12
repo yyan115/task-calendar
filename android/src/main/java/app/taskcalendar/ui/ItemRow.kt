@@ -38,7 +38,6 @@ import app.taskcalendar.R
 import app.taskcalendar.ui.components.AppMenu
 import app.taskcalendar.ui.components.AppMenuItem
 import app.taskcalendar.ui.components.CheckCircle
-import app.taskcalendar.ui.theme.onColor
 import java.time.LocalDate
 
 /** What can be done with an item from a list. */
@@ -118,11 +117,11 @@ private fun Leading(item: AgendaItem, actions: ItemActions) {
         ItemState.DUE, ItemState.OVERDUE -> {
             // The ring fills when it is tapped, before the list has caught up with the change.
             var tapped by remember(item.state) { mutableStateOf(false) }
-            val tone = if (item.state == ItemState.OVERDUE) colors.error else colors.primary
+            val overdue = item.state == ItemState.OVERDUE
             CheckCircle(
                 checked = tapped,
-                color = tone,
-                onColor = onColor(tone),
+                color = if (overdue) colors.error else colors.primary,
+                onColor = if (overdue) colors.onError else colors.onPrimary,
                 description = stringResource(R.string.mark_done, item.title),
                 onClick = {
                     tapped = true
@@ -134,7 +133,7 @@ private fun Leading(item: AgendaItem, actions: ItemActions) {
         ItemState.DONE -> CheckCircle(
             checked = true,
             color = colors.primary,
-            onColor = onColor(colors.primary),
+            onColor = colors.onPrimary,
             description = stringResource(R.string.edit_record_of, item.title),
             onClick = { actions.edit(item, Action.DONE) },
         )

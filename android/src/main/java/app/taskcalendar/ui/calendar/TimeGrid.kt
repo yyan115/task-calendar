@@ -131,7 +131,7 @@ internal fun TimePager(
         val outer = LocalDensity.current
         val density = if (week && outer.fontScale > WEEK_TEXT_SCALE) Density(outer.density, WEEK_TEXT_SCALE) else outer
         CompositionLocalProvider(LocalDensity provides density) {
-            val hourHeight = max(HourHeight, with(density) { MaterialTheme.typography.labelSmall.lineHeight.toDp() } * 3)
+            val hourHeight = max(HourHeight, lineHeightOf(MaterialTheme.typography.labelSmall) * 3)
             val axis = axisWidth()
             val now = rememberNow()
             // The label of an hour is centred on its line, so the first one shown starts a little above.
@@ -263,7 +263,7 @@ private fun DayHeader(date: LocalDate, today: LocalDate, week: Boolean, onDay: (
     val open = stringResource(R.string.open_day)
     val description = longDate(date, today)
     // The circle grows with the number inside it.
-    val circle = max(32.dp, with(LocalDensity.current) { MaterialTheme.typography.titleSmall.lineHeight.toDp() } + 8.dp)
+    val circle = max(32.dp, lineHeightOf(MaterialTheme.typography.titleSmall) + 8.dp)
     val name = date.dayOfWeek.getDisplayName(if (large) TextStyle.NARROW else TextStyle.SHORT, Display.locale)
     Column(
         modifier
@@ -309,8 +309,8 @@ private fun AllDayColumn(
     onDay: (LocalDate) -> Unit,
     modifier: Modifier,
 ) {
-    val density = LocalDensity.current
-    val height = with(density) { MaterialTheme.typography.labelSmall.lineHeight.toDp() } + 4.dp
+    val style = cellTextStyle()
+    val height = lineHeightOf(style) + 4.dp
     val gap = 2.dp
     val shown = if (items.size <= limit) items else items.take(limit - 1)
     val open by rememberUpdatedState(onOpen)
@@ -334,7 +334,7 @@ private fun AllDayColumn(
             val tone = toneOf(item)
             Text(
                 item.title,
-                style = MaterialTheme.typography.labelSmall,
+                style = style,
                 color = tone.content,
                 textDecoration = if (item.state == ItemState.DONE) TextDecoration.LineThrough else null,
                 maxLines = 1,
@@ -349,7 +349,7 @@ private fun AllDayColumn(
         if (items.size > shown.size) {
             Text(
                 stringResource(R.string.more_items, items.size - shown.size),
-                style = MaterialTheme.typography.labelSmall,
+                style = style,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 softWrap = false,
@@ -361,7 +361,7 @@ private fun AllDayColumn(
 
 @Composable
 private fun HourAxis(width: Dp, hourHeight: Dp) {
-    val line = with(LocalDensity.current) { MaterialTheme.typography.labelSmall.lineHeight.toDp() }
+    val line = lineHeightOf(MaterialTheme.typography.labelSmall)
     Box(Modifier.width(width).height(hourHeight * 24)) {
         for (hour in 1..23) {
             Text(
@@ -457,7 +457,7 @@ private fun Block(item: AgendaItem, wide: Boolean, onOpen: () -> Unit, modifier:
     val openLabel = stringResource(R.string.open_item)
     val times = timeRange(item.startTime, item.endTime)
     val description = "${item.title}, $times"
-    val style = MaterialTheme.typography.labelSmall
+    val style = cellTextStyle()
     BoxWithConstraints(
         modifier
             .padding(1.dp)
@@ -469,7 +469,7 @@ private fun Block(item: AgendaItem, wide: Boolean, onOpen: () -> Unit, modifier:
             }
             .padding(horizontal = 3.dp, vertical = 2.dp),
     ) {
-        val line = with(LocalDensity.current) { style.lineHeight.toDp() }
+        val line = lineHeightOf(style)
         val lines = (maxHeight / line).toInt().coerceAtLeast(1)
         // A block too narrow for words has one word on each line, cut at the edge, so that no
         // word is broken apart.
