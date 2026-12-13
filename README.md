@@ -4,7 +4,7 @@
 
 <h1 align="center">Task Calendar</h1>
 
-<p align="center">A calendar for Android where tasks stay on your list until you do them.</p>
+<p align="center">Android calendar with repeating tasks, along with an optional self-hosted server to sync data.</p>
 
 <p align="center">
   <a href="https://github.com/yyan115/task-calendar/actions/workflows/ci.yml"><img src="https://github.com/yyan115/task-calendar/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
@@ -12,9 +12,9 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/yyan115/task-calendar" alt="License"></a>
 </p>
 
-Task Calendar is for things that come back: filters to change, plants to water, bills, appointments. Events work like in any calendar app. Tasks stay on your schedule until you mark them done or skip them, and a repeating task can count its next date from the day you actually did it, so "every 3 months" stays three months apart. Each task keeps a history of when it was done or skipped, with an optional note.
+Task Calendar is a calendar app for Android with events and tasks. Events work like in any calendar app. Tasks stay on the schedule until you mark them done or skip them, which suits recurring chores such as changing filters, watering plants and paying bills. A repeating task can count its next date from the day you did it, so "Every 3 months" stays three months apart. Each task keeps a history of when it was done or skipped, with an optional remark.
 
-The app works on its own. If you want your phones and a web page to share one calendar, you can run the small server from this repo and connect it in Settings.
+The app works on its own. To share one calendar between several phones and a web page, run the optional server from this repo and connect it in Settings.
 
 > [!NOTE]
 > This app is currently **VERY** work in progress. Expect many features to change between versions.
@@ -36,11 +36,11 @@ Every release is signed with the same certificate, and the checksum of its APK i
 SHA-256  3F:40:41:9A:69:70:FD:AF:C6:1E:8C:17:33:27:0F:62:BF:C0:DD:12:6D:13:2A:FF:05:D2:F7:11:73:CB:0A:03
 ```
 
-## Using it
+## Usage
 
 On the first start the app asks for notifications and unrestricted battery use, so that reminders arrive on time. You can skip this and change it later in Settings, Permissions.
 
-Tap + to add a task or an event. Tap a day in the month to see its list, and tap the circle next to a task to mark it done. The menu next to a task skips it or finishes it with a note. Open a task to see its history. The button in the top bar switches between month, week and day, and tapping the title jumps to any month or date. For the home screen widget, press and hold the home screen and choose Widgets.
+For the home screen widget, press and hold the home screen and choose Widgets.
 
 Force stopping the app in Android's settings cancels its reminders until you open it again.
 
@@ -66,29 +66,9 @@ cp .env.example .env    # set APP_PASSWORD
 docker compose up -d --build
 ```
 
-In the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address. The web page has the same views and themes as the app. It is at `http://<server>:8080`, and `HOST_PORT` in `.env` changes the port. Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
+In the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address.
 
-If the server is reachable from the internet, put it behind a reverse proxy with HTTPS. After 10 wrong passwords from one address, sign-in is refused for 5 minutes.
-
-The data is one SQLite database in the `data` volume.
-
-```sh
-# Backup, into a folder that does not exist yet
-docker compose stop
-docker compose cp task-calendar:/data ./backup
-docker compose start
-
-# Restore
-docker compose stop
-docker compose run --rm --user root --entrypoint sh task-calendar -c 'rm -f /data/*'
-docker compose cp ./backup/. task-calendar:/data
-docker compose run --rm --user root --entrypoint chown task-calendar -R app /data
-docker compose start
-
-# Update
-git pull
-docker compose up -d --build
-```
+[docs/server.md](docs/server.md) covers the web page, HTTPS, backup, restore and updates.
 
 ## Privacy
 
@@ -96,18 +76,8 @@ There are no ads, analytics or accounts. The app connects to nothing unless you 
 
 ## Build
 
-The repo has four modules: `core` (date rules and sync rules shared by the app and the server), `server` (Ktor and SQLite), `web` (React) and `android` (Kotlin and Compose). Building needs JDK 21, plus the Android SDK 37 for the app.
-
-```sh
-./gradlew -PskipAndroid :core:test :server:test     # rules and API
-./gradlew -PskipAndroid :core:mutationTest          # mutation tests of the rules
-./gradlew :android:assembleDebug                    # app
-APP_PASSWORD=dev ./gradlew -PskipAndroid :server:run
-cd web && npm ci && npm run dev                     # web page with live reload
-```
-
-Pull requests run the unit and mutation tests, the app tests on Android 12 to 17 on emulators, the browser tests, and CodeQL.
+Build and test instructions are in [docs/development.md](docs/development.md).
 
 ## License
 
-Task Calendar is released under the [Apache License 2.0](LICENSE). You can use, change and redistribute it, including commercially, as long as you keep the license and copyright notice. Third-party notices are in [NOTICE](NOTICE).
+Task Calendar is licensed under the [Apache License 2.0](LICENSE). Copyright 2026 yyan115. Third-party notices are in [NOTICE](NOTICE).

@@ -48,7 +48,7 @@ add() {
 }
 titles() { curl -fsS "$base/api/due?today=2027-01-02" -H "Authorization: Bearer $(login)"; }
 
-# The backup and restore commands in the README.
+# The backup and restore commands in docs/server.md.
 backup=$(mktemp -d)/backup
 docker compose stop
 docker compose cp task-calendar:/data "$backup"
