@@ -18,6 +18,7 @@ out=$2
 mkdir -p "$out"
 runner=app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
 failed=0
+broken=$(mktemp)
 
 set_morning
 adb shell wm size "$size"
@@ -46,6 +47,9 @@ for nav in gestural threebutton; do
         else
           echo "FAILED  $config"
           echo "$result" | grep -vE '^\s+at (androidx|android|java|kotlin|kotlinx|org|com|libcore|dalvik)[.]' | head -60
+          # A broken rule is reported as "<configuration> / <screen>: <rule>". Any other failure is an exception.
+          echo "$result" | sed -n "s|^.*$config / ||p" >> "$broken"
+          echo "$result" | grep -E '^[a-z][A-Za-z.]*(Error|Exception)' | grep -v " / " | cut -c1-300 >> "$broken" || true
           failed=$((failed + 1))
         fi
       done
@@ -56,5 +60,9 @@ done
 if adb shell run-as app.taskcalendar ls files/screens >/dev/null 2>&1; then
   adb exec-out run-as app.taskcalendar tar -C files/screens -cf - . | tar -C "$out" -xf -
 fi
+# GitHub shows ten annotations for each step, so the rules broken in the most configurations come first.
+sort "$broken" | uniq -c | sort -rn | head -10 | while read -r count rule; do
+  echo "::error title=Screen rules on $1::${rule//%/%25} ($count of 24 configurations)"
+done
 echo "$failed of 24 configurations failed"
 [ "$failed" -eq 0 ]
