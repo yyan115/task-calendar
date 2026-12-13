@@ -2,12 +2,14 @@ import { ItemRow, type ItemActions } from './ItemRow'
 import { text } from './strings'
 import type { AgendaItem, DueList } from './types'
 
-function Group({ title, items, empty, actions, tone }: {
+function Group({ title, items, empty, actions, tone, showDate = true }: {
   title: string
   items: AgendaItem[]
   empty?: string
   actions: ItemActions
   tone?: 'alert'
+  /** The rows under "Today" leave the date to the title of their section. */
+  showDate?: boolean
 }) {
   if (items.length === 0 && !empty) return null
   return (
@@ -18,7 +20,7 @@ function Group({ title, items, empty, actions, tone }: {
       ) : (
         <ul className="rows grouped">
           {items.map((item) => (
-            <ItemRow key={item.entryId} item={item} showDate actions={actions} />
+            <ItemRow key={item.entryId} item={item} showDate={showDate} actions={actions} />
           ))}
         </ul>
       )}
@@ -37,7 +39,7 @@ export function ScheduleView({ due, actions }: { due: DueList; actions: ItemActi
       ) : (
         <>
           <Group title={text.overdue} items={due.overdue} actions={actions} tone="alert" />
-          <Group title={text.today} items={due.today} empty={text.nothingDueToday} actions={actions} />
+          <Group title={text.today} items={due.today} empty={text.nothingDueToday} actions={actions} showDate={false} />
           <Group title={text.upcoming} items={due.upcoming} actions={actions} />
         </>
       )}

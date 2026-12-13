@@ -12,8 +12,9 @@ export interface ItemActions {
   edit: (item: AgendaItem, action: Action) => void
 }
 
+/** The date of an item, and its time and repeat. */
 function details(item: AgendaItem, showDate: boolean) {
-  const first =
+  const date =
     item.state === 'OVERDUE'
       ? text.overdueSince(shortDate(item.date))
       : item.state === 'SKIPPED'
@@ -21,9 +22,10 @@ function details(item: AgendaItem, showDate: boolean) {
         : showDate
           ? shortDate(item.date)
           : ''
-  return [first, timeRange(item.startTime, item.endTime), item.repeat ? repeatSummary(item.repeat) : '']
+  const rest = [timeRange(item.startTime, item.endTime), item.repeat ? repeatSummary(item.repeat) : '']
     .filter(Boolean)
     .join(' · ')
+  return { date, rest }
 }
 
 function Leading({ item, actions }: { item: AgendaItem; actions: ItemActions }) {
@@ -105,14 +107,21 @@ function Menu({ item, actions }: { item: AgendaItem; actions: ItemActions }) {
 
 /** One task or event, with a round button that marks a due task as done. */
 export function ItemRow({ item, showDate, actions }: { item: AgendaItem; showDate?: boolean; actions: ItemActions }) {
-  const meta = details(item, showDate ?? false)
+  const { date, rest } = details(item, showDate ?? false)
   const pending = item.state === 'DUE' || item.state === 'OVERDUE'
   return (
     <li className={`row ${item.state.toLowerCase()}`}>
       <Leading item={item} actions={actions} />
       <button className="row-text" onClick={() => actions.open(item.entryId)}>
         <span className="row-title">{item.title}</span>
-        {meta && <span className="row-meta">{meta}</span>}
+        {(date || rest) && (
+          <span className="row-meta">
+            {/* Of an overdue task, the date alone is red. */}
+            {date && <span className={item.state === 'OVERDUE' ? 'alert' : undefined}>{date}</span>}
+            {date && rest && ' · '}
+            {rest}
+          </span>
+        )}
         {item.remark && <span className="row-remark">{item.remark}</span>}
       </button>
       {pending && <Menu item={item} actions={actions} />}
