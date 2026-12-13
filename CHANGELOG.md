@@ -6,6 +6,11 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ### Changed
 
+- Colours, type and shapes follow Material 3 in the app and on the web page, with the system font in place of Figtree
+- Today marked in the primary colour
+- Add as a floating button on Calendar and Schedule
+- Top app bars on Schedule and Settings, default menus and an outlined Skip button
+- Schedule rows with only an overdue date in red, and no date under Today
 - "Notification" renamed to "Reminder"
 - Text under Import in Settings
 
