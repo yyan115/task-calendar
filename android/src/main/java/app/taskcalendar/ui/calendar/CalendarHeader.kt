@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.FilledTonalIconButton
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
@@ -45,7 +45,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.R
-import app.taskcalendar.ui.components.AppMenu
 import app.taskcalendar.ui.components.AppMenuItem
 import java.time.LocalDate
 
@@ -77,18 +76,16 @@ fun CalendarHeader(
     onNext: () -> Unit,
     onToday: () -> Unit,
     onView: (CalendarView) -> Unit,
-    /** Null when another add button is on screen. */
-    onAdd: (() -> Unit)?,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val measurer = rememberTextMeasurer()
         val style = MaterialTheme.typography.titleLarge
-        val buttons = 3 + (if (showToday) 1 else 0) + (if (onAdd != null) 1 else 0)
+        val buttons = if (showToday) 4 else 3
         // What the padding, the buttons and the arrow after the title leave for the title.
-        val room = with(LocalDensity.current) { (maxWidth - 16.dp - 48.dp * buttons - 24.dp).roundToPx() }
+        val room = with(LocalDensity.current) { (maxWidth - 20.dp - 48.dp * buttons - 24.dp).roundToPx() }
         val title = titles.firstOrNull { measurer.measure(it, style).size.width <= room } ?: titles.last()
         FlowRow(
-            Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp, top = 8.dp, bottom = 4.dp),
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
             itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Row(
@@ -112,11 +109,6 @@ fun CalendarHeader(
                 }
                 if (showToday) TodayButton(today, onToday)
                 ViewMenu(view, onView)
-                if (onAdd != null) {
-                    FilledTonalIconButton(onClick = onAdd) {
-                        Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
-                    }
-                }
             }
         }
     }
@@ -174,7 +166,7 @@ private fun ViewMenu(view: CalendarView, onView: (CalendarView) -> Unit) {
         IconButton(onClick = { open = true }, modifier = Modifier.testTag("view-menu")) {
             Icon(painterResource(icon(view)), stringResource(R.string.change_view))
         }
-        AppMenu(expanded = open, onDismiss = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             CalendarView.entries.forEach { option ->
                 AppMenuItem(
                     text = stringResource(name(option)),

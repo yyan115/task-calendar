@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -29,13 +30,16 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.AgendaItem
 import app.taskcalendar.core.ItemState
 import app.taskcalendar.R
-import app.taskcalendar.ui.components.AppMenu
 import app.taskcalendar.ui.components.AppMenuItem
 import app.taskcalendar.ui.components.CheckCircle
 import java.time.LocalDate
@@ -80,11 +84,7 @@ fun ItemRow(
             )
             val details = details(item, today, showDate)
             if (details.isNotEmpty()) {
-                Text(
-                    details,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (item.state == ItemState.OVERDUE) colors.error else colors.onSurfaceVariant,
-                )
+                Text(details, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             }
             if (item.remark.isNotEmpty()) {
                 Text(item.remark, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
@@ -94,19 +94,31 @@ fun ItemRow(
     }
 }
 
+/** The date, the time and the repeat of an item. Of an overdue task, the date alone is red. */
 @Composable
-private fun details(item: AgendaItem, today: LocalDate, showDate: Boolean): String {
+private fun details(item: AgendaItem, today: LocalDate, showDate: Boolean): AnnotatedString {
     val resources = LocalResources.current
-    return listOfNotNull(
-        when {
-            item.state == ItemState.OVERDUE -> stringResource(R.string.overdue_since, shortDate(item.date, today))
-            item.state == ItemState.SKIPPED -> stringResource(R.string.skipped)
-            showDate -> shortDate(item.date, today)
-            else -> null
-        },
+    val overdue = item.state == ItemState.OVERDUE
+    val date = when {
+        overdue -> stringResource(R.string.overdue_since, shortDate(item.date, today))
+        item.state == ItemState.SKIPPED -> stringResource(R.string.skipped)
+        showDate -> shortDate(item.date, today)
+        else -> null
+    }
+    val rest = listOfNotNull(
         timeRange(item.startTime, item.endTime).ifEmpty { null },
         item.repeat?.let { repeatSummary(resources, it) },
-    ).joinToString(" · ")
+    )
+    val error = MaterialTheme.colorScheme.error
+    return buildAnnotatedString {
+        if (date != null) {
+            if (overdue) withStyle(SpanStyle(color = error)) { append(date) } else append(date)
+        }
+        rest.forEach {
+            if (length > 0) append(" · ")
+            append(it)
+        }
+    }
 }
 
 @Composable
@@ -163,7 +175,7 @@ private fun Overflow(item: AgendaItem, actions: ItemActions) {
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
-        AppMenu(expanded = open, onDismiss = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             AppMenuItem(
                 text = stringResource(R.string.skip),
                 icon = R.drawable.ic_skip_circle,

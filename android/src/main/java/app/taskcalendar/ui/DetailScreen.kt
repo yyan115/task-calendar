@@ -19,10 +19,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -207,7 +207,7 @@ private fun Pending(entry: Entry, pending: LocalDate, today: LocalDate, onResult
                     onClick = { onResult(ResultTarget(entry.id, pending, Action.DONE)) },
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.done)) }
-                FilledTonalButton(
+                OutlinedButton(
                     onClick = { onResult(ResultTarget(entry.id, pending, Action.SKIPPED)) },
                     modifier = Modifier.weight(1f),
                 ) { Text(stringResource(R.string.skip)) }

@@ -100,6 +100,7 @@ internal fun TimePager(
     onOpen: (String) -> Unit,
     onAddAt: (LocalDate, LocalTime) -> Unit,
     onDay: (LocalDate) -> Unit,
+    addSpace: Dp,
 ) {
     val week = days == DAYS_IN_WEEK
     // The pages mean other dates when the first day of the week changes, so the pager starts again.
@@ -154,6 +155,7 @@ internal fun TimePager(
                     onOpen = onOpen,
                     onAddAt = onAddAt,
                     onDay = onDay,
+                    addSpace = addSpace,
                 )
             }
         }
@@ -199,6 +201,7 @@ private fun TimePage(
     onOpen: (String) -> Unit,
     onAddAt: (LocalDate, LocalTime) -> Unit,
     onDay: (LocalDate) -> Unit,
+    addSpace: Dp,
 ) {
     val dates = remember(first, days) { List(days) { first.plusDays(it.toLong()) } }
     val items = remember(data, first, days, today) {
@@ -234,7 +237,7 @@ private fun TimePage(
             }
         }
         HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
-        Row(Modifier.weight(1f).fillMaxWidth().testTag("time-scroll").verticalScroll(scroll)) {
+        Row(Modifier.weight(1f).fillMaxWidth().testTag("time-scroll").verticalScroll(scroll).padding(bottom = addSpace)) {
             HourAxis(axis, hourHeight)
             dates.forEach { date ->
                 DayColumn(
@@ -461,7 +464,7 @@ private fun Block(item: AgendaItem, wide: Boolean, onOpen: () -> Unit, modifier:
     BoxWithConstraints(
         modifier
             .padding(1.dp)
-            .background(tone.container, RoundedCornerShape(6.dp))
+            .background(tone.container, RoundedCornerShape(4.dp))
             .clearAndSetSemantics {
                 contentDescription = description
                 testTag = "block"

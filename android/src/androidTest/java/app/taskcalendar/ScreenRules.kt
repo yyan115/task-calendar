@@ -243,6 +243,8 @@ class ScreenRules(private val app: App) {
         for ((i, first) in visible.withIndex()) {
             for (second in visible.drop(i + 1)) {
                 if (first.isInside(second) || second.isInside(first)) continue
+                // The add button floats above the content, which keeps room at its end to scroll clear of it.
+                if (first.floats() || second.floats()) continue
                 val overlap = first.boundsInRoot.intersect(second.boundsInRoot)
                 // Joined buttons share their border, so a sliver of two dp is not an overlap.
                 if (overlap.width > 2 * density && overlap.height > 2 * density) {
@@ -260,6 +262,8 @@ class ScreenRules(private val app: App) {
 
     private fun SemanticsNode.isInside(other: SemanticsNode): Boolean =
         generateSequence(parent) { it.parent }.any { it.id == other.id }
+
+    private fun SemanticsNode.floats(): Boolean = config.getOrNull(SemanticsProperties.TestTag) == "add-button"
 
     private data class Bars(val left: Int, val top: Int, val right: Int, val bottom: Int)
 

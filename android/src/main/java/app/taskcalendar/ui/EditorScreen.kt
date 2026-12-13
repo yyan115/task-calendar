@@ -197,7 +197,6 @@ fun EditorScreen(
                     label = { Text(stringResource(R.string.title)) },
                     textStyle = MaterialTheme.typography.titleLarge,
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
-                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth().testTag("title"),
                 )
                 TypeSelector(form.type) { form = form.copy(type = it) }
@@ -265,7 +264,6 @@ fun EditorScreen(
                     onValueChange = { form = form.copy(notes = it.take(MAX_NOTES)) },
                     label = { Text(stringResource(R.string.notes)) },
                     minLines = 3,
-                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("notes"),
                 )
             }

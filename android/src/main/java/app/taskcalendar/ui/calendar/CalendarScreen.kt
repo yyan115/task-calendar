@@ -108,9 +108,9 @@ fun CalendarScreen(
     onAnchor: (LocalDate) -> Unit,
     onDay: (LocalDate) -> Unit,
     onOpen: (String) -> Unit,
-    /** Null when another add button is on screen. */
-    onAdd: (() -> Unit)?,
     onAddAt: (LocalDate, LocalTime) -> Unit,
+    /** The room that scrolling content keeps free at its end for the add button. Zero without the button. */
+    addSpace: Dp,
     modifier: Modifier = Modifier,
 ) {
     val large = LocalDensity.current.fontScale > LARGE_TEXT
@@ -147,10 +147,9 @@ fun CalendarScreen(
             onNext = { onAnchor(step(1)) },
             onToday = { onAnchor(today) },
             onView = onView,
-            onAdd = onAdd,
         )
         when (view) {
-            CalendarView.MONTH -> MonthPager(data, today, anchor, selected, onAnchor, onDay, large)
+            CalendarView.MONTH -> MonthPager(data, today, anchor, selected, onAnchor, onDay, large, addSpace)
             CalendarView.WEEK, CalendarView.DAY -> TimePager(
                 data = data,
                 today = today,
@@ -160,6 +159,7 @@ fun CalendarScreen(
                 onOpen = onOpen,
                 onAddAt = onAddAt,
                 onDay = { onAnchor(it); onView(CalendarView.DAY) },
+                addSpace = addSpace,
             )
         }
     }
@@ -188,6 +188,7 @@ private fun MonthPager(
     onAnchor: (LocalDate) -> Unit,
     onDay: (LocalDate) -> Unit,
     large: Boolean,
+    addSpace: Dp,
 ) {
     val pager = rememberPagerState(initialPage = pageOf(YearMonth.from(anchor))) { monthCount }
     val currentAnchor by rememberUpdatedState(anchor)
@@ -221,7 +222,7 @@ private fun MonthPager(
         }
     }
     HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-        MonthGrid(monthOf(page), data, today, selected, onDay)
+        MonthGrid(monthOf(page), data, today, selected, onDay, addSpace)
     }
 }
 
@@ -232,6 +233,7 @@ private fun MonthGrid(
     today: LocalDate,
     selected: LocalDate,
     onDay: (LocalDate) -> Unit,
+    addSpace: Dp,
 ) {
     val days = remember(month, Display.firstDay) { gridDays(month) }
     val items = remember(data, month, today) {
@@ -253,7 +255,9 @@ private fun MonthGrid(
         val beside = (maxWidth / 7 - numberSize) / 2
         val character = with(density) { (chipStyle.fontSize.toPx() * 0.62f).toDp() }
 
-        Column(if (rowHeight * 6 > maxHeight + 1.dp) Modifier.verticalScroll(rememberScrollState()) else Modifier) {
+        // Weeks that scroll can move clear of the add button.
+        val scrolls = rowHeight * 6 > maxHeight + 1.dp
+        Column(if (scrolls) Modifier.verticalScroll(rememberScrollState()).padding(bottom = addSpace) else Modifier) {
             days.chunked(7).forEach { week ->
                 HorizontalDivider(thickness = 0.5.dp, color = MaterialTheme.colorScheme.outlineVariant)
                 Row(Modifier.fillMaxWidth().height(rowHeight - 0.5.dp)) {

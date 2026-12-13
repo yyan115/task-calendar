@@ -51,6 +51,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.taskcalendar.core.Action
@@ -59,6 +60,8 @@ import app.taskcalendar.R
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.ui.calendar.CalendarScreen
 import app.taskcalendar.ui.calendar.DayList
+import app.taskcalendar.ui.components.AddButton
+import app.taskcalendar.ui.components.AddButtonSpace
 import app.taskcalendar.ui.permissions.FirstRunScreen
 import app.taskcalendar.ui.permissions.Permissions
 import app.taskcalendar.ui.settings.SettingsScreen
@@ -324,6 +327,21 @@ private fun Home(
         val sheetShown = !twoPane && sheetDay != null && tab == Tab.CALENDAR
         // While the sheet is open, messages appear inside it.
         val messages: @Composable () -> Unit = { if (!sheetShown) SnackbarHost(snackbar) }
+        // On wide screens the list beside the month has the add button.
+        val addDay = when {
+            tab == Tab.CALENDAR && !twoPane -> if (view == CalendarView.MONTH) today else anchor
+            tab == Tab.SCHEDULE -> today
+            else -> null
+        }
+        val add: @Composable () -> Unit = {
+            if (addDay != null) {
+                // The button stays in view behind the open sheet. The sheet has its own, which is the one announced.
+                AddButton(
+                    onClick = { onAdd(addDay) },
+                    modifier = if (sheetShown) Modifier.clearAndSetSemantics { } else Modifier,
+                )
+            }
+        }
 
         val content: @Composable (Modifier) -> Unit = { modifier ->
             tabs.SaveableStateProvider(tab.name) {
@@ -339,9 +357,8 @@ private fun Home(
                             onAnchor = onAnchor,
                             onDay = onDay,
                             onOpen = actions.open,
-                            // On wide screens the list beside the month has the add button.
-                            onAdd = if (twoPane) null else ({ onAdd(if (view == CalendarView.MONTH) today else anchor) }),
                             onAddAt = onAddAt,
+                            addSpace = if (twoPane) 0.dp else AddButtonSpace,
                             modifier = Modifier.weight(1.7f).fillMaxHeight(),
                         )
                         if (twoPane) {
@@ -356,7 +373,7 @@ private fun Home(
                             )
                         }
                     }
-                    Tab.SCHEDULE -> ScheduleScreen(data, today, actions, onAdd = { onAdd(today) }, modifier = modifier)
+                    Tab.SCHEDULE -> ScheduleScreen(data, today, actions, modifier = modifier)
                     Tab.SETTINGS -> {
                         val status by viewModel.sync.collectAsStateWithLifecycle()
                         val appearance by viewModel.appearance.collectAsStateWithLifecycle()
@@ -396,13 +413,14 @@ private fun Home(
                         )
                     }
                 }
-                Scaffold(snackbarHost = messages) { padding ->
+                Scaffold(snackbarHost = messages, floatingActionButton = add) { padding ->
                     content(Modifier.padding(padding).consumeWindowInsets(padding))
                 }
             }
         } else {
             Scaffold(
                 snackbarHost = messages,
+                floatingActionButton = add,
                 bottomBar = {
                     NavigationBar(
                         Modifier.testTag("bar"),
