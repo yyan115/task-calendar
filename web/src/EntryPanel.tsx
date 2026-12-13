@@ -114,7 +114,7 @@ export function EntryPanel({ id, version, today, onClose, onEdit, onResult, onDe
             <dd>{ruleText(entry)}</dd>
           </>
         )}
-        <dt>{text.notification}</dt>
+        <dt>{text.reminder}</dt>
         <dd>{entry.alertTime ? shortTime(entry.alertTime) : text.off}</dd>
         {entry.notes && (
           <>

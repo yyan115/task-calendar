@@ -126,9 +126,9 @@
     <string name="next_date">Next date</string>
     <string name="fixed_schedule">Fixed schedule</string>
     <string name="after_completion">After completion</string>
-    <string name="notification">Notification</string>
-    <string name="notification_time">Notification time</string>
-    <string name="notification_off">Off</string>
+    <string name="reminder">Reminder</string>
+    <string name="reminder_time">Reminder time</string>
+    <string name="reminder_off">Off</string>
     <string name="notes">Notes</string>
     <string name="unsaved_changes">Unsaved changes</string>
     <string name="unsaved_changes_message">Your changes will be lost</string>
@@ -215,7 +215,7 @@
     <string name="export_data">Export</string>
     <string name="export_text">Save tasks, events and history to a file</string>
     <string name="import_data">Import</string>
-    <string name="import_text">Add the contents of an export, where later edits win</string>
+    <string name="import_text">Add tasks, events and history from a file, keeping the newer edit of each</string>
     <plurals name="entry_count">
         <item quantity="one">%d entry</item>
         <item quantity="other">%d entries</item>

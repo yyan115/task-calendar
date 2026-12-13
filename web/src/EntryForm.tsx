@@ -172,10 +172,10 @@ export function EntryForm({ entry, date: initialDate, time: initialTime, onClose
         <div className="group">
           <label className="check-field">
             <input type="checkbox" checked={form.notify} onChange={(e) => set('notify', e.target.checked)} />
-            {text.notification}
+            {text.reminder}
           </label>
           {form.notify && (
-            <TimeField label={text.notificationTime} value={alertTime} onChange={(value) => set('alertTime', value)} />
+            <TimeField label={text.reminderTime} value={alertTime} onChange={(value) => set('alertTime', value)} />
           )}
         </div>
         <label className="field">

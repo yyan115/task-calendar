@@ -17,7 +17,7 @@ In the app, open Settings, Server, enter the server address and password, and si
 
 The web page has the same views and themes as the app. It is at `http://<server>:8080`, and `HOST_PORT` in `.env` changes the port.
 
-Dates and notification times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
+Dates and reminder times follow the phone or browser, and `TZ` only sets the time zone of the server logs.
 
 ## Internet access
 

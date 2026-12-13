@@ -249,12 +249,12 @@ fun EditorScreen(
                     }
                 }
                 Group {
-                    Toggle(stringResource(R.string.notification), form.notify, "notify") {
+                    Toggle(stringResource(R.string.reminder), form.notify, "notify") {
                         form = form.copy(notify = it)
                     }
                     if (form.notify) {
                         Divider()
-                        TimeField(stringResource(R.string.notification_time), form.alertTime) {
+                        TimeField(stringResource(R.string.reminder_time), form.alertTime) {
                             form = form.copy(alert = it.toString())
                         }
                     }

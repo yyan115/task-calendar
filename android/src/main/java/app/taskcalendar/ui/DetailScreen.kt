@@ -229,8 +229,8 @@ private fun Facts(entry: Entry) {
             Fact(stringResource(R.string.repeat), repeat)
         }
         Fact(
-            stringResource(R.string.notification),
-            entry.alertTime?.let(::shortTime) ?: stringResource(R.string.notification_off),
+            stringResource(R.string.reminder),
+            entry.alertTime?.let(::shortTime) ?: stringResource(R.string.reminder_off),
         )
         if (entry.notes.isNotEmpty()) Fact(stringResource(R.string.notes), entry.notes)
     }

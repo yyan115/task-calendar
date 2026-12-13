@@ -4,6 +4,11 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- "Notification" renamed to "Reminder"
+- Text under Import in Settings
+
 ## [0.3.0] - 2026-12-08
 
 ### Added
