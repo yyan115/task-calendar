@@ -7,7 +7,7 @@ COPY web/public ./public
 COPY web/src ./src
 RUN npm run build
 
-FROM eclipse-temurin:21-jdk AS server
+FROM eclipse-temurin:25-jdk AS server
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle ./gradle
@@ -15,7 +15,7 @@ COPY core ./core
 COPY server ./server
 RUN ./gradlew --no-daemon -PskipAndroid :server:installDist
 
-FROM eclipse-temurin:21-jre
+FROM eclipse-temurin:25-jre
 RUN useradd --system --uid 10001 app && mkdir /data && chown app /data
 COPY --from=server /src/server/build/install/server /app
 COPY --from=web /web/dist /app/web
