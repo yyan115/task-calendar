@@ -103,7 +103,7 @@ export function EntryPanel({ id, version, today, onClose, onEdit, onResult, onDe
           </strong>
           <div className="pair">
             <button className="button primary" onClick={result('DONE')}>{text.done}</button>
-            <button className="button" onClick={result('SKIPPED')}>{text.skip}</button>
+            <button className="button outlined" onClick={result('SKIPPED')}>{text.skip}</button>
           </div>
         </div>
       )}

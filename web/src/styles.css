@@ -44,6 +44,8 @@ button:disabled { opacity: 0.5; cursor: default; }
 .button.primary { background: var(--accent); color: var(--on-accent); }
 .button.danger { background: var(--alert); color: var(--on-alert); }
 .button.danger-text { color: var(--alert); }
+.button.outlined { background: none; border: 1px solid var(--line); color: var(--muted); }
+@media (hover: hover) { .button.outlined:hover { background: var(--raised); filter: none; } }
 .icon-button {
   display: inline-flex; align-items: center; justify-content: center;
   width: 2.75rem; height: 2.75rem; border-radius: var(--corner-full); flex: none;
@@ -154,8 +156,6 @@ aside { min-height: 0; overflow: auto; border-left: 1px solid var(--line); }
 .tag.event { background: var(--event); color: var(--on-event); }
 .subtitle { color: var(--muted); }
 .card { display: grid; gap: 0.35rem; margin: 1rem 0; padding: 1rem; background: var(--panel); border-radius: var(--corner-l); }
-.card .button { background: var(--raised); }
-.card .button.primary { background: var(--accent); }
 .label, dt { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
 dl { display: grid; gap: 0.15rem; margin-top: 1rem; }
 dd { margin-bottom: 0.65rem; }
