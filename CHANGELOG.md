@@ -4,6 +4,8 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-16
+
 ### Changed
 
 - Colours, type and shapes follow Material 3 in the app and on the web page, with the system font in place of Figtree
