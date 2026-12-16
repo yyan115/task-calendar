@@ -25,7 +25,10 @@ adb install "$previous" >/dev/null
 allow_notifications
 adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
 sleep 5
+# The page that asks for permissions comes first, and Continue leaves it without answering.
+ui tap Continue
 ui tap Settings
+ui tap Server
 ui tap Address
 ui type "http://10.0.2.2:8080"
 ui tap Password
@@ -33,6 +36,8 @@ ui type "test-password"
 ui back
 ui tap "Sign in"
 ui expect "Last sync*"
+# Settings remembers its page, so go back to the list before leaving.
+ui tap Back
 
 step "Add an entry that has not been sent"
 adb shell cmd connectivity airplane-mode enable
@@ -42,7 +47,7 @@ ui tap Add
 ui tap Title
 ui type LocalOnly
 ui tap Save
-ui tap Agenda
+ui tap Schedule
 ui expect LocalOnly
 ui expect ServerTask
 
