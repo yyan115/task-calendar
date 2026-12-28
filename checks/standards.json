@@ -382,8 +382,8 @@
    "rule": "1",
    "text": "Capability presumed to be needed in the future is not built now.",
    "state": "enforced",
-   "check": "Lint and wording: detekt and compiler unused code, ESLint no-unused-vars, TypeScript noUnusedLocals",
-   "fault": "checks/faults/compiler/Unused.kt"
+   "check": "Lint and wording: detekt unused code rules",
+   "fault": "checks/faults/detekt/Unused.kt"
   },
   {
    "standard": "es45",
@@ -1165,8 +1165,8 @@
    "rule": "overloads",
    "text": "Overloads are next to each other.",
    "state": "enforced",
-   "check": "Lint and wording: detekt OverloadGrouping if available, else not checkable",
-   "fault": "checks/faults/detekt/OverloadGrouping.kt"
+   "check": "Lint and wording: check-constructs",
+   "fault": "checks/faults/constructs/overloads/src/Overloads.kt"
   },
   {
    "standard": "kotlin",
@@ -1363,8 +1363,8 @@
    "rule": "kdoc-format",
    "text": "Long documentation comments use the multiline form.",
    "state": "enforced",
-   "check": "Lint and wording: ktlint kdoc",
-   "fault": "checks/faults/ktlint/kdoc.kt"
+   "check": "Lint and wording: detekt MaxLineLength",
+   "fault": "checks/faults/detekt/kdoc.kt"
   },
   {
    "standard": "kotlin",
@@ -1432,24 +1432,23 @@
    "rule": "lambda-params",
    "text": "Short lambdas use it, and nested lambdas declare their parameters.",
    "state": "enforced",
-   "check": "Lint and wording: detekt NestedBlockDepth and UnnecessaryLet, ItShadowing by compiler",
-   "fault": "checks/faults/detekt/NestedBlockDepth.kt"
+   "check": "Lint and wording: detekt NoNameShadowing",
+   "fault": "checks/faults/detekt/NestedLambda.kt"
   },
   {
    "standard": "kotlin",
    "rule": "lambda-returns",
    "text": "Lambdas avoid multiple labelled returns, and the last statement has none.",
    "state": "enforced",
-   "check": "Lint and wording: detekt LabeledExpression",
-   "fault": "checks/faults/detekt/LabeledExpression.kt"
+   "check": "Lint and wording: check-constructs",
+   "fault": "checks/faults/constructs/returns/src/Returns.kt"
   },
   {
    "standard": "kotlin",
    "rule": "named-arguments",
    "text": "Parameters of the same primitive type or Boolean are named at the call.",
-   "state": "enforced",
-   "check": "Lint and wording: detekt BooleanPropertyNaming and NamedArguments",
-   "fault": "checks/faults/detekt/NamedArguments.kt"
+   "state": "not checkable",
+   "reason": "The convention excepts calls whose meaning is clear from context, which a script cannot tell."
   },
   {
    "standard": "kotlin",
@@ -1493,16 +1492,16 @@
    "rule": "ranges",
    "text": "Exclusive ranges use until or ..<.",
    "state": "enforced",
-   "check": "Lint and wording: detekt RangeUntilInsteadOfRangeTo if available, else MayBeConst",
-   "fault": "checks/faults/detekt/UntilInsteadOfRangeTo.kt"
+   "check": "Lint and wording: detekt RangeUntilInsteadOfRangeTo",
+   "fault": "checks/faults/detekt/RangeUntilInsteadOfRangeTo.kt"
   },
   {
    "standard": "kotlin",
    "rule": "strings",
    "text": "Templates are preferred to concatenation.",
    "state": "enforced",
-   "check": "Lint and wording: detekt UseStringTemplate",
-   "fault": "checks/faults/detekt/UseStringTemplate.kt"
+   "check": "Lint and wording: check-constructs",
+   "fault": "checks/faults/constructs/concatenation/src/Concatenation.kt"
   },
   {
    "standard": "kotlin",
