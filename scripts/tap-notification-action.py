@@ -3,6 +3,7 @@
 
 Usage: tap-notification-action.py <notification title> <button label>
 """
+
 import re
 import subprocess
 import sys
@@ -10,25 +11,30 @@ import time
 import xml.etree.ElementTree as ET
 
 
-def adb(*args):
+def adb(*args: str) -> str:
+    """Run one adb command and return its output."""
     return subprocess.run(["adb", *args], check=True, capture_output=True, text=True).stdout
 
 
-def screen():
+def screen() -> ET.Element:
+    """Read what is on screen."""
     adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
     return ET.fromstring(adb("exec-out", "cat", "/sdcard/ui.xml"))
 
 
-def centre(node):
+def centre(node: ET.Element) -> tuple[int, int]:
+    """Return the middle of a node."""
     left, top, right, bottom = map(int, re.findall(r"\d+", node.get("bounds")))
     return (left + right) // 2, (top + bottom) // 2
 
 
-def find(root, text):
+def find(root: ET.Element, text: str) -> ET.Element | None:
+    """Return the node that shows the text."""
     return next((n for n in root.iter("node") if n.get("text", "").lower() == text.lower()), None)
 
 
-def main():
+def main() -> None:
+    """Open the shade and tap the button."""
     title, label = sys.argv[1], sys.argv[2]
     adb("shell", "cmd", "statusbar", "expand-notifications")
     for _ in range(8):

@@ -1,0 +1,16 @@
+# Every rule of Ruff is on. The two exceptions below contradict rules that are kept.
+target-version = "py312"
+line-length = 100
+
+[lint]
+select = ["ALL"]
+ignore = [
+    "COM812", # Contradicts the formatter.
+    "CPY001", # LICENSE covers the whole project.
+    "D203", # Contradicts D211.
+    "D213", # Contradicts D212.
+    "S314", # The XML read here is written by the build and the device under test.
+    "S603", # The commands run are fixed, with arguments from the calling script.
+    "S607", # adb and the other tools are found on the PATH that the workflow sets.
+    "T201", # Printing is how these command line tools report.
+]

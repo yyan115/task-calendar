@@ -17,7 +17,7 @@ arguments=(
   -Pandroid.testInstrumentationRunnerArguments.serverUrl=http://10.0.2.2:8080
   -Pandroid.testInstrumentationRunnerArguments.serverPassword=test-password
 )
-if [ -n "${2:-}" ]; then
+if [[ -n "${2:-}" ]]; then
   arguments+=("-Pandroid.testInstrumentationRunnerArguments.class=$2")
 fi
 

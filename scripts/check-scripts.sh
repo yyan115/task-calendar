@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# Checks the shell and Python scripts, the workflows and the Dockerfile. Runs on Linux x86_64.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+readonly ACTIONLINT_VERSION=1.7.12
+readonly ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+readonly HADOLINT_VERSION=2.18.0
+readonly HADOLINT_SHA256=5b4c1223c8490760ac79cc6993233a265c6f939ebd76c6abe86b4780b4753c68
+
+tools=$(mktemp -d)
+trap 'rm -rf "$tools"' EXIT
+
+# Usage: fetch <url> <sha256> <file>
+fetch() {
+  curl -fsSL --retry 3 -o "$3" "$1"
+  echo "$2  $3" | sha256sum --check --quiet
+}
+
+releases=https://github.com
+fetch "${releases}/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+  "${ACTIONLINT_SHA256}" "${tools}/actionlint.tar.gz"
+tar -xzf "${tools}/actionlint.tar.gz" -C "${tools}" actionlint
+fetch "${releases}/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64" \
+  "${HADOLINT_SHA256}" "${tools}/hadolint"
+chmod +x "${tools}/hadolint"
+python3 -m venv "${tools}/python"
+"${tools}/python/bin/pip" install --quiet --require-hashes -r scripts/requirements.txt
+
+status=0
+run() {
+  echo "== $1"
+  shift
+  "$@" || status=1
+}
+run shellcheck shellcheck scripts/*.sh
+run ruff "${tools}/python/bin/ruff" check scripts
+run "ruff format" "${tools}/python/bin/ruff" format --check scripts
+run actionlint "${tools}/actionlint"
+run zizmor "${tools}/python/bin/zizmor" --pedantic --offline .github/workflows
+run hadolint "${tools}/hadolint" Dockerfile
+exit "${status}"

@@ -20,9 +20,9 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
-      actions: read
+      actions: read # CodeQL reads the workflow run.
       contents: read
-      security-events: write
+      security-events: write # Required by the CodeQL action, though nothing is uploaded.
     strategy:
       fail-fast: false
       matrix:

@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Turns the app's notifications on or off in the system settings.
 
-Used before Android 13, which has no notification permission. Usage: switch-notifications.py <on|off>
+Used before Android 13, which has no notification permission.
+Usage: switch-notifications.py <on|off>
 """
+
 import re
 import subprocess
 import sys
@@ -12,11 +14,13 @@ import xml.etree.ElementTree as ET
 PACKAGE = "app.taskcalendar"
 
 
-def adb(*args):
+def adb(*args: str) -> str:
+    """Run one adb command and return its output."""
     return subprocess.run(["adb", *args], check=True, capture_output=True, text=True).stdout
 
 
-def main_switch():
+def main_switch() -> ET.Element:
+    """Wait for the switch of the notification settings."""
     for _ in range(15):
         time.sleep(1)
         try:
@@ -30,11 +34,19 @@ def main_switch():
     sys.exit("The notification settings show no switch")
 
 
-def main():
+def main() -> None:
+    """Set the switch and go back."""
     wanted = {"on": "true", "off": "false"}[sys.argv[1]]
     adb(
-        "shell", "am", "start", "-W", "-a", "android.settings.APP_NOTIFICATION_SETTINGS",
-        "--es", "android.provider.extra.APP_PACKAGE", PACKAGE,
+        "shell",
+        "am",
+        "start",
+        "-W",
+        "-a",
+        "android.settings.APP_NOTIFICATION_SETTINGS",
+        "--es",
+        "android.provider.extra.APP_PACKAGE",
+        PACKAGE,
     )
     switch = main_switch()
     if switch.get("checked") != wanted:

@@ -5,9 +5,9 @@ set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 out=$1
-mkdir -p "$out"
+mkdir -p "${out}"
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
-shot() { sleep 2; adb exec-out screencap -p >"$out/$1.png"; }
+shot() { sleep 2; adb exec-out screencap -p >"${out}/$1.png"; }
 demo() { retry adb shell am broadcast -a com.android.systemui.demo -e command "$@" >/dev/null; }
 
 # The screen stays on, which the pictures need.
@@ -41,37 +41,38 @@ ui tap Back
 ui tap Calendar
 shot calendar
 for scheme in no yes; do
-  adb shell cmd uimode night $scheme >/dev/null
+  adb shell cmd uimode night "${scheme}" >/dev/null
   sleep 3
   ui tap Calendar
-  suffix=$([ $scheme = yes ] && echo -dark || echo "")
-  [ $scheme = yes ] && shot calendar$suffix
+  suffix=$([[ "${scheme}" = yes ]] && echo -dark || echo "")
+  [[ "${scheme}" = yes ]] && shot calendar"${suffix}"
   ui tap View
   ui tap Week
   sleep 2
-  shot week$suffix
+  shot week"${suffix}"
   ui tap View
   ui tap Day
   sleep 2
-  shot hours$suffix
+  shot hours"${suffix}"
   ui tap View
   ui tap Month
-  ui tap "$(date +'%A, %B %-d')*"
-  shot day$suffix
+  today=$(date +'%A, %B %-d')
+  ui tap "${today}*"
+  shot day"${suffix}"
   ui tap "Water plants"
-  shot task$suffix
+  shot task"${suffix}"
   ui tap Edit
-  shot editor$suffix
+  shot editor"${suffix}"
   ui tap Cancel
   ui expect "Next due"
   ui tap Back
   ui tap "Close sheet"
   ui tap Schedule
-  shot schedule$suffix
+  shot schedule"${suffix}"
   ui tap Settings
-  shot settings$suffix
+  shot settings"${suffix}"
   ui tap Appearance
-  shot appearance$suffix
+  shot appearance"${suffix}"
   ui back
   ui tap Calendar
 done
@@ -81,7 +82,7 @@ adb shell cmd uimode night no >/dev/null
 adb install -r android/build/outputs/apk/androidTest/sync/debug/android-sync-debug-androidTest.apk >/dev/null
 adb shell am instrument -w -e class app.taskcalendar.WidgetTest -e screenshots true \
   app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
-adb exec-out run-as "$pkg" cat files/screens/widget.png >"$out/widget.png"
+adb exec-out run-as "${pkg}" cat files/screens/widget.png >"${out}/widget.png"
 
 # A notification with its buttons, without the notifications of the emulator itself.
 demo notifications -e visible true
@@ -89,7 +90,7 @@ fresh_install
 seed "Laundry" TASK 15 >/dev/null
 sleep 25
 for key in $(adb shell cmd notification list | tr -d '\r' | grep -F '|android|'); do
-  adb shell cmd notification snooze --for 3600000 "'$key'" >/dev/null || true
+  adb shell cmd notification snooze --for 3600000 "'${key}'" >/dev/null || true
 done
 adb shell cmd statusbar expand-notifications
 shot notification

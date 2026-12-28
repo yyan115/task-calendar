@@ -4,14 +4,14 @@ set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 
 image="system-images;android-$1;google_apis;x86_64"
-tools="$ANDROID_HOME/cmdline-tools/latest/bin"
-yes | "$tools/sdkmanager" --licenses >/dev/null || true
-"$tools/sdkmanager" platform-tools emulator "$image" >/dev/null
-mkdir -p "$ANDROID_AVD_HOME"
-echo no | "$tools/avdmanager" create avd --force --name test --package "$image" --device pixel_6
+tools="${ANDROID_HOME}/cmdline-tools/latest/bin"
+yes | "${tools}/sdkmanager" --licenses >/dev/null || true
+"${tools}/sdkmanager" platform-tools emulator "${image}" >/dev/null
+mkdir -p "${ANDROID_AVD_HOME}"
+echo no | "${tools}/avdmanager" create avd --force --name test --package "${image}" --device pixel_6
 
 # The data partition of some system images is under 1 GB, which the app and its tests fill. The emulator
 # needs 20% more free space than the size, and some runners have only 3.6 GB.
-config="$ANDROID_AVD_HOME/test.avd/config.ini"
-sed -i '/^disk.dataPartition.size/d' "$config"
-echo "disk.dataPartition.size=2G" >>"$config"
+config="${ANDROID_AVD_HOME}/test.avd/config.ini"
+sed -i '/^disk.dataPartition.size/d' "${config}"
+echo "disk.dataPartition.size=2G" >>"${config}"

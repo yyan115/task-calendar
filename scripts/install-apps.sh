@@ -6,5 +6,5 @@ source "$(dirname "$0")/emulator-env.sh"
 
 for apk in android/build/outputs/apk/sync/debug/android-sync-debug.apk \
   android/build/outputs/apk/androidTest/sync/debug/android-sync-debug-androidTest.apk; do
-  retry adb install -r "$apk"
+  retry adb install -r "${apk}"
 done

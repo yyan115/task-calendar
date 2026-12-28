@@ -3,6 +3,7 @@
 
 Usage: release-notes.py <version>
 """
+
 import re
 import sys
 from pathlib import Path
@@ -10,7 +11,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 
-def main():
+def main() -> None:
+    """Check the version and print its notes."""
     version = sys.argv[1]
     if not re.fullmatch(r"\d{1,3}\.\d{1,3}\.\d{1,3}", version):
         sys.exit(f"Not a version number: {version}")
