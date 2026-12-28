@@ -1,0 +1,39 @@
+name: Explore
+
+on:
+  push:
+    branches: [architecture]
+
+permissions:
+  contents: read
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          mkdir -p out
+          scripts/enable-kvm.sh > out/enablekvm.log 2>&1 && echo enablekvm ok >> out/status || echo enablekvm failed >> out/status
+          ./gradlew ktlintCheck detekt > out/lint.log 2>&1 && echo lint ok >> out/status || echo lint failed >> out/status
+          ./gradlew :core:testClasses :server:testClasses :android:compileStandaloneDebugAndroidTestKotlin :android:compileSyncDebugAndroidTestKotlin && ./gradlew :checks:recursion:run --args="core/build/classes server/build/classes android/build/intermediates/built_in_kotlinc" > out/recursion.log 2>&1 && echo recursion ok >> out/status || echo recursion failed >> out/status
+          ./gradlew :server:installDist :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest > out/build.log 2>&1 && echo build ok >> out/status || echo build failed >> out/status
+          scripts/create-avd.sh 36 && scripts/start-emulator.sh && scripts/start-test-server.sh > out/avd.log 2>&1 && echo avd ok >> out/status || echo avd failed >> out/status
+          scripts/run-app-tests.sh gestural app.taskcalendar.AppTest > out/tests.log 2>&1 && echo tests ok >> out/status || echo tests failed >> out/status
+          scripts/install-apps.sh && scripts/layout-matrix.sh fold-open screens > out/layout.log 2>&1 && echo layout ok >> out/status || echo layout failed >> out/status
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: out
+          path: out
