@@ -41,6 +41,15 @@ def wait_out_stalled_system(root):
                 return
 
 
+def wait_for_keyboard(attempts=30):
+    """Text typed before the keyboard is up loses its first characters."""
+    for _ in range(attempts):
+        if "mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            return
+        time.sleep(1)
+    sys.exit("The keyboard did not open")
+
+
 def find(wanted, attempts=30):
     seen = []
     for _ in range(attempts):
@@ -66,6 +75,7 @@ def main():
     elif command == "expect":
         find(sys.argv[2])
     elif command == "type":
+        wait_for_keyboard()
         adb("shell", "input", "text", sys.argv[2])
         time.sleep(1)
     elif command == "back":
