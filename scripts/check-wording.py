@@ -37,7 +37,7 @@ def literals():
 
 
 def web_literals():
-    for path in sorted(WEB.glob("*.tsx")):
+    for path in sorted(WEB.rglob("*.tsx")):
         source = path.read_text()
         for match in WEB_LITERAL.finditer(source):
             line = source.count("\n", 0, match.start()) + 1

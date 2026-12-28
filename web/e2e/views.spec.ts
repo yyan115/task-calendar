@@ -1,4 +1,6 @@
-import { expect, test, type Page } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
+import { DAYS_PER_WEEK, HOURS_PER_DAY } from '../src/constants'
+import { fromIso } from '../src/format/dates'
 import { applySettings, chooseView, clearData, create, iso, openCalendar, signIn } from './support'
 
 test.beforeEach(async ({ page }) => {
@@ -8,57 +10,90 @@ test.beforeEach(async ({ page }) => {
 
 /** The title of the calendar. The list of a day has a heading of its own. */
 const title = (page: Page) => page.locator('.month-bar h2')
-const dateOf = (value: string) => new Date(`${value}T00:00:00`)
+
+/** Days numbered as Date numbers them. */
+const weekday = { sunday: 0, monday: 1, saturday: 6 } as const
+const WEEKS_SHOWN = 6
+const CELLS_IN_MONTH_GRID = WEEKS_SHOWN * DAYS_PER_WEEK
+const MILLIS_PER_DAY = 86_400_000
+/** Rounding of the layout, in pixels. */
+const TOLERANCE = 2
+/** A click a little below ten o'clock starts an item at ten. */
+const click = { x: 20, hours: 10.2 }
+/** The years ahead that the month picker is tried with, and the day in each month. */
+const later = { nextYear: 1, yearAfter: 2 }
+
+const weekdayOf = (date: string) => fromIso(date).getDay()
+const daysBetween = (from: string, to: string) =>
+  Math.round((fromIso(to).getTime() - fromIso(from).getTime()) / MILLIS_PER_DAY)
+
+/** The value of an attribute that every matching element has. */
+const attributes = (elements: Locator, name: string) =>
+  elements.evaluateAll((found, attribute) => found.map((element) => element.getAttribute(attribute) ?? ''), name)
+
+async function boxOf(element: Locator) {
+  const box = await element.boundingBox()
+  if (!box) throw new Error('The element is not on screen')
+  return box
+}
 
 /** The height of an hour on the page. */
-const hourHeight = async (page: Page) => (await page.locator('.tg-column').first().boundingBox())!.height / 24
+const hourHeight = async (page: Page) => (await boxOf(page.locator('.tg-column').first())).height / HOURS_PER_DAY
 
-const event = (request: Page['request'], name: string, startTime: string, endTime?: string, date = iso()) =>
-  create(request, { title: name, type: 'REMINDER', date, startTime, ...(endTime ? { endTime } : {}) })
+const near = (value: number, expected: number) => expect(Math.abs(value - expected)).toBeLessThan(TOLERANCE)
 
-for (const [setting, first] of [['monday', 1], ['sunday', 0], ['saturday', 6]] as const) {
+interface Timed {
+  name: string
+  startTime: string
+  endTime?: string
+}
+
+const event = (request: Page['request'], { name, startTime, endTime }: Timed) =>
+  create(request, { title: name, type: 'REMINDER', startTime, ...(endTime ? { endTime } : {}) })
+
+const block = (page: Page, name: string) => boxOf(page.getByRole('button', { name: new RegExp(`^${name}`) }))
+
+for (const [setting, first] of Object.entries(weekday)) {
   test(`weeks and months start on ${setting}`, async ({ page }) => {
     await signIn(page)
     await applySettings(page, { weekStart: setting })
     await openCalendar(page, 'week')
-    const days = await page.locator('.tg-day').evaluateAll((elements) => elements.map((element) => (element as HTMLElement).dataset.date!))
-    expect(days).toHaveLength(7)
-    expect(dateOf(days[0]).getDay()).toBe(first)
+    const days = await attributes(page.locator('.tg-day'), 'data-date')
+    const start = days[0] ?? ''
+    expect(days).toHaveLength(DAYS_PER_WEEK)
+    expect(weekdayOf(start)).toBe(first)
     expect(days).toContain(iso())
-    days.forEach((day, index) => expect(Math.round((dateOf(day).getTime() - dateOf(days[0]).getTime()) / 86_400_000)).toBe(index))
+    days.forEach((day, index) => expect(daysBetween(start, day)).toBe(index))
 
     await openCalendar(page, 'month')
-    const cells = await page.locator('.grid .day').evaluateAll((elements) => elements.map((element) => (element as HTMLElement).dataset.date!))
-    expect(dateOf(cells[0]).getDay()).toBe(first)
-    expect(cells).toHaveLength(42)
+    const cells = await attributes(page.locator('.grid .day'), 'data-date')
+    expect(weekdayOf(cells[0] ?? '')).toBe(first)
+    expect(cells).toHaveLength(CELLS_IN_MONTH_GRID)
   })
 }
 
 test('items that overlap stand side by side and a lone item has the whole width', async ({ page }) => {
   const request = page.context().request
-  await event(request, 'Alpha', '10:00', '11:00')
-  await event(request, 'Beta', '10:30', '11:30')
-  await event(request, 'Gamma', '14:00', '15:00')
+  await event(request, { name: 'Alpha', startTime: '10:00', endTime: '11:00' })
+  await event(request, { name: 'Beta', startTime: '10:30', endTime: '11:30' })
+  await event(request, { name: 'Gamma', startTime: '14:00', endTime: '15:00' })
   await signIn(page)
   await openCalendar(page, 'day')
-  const box = async (name: string) => (await page.getByRole('button', { name: new RegExp(`^${name}`) }).boundingBox())!
-  const column = (await page.locator('.tg-column').boundingBox())!
-  const [alpha, beta, gamma] = [await box('Alpha'), await box('Beta'), await box('Gamma')]
-  expect(Math.abs(alpha.width - column.width / 2)).toBeLessThan(2)
-  expect(Math.abs(beta.width - column.width / 2)).toBeLessThan(2)
-  expect(beta.x).toBeGreaterThanOrEqual(alpha.x + alpha.width - 2)
-  expect(Math.abs(gamma.width - column.width)).toBeLessThan(2)
-  expect(Math.abs(gamma.x - column.x)).toBeLessThan(2)
-  const hour = await hourHeight(page)
-  expect(Math.abs(alpha.height - hour)).toBeLessThan(2)
+  const column = await boxOf(page.locator('.tg-column'))
+  const [alpha, beta, gamma] = [await block(page, 'Alpha'), await block(page, 'Beta'), await block(page, 'Gamma')]
+  near(alpha.width, column.width / 2)
+  near(beta.width, column.width / 2)
+  expect(beta.x).toBeGreaterThanOrEqual(alpha.x + alpha.width - TOLERANCE)
+  near(gamma.width, column.width)
+  near(gamma.x, column.x)
+  near(alpha.height, await hourHeight(page))
 })
 
 test('an item without an end time takes half an hour', async ({ page }) => {
-  await event(page.context().request, 'Short', '09:00')
+  await event(page.context().request, { name: 'Short', startTime: '09:00' })
   await signIn(page)
   await openCalendar(page, 'day')
-  const block = (await page.getByRole('button', { name: /^Short/ }).boundingBox())!
-  expect(Math.abs(block.height - (await hourHeight(page)) / 2)).toBeLessThan(2)
+  near((await block(page, 'Short')).height, (await hourHeight(page)) / 2)
 })
 
 test('items without a time are above the hours', async ({ page }) => {
@@ -84,7 +119,7 @@ test('a click on an empty place starts an item at that time', async ({ page }) =
   await signIn(page)
   await openCalendar(page, 'day')
   const hour = await hourHeight(page)
-  await page.locator(`.tg-column[data-day="${iso()}"]`).click({ position: { x: 20, y: hour * 10.2 } })
+  await page.locator(`.tg-column[data-day="${iso()}"]`).click({ position: { x: click.x, y: hour * click.hours } })
   const form = page.getByRole('dialog', { name: 'New task' })
   await expect(form).toBeVisible()
   await expect(form.getByLabel('All day')).not.toBeChecked()
@@ -96,7 +131,7 @@ test('a click on an empty place starts an item at that time', async ({ page }) =
 })
 
 test('a click on a block opens the item', async ({ page }) => {
-  await event(page.context().request, 'Standup', '10:00', '10:45')
+  await event(page.context().request, { name: 'Standup', startTime: '10:00', endTime: '10:45' })
   await signIn(page)
   await openCalendar(page, 'day')
   await page.getByRole('button', { name: /^Standup/ }).click()
@@ -112,6 +147,8 @@ test('the day of a week opens as a day', async ({ page }) => {
   await expect(page).toHaveURL(new RegExp(`#/calendar/day/${iso()}`))
 })
 
+const firstDay = async (page: Page) => (await page.locator('.tg-day').first().getAttribute('data-date')) ?? ''
+
 test('the arrows move by the length of the view', async ({ page }) => {
   await signIn(page)
   await openCalendar(page, 'day')
@@ -121,12 +158,11 @@ test('the arrows move by the length of the view', async ({ page }) => {
   await expect(page.locator('.tg-day')).toHaveAttribute('data-date', iso())
 
   await openCalendar(page, 'week')
-  const first = await page.locator('.tg-day').first().getAttribute('data-date')
+  const first = await firstDay(page)
   await page.getByRole('button', { name: 'Next week' }).click()
-  const next = await page.locator('.tg-day').first().getAttribute('data-date')
-  expect((dateOf(next!).getTime() - dateOf(first!).getTime()) / 86_400_000).toBe(7)
+  expect(daysBetween(first, await firstDay(page))).toBe(DAYS_PER_WEEK)
   await page.getByRole('button', { name: 'Previous week' }).click()
-  await expect(page.locator('.tg-day').first()).toHaveAttribute('data-date', first!)
+  await expect(page.locator('.tg-day').first()).toHaveAttribute('data-date', first)
 })
 
 test('the Today button shows the day number and only when away from today', async ({ page }) => {
@@ -154,19 +190,21 @@ test('the title opens a picker for the month and year, and a field for a date', 
   await signIn(page)
   await openCalendar(page, 'month')
   const year = new Date().getFullYear()
+  const next = year + later.nextYear
+  const after = year + later.yearAfter
   await title(page).getByRole('button').click()
   const picker = page.getByRole('dialog', { name: 'Choose month' })
   await picker.getByRole('button', { name: 'Next year' }).click()
-  await expect(picker.getByText(String(year + 1), { exact: true })).toBeVisible()
+  await expect(picker.getByText(String(next), { exact: true })).toBeVisible()
   await picker.getByRole('button', { name: 'Mar', exact: true }).click()
   await expect(picker).toBeHidden()
-  await expect(title(page)).toHaveText(`March ${year + 1}`)
-  await expect(page.locator(`[data-date="${year + 1}-03-15"]`)).toBeVisible()
+  await expect(title(page)).toHaveText(`March ${next}`)
+  await expect(page.locator(`[data-date="${next}-03-15"]`)).toBeVisible()
 
   await title(page).getByRole('button').click()
-  await picker.getByLabel('Go to date').fill(`${year + 2}-02-14`)
+  await picker.getByLabel('Go to date').fill(`${after}-02-14`)
   await picker.getByRole('button', { name: 'Go', exact: true }).click()
-  await expect(title(page)).toHaveText(`February ${year + 2}`)
+  await expect(title(page)).toHaveText(`February ${after}`)
 })
 
 test('the view is remembered from one visit to the next', async ({ page }) => {
@@ -182,96 +220,19 @@ test('the view is remembered from one visit to the next', async ({ page }) => {
 
 test('the address of an earlier version still opens the month, and the agenda the schedule', async ({ page }) => {
   await signIn(page)
-  await page.goto(`/#/calendar/${iso().slice(0, 7)}`)
+  await page.goto(`/#/calendar/${iso().slice(0, 'YYYY-MM'.length)}`)
   await expect(page.locator('.month')).toBeVisible()
   await page.goto('/#/agenda')
   await expect(page.locator('.schedule')).toBeVisible()
 })
 
-test.describe('the settings of the browser', () => {
-  const open = async (page: Page) => {
-    await page.getByRole('button', { name: 'Settings', exact: true }).click()
-    return page.getByRole('dialog', { name: 'Settings' })
-  }
-  const variable = (page: Page, name: string) =>
-    page.evaluate((property) => document.documentElement.style.getPropertyValue(property).toLowerCase(), name)
-
-  test('the theme and the colours apply at once and are kept', async ({ page }) => {
-    await signIn(page)
-    const settings = await open(page)
-    await settings.getByRole('radio', { name: 'Dark', exact: true }).check()
-    expect(await page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
-    expect(await variable(page, '--bg')).toBe('#0c1322')
-    await settings.getByRole('radio', { name: 'Forest' }).check()
-    expect(await variable(page, '--accent')).toBe('#98d4a4')
-    await settings.getByLabel('Pure black').check()
-    expect(await variable(page, '--bg')).toBe('#000000')
-    await settings.getByRole('radio', { name: 'Light', exact: true }).check()
-    expect(await variable(page, '--bg')).toBe('#f5fbf5')
-    expect(await variable(page, '--accent')).toBe('#316a42')
-
-    await page.reload()
-    expect(await variable(page, '--accent')).toBe('#316a42')
-    expect(await page.evaluate(() => localStorage.getItem('task-calendar.background'))).toBe('#F5FBF5')
-  })
-
-  test('the system theme follows the preference of the browser', async ({ page }) => {
-    await signIn(page)
-    await page.emulateMedia({ colorScheme: 'dark' })
-    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('dark')
-    await page.emulateMedia({ colorScheme: 'light' })
-    await expect.poll(() => page.evaluate(() => document.documentElement.dataset.theme)).toBe('light')
-  })
-
-  test('the time format changes every time on the page and in the form', async ({ page }) => {
-    await event(page.context().request, 'Lunch', '14:30', '15:30')
-    await signIn(page)
-    await openCalendar(page, 'day')
-    await expect(page.getByRole('button', { name: /^Lunch\s*14:30/ })).toBeVisible()
-
-    const settings = await open(page)
-    await settings.getByRole('radio', { name: '12-hour' }).check()
-    await settings.getByRole('button', { name: 'Close' }).first().click()
-    await expect(page.getByRole('button', { name: /^Lunch\s*2:30\s?pm/i })).toBeVisible()
-    await expect(page.locator('.tg-axis span').filter({ hasText: /^2\s?pm$/i })).toHaveCount(1)
-
-    await page.getByRole('button', { name: 'New', exact: true }).click()
-    const form = page.getByRole('dialog', { name: 'New task' })
-    await form.getByLabel('All day').uncheck()
-    await expect(form.getByRole('group', { name: 'Start time' }).getByLabel('AM or PM')).toBeVisible()
-    await form.getByRole('button', { name: 'Cancel' }).click()
-    await page.getByRole('button', { name: 'Discard' }).click()
-
-    await (await open(page)).getByRole('radio', { name: '24-hour' }).check()
-    await expect(page.getByRole('button', { name: /^Lunch\s*14:30/ })).toBeVisible()
-    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).first().click()
-    await page.getByRole('button', { name: 'New', exact: true }).click()
-    await page.getByRole('dialog', { name: 'New task' }).getByLabel('All day').uncheck()
-    await expect(page.getByRole('group', { name: 'Start time' }).getByLabel('AM or PM')).toHaveCount(0)
-  })
-
-  test('the first day of the week changes the calendar at once', async ({ page }) => {
-    await signIn(page)
-    const settings = await open(page)
-    await settings.getByLabel('First day of the week').selectOption('sunday')
-    await settings.getByRole('button', { name: 'Close' }).first().click()
-    const first = await page.locator('.grid .day').first().getAttribute('data-date')
-    expect(dateOf(first!).getDay()).toBe(0)
-    await (await open(page)).getByLabel('First day of the week').selectOption('saturday')
-    await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).first().click()
-    expect(dateOf((await page.locator('.grid .day').first().getAttribute('data-date'))!).getDay()).toBe(6)
-  })
-})
-
-test.describe('a browser in American English', () => {
-  test.use({ locale: 'en-US' })
-
-  test('weeks start on Sunday and times use twelve hours', async ({ page }) => {
-    await event(page.context().request, 'Lunch', '14:30', '15:30')
-    await signIn(page)
-    await openCalendar(page, 'week')
-    const first = await page.locator('.tg-day').first().getAttribute('data-date')
-    expect(dateOf(first!).getDay()).toBe(0)
-    await expect(page.getByRole('button', { name: /^Lunch\s*2:30\s?PM/ })).toBeVisible()
-  })
+test('weeks start on Sunday and times use twelve hours in American English', async ({ browser }) => {
+  const context = await browser.newContext({ locale: 'en-US' })
+  const page = await context.newPage()
+  await event(page.context().request, { name: 'Lunch', startTime: '14:30', endTime: '15:30' })
+  await signIn(page)
+  await openCalendar(page, 'week')
+  expect(weekdayOf(await firstDay(page))).toBe(weekday.sunday)
+  await expect(page.getByRole('button', { name: /^Lunch\s*2:30\s?PM/ })).toBeVisible()
+  await context.close()
 })

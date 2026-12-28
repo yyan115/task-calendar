@@ -1,6 +1,10 @@
 import { expect, test } from '@playwright/test'
 import { clearData, create, dayCell, iso, isWide, openSchedule, openDay, password, shortToday, signIn, weekly } from './support'
 
+const UNAUTHORIZED = 401
+/** A day that every month has. */
+const MIDDLE_OF_MONTH = 15
+
 test.beforeEach(async ({ page }) => {
   await clearData(page.context().request)
   await page.context().clearCookies()
@@ -12,7 +16,7 @@ test('the calendar needs the password', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByRole('alert')).toHaveText('Wrong password')
   await expect(page.getByRole('button', { name: 'New', exact: true })).toBeHidden()
-  expect((await page.request.get('/api/due?today=2027-01-01')).status()).toBe(401)
+  expect((await page.request.get('/api/due?today=2027-01-01')).status()).toBe(UNAUTHORIZED)
 })
 
 test('a task is added, done, undone and kept in history with a remark', async ({ page }) => {
@@ -156,9 +160,9 @@ test('leaving a changed form asks first', async ({ page }) => {
 
 test('Back and reloading return to the same month and entry', async ({ page }) => {
   const later = new Date()
-  later.setDate(15)
+  later.setDate(MIDDLE_OF_MONTH)
   later.setMonth(later.getMonth() + 2)
-  const date = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, '0')}-15`
+  const date = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, '0')}-${MIDDLE_OF_MONTH}`
   const heading = later.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })
   await signIn(page)
   await create(page.request, { title: 'Far away', date, type: 'REMINDER' })
