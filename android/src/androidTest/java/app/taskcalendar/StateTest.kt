@@ -46,7 +46,8 @@ class StateTest {
     @Test
     fun theMonthSurvivesOpeningAnEntryAndComingBack() {
         val later = YearMonth.from(today).plusMonths(2)
-        val day = later.atDay(15)
+        val middle = 15
+        val day = later.atDay(middle)
         runBlocking { container.repository.create(draft("Far away", date = day, repeat = null)) }
         app.clickDescription("Next month")
         app.waitForIdle()
@@ -87,8 +88,10 @@ class StateTest {
 
     @Test
     fun theScheduleScrollPositionSurvives() {
+        val events = 40
+        val last = "row-Event ${events - 1}"
         runBlocking {
-            repeat(40) {
+            repeat(events) {
                 val _ =
                     container.repository.create(
                         draft(
@@ -102,17 +105,17 @@ class StateTest {
         }
         app.openTab("SCHEDULE")
         app.awaitTag("schedule-list")
-        app.onNodeWithTag("schedule-list").performScrollToNode(hasTestTag("row-Event 39"))
-        app.clickTag("row-Event 39")
+        app.onNodeWithTag("schedule-list").performScrollToNode(hasTestTag(last))
+        app.clickTag(last)
         app.awaitTag("detail")
         app.back()
-        app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+        app.onNodeWithTag(last).assertIsDisplayed()
         app.openTab("CALENDAR")
         app.openTab("SCHEDULE")
-        app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+        app.onNodeWithTag(last).assertIsDisplayed()
         recreate()
         app.awaitTag("schedule-list")
-        app.onNodeWithTag("row-Event 39").assertIsDisplayed()
+        app.onNodeWithTag(last).assertIsDisplayed()
     }
 
     @Test

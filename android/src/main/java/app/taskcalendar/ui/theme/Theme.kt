@@ -74,7 +74,8 @@ fun AppTheme(
     val scheme = remember(appearance, dark) { colorSchemeFor(appearance, dark, context) }
     val tones = remember(scheme) { tonesFor(scheme) }
 
-    // The system bars and the window behind the first frame follow the theme, not only the system setting.
+    // The system bars and the window behind the first frame follow the theme, not only the system
+    // setting.
     val view = LocalView.current
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect

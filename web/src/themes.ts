@@ -1,5 +1,5 @@
 // Every colour of the page is chosen here and in theme/. The palettes hold the values of the phone app
-// (android/.../ui/theme/Palettes.kt), and scripts/check-colours.py fails when they differ.
+// (android/.../ui/theme/palettes), and scripts/check-colours.py fails when they differ.
 import { forest } from './theme/palettes/forest'
 import { graphite } from './theme/palettes/graphite'
 import { indigo } from './theme/palettes/indigo'

@@ -15,14 +15,9 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
-import app.taskcalendar.core.Action
-import app.taskcalendar.core.EntryType
-import app.taskcalendar.core.Repeat
-import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
-import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,11 +26,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
-import java.time.LocalTime
 import android.provider.Settings as AndroidSettings
 
-private const val LONG =
-    "Annual check of the smoke alarms, the fire extinguisher and the first aid box"
+/** What the layout matrix asks the system for, and how Android stores the navigation type. */
+private const val GESTURE_NAVIGATION = 2
+private const val BUTTON_NAVIGATION = 0
+private const val SCALE_ROUNDING = 0.01f
 
 /** Draws every screen and dialog, full and empty, and applies [ScreenRules] to each. */
 @RunWith(AndroidJUnit4::class)
@@ -79,77 +75,21 @@ class ScreenRulesTest {
 
     private val today = LocalDate.now()
 
-    private fun seed() =
-        runBlocking {
-            val repository = container.repository
-            val history = repository.create(draft("Water plants", date = today.minusWeeks(2)))
-            val _ =
-                repository
-                    .record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
-            val _ =
-                repository.record(
-                    history,
-                    today.minusWeeks(1),
-                    Action.SKIPPED,
-                    today.minusDays(6),
-                    "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
-                )
-            val _ =
-                repository.create(
-                    draft(
-                        "Replace air filter",
-                        date = today.minusDays(3),
-                        repeat = Repeat(RepeatUnit.MONTH, 3),
-                    ),
-                )
-            val _ =
-                repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
-            val _ = repository.create(draft("Take out recycling"))
-            val _ =
-                repository.create(
-                    draft("Library visit with a rather long title", EntryType.EVENT, today, null)
-                        .copy(
-                            startTime = LocalTime.of(14, 30),
-                            endTime = LocalTime.of(15, 30),
-                            alertTime = LocalTime.of(14, 0),
-                            notes = "Return the two books and ask about the reservation. " + LONG,
-                        ),
-                )
-            val _ =
-                repository.create(
-                    draft("Dentist appointment", EntryType.EVENT, today, null).copy(
-                        startTime = LocalTime.of(15, 0),
-                        endTime = LocalTime.of(16, 0),
-                    ),
-                )
-            val _ =
-                repository.create(
-                    draft("Call the bank", EntryType.EVENT, today, null)
-                        .copy(startTime = LocalTime.of(9, 0)),
-                )
-            for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
-                val _ = repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
-            }
-            repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
-        }
-
     /** The layout matrix says what it set up. This fails when a setting did not take effect. */
     @Test
     fun theConfigurationIsApplied() {
         val arguments = InstrumentationRegistry.getArguments()
         val fontScale = arguments.getString("fontScale")?.toFloat() ?: return
         val configuration = context.resources.configuration
-        assertEquals("font scale", fontScale, configuration.fontScale, 0.01f)
+        assertEquals("font scale", fontScale, configuration.fontScale, SCALE_ROUNDING)
         val night =
             configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
                 Configuration.UI_MODE_NIGHT_YES
         assertEquals("dark theme", arguments.getString("night") == "yes", night)
         val mode = AndroidSettings.Secure.getInt(context.contentResolver, "navigation_mode")
-        assertEquals(
-            "navigation type",
-            if (arguments.getString("nav") == "gestural") 2 else 0,
-            mode,
-        )
+        val gestural = arguments.getString("nav") == "gestural"
+        val expected = if (gestural) GESTURE_NAVIGATION else BUTTON_NAVIGATION
+        assertEquals("navigation type", expected, mode)
         app.activityRule.scenario.onActivity { activity ->
             val window = activity.windowManager.currentWindowMetrics.bounds
             assertEquals(
@@ -163,11 +103,18 @@ class ScreenRulesTest {
     @Test
     fun everyScreenWithData() {
         val rules = ScreenRules(app)
-        val _ = seed()
+        seedScreens(today)
         // The month is drawn before the database reports the new entries.
         app.await(hasContentDescription("Water plants", substring = true))
-        rules.check("calendar")
+        calendarScreens(rules)
+        taskScreens(rules)
+        eventScreens(rules)
+        settingsScreens(rules)
+        assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
+    }
 
+    private fun calendarScreens(rules: ScreenRules) {
+        rules.check("calendar")
         app.clickTag("month-title")
         app.awaitTag("month-picker")
         rules.check("month-picker")
@@ -186,38 +133,45 @@ class ScreenRulesTest {
         rules.check("week")
         app.onAllNodesWithTag("block")[0].performScrollTo()
         rules.check("week-blocks")
-        app.clickTag("view-menu")
-        app.clickTag("view-day")
-        app.awaitTag("day-view")
+        app.openView("day")
         rules.check("day")
         app.onAllNodesWithTag("block")[0].performScrollTo()
         rules.check("day-blocks")
-        app.clickTag("view-menu")
-        app.clickTag("view-month")
-        app.awaitTag("month-title")
+        app.openView("month")
         app.await(hasContentDescription("Water plants", substring = true))
 
         app.openDay(today)
         rules.check("day-sheet")
         app.closeDay()
+    }
 
+    private fun openFromSchedule(title: String) {
+        app.openTab("SCHEDULE")
+        app.awaitTag("schedule-list")
+        app.onNodeWithTag("schedule-list").performScrollToNode(hasTestTag("row-$title"))
+        app.clickTag("row-$title")
+        app.awaitTag("detail")
+    }
+
+    private fun discardEdits() {
+        // The close button: a back press may only close the keyboard.
+        app.clickDescription("Cancel")
+        app.awaitText("Unsaved changes")
+    }
+
+    private fun taskScreens(rules: ScreenRules) {
         app.openTab("SCHEDULE")
         app.awaitTag("schedule-list")
         rules.check("schedule")
-
-        app.onNodeWithTag("schedule-list").performScrollToNode(hasTestTag("row-Water plants"))
-        app.clickTag("row-Water plants")
-        app.awaitTag("detail")
+        openFromSchedule("Water plants")
         rules.check("task-page")
-        app
-            .onNodeWithTag("detail")
-            .performScrollToNode(hasTestTag("history-${today.minusWeeks(1)}"))
+        val skipped = "history-${today.minusWeeks(1)}"
+        app.onNodeWithTag("detail").performScrollToNode(hasTestTag(skipped))
         rules.check("task-history")
-        app.clickTag("history-${today.minusWeeks(1)}")
+        app.clickTag(skipped)
         app.awaitTag("remark")
         rules.check("result-dialog")
-        app.settle()
-        rules.openKeyboard(app.onNodeWithTag("remark").performScrollTo())
+        app.openKeyboard(app.onNodeWithTag("remark").performScrollTo())
         rules.checkAboveKeyboard("result-dialog", "Save", "Cancel")
         app.click("Cancel")
 
@@ -232,25 +186,19 @@ class ScreenRulesTest {
         app.onNodeWithTag("repeat").performScrollTo().performClick()
         app.onNodeWithText("Custom").performScrollTo().performClick()
         rules.check("repeat-dialog")
-        app.settle()
-        rules.openKeyboard(app.onNodeWithTag("interval").performScrollTo())
+        app.openKeyboard(app.onNodeWithTag("interval").performScrollTo())
         rules.checkAboveKeyboard("repeat-dialog", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("title").performScrollTo().performTextInput("Changed ")
-        // The close button: a back press may only close the keyboard.
-        app.clickDescription("Cancel")
-        app.awaitText("Unsaved changes")
+        discardEdits()
         rules.check("discard-dialog")
         app.click("Discard")
         app.awaitTag("detail")
         app.clickDescription("Back")
+    }
 
-        app.openTab("SCHEDULE")
-        app
-            .onNodeWithTag("schedule-list")
-            .performScrollToNode(hasTestTag("row-Library visit with a rather long title"))
-        app.clickTag("row-Library visit with a rather long title")
-        app.awaitTag("detail")
+    private fun eventScreens(rules: ScreenRules) {
+        openFromSchedule("Library visit with a rather long title")
         rules.check("event-page")
         app.clickDescription("Edit")
         app.awaitTag("editor")
@@ -258,18 +206,16 @@ class ScreenRulesTest {
         app.onNodeWithText("Date").performScrollTo().performClick()
         rules.check("date-picker")
         // Small screens type the date.
-        val dateField = app.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
+        val typed = hasSetTextAction() and hasAnyAncestor(isDialog())
+        val dateField = app.onAllNodes(typed)
         if (dateField.fetchSemanticsNodes().isNotEmpty()) {
-            app.settle()
-            rules.openKeyboard(dateField[0])
+            app.openKeyboard(dateField[0])
             rules.checkAboveKeyboard("date-picker", "OK", "Cancel")
         }
         app.click("Cancel")
         app.onNodeWithText("Start time").performScrollTo().performClick()
         rules.check("time-picker")
-        app.settle()
-        val typed = hasSetTextAction() and hasAnyAncestor(isDialog())
-        rules.openKeyboard(app.onAllNodes(typed)[0])
+        app.openKeyboard(app.onAllNodes(typed)[0])
         rules.checkAboveKeyboard("time-picker", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("notes").performScrollTo()
@@ -277,30 +223,34 @@ class ScreenRulesTest {
         app.clickDescription("Cancel")
         app.awaitTag("detail")
         app.clickDescription("Back")
+    }
 
+    private fun settingsScreens(rules: ScreenRules) {
         app.openTab("SETTINGS")
         app.awaitTag("settings")
         rules.check("settings")
         val server = listOfNotNull("server".takeIf { container.server.page != null })
-        for (page in listOf("appearance", "date_time", "permissions") + server +
-            listOf("data", "about")) {
+        val pages =
+            listOf("appearance", "date_time", "permissions") + server + listOf("data", "about")
+        for (page in pages) {
             // With large text the lower rows are off screen.
             app.onNodeWithTag("settings-$page").performScrollTo()
             app.clickTag("settings-$page")
             app.settle()
             rules.check("settings-$page")
-            if (page == "about") {
-                app.onNodeWithTag("licenses").performScrollTo()
-                app.clickTag("licenses")
-                app.settle()
-                rules.check("settings-licenses")
-                app.back()
-                app.awaitTag("licenses")
-            }
+            if (page == "about") licenses(rules)
             app.back()
             app.awaitTag("settings-$page")
         }
-        assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
+    }
+
+    private fun licenses(rules: ScreenRules) {
+        app.onNodeWithTag("licenses").performScrollTo()
+        app.clickTag("licenses")
+        app.settle()
+        rules.check("settings-licenses")
+        app.back()
+        app.awaitTag("licenses")
     }
 
     @Test

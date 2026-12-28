@@ -4,11 +4,18 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
 
+/** Times of an export and of edits made before and after it. */
+private const val EXPORTED = 5L
+private const val EDITED = 10L
+private const val EDITED_EARLIER = EDITED - 1
+private const val EDITED_LATER = EDITED + 1
+private const val DELETED_AFTER = EDITED + EDITED
+
 class BackupTest {
     private fun record(
         entryId: String = "e1",
         due: String = "2027-01-02",
-        updatedAt: Long = 10,
+        updatedAt: Long = EDITED,
         deleted: Boolean = false,
     ) = Record(
         entryId,
@@ -33,10 +40,10 @@ class BackupTest {
         val entries =
             listOf(entry("2027-01-02", weekly), entry("2027-02-01", id = "e2", title = "Rent"))
         val records = listOf(record(), record("e2", "2027-02-01"))
-        val backup = readBackup(writeBackup(entries, records, now = 5))
+        val backup = readBackup(writeBackup(entries, records, now = EXPORTED))
         assertEquals(entries, backup.entries)
         assertEquals(records, backup.records)
-        assertEquals(5L, backup.exportedAt)
+        assertEquals(EXPORTED, backup.exportedAt)
         assertEquals("task-calendar", backup.format)
         assertEquals(1, backup.version)
     }
@@ -49,7 +56,7 @@ class BackupTest {
                 writeBackup(
                     listOf(entry("2027-01-02"), gone),
                     listOf(record(), record(deleted = true, due = "2027-01-09")),
-                    5,
+                    EXPORTED,
                 ),
             )
         assertEquals(listOf("e1"), backup.entries.map { it.id })
@@ -64,7 +71,8 @@ class BackupTest {
         assertEquals(
             BackupProblem.NOT_AN_EXPORT,
             problem(
-                """{"format":"task-calendar","version":1,"exportedAt":"soon","entries":[],"records":[]}""",
+                """{"format":"task-calendar","version":1,"exportedAt":"soon",""" +
+                    """"entries":[],"records":[]}""",
             ),
         )
     }
@@ -72,13 +80,14 @@ class BackupTest {
     @Test
     fun `an export of another program is refused`() {
         val text =
-            writeBackup(emptyList(), emptyList(), 5).replace("task-calendar", "something-else")
+            writeBackup(emptyList(), emptyList(), EXPORTED)
+                .replace("task-calendar", "something-else")
         assertEquals(BackupProblem.NOT_AN_EXPORT, problem(text))
     }
 
     @Test
     fun `a newer version is refused and the current one is read`() {
-        val current = writeBackup(emptyList(), emptyList(), 5)
+        val current = writeBackup(emptyList(), emptyList(), EXPORTED)
         assertEquals(BACKUP_VERSION, readBackup(current).version)
         assertEquals(
             BackupProblem.NEWER_VERSION,
@@ -92,13 +101,19 @@ class BackupTest {
     @Test
     fun `an entry that the rules refuse is refused`() {
         val blank = entry("2027-01-02").copy(title = "")
-        assertEquals(BackupProblem.INVALID, problem(writeBackup(listOf(blank), emptyList(), 5)))
+        assertEquals(
+            BackupProblem.INVALID,
+            problem(writeBackup(listOf(blank), emptyList(), EXPORTED)),
+        )
         val badId = entry("2027-01-02").copy(id = "not valid!")
-        assertEquals(BackupProblem.INVALID, problem(writeBackup(listOf(badId), emptyList(), 5)))
+        assertEquals(
+            BackupProblem.INVALID,
+            problem(writeBackup(listOf(badId), emptyList(), EXPORTED)),
+        )
         val longRemark = record().copy(remark = "x".repeat(MAX_REMARK + 1))
         assertEquals(
             BackupProblem.INVALID,
-            problem(writeBackup(listOf(entry("2027-01-02")), listOf(longRemark), 5)),
+            problem(writeBackup(listOf(entry("2027-01-02")), listOf(longRemark), EXPORTED)),
         )
     }
 
@@ -106,7 +121,7 @@ class BackupTest {
     fun `new entries and history are imported`() {
         val backup =
             Backup(
-                exportedAt = 5,
+                exportedAt = EXPORTED,
                 entries = listOf(entry("2027-01-02")),
                 records = listOf(record()),
             )
@@ -117,30 +132,36 @@ class BackupTest {
 
     @Test
     fun `an entry is replaced only by a later edit`() {
-        val old = entry("2027-01-02").copy(updatedAt = 10)
+        val old = entry("2027-01-02").copy(updatedAt = EDITED)
         val backup = { updatedAt: Long ->
             Backup(
-                exportedAt = 5,
+                exportedAt = EXPORTED,
                 entries = listOf(old.copy(title = "Edited", updatedAt = updatedAt)),
                 records = emptyList(),
             )
         }
         assertEquals(
             listOf("Edited"),
-            planImport(backup(11), stored(old), emptyMap()).entries.map { it.title },
+            planImport(backup(EDITED_LATER), stored(old), emptyMap()).entries.map { it.title },
         )
-        assertEquals(emptyList<Entry>(), planImport(backup(10), stored(old), emptyMap()).entries)
-        assertEquals(emptyList<Entry>(), planImport(backup(9), stored(old), emptyMap()).entries)
+        assertEquals(
+            emptyList<Entry>(),
+            planImport(backup(EDITED), stored(old), emptyMap()).entries,
+        )
+        assertEquals(
+            emptyList<Entry>(),
+            planImport(backup(EDITED_EARLIER), stored(old), emptyMap()).entries,
+        )
     }
 
     @Test
     fun `a deletion made after the export stays`() {
-        val deleted = entry("2027-01-02").copy(deleted = true, updatedAt = 20)
+        val deleted = entry("2027-01-02").copy(deleted = true, updatedAt = DELETED_AFTER)
         val backup =
             Backup(
-                exportedAt = 5,
-                entries = listOf(entry("2027-01-02").copy(updatedAt = 10)),
-                records = listOf(record(updatedAt = 10)),
+                exportedAt = EXPORTED,
+                entries = listOf(entry("2027-01-02").copy(updatedAt = EDITED)),
+                records = listOf(record(updatedAt = EDITED)),
             )
         val plan = planImport(backup, stored(deleted), emptyMap())
         assertEquals(emptyList<Entry>(), plan.entries)
@@ -151,7 +172,7 @@ class BackupTest {
     fun `deleted items of an export are ignored`() {
         val backup =
             Backup(
-                exportedAt = 5,
+                exportedAt = EXPORTED,
                 entries = listOf(entry("2027-01-02").copy(deleted = true)),
                 records = listOf(record(deleted = true)),
             )
@@ -165,7 +186,7 @@ class BackupTest {
         val keep = entry("2027-01-02", id = "kept")
         val backup =
             Backup(
-                exportedAt = 5,
+                exportedAt = EXPORTED,
                 entries = listOf(entry("2027-02-01", id = "e2")),
                 records = listOf(record("kept"), record("e2", "2027-02-01"), record("nobody")),
             )
@@ -175,12 +196,12 @@ class BackupTest {
 
     @Test
     fun `history is replaced only by a later edit`() {
-        val old = record(updatedAt = 10)
+        val old = record(updatedAt = EDITED)
         val entries = listOf(entry("2027-01-02"))
         val plan = { updatedAt: Long ->
             planImport(
                 Backup(
-                    exportedAt = 5,
+                    exportedAt = EXPORTED,
                     entries = entries,
                     records = listOf(record(updatedAt = updatedAt)),
                 ),
@@ -188,8 +209,8 @@ class BackupTest {
                 storedRecords(old),
             )
         }
-        assertEquals(1, plan(11).records.size)
-        assertEquals(0, plan(10).records.size)
-        assertEquals(0, plan(9).records.size)
+        assertEquals(1, plan(EDITED_LATER).records.size)
+        assertEquals(0, plan(EDITED).records.size)
+        assertEquals(0, plan(EDITED_EARLIER).records.size)
     }
 }

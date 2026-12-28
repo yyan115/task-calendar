@@ -44,15 +44,6 @@ import app.taskcalendar.ui.components.AppMenuItem
 import app.taskcalendar.ui.components.CheckCircle
 import java.time.LocalDate
 
-/** What can be done with an item from a list. */
-class ItemActions(
-    val open: (entryId: String) -> Unit,
-    /** Records the result for today without asking anything. */
-    val record: (item: AgendaItem, action: Action) -> Unit,
-    /** Opens the dialog with date and remark. */
-    val edit: (item: AgendaItem, action: Action) -> Unit,
-)
-
 /** One task or event, with a round button that marks a due task as done. */
 @Composable
 fun ItemRow(
@@ -62,9 +53,7 @@ fun ItemRow(
     actions: ItemActions,
     modifier: Modifier = Modifier,
 ) {
-    val colors = MaterialTheme.colorScheme
     val pending = item.state == ItemState.DUE || item.state == ItemState.OVERDUE
-    val closed = item.state == ItemState.DONE || item.state == ItemState.SKIPPED
     Row(
         modifier
             .fillMaxWidth()
@@ -76,36 +65,37 @@ fun ItemRow(
     ) {
         Leading(item, actions)
         Column(Modifier.weight(1f).padding(start = 4.dp, end = 4.dp)) {
-            Text(
-                item.title,
-                style = MaterialTheme.typography.titleMedium,
-                color = if (closed) colors.onSurfaceVariant else colors.onSurface,
-                textDecoration =
-                    if (item.state ==
-                        ItemState.DONE
-                    ) {
-                        TextDecoration.LineThrough
-                    } else {
-                        null
-                    },
-            )
-            val details = details(item, today, showDate)
-            if (details.isNotEmpty()) {
-                Text(
-                    details,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-            }
-            if (item.remark.isNotEmpty()) {
-                Text(
-                    item.remark,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = colors.onSurfaceVariant,
-                )
-            }
+            RowText(item, today, showDate)
         }
         if (pending) Overflow(item, actions)
+    }
+}
+
+/** The title of an item, then when it is, then what was said about it. */
+@Composable
+private fun RowText(
+    item: AgendaItem,
+    today: LocalDate,
+    showDate: Boolean,
+) {
+    val colors = MaterialTheme.colorScheme
+    val closed = item.state == ItemState.DONE || item.state == ItemState.SKIPPED
+    Text(
+        item.title,
+        style = MaterialTheme.typography.titleMedium,
+        color = if (closed) colors.onSurfaceVariant else colors.onSurface,
+        textDecoration = TextDecoration.LineThrough.takeIf { item.state == ItemState.DONE },
+    )
+    val details = details(item, today, showDate)
+    if (details.isNotEmpty()) {
+        Text(details, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+    }
+    if (item.remark.isNotEmpty()) {
+        Text(
+            item.remark,
+            style = MaterialTheme.typography.bodyMedium,
+            color = colors.onSurfaceVariant,
+        )
     }
 }
 

@@ -21,7 +21,8 @@ class FirstRunTest {
         app.awaitTag("first-run")
         app.awaitTag("permission-notifications")
         app.awaitTag("permission-battery")
-        // The server is an addition that is set up in Settings, so the first page does not mention it.
+        // The server is an addition that is set up in Settings, so the first page does not
+        // mention it.
         app.onAllNodes(hasText("server", substring = true, ignoreCase = true)).assertCountEquals(0)
         app.clickTag("continue")
         app.awaitTag("tab-CALENDAR")

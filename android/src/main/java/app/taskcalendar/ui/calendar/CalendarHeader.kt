@@ -63,8 +63,9 @@ private fun name(view: CalendarView) =
     }
 
 /**
- * The title of what is shown, which opens the picker, then the buttons. The longest title that shares
- * the line with the buttons is shown. With large text, when none does, the buttons move below it.
+ * The title of what is shown, which opens the picker, then the buttons. The longest title that
+ * shares the line with the buttons is shown. With large text, when none does, the buttons move
+ * below it.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

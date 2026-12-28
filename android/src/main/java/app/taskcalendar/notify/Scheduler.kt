@@ -34,7 +34,7 @@ class Scheduler(
 
     suspend fun refresh() {
         mutex.withLock {
-            val dao = database.dao()
+            val shown = database.shownDao()
             val data = repository.snapshot()
             val zone = ZoneId.systemDefault()
             val now = LocalDateTime.now()
@@ -43,7 +43,7 @@ class Scheduler(
                 planNotifications(
                     data.entries,
                     data.records,
-                    dao.shownKeys().toSet(),
+                    shown.keys().toSet(),
                     now,
                     setUpAt,
                     zone,
@@ -54,7 +54,7 @@ class Scheduler(
             // Not marked as shown while notifications are blocked, so they appear once allowed.
             if (Notifications.enabled(context)) {
                 plan.post.forEach { Notifications.post(context, it, now.toLocalDate()) }
-                dao.addShown(plan.post.map { ShownRow(it.key) })
+                shown.add(plan.post.map { ShownRow(it.key) })
                 settings.expectedAlerts = plan.ahead
             } else {
                 settings.expectedAlerts = plan.ahead + plan.post.map { it.key }

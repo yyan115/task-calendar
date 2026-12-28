@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fails when a colour is written anywhere but in the palettes.
 
-Every colour of the app comes from ui/theme/Palettes.kt, so that each theme applies to every screen.
+Every colour of the app comes from ui/theme, so that each theme applies to every screen.
 The XML colours that the system reads before the app starts are the only other place.
 The web page has the same palettes in web/src/themes.ts, and nothing else there names a colour.
 """
@@ -15,8 +15,8 @@ from pathlib import Path
 type Specs = dict[str, dict[str, dict[str, str]]]
 
 ROOT = Path(__file__).resolve().parent.parent
+THEME = "android/src/main/java/app/taskcalendar/ui/theme/"
 ALLOWED = {
-    "android/src/main/java/app/taskcalendar/ui/theme/Palettes.kt",
     "android/src/main/res/values/colors.xml",
     "android/src/main/res/values-night/colors.xml",
 }
@@ -35,7 +35,7 @@ def problems() -> Iterator[str]:
         relative = str(path.relative_to(ROOT))
         if relative.startswith("android/src/androidTest"):
             continue
-        if relative in ALLOWED or path.suffix not in {".kt", ".xml"}:
+        if relative in ALLOWED or relative.startswith(THEME) or path.suffix not in {".kt", ".xml"}:
             continue
         for number, line in enumerate(path.read_text().splitlines(), 1):
             if path.suffix == ".kt" and KOTLIN.search(line):
@@ -46,7 +46,7 @@ def problems() -> Iterator[str]:
                         yield f"{relative}:{number}: a colour outside the palettes: {found}"
 
 
-PALETTES = ROOT / "android/src/main/java/app/taskcalendar/ui/theme/Palettes.kt"
+PALETTES = ROOT / THEME / "palettes"
 WEB_PALETTES = ROOT / "web/src/theme/palettes"
 # The other places that may name a colour: black, the error colours and the two shades of the frame.
 THEMES = ROOT / "web/src/theme/variables.ts"
@@ -54,14 +54,17 @@ WEB_COLOUR = re.compile(r"#[0-9A-Fa-f]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|color-m
 
 
 def kotlin_specs() -> Specs:
-    """Read the palettes of Palettes.kt."""
+    """Read the palette files of the phone app."""
     found = {}
-    for name, mode, body in re.findall(
-        r"private val (\w+?)(Light|Dark) =\s*Spec\((.*?)\n    \)\n", PALETTES.read_text(), re.DOTALL
-    ):
-        found.setdefault(name, {})[mode.lower()] = dict(
-            re.findall(r"(\w+) = c\(0x([0-9A-Fa-f]{6})\)", body)
-        )
+    for path in sorted(PALETTES.glob("*.kt")):
+        for name, mode, body in re.findall(
+            r"internal val (\w+?)(Light|Dark) =\s*Spec\((.*?)\n    \)\n",
+            path.read_text(),
+            re.DOTALL,
+        ):
+            found.setdefault(name, {})[mode.lower()] = dict(
+                re.findall(r"(\w+) = c\(0x([0-9A-Fa-f]{6})\)", body)
+            )
     return found
 
 

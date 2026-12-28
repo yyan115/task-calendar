@@ -72,7 +72,7 @@ class ScheduleTest {
 
     @Test
     fun `ticking early never lands on an occurrence that already has history`() {
-        val every3 = Repeat(RepeatUnit.DAY, 3)
+        val every3 = Repeat(RepeatUnit.DAY, interval = 3)
         val task = entry("2027-01-08", every3, NextDateRule.FROM_COMPLETION)
         val history = tickPending(task, emptyList(), "2027-01-05")
         assertEquals(day("2027-01-09"), pendingDue(task, history))
@@ -122,7 +122,7 @@ class ScheduleTest {
         assertNull(pendingDue(task, history))
         assertEquals(
             day(saturday),
-            pendingDue(task, history.map { undo(it, millis(saturday) + 5) }),
+            pendingDue(task, history.map { undo(it, millis(saturday) + 1) }),
         )
     }
 
@@ -291,9 +291,15 @@ class ScheduleTest {
     @Test
     fun `long repeats default to counting from completion`() {
         assertEquals(NextDateRule.FIXED, defaultRule(weekly))
-        assertEquals(NextDateRule.FIXED, defaultRule(Repeat(RepeatUnit.WEEK, 3)))
-        assertEquals(NextDateRule.FROM_COMPLETION, defaultRule(Repeat(RepeatUnit.WEEK, 4)))
+        assertEquals(NextDateRule.FIXED, defaultRule(Repeat(RepeatUnit.WEEK, interval = 3)))
+        assertEquals(
+            NextDateRule.FROM_COMPLETION,
+            defaultRule(Repeat(RepeatUnit.WEEK, interval = 4)),
+        )
         assertEquals(NextDateRule.FROM_COMPLETION, defaultRule(monthly))
-        assertEquals(NextDateRule.FROM_COMPLETION, defaultRule(Repeat(RepeatUnit.DAY, 90)))
+        assertEquals(
+            NextDateRule.FROM_COMPLETION,
+            defaultRule(Repeat(RepeatUnit.DAY, interval = 90)),
+        )
     }
 }

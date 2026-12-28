@@ -39,6 +39,10 @@ dependencies {
     testImplementation(libs.ktor.server.test.host)
     testImplementation(libs.ktor.client.content.negotiation)
     testImplementation(libs.junit.jupiter)
+    // Runs the contract tests that the core module shares, which are written for JUnit 4.
+    testImplementation(testFixtures(project(":core")))
+    testImplementation(libs.junit4)
+    testRuntimeOnly(libs.junit.vintage)
     testRuntimeOnly(libs.junit.launcher)
 }
 

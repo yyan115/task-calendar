@@ -44,6 +44,11 @@ import java.time.format.TextStyle
 private const val FIRST_YEAR = 1900
 private const val LAST_YEAR = 2200
 
+/** Above this font scale, two months in a row instead of three. */
+private const val TWO_COLUMN_SCALE = 1.5f
+private const val COLUMNS = 3
+private const val LARGE_TEXT_COLUMNS = 2
+
 /** A year and its twelve months, to jump to one in a single tap, and a way to go to a date. */
 @Composable
 fun MonthPicker(
@@ -59,9 +64,6 @@ fun MonthPicker(
         DateDialog(date = current.atDay(1), onPick = onDate, onDismiss = { dating = false })
         return
     }
-    val colors = MaterialTheme.colorScheme
-    // Two months in a row when large text would not fit three.
-    val columns = if (LocalDensity.current.fontScale > 1.5f) 2 else 3
     AlertDialog(
         onDismissRequest = onDismiss,
         confirmButton = {
@@ -78,73 +80,90 @@ fun MonthPicker(
                 Modifier.verticalScroll(rememberScrollState()).testTag("month-picker"),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = { if (year > FIRST_YEAR) year-- }) {
-                        Icon(
-                            painterResource(R.drawable.ic_chevron_left),
-                            stringResource(R.string.previous_year),
-                        )
-                    }
-                    Text(
-                        year.toString(),
-                        style = MaterialTheme.typography.titleLarge,
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.weight(1f).testTag("picker-year"),
-                    )
-                    IconButton(onClick = { if (year < LAST_YEAR) year++ }) {
-                        Icon(
-                            painterResource(R.drawable.ic_chevron_right),
-                            stringResource(R.string.next_year),
-                        )
-                    }
-                }
-                Month.entries.chunked(columns).forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        row.forEach { month ->
-                            val target = YearMonth.of(year, month)
-                            val chosen = target == current
-                            Surface(
-                                onClick = { onPick(target) },
-                                color =
-                                    if (chosen) {
-                                        colors.primaryContainer
-                                    } else {
-                                        colors.surfaceContainerHighest
-                                    },
-                                contentColor =
-                                    if (chosen) colors.onPrimaryContainer else colors.onSurface,
-                                shape = MaterialTheme.shapes.medium,
-                                border =
-                                    if (target == YearMonth.from(today)) {
-                                        BorderStroke(2.dp, LocalItemTones.current.today.container)
-                                    } else {
-                                        null
-                                    },
-                                modifier =
-                                    Modifier
-                                        .weight(1f)
-                                        .heightIn(min = 48.dp)
-                                        .semantics { selected = chosen }
-                                        .testTag("month-${month.value}"),
-                            ) {
-                                Text(
-                                    month
-                                        .getDisplayName(TextStyle.SHORT_STANDALONE, Display.locale),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    textAlign = TextAlign.Center,
-                                    maxLines = 1,
-                                    modifier =
-                                        Modifier
-                                            .padding(horizontal = 4.dp, vertical = 12.dp),
-                                )
-                            }
-                        }
-                    }
-                }
+                YearRow(year) { year = it }
+                Months(year, current, YearMonth.from(today), onPick)
             }
         },
     )
+}
+
+@Composable
+private fun YearRow(
+    year: Int,
+    onYear: (Int) -> Unit,
+) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = { if (year > FIRST_YEAR) onYear(year - 1) }) {
+            Icon(
+                painterResource(R.drawable.ic_chevron_left),
+                stringResource(R.string.previous_year),
+            )
+        }
+        Text(
+            year.toString(),
+            style = MaterialTheme.typography.titleLarge,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.weight(1f).testTag("picker-year"),
+        )
+        IconButton(onClick = { if (year < LAST_YEAR) onYear(year + 1) }) {
+            Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_year))
+        }
+    }
+}
+
+@Composable
+private fun Months(
+    year: Int,
+    current: YearMonth,
+    now: YearMonth,
+    onPick: (YearMonth) -> Unit,
+) {
+    // Two months in a row when large text would not fit three.
+    val large = LocalDensity.current.fontScale > TWO_COLUMN_SCALE
+    Month.entries.chunked(if (large) LARGE_TEXT_COLUMNS else COLUMNS).forEach { row ->
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            row.forEach { month ->
+                val target = YearMonth.of(year, month)
+                MonthButton(
+                    target,
+                    chosen = target == current,
+                    thisMonth = target == now,
+                    onClick = { onPick(target) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun MonthButton(
+    month: YearMonth,
+    chosen: Boolean,
+    thisMonth: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    val colors = MaterialTheme.colorScheme
+    val mark = BorderStroke(2.dp, LocalItemTones.current.today.container)
+    Surface(
+        onClick = onClick,
+        color = if (chosen) colors.primaryContainer else colors.surfaceContainerHighest,
+        contentColor = if (chosen) colors.onPrimaryContainer else colors.onSurface,
+        shape = MaterialTheme.shapes.medium,
+        border = mark.takeIf { thisMonth },
+        modifier =
+            modifier
+                .heightIn(min = 48.dp)
+                .semantics { selected = chosen }
+                .testTag("month-${month.monthValue}"),
+    ) {
+        Text(
+            month.month.getDisplayName(TextStyle.SHORT_STANDALONE, Display.locale),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+        )
+    }
 }

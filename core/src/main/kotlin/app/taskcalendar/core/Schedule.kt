@@ -17,6 +17,8 @@ fun Repeat.addTo(
     }
 }
 
+private const val ESTIMATE_SLACK = 2L
+
 /** Index of the first occurrence on or after [date]. The anchor has index 0. */
 fun Repeat.firstIndexOnOrAfter(
     anchor: LocalDate,
@@ -30,9 +32,9 @@ fun Repeat.firstIndexOnOrAfter(
             RepeatUnit.MONTH -> ChronoUnit.MONTHS
             RepeatUnit.YEAR -> ChronoUnit.YEARS
         }
-    var index = maxOf(0L, chrono.between(anchor, date) / interval - 1)
-    while (addTo(anchor, index) < date) index++
-    return index
+    val estimate = maxOf(0L, chrono.between(anchor, date) / interval - 1)
+    // The estimate is at most two steps short.
+    return (estimate..estimate + ESTIMATE_SLACK).first { addTo(anchor, it) >= date }
 }
 
 /** Dates of the entry's fixed series within [from]..[to]. */
@@ -42,13 +44,10 @@ fun Entry.seriesBetween(
 ): List<LocalDate> {
     if (from > to) return emptyList()
     val repeat = repeat ?: return if (date in from..to) listOf(date) else emptyList()
-    val result = mutableListOf<LocalDate>()
-    var index = repeat.firstIndexOnOrAfter(date, from)
-    while (true) {
-        val next = repeat.addTo(date, index++)
-        if (next > to) return result
-        result += next
-    }
+    return generateSequence(repeat.firstIndexOnOrAfter(date, from)) { it + 1 }
+        .map { repeat.addTo(date, it) }
+        .takeWhile { it <= to }
+        .toList()
 }
 
 /** First date of the fixed series on or after [from]. */
@@ -65,6 +64,32 @@ fun Entry.lastOnOrBefore(until: LocalDate): LocalDate? {
     return repeat.addTo(date, after - 1)
 }
 
+/** The next date of a repeating task that counts from the day it was last handled. */
+private fun Entry.nextFromCompletion(
+    repeat: Repeat,
+    counting: List<Record>,
+    taken: Set<LocalDate>,
+): LocalDate {
+    val last = counting.maxOfOrNull { it.actedDate }
+    val start = if (last == null) date else repeat.addTo(last, 1)
+    // Each handled date can move the next one on by a day at most.
+    return (0L..taken.size.toLong()).map(start::plusDays).first { it !in taken }
+}
+
+/**
+ * The first date of a fixed series after both the last handled occurrence and the day it was
+ * handled.
+ */
+private fun Entry.nextFixed(
+    repeat: Repeat,
+    counting: List<Record>,
+    taken: Set<LocalDate>,
+): LocalDate {
+    val from = counting.maxOfOrNull { maxOf(it.dueDate, it.actedDate) }?.plusDays(1) ?: date
+    val first = repeat.firstIndexOnOrAfter(date, from)
+    return (first..first + taken.size).map { repeat.addTo(date, it) }.first { it !in taken }
+}
+
 /**
  * The occurrence of a task that is waiting to be done or skipped, or null when there is none.
  * Missed occurrences collapse into this single one.
@@ -77,30 +102,19 @@ fun pendingDue(
     val live = records.filter { it.entryId == entry.id && !it.deleted }
     val taken = live.mapTo(HashSet()) { it.dueDate }
     val counting = live.filter { it.actedAt >= entry.scheduleFrom }
-    val repeat =
-        entry.repeat
-            ?: return entry.date.takeIf { counting.isEmpty() && it !in taken }
-
-    if (entry.rule == NextDateRule.FROM_COMPLETION) {
-        var due =
-            if (counting.isEmpty()) {
-                entry.date
-            } else {
-                repeat
-                    .addTo(counting.maxOf { it.actedDate }, 1)
-            }
-        while (due in taken) due = due.plusDays(1)
-        return due
-    }
-
-    // Fixed schedule: the first date after both the last handled occurrence and the day it was handled.
-    val from =
-        if (counting.isEmpty()) {
-            entry.date
-        } else {
-            counting.maxOf { maxOf(it.dueDate, it.actedDate) }.plusDays(1)
+    val repeat = entry.repeat
+    return when {
+        repeat == null -> {
+            entry.date.takeIf { counting.isEmpty() && it !in taken }
         }
-    var index = repeat.firstIndexOnOrAfter(entry.date, from)
-    while (repeat.addTo(entry.date, index) in taken) index++
-    return repeat.addTo(entry.date, index)
+
+        entry.rule == NextDateRule.FROM_COMPLETION -> {
+            entry
+                .nextFromCompletion(repeat, counting, taken)
+        }
+
+        else -> {
+            entry.nextFixed(repeat, counting, taken)
+        }
+    }
 }

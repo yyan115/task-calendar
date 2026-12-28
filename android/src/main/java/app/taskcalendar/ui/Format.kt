@@ -1,17 +1,16 @@
 package app.taskcalendar.ui
 
-import android.content.res.Resources
 import android.text.format.DateFormat
-import app.taskcalendar.R
-import app.taskcalendar.core.DraftError
-import app.taskcalendar.core.Repeat
-import app.taskcalendar.core.RepeatUnit
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+
+/** Any hour of each half of the day, to ask for its name. */
+private const val A_MORNING_HOUR = 1
+private const val AN_AFTERNOON_HOUR = 13
 
 private val formatters = ConcurrentHashMap<Pair<Locale, String>, DateTimeFormatter>()
 
@@ -70,7 +69,7 @@ fun hourLabel(hour: Int): String =
 /** The word before or after noon, such as "AM" or "PM". */
 fun periodName(afternoon: Boolean): String =
     LocalTime
-        .of(if (afternoon) 13 else 1, 0)
+        .of(if (afternoon) AN_AFTERNOON_HOUR else A_MORNING_HOUR, 0)
         .format(DateTimeFormatter.ofPattern("a", Display.locale))
 
 fun timeRange(
@@ -80,7 +79,10 @@ fun timeRange(
 
 // The title of the calendar names the month that is shown. The dates are in the grid below it.
 
-/** The titles for the days from [first] to [last], longest first. The header shows the first that fits. */
+/**
+ * The titles for the days from [first] to [last], longest first. The header shows the first that
+ * fits.
+ */
 fun calendarTitles(
     first: LocalDate,
     last: LocalDate,
@@ -119,45 +121,3 @@ fun calendarTitles(
 /** "Sat 5 Dec 14:30", for a time in the past or the future such as the last sync. */
 fun dateTime(moment: java.time.LocalDateTime): String =
     moment.format(formatter(if (Display.use24Hours) "dMMMHm" else "dMMMhm"))
-
-/** "Every week", "Every 3 months" or "Never". */
-fun repeatSummary(
-    resources: Resources,
-    repeat: Repeat?,
-): String {
-    if (repeat == null) return resources.getString(R.string.never)
-    if (repeat.interval == 1) {
-        return resources.getString(
-            when (repeat.unit) {
-                RepeatUnit.DAY -> R.string.every_day
-                RepeatUnit.WEEK -> R.string.every_week
-                RepeatUnit.MONTH -> R.string.every_month
-                RepeatUnit.YEAR -> R.string.every_year
-            },
-        )
-    }
-    val plural =
-        when (repeat.unit) {
-            RepeatUnit.DAY -> R.plurals.every_days
-            RepeatUnit.WEEK -> R.plurals.every_weeks
-            RepeatUnit.MONTH -> R.plurals.every_months
-            RepeatUnit.YEAR -> R.plurals.every_years
-        }
-    return resources.getQuantityString(plural, repeat.interval, repeat.interval)
-}
-
-fun draftErrorText(
-    resources: Resources,
-    error: DraftError,
-): String =
-    resources.getString(
-        when (error) {
-            DraftError.TITLE_REQUIRED -> R.string.error_title_required
-            DraftError.TITLE_TOO_LONG -> R.string.error_title_too_long
-            DraftError.NOTES_TOO_LONG -> R.string.error_notes_too_long
-            DraftError.DATE_OUT_OF_RANGE -> R.string.error_date_range
-            DraftError.INTERVAL_OUT_OF_RANGE -> R.string.error_interval
-            DraftError.START_TIME_REQUIRED -> R.string.error_start_required
-            DraftError.END_NOT_AFTER_START -> R.string.error_end_before_start
-        },
-    )

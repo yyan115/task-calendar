@@ -1,5 +1,6 @@
 package app.taskcalendar.ui.settings
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
@@ -42,62 +43,61 @@ fun DateTimePage(
     onChange: (Formats) -> Unit,
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        GroupLabel(stringResource(R.string.time_format))
-        RowGroup(Modifier.testTag("time-format")) {
-            val options = TimeFormat.entries
-            options.forEachIndexed { index, option ->
-                ChoiceRow(
-                    title =
-                        stringResource(
-                            when (option) {
-                                TimeFormat.SYSTEM -> R.string.format_system
-                                TimeFormat.H12 -> R.string.format_12
-                                TimeFormat.H24 -> R.string.format_24
-                            },
-                        ),
-                    subtitle =
-                        if (option ==
-                            TimeFormat.SYSTEM
-                        ) {
-                            stringResource(R.string.follows_phone)
-                        } else {
-                            null
-                        },
-                    selected = formats.time == option,
-                    onClick = { onChange(formats.copy(time = option)) },
-                    modifier = Modifier.testTag("time-${option.code}"),
-                )
-                if (index < options.lastIndex) RowDivider()
-            }
+        TimeFormatChoice(formats.time) { onChange(formats.copy(time = it)) }
+        WeekStartChoice(formats.weekStart) { onChange(formats.copy(weekStart = it)) }
+    }
+}
+
+@StringRes
+private fun formatName(format: TimeFormat): Int =
+    when (format) {
+        TimeFormat.SYSTEM -> R.string.format_system
+        TimeFormat.H12 -> R.string.format_12
+        TimeFormat.H24 -> R.string.format_24
+    }
+
+@Composable
+private fun TimeFormatChoice(
+    chosen: TimeFormat,
+    onChoose: (TimeFormat) -> Unit,
+) {
+    val follows = stringResource(R.string.follows_phone)
+    GroupLabel(stringResource(R.string.time_format))
+    RowGroup(Modifier.testTag("time-format")) {
+        val options = TimeFormat.entries
+        options.forEachIndexed { index, option ->
+            ChoiceRow(
+                title = stringResource(formatName(option)),
+                subtitle = follows.takeIf { option == TimeFormat.SYSTEM },
+                selected = chosen == option,
+                onClick = { onChoose(option) },
+                modifier = Modifier.testTag("time-${option.code}"),
+            )
+            if (index < options.lastIndex) RowDivider()
         }
-        GroupLabel(stringResource(R.string.week_start))
-        RowGroup(Modifier.testTag("week-start")) {
-            val options = WeekStart.entries
-            options.forEachIndexed { index, option ->
-                val day = dayOf(option)
-                ChoiceRow(
-                    title =
-                        if (day ==
-                            null
-                        ) {
-                            stringResource(R.string.format_system)
-                        } else {
-                            dayName(day)
-                        },
-                    subtitle =
-                        if (day ==
-                            null
-                        ) {
-                            stringResource(R.string.follows_phone)
-                        } else {
-                            null
-                        },
-                    selected = formats.weekStart == option,
-                    onClick = { onChange(formats.copy(weekStart = option)) },
-                    modifier = Modifier.testTag("week-${option.code}"),
-                )
-                if (index < options.lastIndex) RowDivider()
-            }
+    }
+}
+
+@Composable
+private fun WeekStartChoice(
+    chosen: WeekStart,
+    onChoose: (WeekStart) -> Unit,
+) {
+    val system = stringResource(R.string.format_system)
+    val follows = stringResource(R.string.follows_phone)
+    GroupLabel(stringResource(R.string.week_start))
+    RowGroup(Modifier.testTag("week-start")) {
+        val options = WeekStart.entries
+        options.forEachIndexed { index, option ->
+            val day = dayOf(option)
+            ChoiceRow(
+                title = day?.let(::dayName) ?: system,
+                subtitle = follows.takeIf { day == null },
+                selected = chosen == option,
+                onClick = { onChoose(option) },
+                modifier = Modifier.testTag("week-${option.code}"),
+            )
+            if (index < options.lastIndex) RowDivider()
         }
     }
 }

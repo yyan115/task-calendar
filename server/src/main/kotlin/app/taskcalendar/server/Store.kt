@@ -3,203 +3,88 @@ package app.taskcalendar.server
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.Record
-import app.taskcalendar.core.SyncRequest
-import app.taskcalendar.core.SyncResponse
-import app.taskcalendar.core.incomingWins
-import java.security.SecureRandom
-import java.sql.Connection
-import java.sql.DriverManager
-import java.sql.ResultSet
+import app.taskcalendar.core.SyncStore
+import kotlinx.serialization.KSerializer
 import java.util.Base64
-import java.util.UUID
+
+/** A table of rows that hold their JSON form, so new fields need no table change. */
+private class JsonTable<T>(
+    private val db: SqlDatabase,
+    private val name: String,
+    private val serializer: KSerializer<T>,
+) {
+    private fun rows(
+        where: String,
+        vararg parameters: Any,
+    ): List<T> =
+        db.query("SELECT body FROM $name $where", *parameters) {
+            AppJson.decodeFromString(serializer, it.getString(1))
+        }
+
+    fun find(id: String): T? = rows("WHERE id = ?", id).firstOrNull()
+
+    fun matching(pattern: String): List<T> = rows("WHERE id LIKE ?", pattern)
+
+    fun after(sequence: Long): List<T> = rows("WHERE seq > ?", sequence)
+
+    fun put(
+        id: String,
+        value: T,
+        sequence: Long,
+    ) = db.execute(
+        "INSERT INTO $name (id, body, seq) VALUES (?, ?, ?) " +
+            "ON CONFLICT (id) DO UPDATE SET body = excluded.body, seq = excluded.seq",
+        id,
+        AppJson.encodeToString(serializer, value),
+        sequence,
+    )
+}
 
 /**
- * SQLite storage. Rows hold their JSON form, so new fields need no table change.
- * Every write gets the next sequence number, which devices use as their sync cursor.
+ * SQLite storage. Every write gets the next sequence number, which devices use as their sync
+ * cursor. Callers that read, change and write do so inside [locked].
  */
 class Store(
     path: String,
-) : AutoCloseable {
-    private val db: Connection = DriverManager.getConnection("jdbc:sqlite:$path")
+) : SyncStore,
+    AutoCloseable {
+    private val db = SqlDatabase(path)
+    private val entries: JsonTable<Entry>
+    private val records: JsonTable<Record>
 
     init {
-        execute("PRAGMA journal_mode = WAL")
-        execute("PRAGMA busy_timeout = 5000")
-        migrate()
+        db.execute("PRAGMA journal_mode = WAL")
+        db.execute("PRAGMA busy_timeout = 5000")
+        db.migrate()
+        entries = JsonTable(db, "entries", Entry.serializer())
+        records = JsonTable(db, "records", Record.serializer())
     }
 
-    private fun migrate() {
-        val version = query("PRAGMA user_version") { it.getInt(1) }.single()
-        if (version < 1) {
-            transaction {
-                execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
-                execute(
-                    "CREATE TABLE entries (id TEXT PRIMARY KEY, body TEXT NOT NULL, seq INTEGER NOT NULL)",
-                )
-                execute(
-                    "CREATE TABLE records (id TEXT PRIMARY KEY, body TEXT NOT NULL, seq INTEGER NOT NULL)",
-                )
-                execute("CREATE INDEX entries_seq ON entries (seq)")
-                execute("CREATE INDEX records_seq ON records (seq)")
-                setMeta("serverId", UUID.randomUUID().toString())
-                val secret = ByteArray(32).also { SecureRandom().nextBytes(it) }
-                setMeta("secret", Base64.getEncoder().encodeToString(secret))
-                setMeta("seq", "0")
-                execute("PRAGMA user_version = 1")
-            }
-        }
-    }
+    override val serverId: String = db.meta("serverId")
 
+    val secret: ByteArray = Base64.getDecoder().decode(db.meta("secret"))
+
+    /** Reads, changes and writes without another request in between, all or nothing. */
     @Synchronized
-    fun serverId(): String = meta("serverId")
+    fun <T> locked(block: Store.() -> T): T = db.transaction { block() }
 
-    @Synchronized
-    fun secret(): ByteArray = Base64.getDecoder().decode(meta("secret"))
+    fun recordsFor(entryId: String): List<Record> = locked { records.matching("$entryId:%") }
 
-    @Synchronized
-    fun entries(): List<Entry> = query("SELECT body FROM entries") { decodeEntry(it) }
+    override fun cursor(): Long = locked { db.meta("seq").toLong() }
 
-    @Synchronized
-    fun records(): List<Record> = query("SELECT body FROM records") { decodeRecord(it) }
+    override fun entry(id: String): Entry? = locked { entries.find(id) }
 
-    @Synchronized
-    fun entry(id: String): Entry? =
-        query("SELECT body FROM entries WHERE id = ?", id) { decodeEntry(it) }.firstOrNull()
+    override fun record(id: String): Record? = locked { records.find(id) }
 
-    @Synchronized
-    fun record(id: String): Record? =
-        query("SELECT body FROM records WHERE id = ?", id) { decodeRecord(it) }.firstOrNull()
+    override fun save(entry: Entry) = locked { entries.put(entry.id, entry, nextSequence()) }
 
-    @Synchronized
-    fun recordsFor(entryId: String): List<Record> =
-        query("SELECT body FROM records WHERE id LIKE ?", "$entryId:%") { decodeRecord(it) }
+    override fun save(record: Record) = locked { records.put(record.id, record, nextSequence()) }
 
-    /** Reads, changes and writes without another request in between. */
-    @Synchronized
-    fun <T> locked(block: () -> T): T = block()
+    override fun entriesAfter(cursor: Long): List<Entry> = locked { entries.after(cursor) }
 
-    @Synchronized
-    fun save(entry: Entry) = transaction { write(entry) }
+    override fun recordsAfter(cursor: Long): List<Record> = locked { records.after(cursor) }
 
-    @Synchronized
-    fun save(record: Record) = transaction { write(record) }
-
-    @Synchronized
-    fun sync(request: SyncRequest): SyncResponse =
-        transaction {
-            val reset =
-                (request.serverId != null && request.serverId != serverId()) ||
-                    request.cursor > sequence()
-            val since = if (reset || request.serverId == null) 0L else request.cursor
-            val rejectedEntries = mutableListOf<Entry>()
-            val rejectedRecords = mutableListOf<Record>()
-
-            for (incoming in request.entries) {
-                val stored = entry(incoming.id)
-                if (incomingWins(incoming.updatedAt, stored?.updatedAt)) {
-                    write(incoming)
-                } else if (stored != null && stored != incoming) {
-                    rejectedEntries += stored
-                }
-            }
-            for (incoming in request.records) {
-                val stored = record(incoming.id)
-                if (incomingWins(incoming.updatedAt, stored?.updatedAt)) {
-                    write(incoming)
-                } else if (stored != null && stored != incoming) {
-                    rejectedRecords += stored
-                }
-            }
-
-            val changedEntries =
-                query("SELECT body FROM entries WHERE seq > ?", since) { decodeEntry(it) }
-            val changedRecords =
-                query("SELECT body FROM records WHERE seq > ?", since) { decodeRecord(it) }
-            SyncResponse(
-                serverId = serverId(),
-                cursor = sequence(),
-                reset = reset,
-                entries = (changedEntries + rejectedEntries).distinctBy { it.id },
-                records = (changedRecords + rejectedRecords).distinctBy { it.id },
-            )
-        }
-
-    private fun write(entry: Entry) =
-        execute(
-            "INSERT INTO entries (id, body, seq) VALUES (?, ?, ?) " +
-                "ON CONFLICT (id) DO UPDATE SET body = excluded.body, seq = excluded.seq",
-            entry.id,
-            AppJson.encodeToString(Entry.serializer(), entry),
-            nextSequence(),
-        )
-
-    private fun write(record: Record) =
-        execute(
-            "INSERT INTO records (id, body, seq) VALUES (?, ?, ?) " +
-                "ON CONFLICT (id) DO UPDATE SET body = excluded.body, seq = excluded.seq",
-            record.id,
-            AppJson.encodeToString(Record.serializer(), record),
-            nextSequence(),
-        )
-
-    private fun decodeEntry(row: ResultSet) =
-        AppJson.decodeFromString(Entry.serializer(), row.getString(1))
-
-    private fun decodeRecord(row: ResultSet) =
-        AppJson.decodeFromString(Record.serializer(), row.getString(1))
-
-    private fun sequence(): Long = meta("seq").toLong()
-
-    private fun nextSequence(): Long = (sequence() + 1).also { setMeta("seq", it.toString()) }
-
-    private fun meta(key: String): String =
-        query("SELECT value FROM meta WHERE key = ?", key) { it.getString(1) }.single()
-
-    private fun setMeta(
-        key: String,
-        value: String,
-    ) = execute(
-        "INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value",
-        key,
-        value,
-    )
-
-    private fun execute(
-        sql: String,
-        vararg parameters: Any,
-    ) {
-        db.prepareStatement(sql).use { statement ->
-            parameters.forEachIndexed { index, value -> statement.setObject(index + 1, value) }
-            statement.execute()
-        }
-    }
-
-    private fun <T> query(
-        sql: String,
-        vararg parameters: Any,
-        map: (ResultSet) -> T,
-    ): List<T> =
-        db.prepareStatement(sql).use { statement ->
-            parameters.forEachIndexed { index, value -> statement.setObject(index + 1, value) }
-            statement.executeQuery().use { rows ->
-                buildList { while (rows.next()) add(map(rows)) }
-            }
-        }
-
-    private fun <T> transaction(block: () -> T): T {
-        if (!db.autoCommit) return block()
-        db.autoCommit = false
-        try {
-            val result = block()
-            db.commit()
-            return result
-        } catch (error: Throwable) {
-            db.rollback()
-            throw error
-        } finally {
-            db.autoCommit = true
-        }
-    }
+    private fun nextSequence(): Long = (cursor() + 1).also { db.setMeta("seq", it.toString()) }
 
     @Synchronized
     override fun close() = db.close()

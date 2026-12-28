@@ -27,7 +27,9 @@ import app.taskcalendar.ui.ItemRow
 import app.taskcalendar.ui.longDate
 import java.time.LocalDate
 
-/** The tasks and events of one day: in a bottom sheet on phones, beside the month on wide screens. */
+/**
+ * The tasks and events of one day: in a bottom sheet on phones, beside the month on wide screens.
+ */
 @Composable
 fun DayList(
     day: LocalDate,
