@@ -8,7 +8,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -17,7 +16,6 @@ import app.taskcalendar.core.Action
 import app.taskcalendar.core.Entry
 import app.taskcalendar.data.CalendarData
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /**
@@ -27,15 +25,17 @@ import java.time.LocalDate
 @Composable
 internal fun Screens(
     viewModel: AppViewModel,
+    settings: SettingsViewModel,
     data: CalendarData,
     openEntry: MutableStateFlow<String?>,
 ) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     val places = rememberPlaces(today, viewModel.calendarView) { viewModel.calendarView = it }
-    val session = Session(viewModel, data, today, places)
+    val session = Session(viewModel, settings, data, today, places)
     val holder = rememberSaveableStateHolder()
     val snackbar = remember { SnackbarHostState() }
-    val actions = itemActions(session, snackbar)
+    val actions = itemActions(session)
+    AnnounceTicks(viewModel, snackbar)
     OpenRequested(openEntry, places)
     val viewed = places.detail?.let { data.entry(it) }
     LaunchedEffect(places.detail, viewed == null) {
@@ -87,40 +87,36 @@ private fun OpenRequested(
     }
 }
 
-/** Ticking from a list, with an offer to take it back. */
-@Composable
-private fun itemActions(
-    session: Session,
-    snackbar: SnackbarHostState,
-): ItemActions {
-    val viewModel = session.viewModel
-    val scope = rememberCoroutineScope()
-    val markedDone = stringResource(R.string.marked_done)
-    val markedSkipped = stringResource(R.string.marked_skipped)
-    val undo = stringResource(R.string.undo)
-    return ItemActions(
+private fun itemActions(session: Session) =
+    ItemActions(
         open = { session.places.detail = it },
-        record = { item, action ->
-            viewModel.record(item.entryId, item.date, action, session.today, "") { saved ->
-                if (saved) {
-                    scope.launch {
-                        val answer =
-                            snackbar.showSnackbar(
-                                if (action == Action.DONE) markedDone else markedSkipped,
-                                actionLabel = undo,
-                                duration = SnackbarDuration.Short,
-                            )
-                        if (answer == SnackbarResult.ActionPerformed) {
-                            viewModel.undo(item.entryId, item.date)
-                        }
-                    }
-                }
-            }
-        },
+        record = { item, action -> session.viewModel.tick(item.entryId, item.date, action) },
         edit = { item, action ->
             session.places.result = ResultTarget(item.entryId, item.date, action).encode()
         },
     )
+
+/** Says that an item was ticked, with an offer to take it back. */
+@Composable
+private fun AnnounceTicks(
+    viewModel: AppViewModel,
+    snackbar: SnackbarHostState,
+) {
+    val ticked by viewModel.ticked.collectAsStateWithLifecycle()
+    val markedDone = stringResource(R.string.marked_done)
+    val markedSkipped = stringResource(R.string.marked_skipped)
+    val undo = stringResource(R.string.undo)
+    LaunchedEffect(ticked) {
+        val tick = ticked ?: return@LaunchedEffect
+        val answer =
+            snackbar.showSnackbar(
+                if (tick.action == Action.DONE) markedDone else markedSkipped,
+                actionLabel = undo,
+                duration = SnackbarDuration.Short,
+            )
+        if (answer == SnackbarResult.ActionPerformed) viewModel.undo(tick.entryId, tick.date)
+        viewModel.tickAnnounced()
+    }
 }
 
 @Composable

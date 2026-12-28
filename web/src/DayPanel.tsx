@@ -1,6 +1,7 @@
 import { longDate } from './format/text'
 import { Icon } from './Icon'
-import { ItemRow, type ItemActions } from './ItemRow'
+import type { ItemActions } from './actions'
+import { ItemRow } from './ItemRow'
 import { text } from './strings'
 import type { AgendaItem } from './types'
 

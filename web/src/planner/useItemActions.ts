@@ -1,6 +1,6 @@
 import { api } from '../api'
-import type { ItemActions } from '../ItemRow'
-import type { ResultTarget } from '../ResultDialog'
+import type { ItemActions } from '../actions'
+import type { ResultTarget } from '../actions'
 import { text } from '../strings'
 import type { Action, AgendaItem } from '../types'
 import type { PlannerData } from './usePlannerData'

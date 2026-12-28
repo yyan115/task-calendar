@@ -264,7 +264,17 @@ jobs:
           cache: gradle
       - run: python3 scripts/check-wording.py
       - run: python3 scripts/check-colours.py
+      - run: python3 scripts/check-layers.py
+      - run: python3 scripts/check-size.py
+      - run: python3 scripts/check-constructs.py
       - run: ./gradlew ktlintCheck detekt
+      # The classes are compiled first. In one run of Gradle the check could start before them.
+      - name: Recursion in the compiled classes
+        run: |
+          ./gradlew :core:testClasses :server:testClasses \
+            :android:compileStandaloneDebugAndroidTestKotlin :android:compileSyncDebugAndroidTestKotlin
+          ./gradlew :checks:recursion:run \
+            --args="core/build/classes server/build/classes android/build/intermediates/built_in_kotlinc"
       - run: >-
           ./gradlew :android:lintStandaloneDebug :android:lintSyncDebug
           :android:lintStandaloneRelease :android:lintSyncRelease

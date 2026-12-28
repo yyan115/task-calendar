@@ -33,13 +33,13 @@ class DaylightSavingTest {
         val setUp = date.minusDays(2).atStartOfDay()
         val shown = mutableSetOf<String>()
         var count = 0
-        var instant = change.instant.minus(AroundTheChange)
-        while (instant < change.instant.plus(AroundTheChange)) {
-            val now = LocalDateTime.ofInstant(instant, zone)
+        val start = change.instant.minus(AroundTheChange)
+        val steps = AroundTheChange.multipliedBy(2).dividedBy(Step)
+        for (step in 0 until steps) {
+            val now = LocalDateTime.ofInstant(start.plus(Step.multipliedBy(step)), zone)
             val plan = planNotifications(listOf(entry), emptyList(), shown, now, setUp, zone)
             count += plan.post.size
             shown += plan.post.map { it.key }
-            instant = instant.plus(Step)
         }
         return count
     }

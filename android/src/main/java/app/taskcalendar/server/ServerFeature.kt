@@ -37,6 +37,7 @@ interface ServerSettings {
     @Composable
     fun summary(): String
 
+    /** The page. [sync] exchanges changes and then replans notifications. */
     @Composable
-    fun Content()
+    fun Content(sync: suspend () -> Unit)
 }

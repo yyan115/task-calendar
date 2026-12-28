@@ -3,7 +3,6 @@ import js from '@eslint/js'
 import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig, globalIgnores } from 'eslint/config'
 import tseslint from 'typescript-eslint'
-import noRecursion from './lint/no-recursion.js'
 
 const MAX_FILE_LINES = 300
 const MAX_FUNCTION_LINES = 60
@@ -22,10 +21,8 @@ export default defineConfig(
     languageOptions: {
       parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
     },
-    plugins: { local: { rules: { 'no-recursion': noRecursion } } },
     rules: {
-      // NASA Power of Ten: simple control flow without recursion, bounded loops, short functions.
-      'local/no-recursion': 'error',
+      // NASA Power of Ten: bounded loops and short functions. Recursion: lint/check-recursion.js.
       'no-restricted-syntax': [
         'error',
         { selector: 'WhileStatement', message: 'Use a loop with a fixed upper bound.' },

@@ -100,7 +100,7 @@ internal fun Home(
                     }
 
                     Tab.SETTINGS -> {
-                        SettingsTab(session.viewModel, modifier)
+                        SettingsTab(session.settings, modifier)
                     }
                 }
             }
@@ -151,7 +151,7 @@ private fun CalendarTab(
 
 @Composable
 private fun SettingsTab(
-    viewModel: AppViewModel,
+    viewModel: SettingsViewModel,
     modifier: Modifier,
 ) {
     val appearance by viewModel.appearance.collectAsStateWithLifecycle()
@@ -165,6 +165,7 @@ private fun SettingsTab(
             onFormats = { viewModel.setFormats(it) },
             onExport = { viewModel.exportBackup() },
             onImport = { viewModel.importBackup(it) },
+            onSync = { viewModel.sync() },
         )
     SettingsScreen(model, modifier)
 }

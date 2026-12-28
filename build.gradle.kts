@@ -44,7 +44,9 @@ tasks.register<JavaExec>("detekt") {
     group = "verification"
     classpath = detekt
     mainClass.set("dev.detekt.cli.Main")
-    listOf("core/src", "server/src", "android/src").forEach { args("--input", it) }
+    listOf("core/src", "server/src", "android/src", "checks/recursion/src").forEach {
+        args("--input", it)
+    }
     args("--config", "checks/detekt.yml", "--build-upon-default-config")
 }
 

@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -16,7 +15,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -26,7 +24,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.taskcalendar.R
 import app.taskcalendar.sync.SyncStatus
 import app.taskcalendar.sync.SyncViewModel
@@ -37,19 +34,20 @@ import java.time.Instant
 import java.time.ZoneId
 
 @Composable
-fun ServerPage(model: SyncViewModel = viewModel()) {
+fun ServerPage(model: SyncViewModel) {
     val status by model.status.collectAsStateWithLifecycle()
+    val attempt by model.signInState.collectAsStateWithLifecycle()
     val resources = LocalResources.current
-    var message by rememberSaveable { mutableStateOf<String?>(null) }
 
     if (status.signedIn) {
         SignedIn(status, model)
     } else {
-        SignInForm(model, status.serverUrl) { message = it }
+        SignInForm(model, status.serverUrl, attempt.busy)
     }
-    val problem =
-        message?.takeIf { !status.signedIn } ?: status.error?.let { syncErrorText(resources, it) }
-    if (problem != null) Text(problem, color = MaterialTheme.colorScheme.error)
+    val error = attempt.error.takeUnless { status.signedIn } ?: status.error
+    error?.let {
+        Text(syncErrorText(resources, it), color = MaterialTheme.colorScheme.error)
+    }
 }
 
 /** The server that the phone is signed in to, and when it was last reached. */
@@ -83,12 +81,10 @@ private fun lastSync(millis: Long): String {
 private fun SignInForm(
     model: SyncViewModel,
     serverUrl: String,
-    onProblem: (String?) -> Unit,
+    busy: Boolean,
 ) {
-    val resources = LocalResources.current
     var address by rememberSaveable { mutableStateOf(serverUrl) }
     val password = rememberTextFieldState()
-    var busy by remember { mutableStateOf(false) }
 
     OutlinedTextField(
         value = address,
@@ -104,15 +100,8 @@ private fun SignInForm(
         label = { Text(stringResource(R.string.password)) },
         modifier = Modifier.fillMaxWidth().testTag("password"),
     )
-    val signIn =
-        rememberWithLocalNetwork {
-            busy = true
-            model.signIn(address, password.text.toString()) { error ->
-                busy = false
-                onProblem(error?.let { syncErrorText(resources, it) })
-                if (error == null) password.clearText()
-            }
-        }
+    // The form, and the password with it, goes once the phone is signed in.
+    val signIn = rememberWithLocalNetwork { model.signIn(address, password.text.toString()) }
     Button(enabled = !busy && password.text.isNotEmpty(), onClick = signIn) {
         Text(stringResource(R.string.sign_in))
     }

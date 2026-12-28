@@ -1,4 +1,5 @@
 import { useState, type SubmitEvent } from 'react'
+import type { ResultTarget } from './actions'
 import { api } from './api'
 import { Dialog } from './Dialog'
 import { messageOf } from './errors'
@@ -6,19 +7,10 @@ import { todayIso } from './format/dates'
 import { shortDate } from './format/text'
 import { Segmented } from './Segmented'
 import { text } from './strings'
-import type { Action, HistoryRecord } from './types'
+import type { Action } from './types'
 
 const MAX_REMARK = 1000
 const REMARK_ROWS = 3
-
-export interface ResultTarget {
-  entryId: string
-  title: string
-  dueDate: string
-  action: Action
-  /** Present when a history record is being edited. */
-  record?: HistoryRecord | undefined
-}
 
 interface Answer {
   action: Action

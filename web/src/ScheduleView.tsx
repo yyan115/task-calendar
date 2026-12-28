@@ -1,4 +1,5 @@
-import { ItemRow, type ItemActions } from './ItemRow'
+import type { ItemActions } from './actions'
+import { ItemRow } from './ItemRow'
 import { text } from './strings'
 import type { AgendaItem, DueList } from './types'
 

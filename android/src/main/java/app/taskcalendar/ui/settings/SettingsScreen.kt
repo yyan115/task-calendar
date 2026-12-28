@@ -74,6 +74,8 @@ class SettingsModel(
     val onFormats: (Formats) -> Unit,
     val onExport: suspend () -> ExportedFile,
     val onImport: suspend (String) -> ImportOutcome,
+    /** Replans notifications and exchanges changes with the server. */
+    val onSync: suspend () -> Unit,
 )
 
 private val ReadableWidth = 640.dp
@@ -126,7 +128,7 @@ private fun PageContent(
         Page.DATE_TIME -> DateTimePage(model.formats, model.onFormats)
         Page.PERMISSIONS -> PermissionsPage()
         Page.DATA -> DataPage(model.onExport, model.onImport)
-        Page.SERVER -> ServerCard(model.server)
+        Page.SERVER -> ServerCard(model.server, model.onSync)
         Page.ABOUT -> AboutPage(onLicenses = { onOpen(Page.LICENSES) })
         Page.LICENSES -> LicensesPage()
     }
@@ -152,14 +154,17 @@ private fun summaries(
 }
 
 @Composable
-private fun ServerCard(server: ServerSettings?) {
+private fun ServerCard(
+    server: ServerSettings?,
+    sync: suspend () -> Unit,
+) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = MaterialTheme.shapes.large,
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            server?.Content()
+            server?.Content(sync)
         }
     }
 }
