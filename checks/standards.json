@@ -125,6 +125,12 @@
    "version": "5.0.0",
    "link": "https://owasp.org/www-project-application-security-verification-standard/",
    "rules": 0
+  },
+  "masvs": {
+   "name": "OWASP Mobile Application Security Verification Standard",
+   "version": "2.1.0",
+   "link": "https://mas.owasp.org/MASVS/",
+   "rules": 24
   }
  },
  "rules": [
@@ -2894,6 +2900,194 @@
    "state": "enforced",
    "check": "Web page: axe checks of every screen, and ScreenRules on Android (aria-allowed-attr)",
    "fault": "test:web/e2e/faults.spec.ts#aria-allowed-attr"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-STORAGE-1",
+   "text": "The app securely stores sensitive data.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#dataIsPrivateToTheApp"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-STORAGE-2",
+   "text": "The app prevents leakage of sensitive data.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#nothingIsBackedUpOrLogged"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-CRYPTO-1",
+   "text": "The app employs current strong cryptography and uses it according to industry best practices.",
+   "state": "enforced",
+   "check": "Analyze java-kotlin: CodeQL, no own cryptography on the phone",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-CRYPTO-2",
+   "text": "The app performs key management according to industry best practices.",
+   "state": "not applicable",
+   "reason": "The app holds no cryptographic keys of its own. The platform keeps the signing and TLS keys."
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-AUTH-1",
+   "text": "The app uses secure authentication and authorization protocols and follows the relevant best practices.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#signInUsesTheServerToken"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-AUTH-2",
+   "text": "The app performs local authentication securely according to the platform best practices.",
+   "state": "not applicable",
+   "reason": "The app has no local authentication."
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-AUTH-3",
+   "text": "The app secures sensitive operations with additional authentication.",
+   "state": "waiting",
+   "reason": "The app has no operation that asks for more authentication than the device lock. The rule waits for one.",
+   "subject": "android/src/**/*Biometric*"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-NETWORK-1",
+   "text": "The app secures all network traffic according to the current best practices.",
+   "state": "enforced",
+   "check": "Rules and server: plain HTTP only to local addresses, Android lint",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/LocalAddressTest.kt#local"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-NETWORK-2",
+   "text": "The app performs identity pinning for all remote endpoints under the developer's control.",
+   "state": "not applicable",
+   "reason": "The only remote endpoint is the server of the person using the app, not one of the developer."
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PLATFORM-1",
+   "text": "The app uses IPC mechanisms securely.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#onlyIntendedComponentsAreExported"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PLATFORM-2",
+   "text": "The app uses WebViews securely.",
+   "state": "not applicable",
+   "reason": "The app has no WebView."
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PLATFORM-3",
+   "text": "The app uses the user interface securely.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#thePasswordIsMaskedAndHidden"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-CODE-1",
+   "text": "The app requires an up-to-date platform version.",
+   "state": "enforced",
+   "check": "Lint and wording: check-build (minimum SDK is a supported Android version)",
+   "fault": "checks/faults/gradle/old-minsdk.gradle.kts"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-CODE-2",
+   "text": "The app has a mechanism for enforcing app updates.",
+   "state": "waiting",
+   "reason": "Updates come from the releases page, and the version without server support has no network. A server could refuse an app that is too old once versions of the sync protocol differ.",
+   "subject": "core/src/main/kotlin/**/ProtocolVersion.kt"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-CODE-3",
+   "text": "The app only uses software components without known vulnerabilities.",
+   "state": "enforced",
+   "check": "Standards: dependency review and vulnerability scan",
+   "fault": "checks/faults/security/vulnerable-dependency"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-CODE-4",
+   "text": "The app validates and sanitizes all untrusted inputs.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#importedFilesAreValidated"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-RESILIENCE-1",
+   "text": "The app validates the integrity of the platform.",
+   "state": "waiting",
+   "reason": "Needs a decision by the owner: the app is open source and holds only the data of its user.",
+   "subject": "android/src/**/*Integrity*"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-RESILIENCE-2",
+   "text": "The app implements anti-tampering mechanisms.",
+   "state": "waiting",
+   "reason": "Needs a decision by the owner, as for the platform check.",
+   "subject": "android/src/**/*Tamper*"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-RESILIENCE-3",
+   "text": "The app implements anti-static analysis mechanisms.",
+   "state": "enforced",
+   "check": "Standards: check-build (release is obfuscated by R8)",
+   "fault": "checks/faults/gradle/unminified.gradle.kts"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-RESILIENCE-4",
+   "text": "The app implements anti-dynamic analysis techniques.",
+   "state": "waiting",
+   "reason": "Needs a decision by the owner, as for the platform check.",
+   "subject": "android/src/**/*Debugger*"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PRIVACY-1",
+   "text": "The app minimizes access to sensitive data and resources.",
+   "state": "enforced",
+   "check": "Lint and wording: check-permissions on both APKs",
+   "fault": "test:scripts/check-permissions.sh#permission"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PRIVACY-2",
+   "text": "The app prevents identification of the user.",
+   "state": "enforced",
+   "check": "Lint and wording: check-permissions on both APKs",
+   "fault": "test:scripts/check-permissions.sh#permission"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PRIVACY-3",
+   "text": "The app is transparent about data collection and usage.",
+   "state": "enforced",
+   "check": "Standards: check-security-docs",
+   "fault": "checks/faults/security-docs/no-privacy-section.md"
+  },
+  {
+   "standard": "masvs",
+   "rule": "MASVS-PRIVACY-4",
+   "text": "The app offers user control over their data.",
+   "state": "enforced",
+   "check": "Android API 36: device security tests",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/SecurityTest.kt#dataCanBeExportedAndDeleted"
   }
  ]
 }
