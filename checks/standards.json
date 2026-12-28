@@ -113,6 +113,12 @@
    "version": "2026-12-23",
    "link": "https://developer.android.com/topic/architecture/recommendations",
    "rules": 32
+  },
+  "wcag": {
+   "name": "Web Content Accessibility Guidelines, levels A and AA",
+   "version": "2.2",
+   "link": "https://www.w3.org/TR/WCAG22/",
+   "rules": 55
   }
  },
  "rules": [
@@ -2468,6 +2474,420 @@
    "state": "enforced",
    "check": "Standards: check-tests",
    "fault": "checks/faults/tests/UnprefixedFake.kt"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.1.1",
+   "text": "Non-text Content (A): All non-text content that is presented to the user has a text alternative that serves the equivalent purpose, except for the situations listed below.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (image-alt)",
+   "fault": "test:web/e2e/faults.spec.ts#image-alt"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.2.1",
+   "text": "Audio-only and Video-only (Prerecorded) (A): For prerecorded",
+   "state": "not applicable",
+   "reason": "The app and the web page play no audio or video."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.2.2",
+   "text": "Captions (Prerecorded) (A): Captions are provided for all prerecorded",
+   "state": "not applicable",
+   "reason": "The app and the web page play no audio or video."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.2.3",
+   "text": "Audio Description or Media Alternative (Prerecorded) (A): An alternative for time-based media or audio description of the prerecorded",
+   "state": "not applicable",
+   "reason": "The app and the web page play no audio or video."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.2.4",
+   "text": "Captions (Live) (AA): Captions are provided for all live",
+   "state": "not applicable",
+   "reason": "The app and the web page play no audio or video."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.2.5",
+   "text": "Audio Description (Prerecorded) (AA): Audio description is provided for all prerecorded",
+   "state": "not applicable",
+   "reason": "The app and the web page play no audio or video."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.3.1",
+   "text": "Info and Relationships (A): Information, structure, and relationships conveyed through presentation can be programmatically determined or are available in text.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (aria-required-parent)",
+   "fault": "test:web/e2e/faults.spec.ts#aria-required-parent"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.3.2",
+   "text": "Meaningful Sequence (A): When the sequence in which content is presented affects its meaning, a correct reading sequence can be programmatically determined.",
+   "state": "not checkable",
+   "reason": "Whether the reading order keeps the meaning is a judgement."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.3.3",
+   "text": "Sensory Characteristics (A): Instructions provided for understanding and operating content do not rely solely on",
+   "state": "not checkable",
+   "reason": "Whether instructions depend on shape or place is a judgement of wording."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.3.4",
+   "text": "Orientation (AA): Content does not restrict its view and operation to a single display orientation, such as portrait or landscape, unless a specific display orientation is essential.",
+   "state": "enforced",
+   "check": "Layout phone: every screen in portrait and landscape",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#theConfigurationIsApplied"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.3.5",
+   "text": "Identify Input Purpose (AA): The purpose of each input field collecting information about the user can be programmatically determined when:",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (autocomplete-valid)",
+   "fault": "test:web/e2e/faults.spec.ts#autocomplete-valid"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.1",
+   "text": "Use of Color (A): Color is not used as the only visual means of conveying information, indicating an",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (link-in-text-block)",
+   "fault": "test:web/e2e/faults.spec.ts#link-in-text-block"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.2",
+   "text": "Audio Control (A): If any audio on a web page plays automatically for more than 3 seconds, either a mechanism is available to pause or stop the audio, or a mechanism is available to control audio",
+   "state": "not applicable",
+   "reason": "The app and the web page play no audio or video."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.3",
+   "text": "Contrast (Minimum) (AA): The visual presentation of text and images of text has a contrast ratio of at least 4.5:1, except for the following:",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (color-contrast)",
+   "fault": "test:web/e2e/faults.spec.ts#color-contrast"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.4",
+   "text": "Resize Text (AA): Except for captions and images of text, text can be resized without assistive technology up to 200 percent without loss of content or functionality.",
+   "state": "enforced",
+   "check": "Layout phone: font scales up to 2.0",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#theConfigurationIsApplied"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.5",
+   "text": "Images of Text (AA): If the technologies being used can achieve the visual presentation, text is used to convey information rather than images of text except for the following:",
+   "state": "not applicable",
+   "reason": "The interface draws no images of text."
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.10",
+   "text": "Reflow (AA): Content can be presented without loss of information or functionality, and without requiring scrolling in two dimensions for:",
+   "state": "enforced",
+   "check": "Web page: no horizontal scrolling at 320 pixels",
+   "fault": "test:web/e2e/faults.spec.ts#reflow"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.11",
+   "text": "Non-text Contrast (AA): The visual presentation of the following have a contrast ratio of at least 3:1 against adjacent color(s):",
+   "state": "enforced",
+   "check": "Android API 36: ThemeTest graphic contrast",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/ThemeTest.kt#everyPaletteIsReadable"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.12",
+   "text": "Text Spacing (AA): In content implemented using markup languages that support the following text style properties, no loss of content or functionality occurs by setting all of the following and by changing no other style property:",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (avoid-inline-spacing)",
+   "fault": "test:web/e2e/faults.spec.ts#avoid-inline-spacing"
+  },
+  {
+   "standard": "wcag",
+   "rule": "1.4.13",
+   "text": "Content on Hover or Focus (AA): Where receiving and then removing pointer hover or keyboard focus triggers additional content to become visible and then hidden, the following are true:",
+   "state": "not checkable",
+   "reason": "Whether content shown on hover can be dismissed depends on each use. The page shows none on hover beyond the browser tooltips."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.1.1",
+   "text": "Keyboard (A): All functionality of the content is operable through a keyboard interface without requiring specific timings for individual keystrokes, except where the underlying",
+   "state": "enforced",
+   "check": "Web page: every control is reached with the keyboard",
+   "fault": "test:web/e2e/faults.spec.ts#keyboard"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.1.2",
+   "text": "No Keyboard Trap (A): If keyboard focus can be moved to a component of the page using a keyboard interface, then focus can be moved away from that component using only a keyboard interface,",
+   "state": "enforced",
+   "check": "Web page: focus leaves every dialog with Escape",
+   "fault": "test:web/e2e/faults.spec.ts#trap"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.1.4",
+   "text": "Character Key Shortcuts (A): If a keyboard shortcut is implemented in content using only letter (including upper- and lower-case letters), punctuation, number, or symbol characters, then at least one of the following is true:",
+   "state": "not applicable",
+   "reason": "The web page defines no single character shortcuts."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.2.1",
+   "text": "Timing Adjustable (A): For each time limit that is set by the content, at least one of the following is true:",
+   "state": "not applicable",
+   "reason": "Nothing has a time limit that the person must beat."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.2.2",
+   "text": "Pause, Stop, Hide (A): For moving, blinking, scrolling, or auto-updating information, all of the following are true:",
+   "state": "not applicable",
+   "reason": "Nothing moves, blinks or updates by itself for more than five seconds beyond the current time line."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.3.1",
+   "text": "Three Flashes or Below Threshold (A): Web pages do not contain anything that flashes more than three times in any one second period,",
+   "state": "not applicable",
+   "reason": "Nothing flashes."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.1",
+   "text": "Bypass Blocks (A): A mechanism is available to bypass blocks of content that are repeated on multiple web pages.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (bypass)",
+   "fault": "test:web/e2e/faults.spec.ts#bypass"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.2",
+   "text": "Page Titled (A): Web pages have titles that describe topic or purpose.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (document-title)",
+   "fault": "test:web/e2e/faults.spec.ts#document-title"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.3",
+   "text": "Focus Order (A): If a web page can be navigated sequentially and the navigation sequences affect meaning or operation, focusable components receive",
+   "state": "not checkable",
+   "reason": "Whether the focus order preserves meaning is a judgement."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.4",
+   "text": "Link Purpose (In Context) (A): The purpose of each link can be determined from the link text alone or from the link text together with its",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (link-name)",
+   "fault": "test:web/e2e/faults.spec.ts#link-name"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.5",
+   "text": "Multiple Ways (AA): More than one way is available to locate a web page within a set of web pages except where the web page is the result of, or a step in, a process.",
+   "state": "not applicable",
+   "reason": "The page is a single view of one calendar with no set of web pages."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.6",
+   "text": "Headings and Labels (AA): Headings and labels describe topic or purpose.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (empty-heading)",
+   "fault": "test:web/e2e/faults.spec.ts#empty-heading"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.7",
+   "text": "Focus Visible (AA): Any keyboard operable user interface has a mode of operation where the keyboard focus indicator is visible.",
+   "state": "enforced",
+   "check": "Web page: every focused control shows an outline",
+   "fault": "test:web/e2e/faults.spec.ts#focus-visible"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.4.11",
+   "text": "Focus Not Obscured (Minimum) (AA): New",
+   "state": "enforced",
+   "check": "Web page: the focused control is not covered",
+   "fault": "test:web/e2e/faults.spec.ts#focus-hidden"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.5.1",
+   "text": "Pointer Gestures (A): All functionality that uses multipoint or path-based gestures for operation can be operated with a single pointer without a path-based gesture, unless a multipoint or path-based gesture is essential.",
+   "state": "not applicable",
+   "reason": "No function needs a gesture of more than one pointer or a path."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.5.2",
+   "text": "Pointer Cancellation (A): For functionality that can be operated using a single pointer, at least one of the following is true:",
+   "state": "not applicable",
+   "reason": "Actions run when the pointer is released, as buttons do."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.5.3",
+   "text": "Label in Name (A): For user interface components with labels that include text or images of text, the name contains the text that is presented visually.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (label-content-name-mismatch)",
+   "fault": "test:web/e2e/faults.spec.ts#label-content-name-mismatch"
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.5.4",
+   "text": "Motion Actuation (A): Functionality that can be operated by device motion or user motion can also be operated by user interface components and responding to the motion can be disabled to prevent accidental actuation, except when:",
+   "state": "not applicable",
+   "reason": "Nothing is operated by motion of the device."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.5.7",
+   "text": "Dragging Movements (AA): New",
+   "state": "not applicable",
+   "reason": "No function needs dragging."
+  },
+  {
+   "standard": "wcag",
+   "rule": "2.5.8",
+   "text": "Target Size (Minimum) (AA): New",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (target-size)",
+   "fault": "test:web/e2e/faults.spec.ts#target-size"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.1.1",
+   "text": "Language of Page (A): The default human language of each web page can be programmatically determined.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (html-has-lang)",
+   "fault": "test:web/e2e/faults.spec.ts#html-has-lang"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.1.2",
+   "text": "Language of Parts (AA): The human language of each passage or phrase in the content can be programmatically determined except for proper names, technical terms, words of indeterminate language, and words",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (valid-lang)",
+   "fault": "test:web/e2e/faults.spec.ts#valid-lang"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.2.1",
+   "text": "On Focus (A): When any user interface component receives focus, it does not initiate a change of context.",
+   "state": "not checkable",
+   "reason": "Whether focus causes a change of context depends on behaviour that no rule describes."
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.2.2",
+   "text": "On Input (A): Changing the setting of any user interface component does not automatically cause a change of context unless the user has been advised of the behavior before using the component.",
+   "state": "not checkable",
+   "reason": "Whether input causes an unexpected change is a judgement."
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.2.3",
+   "text": "Consistent Navigation (AA): Navigational mechanisms that are repeated on multiple web pages within a set of web pages occur in the same relative order each time they are repeated, unless a change is initiated by the user.",
+   "state": "not checkable",
+   "reason": "Whether navigation is consistent is a judgement."
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.2.4",
+   "text": "Consistent Identification (AA): Components that have the same functionality within a set of web pages are identified consistently.",
+   "state": "not checkable",
+   "reason": "Whether the same function is named the same is a judgement of wording."
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.2.6",
+   "text": "Consistent Help (A): New",
+   "state": "not applicable",
+   "reason": "There is no help mechanism."
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.3.1",
+   "text": "Error Identification (A): If an input error is automatically detected, the item that is in error is identified and the error",
+   "state": "enforced",
+   "check": "Web page: a refused form shows its error as text",
+   "fault": "test:web/e2e/faults.spec.ts#error-text"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.3.2",
+   "text": "Labels or Instructions (A): Labels or instructions are provided when content requires user input.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (label)",
+   "fault": "test:web/e2e/faults.spec.ts#label"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.3.3",
+   "text": "Error Suggestion (AA): If an input error is automatically detected and suggestions for correction are known, then the suggestions",
+   "state": "enforced",
+   "check": "Web page: a refused form says what is wrong",
+   "fault": "test:web/e2e/faults.spec.ts#error-text"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.3.4",
+   "text": "Error Prevention (Legal, Financial, Data) (AA): For web pages that cause legal commitments or financial transactions for the user to occur, that modify or delete user-controllable data in data storage systems, or that submit user test responses, at least one of",
+   "state": "enforced",
+   "check": "Web page: deleting asks first",
+   "fault": "test:web/e2e/faults.spec.ts#delete-confirm"
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.3.7",
+   "text": "Redundant Entry (A): New",
+   "state": "not applicable",
+   "reason": "No process asks for the same information twice."
+  },
+  {
+   "standard": "wcag",
+   "rule": "3.3.8",
+   "text": "Accessible Authentication (Minimum) (AA): New",
+   "state": "enforced",
+   "check": "Web page: the password field accepts paste and password managers",
+   "fault": "test:web/e2e/faults.spec.ts#paste"
+  },
+  {
+   "standard": "wcag",
+   "rule": "4.1.2",
+   "text": "Name, Role, Value (A): For all user interface components (including but not limited to: form elements, links and components generated by scripts),",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (button-name)",
+   "fault": "test:web/e2e/faults.spec.ts#button-name"
+  },
+  {
+   "standard": "wcag",
+   "rule": "4.1.3",
+   "text": "Status Messages (AA): In content implemented using markup languages, status messages can be programmatically determined through role or properties such that they can be presented to the user by assistive technologies without receiving focus.",
+   "state": "enforced",
+   "check": "Web page: axe checks of every screen, and ScreenRules on Android (aria-allowed-attr)",
+   "fault": "test:web/e2e/faults.spec.ts#aria-allowed-attr"
   }
  ]
 }
