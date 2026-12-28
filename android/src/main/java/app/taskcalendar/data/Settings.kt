@@ -2,16 +2,8 @@ package app.taskcalendar.data
 
 import android.content.Context
 import androidx.core.content.edit
-import app.taskcalendar.sync.SyncError
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-
-data class SyncStatus(
-    val serverUrl: String = "",
-    val signedIn: Boolean = false,
-    val lastSync: Long = 0,
-    val error: SyncError? = null,
-)
 
 /** Device settings. Kept in app-private storage, which is not backed up. */
 class Settings(context: Context, name: String = "settings") {
@@ -28,9 +20,6 @@ class Settings(context: Context, name: String = "settings") {
     var expectedAlerts: Set<String>
         get() = preferences.getStringSet("expectedAlerts", null).orEmpty().toSet()
         set(value) = preferences.edit { putStringSet("expectedAlerts", value) }
-
-    private val state = MutableStateFlow(read())
-    val status: StateFlow<SyncStatus> = state
 
     private val asked = MutableStateFlow(preferences.getBoolean("permissionsShown", ranBefore))
 
@@ -70,34 +59,6 @@ class Settings(context: Context, name: String = "settings") {
         look.value = value
     }
 
-    var serverUrl: String
-        get() = preferences.getString("serverUrl", "").orEmpty()
-        set(value) = write { putString("serverUrl", value) }
-
-    var token: String?
-        get() = preferences.getString("token", null)
-        set(value) = write { putString("token", value) }
-
-    var serverId: String?
-        get() = preferences.getString("serverId", null)
-        set(value) = write { putString("serverId", value) }
-
-    var cursor: Long
-        get() = preferences.getLong("cursor", 0)
-        set(value) = write { putLong("cursor", value) }
-
-    fun recordSuccess(time: Long) = write {
-        putLong("lastSync", time)
-        remove("error")
-    }
-
-    fun recordError(error: SyncError) = write { putString("error", error.code) }
-
-    private fun write(change: android.content.SharedPreferences.Editor.() -> Unit) {
-        preferences.edit(action = change)
-        state.value = read()
-    }
-
     private fun readFormats() = Formats(
         time = TimeFormat.fromCode(preferences.getString("timeFormat", null)),
         weekStart = WeekStart.fromCode(preferences.getString("weekStart", null)),
@@ -107,12 +68,5 @@ class Settings(context: Context, name: String = "settings") {
         mode = ThemeMode.fromCode(preferences.getString("themeMode", null)),
         palette = Palette.fromCode(preferences.getString("palette", null)),
         pureBlack = preferences.getBoolean("pureBlack", false),
-    )
-
-    private fun read() = SyncStatus(
-        serverUrl = preferences.getString("serverUrl", "").orEmpty(),
-        signedIn = preferences.getString("token", null) != null,
-        lastSync = preferences.getLong("lastSync", 0),
-        error = preferences.getString("error", null)?.let(SyncError::fromCode),
     )
 }

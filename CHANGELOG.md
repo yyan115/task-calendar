@@ -4,6 +4,12 @@ All notable changes to Task Calendar are listed here. The format follows [Keep a
 
 ## [Unreleased]
 
+### Changed
+
+- Two versions of the app: one without server support and without permission to use the network, and one that syncs with a server
+- Background sync only while signed in to a server
+- Text on the permissions page
+
 ## [0.4.0] - 2026-12-16
 
 ### Changed

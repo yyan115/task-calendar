@@ -36,13 +36,15 @@ fun dueSoon(title: String, type: EntryType, seconds: Long = 6): EntryDraft {
     return draft(title, type, at.toLocalDate()).copy(alertTime = at.toLocalTime())
 }
 
-/** Removes all data, notifications and server settings left by an earlier test. */
-/** No data, and the page that asks for permissions already dealt with unless [onboarded] is false. */
+/**
+ * Removes all data, notifications and the server connection left by an earlier test. The page that asks
+ * for permissions counts as dealt with unless [onboarded] is false.
+ */
 fun reset(onboarded: Boolean = true) = runBlocking {
     container.settings.markPermissionsShown(onboarded)
     container.settings.setFormats(Formats())
     container.settings.calendarView = CalendarView.MONTH
-    container.syncClient.signOut()
+    container.server.signOut()
     container.database.clearAllTables()
     context.getSystemService(NotificationManager::class.java).cancelAll()
 }

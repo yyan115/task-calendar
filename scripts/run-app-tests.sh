@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Runs the device tests with the given navigation type and prints each result.
 # Usage: run-app-tests.sh <gestural|threebutton> [comma-separated test classes]
+# FLAVOR selects the version of the app: sync (the default) or standalone.
 set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 
@@ -21,5 +22,6 @@ if [ -n "${2:-}" ]; then
 fi
 
 rm -rf android/build/outputs/androidTest-results
-./gradlew :android:connectedDebugAndroidTest "${arguments[@]}"
+flavor=${FLAVOR:-sync}
+./gradlew ":android:connected${flavor^}DebugAndroidTest" "${arguments[@]}"
 python3 scripts/summarize-tests.py android/build/outputs/androidTest-results

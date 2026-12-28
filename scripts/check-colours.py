@@ -25,8 +25,10 @@ NEUTRAL = {"#FF000000", "#FFFFFFFF", "#000000", "#FFFFFF"}
 
 
 def problems():
-    for path in sorted((ROOT / "android/src/main").rglob("*")):
+    for path in sorted((ROOT / "android/src").rglob("*")):
         relative = str(path.relative_to(ROOT))
+        if relative.startswith("android/src/androidTest"):
+            continue
         if relative in ALLOWED or path.suffix not in {".kt", ".xml"}:
             continue
         for number, line in enumerate(path.read_text().splitlines(), 1):

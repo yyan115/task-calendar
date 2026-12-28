@@ -28,9 +28,18 @@ The app works on its own. To share one calendar between several phones and a web
 
 ## Install
 
-Get the latest APK from the [Releases](https://github.com/yyan115/task-calendar/releases) page and open it. It needs Android 12 or later. Android will ask you to confirm that the app you downloaded it with (a browser or a file manager) may install apps.
+Get an APK from the [Releases](https://github.com/yyan115/task-calendar/releases) page and open it. It needs Android 12 or later. Android will ask you to confirm that the app you downloaded it with (a browser or a file manager) may install apps.
 
-Every release is signed with the same certificate, and the checksum of its APK is in `SHA256SUMS`. The certificate fingerprint is:
+There are two versions of the app:
+
+| File | Version |
+|---|---|
+| `task-calendar-X.Y.Z.apk` | Works on the phone only. It has no permission to use the network. |
+| `task-calendar-sync-X.Y.Z.apk` | Also syncs with your own server. |
+
+They are one app, so installing one over the other keeps your data.
+
+Every release is signed with the same certificate, and the checksums of its APKs are in `SHA256SUMS`. The certificate fingerprint is:
 
 ```text
 SHA-256  3F:40:41:9A:69:70:FD:AF:C6:1E:8C:17:33:27:0F:62:BF:C0:DD:12:6D:13:2A:FF:05:D2:F7:11:73:CB:0A:03
@@ -66,13 +75,13 @@ cp .env.example .env    # set APP_PASSWORD
 docker compose up -d --build
 ```
 
-In the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address.
+In the sync version of the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address.
 
 [docs/server.md](docs/server.md) covers the web page, HTTPS, backup, restore and updates.
 
 ## Privacy
 
-There are no ads, analytics or accounts. The app connects to nothing unless you enter a server, and the server connects to nothing else. The app asks for no location, contacts, storage or camera access. Android backup is turned off for the app, so use Settings, Data to export a copy.
+There are no ads, analytics or accounts. The version without server support cannot use the network. The sync version connects only to the server you enter, and the server connects to nothing else. The app asks for no location, contacts, storage or camera access. Android backup is turned off for the app, so use Settings, Data to export a copy.
 
 ## Build
 

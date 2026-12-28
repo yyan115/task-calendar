@@ -9,9 +9,9 @@ import androidx.work.WorkManager
 import app.taskcalendar.core.Action
 import app.taskcalendar.data.AppDatabase
 import app.taskcalendar.data.Repository
-import app.taskcalendar.data.Settings
 import app.taskcalendar.sync.SyncClient
 import app.taskcalendar.sync.SyncResult
+import app.taskcalendar.sync.SyncSettings
 import app.taskcalendar.sync.SyncWorker
 import java.net.HttpURLConnection
 import java.net.URL
@@ -38,7 +38,7 @@ class SyncTest {
     private class Phone {
         private val name = "phone-${UUID.randomUUID()}"
         val database = Room.inMemoryDatabaseBuilder(context, AppDatabase::class.java).build()
-        val settings = Settings(context, name)
+        val settings = SyncSettings(context, name)
         val repository = Repository(database)
         val client = SyncClient(database, settings)
 
@@ -144,16 +144,16 @@ class SyncTest {
             .any { !it.state.isFinished }
 
         waitFor("no periodic sync while signed out") { Unit.takeIf { !scheduled() } }
-        assertEquals(null, runBlocking { container.syncClient.signIn(url!!, password) })
+        assertEquals(null, runBlocking { syncFeature.client.signIn(url!!, password) })
         waitFor("the periodic sync") { Unit.takeIf { scheduled() } }
-        runBlocking { container.syncClient.signOut() }
+        runBlocking { syncFeature.client.signOut() }
         waitFor("no periodic sync after signing out") { Unit.takeIf { !scheduled() } }
     }
 
     @Test
     fun aChangeMadeOfflineIsSentWhenTheNetworkReturns() {
         // Uses the app's own repository, so the background worker does the sending.
-        assertEquals(null, runBlocking { container.syncClient.signIn(url!!, password) })
+        assertEquals(null, runBlocking { syncFeature.client.signIn(url!!, password) })
         runBlocking { container.sync() }
         network(false)
         val title = "Offline ${UUID.randomUUID()}"

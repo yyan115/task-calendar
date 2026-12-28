@@ -248,7 +248,8 @@ class ScreenRulesTest {
         app.openTab("SETTINGS")
         app.awaitTag("settings")
         rules.check("settings")
-        for (page in listOf("appearance", "date_time", "permissions", "server", "data", "about")) {
+        val server = listOfNotNull("server".takeIf { container.server.page != null })
+        for (page in listOf("appearance", "date_time", "permissions") + server + listOf("data", "about")) {
             // With large text the lower rows are off screen.
             app.onNodeWithTag("settings-$page").performScrollTo()
             app.clickTag("settings-$page")

@@ -375,20 +375,16 @@ private fun Home(
                     }
                     Tab.SCHEDULE -> ScheduleScreen(data, today, actions, modifier = modifier)
                     Tab.SETTINGS -> {
-                        val status by viewModel.sync.collectAsStateWithLifecycle()
                         val appearance by viewModel.appearance.collectAsStateWithLifecycle()
                         val formats by viewModel.formats.collectAsStateWithLifecycle()
                         SettingsScreen(
-                            status = status,
+                            server = viewModel.server,
                             appearance = appearance,
                             onAppearance = { viewModel.setAppearance(it) },
                             formats = formats,
                             onFormats = { viewModel.setFormats(it) },
                             onExport = { viewModel.exportBackup() },
                             onImport = { viewModel.importBackup(it) },
-                            onSignIn = { address, password, done -> viewModel.signIn(address, password, done) },
-                            onSync = { viewModel.syncNow() },
-                            onSignOut = { viewModel.signOut() },
                             modifier = modifier,
                         )
                     }

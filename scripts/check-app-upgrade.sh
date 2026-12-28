@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # Installs the previous release, fills it, installs the new build over it and checks that
-# nothing is lost: synced data, a change never sent to the server, and the sign in.
-# A test server must be running. Usage: check-app-upgrade.sh <previous.apk> <new.apk>
+# nothing is lost: synced data, a change never sent to the server, and, in the version with server
+# sync, the sign in. A test server must be running.
+# Usage: check-app-upgrade.sh <previous.apk> <new.apk> <sync|standalone>
 set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 
 previous=$1
 new=$2
+version=$3
 base=http://localhost:8080
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 
@@ -58,10 +60,20 @@ sleep 5
 ui tap Schedule
 ui expect LocalOnly
 ui expect ServerTask
+if server_titles | grep -qx LocalOnly; then fail "the server had the local entry already"; fi
+
+if [ "$version" = standalone ]; then
+  step "The version without server keeps the data and cannot use the network"
+  if adb shell dumpsys package "$pkg" | grep -q 'android.permission.INTERNET'; then
+    fail "the app can use the network"
+  fi
+  adb shell cmd connectivity airplane-mode disable
+  echo "App update check passed"
+  exit 0
+fi
 ui tap Settings
 ui tap Server
 ui expect "Last sync*"
-if server_titles | grep -qx LocalOnly; then fail "the server had the local entry already"; fi
 
 step "The kept entry reaches the server"
 adb shell cmd connectivity airplane-mode disable

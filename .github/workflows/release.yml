@@ -5,8 +5,8 @@ name: Release
 # 1. Set VERSION, move the entries of CHANGELOG.md under "## [X.Y.Z] - YYYY-MM-DD" and merge to main.
 # 2. Run this workflow on main with the same version. It builds and signs the APK, checks the signing
 #    certificate, starts the app, updates from the previous release without losing data and creates a
-#    draft release with the APK and SHA256SUMS.
-# 3. Install the APK from the draft, then publish the draft on GitHub.
+#    draft release with both APKs and SHA256SUMS.
+# 3. Install an APK from the draft, then publish the draft on GitHub.
 #
 # The signing key is in the repository secrets KEYSTORE_BASE64 and SIGNING_PASSWORD. Keep a copy
 # outside the repository, because every update must be signed with the same key. The SHA-256 of its
@@ -54,7 +54,7 @@ jobs:
           distribution: temurin
           java-version: 21
           cache: gradle
-      - name: Build the signed APK
+      - name: Build the signed APKs
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
           SIGNING_KEYSTORE: ${{ runner.temp }}/release.keystore
@@ -66,30 +66,39 @@ jobs:
           ./gradlew :android:assembleRelease :server:installDist
           rm "$SIGNING_KEYSTORE"
           mkdir dist
-          cp android/build/outputs/apk/release/android-release.apk "dist/task-calendar-$VERSION.apk"
-      - name: Check the signing certificate
+          cp android/build/outputs/apk/standalone/release/android-standalone-release.apk "dist/task-calendar-$VERSION.apk"
+          cp android/build/outputs/apk/sync/release/android-sync-release.apk "dist/task-calendar-sync-$VERSION.apk"
+      - name: Check the signing certificate and the permissions
         run: |
           tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          actual=$("$tools/apksigner" verify --print-certs "dist/task-calendar-$VERSION.apk" |
-            sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
-          if [ "$actual" != "$(tr -d '[:space:]' <.github/signing-certificate.sha256)" ]; then
-            echo "The APK is signed with a different certificate" >&2
-            exit 1
-          fi
+          for apk in dist/*.apk; do
+            actual=$("$tools/apksigner" verify --print-certs "$apk" |
+              sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+            if [ "$actual" != "$(tr -d '[:space:]' <.github/signing-certificate.sha256)" ]; then
+              echo "$apk is signed with a different certificate" >&2
+              exit 1
+            fi
+          done
+          scripts/check-permissions.sh "dist/task-calendar-$VERSION.apk" none
+          scripts/check-permissions.sh "dist/task-calendar-sync-$VERSION.apk" internet
           (cd dist && sha256sum ./*.apk >SHA256SUMS)
       - name: Server data from the previous release
         run: scripts/check-server-upgrade.sh "$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')"
       - run: scripts/enable-kvm.sh
       - run: scripts/create-avd.sh 36
       - run: scripts/start-emulator.sh
-      - name: Start the release build
-        run: scripts/check-release.sh "dist/task-calendar-$VERSION.apk"
+      - name: Start the release builds
+        run: |
+          scripts/check-release.sh "dist/task-calendar-$VERSION.apk"
+          scripts/check-release.sh "dist/task-calendar-sync-$VERSION.apk"
       - name: Update from the previous release
         run: |
+          # Releases up to 0.4.0 have one APK. Later ones have a second one with server sync.
           gh release download "$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')" \
-            --pattern '*.apk' --dir previous
+            --pattern 'task-calendar-[0-9]*.apk' --dir previous
           scripts/start-test-server.sh
-          scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-$VERSION.apk"
+          scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-sync-$VERSION.apk" sync
+          scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-$VERSION.apk" standalone
       - name: Create the draft
         run: |
           gh release create "v$VERSION" dist/* --draft --target "$GITHUB_SHA" \
