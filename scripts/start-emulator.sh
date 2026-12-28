@@ -32,8 +32,5 @@ done
 for scale in window_animation_scale transition_animation_scale animator_duration_scale; do
   retry adb shell settings put global "$scale" 0
 done
-# A busy emulator can report that a part of the system stopped responding. The report is a window
-# that takes the focus from the app under test.
-retry adb shell settings put global hide_error_dialogs 1
 retry adb shell input keyevent KEYCODE_WAKEUP
 retry adb shell wm dismiss-keyguard
