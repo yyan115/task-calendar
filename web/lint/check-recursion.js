@@ -88,6 +88,6 @@ const config = ts.getParsedCommandLineOfConfigFile(path.join(folder, 'tsconfig.j
 })
 const graph = graphOf(ts.createProgram(config.fileNames, config.options))
 const found = [...graph.keys()].filter((node) => reachesItself(graph, node))
-for (const node of found) console.log(`${where(node)}: a function that calls itself`)
-console.log(`${String(found.length)} recursion problems`)
+const report = found.map((node) => `${where(node)}: a function that calls itself\n`)
+process.stdout.write(`${report.join('')}${String(found.length)} recursion problems\n`)
 process.exitCode = found.length > 0 || graph.size === 0 ? 1 : 0

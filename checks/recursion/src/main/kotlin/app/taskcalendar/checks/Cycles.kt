@@ -3,6 +3,13 @@ package app.taskcalendar.checks
 /** The methods that the project runs when a lambda class is used. */
 private val entryPoints = setOf("invoke", "invokeSuspend")
 
+/** The classes under which the compiler keeps the state of a suspended function. */
+private val continuations =
+    setOf(
+        "kotlin/coroutines/jvm/internal/ContinuationImpl",
+        "kotlin/coroutines/jvm/internal/RestrictedContinuationImpl",
+    )
+
 /** The methods that each method of the project can reach in one step. */
 fun edgesOf(classes: Collection<ClassInfo>): Map<Method, Set<Method>> {
     val byName = classes.associateBy { it.name }
@@ -35,8 +42,11 @@ fun edgesOf(classes: Collection<ClassInfo>): Map<Method, Set<Method>> {
     return classes
         .flatMap { it.methods.entries }
         .associate { (method, info) ->
+            // What the compiler writes to draw a function again or to resume it after a suspension
+            // calls back into it, and is not recursion.
+            val resumes = byName.getValue(method.owner).parents.any { it in continuations }
             val reached =
-                if (info.redraws) {
+                if (info.redraws || resumes) {
                     emptyList()
                 } else {
                     // A lambda that makes a new one of itself to run is how coroutines start.

@@ -5,10 +5,21 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 
+/** Visits the node and every node below it. */
 internal fun SemanticsNode.walk(visit: (SemanticsNode) -> Unit) {
-    visit(this)
-    children.forEach { it.walk(visit) }
+    val open = mutableListOf(this)
+    var next = 0
+    // Each node is added once, by its only parent.
+    for (step in 0 until MOST_NODES) {
+        if (next == open.size) break
+        val node = open[next++]
+        visit(node)
+        open.addAll(node.children)
+    }
 }
+
+/** Far more nodes than any screen holds. */
+private const val MOST_NODES = 100_000
 
 private fun SemanticsNode.ancestors(): Sequence<SemanticsNode> =
     generateSequence(parent) { it.parent }
