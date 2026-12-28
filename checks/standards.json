@@ -83,6 +83,12 @@
    "version": "2024-08-26",
    "link": "https://microsoft.github.io/code-with-engineering-playbook/engineering-fundamentals-checklist/",
    "rules": 37
+  },
+  "kotlin": {
+   "name": "Kotlin coding conventions",
+   "version": "kotlinlang.org 2026",
+   "link": "https://kotlinlang.org/docs/coding-conventions.html",
+   "rules": 58
   }
  },
  "rules": [
@@ -979,6 +985,454 @@
    "state": "enforced",
    "check": "Docker Compose: .env.example",
    "fault": "test:.env.example#APP_PASSWORD"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "apply-style",
+   "text": "Apply the official style guide and verify that the code follows it.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint ktlint_official",
+   "fault": "checks/faults/ktlint/indent.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "directory",
+   "text": "Directory structure follows the package structure with the common root omitted.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt InvalidPackageDeclaration",
+   "fault": "checks/faults/detekt/InvalidPackageDeclaration.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "file-name",
+   "text": "A file with a single class is named after it. Other files have a descriptive upper camel case name, without words such as Util.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint filename, detekt MatchingDeclarationName",
+   "fault": "checks/faults/ktlint/filename.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "multiplatform",
+   "text": "Platform specific files of multiplatform projects carry a source set suffix.",
+   "state": "not applicable",
+   "reason": "The project is not a multiplatform project."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "organization",
+   "text": "Closely related declarations share a file of at most a few hundred lines.",
+   "state": "enforced",
+   "check": "Lint and wording: check-size",
+   "fault": "checks/faults/size/web/src/long.ts"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "class-layout",
+   "text": "Properties and initializers first, then constructors, methods and the companion object.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt ClassOrdering",
+   "fault": "checks/faults/detekt/ClassOrdering.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "interface-layout",
+   "text": "Implementing members keep the order of the interface.",
+   "state": "not checkable",
+   "reason": "No tool compares the order of overrides with the order of an interface."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "overloads",
+   "text": "Overloads are next to each other.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt OverloadGrouping if available, else not checkable",
+   "fault": "checks/faults/detekt/OverloadGrouping.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "package-names",
+   "text": "Package names are lowercase without underscores.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint package-name",
+   "fault": "checks/faults/ktlint/package-name.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "class-names",
+   "text": "Classes and objects use upper camel case.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint class-naming",
+   "fault": "checks/faults/ktlint/class-naming.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "function-names",
+   "text": "Functions, properties and local variables use lower camel case without underscores.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint function-naming, property-naming",
+   "fault": "checks/faults/ktlint/function-naming.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "factory-names",
+   "text": "Factory functions and composable Unit functions may be named like classes.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint function-naming with composables ignored",
+   "fault": "checks/faults/ktlint/function-naming.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "test-names",
+   "text": "Test methods may use names with spaces in backticks or underscores.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/NotASentence.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "constant-names",
+   "text": "Constants use screaming snake case. Properties holding objects with behaviour use camel case.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint property-naming",
+   "fault": "checks/faults/ktlint/property-naming.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "backing",
+   "text": "A private backing property of a public one has an underscore prefix.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint backing-property-naming",
+   "fault": "checks/faults/ktlint/backing-property-naming.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "good-names",
+   "text": "Names say what a thing is or does, without meaningless words such as Manager or Wrapper.",
+   "state": "not checkable",
+   "reason": "The meaning of a name is a judgement. Forbidden words are checked by detekt ForbiddenClassName."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "acronyms",
+   "text": "Two letter acronyms are uppercase. Longer ones capitalize the first letter only.",
+   "state": "not checkable",
+   "reason": "No tool knows which letters form an acronym."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "indentation",
+   "text": "Four spaces, no tabs, and braces placed as the guide shows.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint indent",
+   "fault": "checks/faults/ktlint/indent.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "whitespace",
+   "text": "Spaces around binary operators and control keywords, none around unary operators, dots, angle brackets or nullable marks.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint op-spacing",
+   "fault": "checks/faults/ktlint/op-spacing.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "colon",
+   "text": "A space before a colon that separates a type from a supertype, none before a type annotation.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint colon-spacing",
+   "fault": "checks/faults/ktlint/colon-spacing.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "class-header",
+   "text": "Long primary constructors and supertype lists wrap one to a line.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint class-signature",
+   "fault": "checks/faults/ktlint/class-signature.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "modifier-order",
+   "text": "Modifiers follow the stated order and redundant ones are omitted.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint modifier-order",
+   "fault": "checks/faults/ktlint/modifier-order.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "annotations",
+   "text": "Annotations go on their own lines before modifiers.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint annotation",
+   "fault": "checks/faults/ktlint/annotation.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "file-annotations",
+   "text": "File annotations come before the package statement, separated by a blank line.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint annotation-spacing",
+   "fault": "checks/faults/ktlint/annotation-spacing.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "functions",
+   "text": "Long signatures put each parameter on a line. Single expressions use an expression body.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint function-signature",
+   "fault": "checks/faults/ktlint/function-signature.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "expression-bodies",
+   "text": "A long expression body puts the equals sign on the first line and indents the body.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint function-expression-body",
+   "fault": "checks/faults/ktlint/function-expression-body.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "properties",
+   "text": "Simple getters stay on one line. Long initializers wrap after the equals sign.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint property-wrapping",
+   "fault": "checks/faults/ktlint/property-wrapping.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "control-flow",
+   "text": "Multiline conditions use braces, and else, catch and finally follow the closing brace.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint if-else-wrapping",
+   "fault": "checks/faults/ktlint/if-else-wrapping.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "method-calls",
+   "text": "Long argument lists wrap after the opening parenthesis.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint argument-list-wrapping",
+   "fault": "checks/faults/ktlint/argument-list-wrapping.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "chains",
+   "text": "Wrapped chains put the dot on the next line.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint chain-method-continuation",
+   "fault": "checks/faults/ktlint/chain-method-continuation.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "lambdas",
+   "text": "Spaces around lambda braces and arrows, and a sole lambda outside the parentheses.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint curly-spacing",
+   "fault": "checks/faults/ktlint/curly-spacing.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "trailing-commas",
+   "text": "Declarations use trailing commas.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint trailing-comma-on-declaration-site",
+   "fault": "checks/faults/ktlint/trailing-comma-on-declaration-site.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "kdoc-format",
+   "text": "Long documentation comments use the multiline form.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint kdoc",
+   "fault": "checks/faults/ktlint/kdoc.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "kdoc-tags",
+   "text": "Parameters and results are described in the text rather than with param and return tags.",
+   "state": "not checkable",
+   "reason": "Tags are allowed for long descriptions, and no tool judges which case applies."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "redundant",
+   "text": "Optional constructs that the IDE marks as redundant are omitted.",
+   "state": "enforced",
+   "check": "Lint and wording: compiler extra warnings",
+   "fault": "checks/faults/compiler/Redundant.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "unit-return",
+   "text": "The Unit return type is omitted.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint no-unit-return",
+   "fault": "checks/faults/ktlint/no-unit-return.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "semicolons",
+   "text": "Semicolons are omitted.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint no-semi",
+   "fault": "checks/faults/ktlint/no-semi.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "templates",
+   "text": "Braces in templates only for longer expressions.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint string-template",
+   "fault": "checks/faults/ktlint/string-template.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "immutability",
+   "text": "Values are val unless modified, with immutable collection types.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt VarCouldBeVal",
+   "fault": "checks/faults/detekt/VarCouldBeVal.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "default-params",
+   "text": "Default parameter values are preferred to overloads.",
+   "state": "not checkable",
+   "reason": "No tool tells an overload that a default value would replace."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "type-aliases",
+   "text": "A functional type used many times gets a type alias.",
+   "state": "not checkable",
+   "reason": "How often is too often is a judgement."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "lambda-params",
+   "text": "Short lambdas use it, and nested lambdas declare their parameters.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt NestedBlockDepth and UnnecessaryLet, ItShadowing by compiler",
+   "fault": "checks/faults/detekt/NestedBlockDepth.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "lambda-returns",
+   "text": "Lambdas avoid multiple labelled returns, and the last statement has none.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt LabeledExpression",
+   "fault": "checks/faults/detekt/LabeledExpression.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "named-arguments",
+   "text": "Parameters of the same primitive type or Boolean are named at the call.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt BooleanPropertyNaming and NamedArguments",
+   "fault": "checks/faults/detekt/NamedArguments.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "conditionals",
+   "text": "try, if and when are used as expressions where they return.",
+   "state": "not checkable",
+   "reason": "No tool rewrites every statement form into an expression."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "if-or-when",
+   "text": "if for two cases, when for three or more.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt UseIfInsteadOfWhen",
+   "fault": "checks/faults/detekt/UseIfInsteadOfWhen.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "guards",
+   "text": "Combined conditions in when guards are parenthesised.",
+   "state": "not applicable",
+   "reason": "The code has no guard conditions, and the compiler requires parentheses where they are ambiguous."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "nullable-boolean",
+   "text": "Nullable Booleans are compared with true or false.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt NullableBooleanCheck",
+   "fault": "checks/faults/detekt/NullableBooleanCheck.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "loops",
+   "text": "Higher order functions are preferred to loops, and a for loop to forEach.",
+   "state": "not checkable",
+   "reason": "The guide asks for a judgement of cost and clarity between the forms."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "ranges",
+   "text": "Exclusive ranges use until or ..<.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt RangeUntilInsteadOfRangeTo if available, else MayBeConst",
+   "fault": "checks/faults/detekt/UntilInsteadOfRangeTo.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "strings",
+   "text": "Templates are preferred to concatenation.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt UseStringTemplate",
+   "fault": "checks/faults/detekt/UseStringTemplate.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "properties-functions",
+   "text": "A property is preferred to a function that is cheap, stable and does not throw.",
+   "state": "not checkable",
+   "reason": "No tool judges the cost of a function."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "extensions",
+   "text": "Extension functions have the narrowest visibility that makes sense.",
+   "state": "not checkable",
+   "reason": "Whether a visibility makes sense is a judgement."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "infix",
+   "text": "Infix functions work on two objects of a similar role and do not mutate.",
+   "state": "not checkable",
+   "reason": "The code declares none, and no tool judges roles."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "factories",
+   "text": "Factory functions have distinct names.",
+   "state": "not checkable",
+   "reason": "No tool knows which function is meant as a factory."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "platform-types",
+   "text": "Public functions and properties from Java declare their Kotlin type.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt HasPlatformType",
+   "fault": "checks/faults/detekt/HasPlatformType.kt"
+  },
+  {
+   "standard": "kotlin",
+   "rule": "scope-functions",
+   "text": "Scope functions are chosen as the scope function guide shows.",
+   "state": "not checkable",
+   "reason": "The guide describes a choice by intent."
+  },
+  {
+   "standard": "kotlin",
+   "rule": "libraries",
+   "text": "Libraries declare visibility, types and documentation for public members.",
+   "state": "not applicable",
+   "reason": "The project publishes no library."
   }
  ]
 }
