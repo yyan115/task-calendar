@@ -21,6 +21,37 @@ restore_clock() {
   adb shell cmd alarm set-time "${now}000" >/dev/null
 }
 
+# The process ids of the system server and the compositor, or nothing while they are away.
+services() { adb shell 'pidof system_server surfaceflinger' 2>/dev/null | tr -d '\r' || true; }
+
+# The first boot and a change of the navigation bar restart parts of the system, and every command
+# that runs meanwhile fails. Waits until the services keep their process ids.
+wait_until_stable() {
+  local first second
+  for _ in $(seq 30); do
+    adb wait-for-device
+    first=$(services)
+    sleep 10
+    second=$(services)
+    [[ -n "${first}" && "${first}" = "${second}" ]] && adb shell pm path android >/dev/null 2>&1 && return 0
+  done
+  echo "The device did not settle" >&2
+  return 1
+}
+
+# Usage: switch_navigation <gestural|threebutton>
+switch_navigation() {
+  adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"
+  wait_until_stable
+}
+
+# What is known about a device that stopped answering.
+report_device() {
+  adb devices -l >&2 || true
+  pgrep -af qemu-system >&2 || echo "The emulator process is gone" >&2
+  { sudo -n dmesg 2>/dev/null || true; } | grep -iE 'out of memory|killed process' | tail -5 >&2 || true
+}
+
 # Runs a command until it succeeds, for the first moments after boot when the system services
 # restart and answer "Broken pipe". Usage: retry <command...>
 retry() {
