@@ -41,9 +41,10 @@ private fun heading(
     type: EntryType,
 ): Int {
     val task = type == EntryType.TASK
-    return when {
-        new -> if (task) R.string.new_task else R.string.new_event
-        else -> if (task) R.string.edit_task else R.string.edit_event
+    return if (new) {
+        if (task) R.string.new_task else R.string.new_event
+    } else {
+        if (task) R.string.edit_task else R.string.edit_event
     }
 }
 

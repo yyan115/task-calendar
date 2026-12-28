@@ -44,21 +44,8 @@ class Settings(
     /** Whether the page that asks for permissions has been dealt with. */
     val permissionsShown: StateFlow<Boolean> = asked
 
-    fun markPermissionsShown(shown: Boolean = true) {
-        preferences.edit { putBoolean(PERMISSIONS_SHOWN, shown) }
-        asked.value = shown
-    }
-
     private val written = MutableStateFlow(readFormats())
     val formats: StateFlow<Formats> = written
-
-    fun setFormats(value: Formats) {
-        preferences.edit {
-            putString(TIME_FORMAT, value.time.code)
-            putString(WEEK_START, value.weekStart.code)
-        }
-        written.value = value
-    }
 
     /** The view that the calendar was last left in. */
     var calendarView: CalendarView
@@ -67,6 +54,19 @@ class Settings(
 
     private val look = MutableStateFlow(readAppearance())
     val appearance: StateFlow<Appearance> = look
+
+    fun markPermissionsShown(shown: Boolean = true) {
+        preferences.edit { putBoolean(PERMISSIONS_SHOWN, shown) }
+        asked.value = shown
+    }
+
+    fun setFormats(value: Formats) {
+        preferences.edit {
+            putString(TIME_FORMAT, value.time.code)
+            putString(WEEK_START, value.weekStart.code)
+        }
+        written.value = value
+    }
 
     fun setAppearance(value: Appearance) {
         preferences.edit {

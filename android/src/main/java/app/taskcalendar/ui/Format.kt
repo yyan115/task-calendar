@@ -98,17 +98,15 @@ fun calendarTitles(
         )
     }
     // A week that runs into the next month, such as "Nov – Dec".
-    val short = from.format(formatter("LLL")) + " – " + to.format(formatter("LLL"))
+    val short = "${from.format(formatter("LLL"))} – ${to.format(formatter("LLL"))}"
     val long =
         when {
             from.year != to.year -> {
-                from.format(formatter("MMMy")) + " – " +
-                    to.format(formatter("MMMy"))
+                "${from.format(formatter("MMMy"))} – ${to.format(formatter("MMMy"))}"
             }
 
             to.year != today.year -> {
-                from.format(formatter("LLL")) + " – " +
-                    to.format(formatter("MMMy"))
+                "${from.format(formatter("LLL"))} – ${to.format(formatter("MMMy"))}"
             }
 
             else -> {

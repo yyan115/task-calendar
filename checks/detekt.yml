@@ -57,7 +57,15 @@ potential-bugs:
     active: true
 
 style:
+  ClassOrdering:
+    active: true
   ForbiddenComment:
+    active: true
+  NullableBooleanCheck:
+    active: true
+  RangeUntilInsteadOfRangeTo:
+    active: true
+  UseIfInsteadOfWhen:
     active: true
   MagicNumber:
     excludes: []

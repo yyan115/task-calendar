@@ -1,0 +1,145 @@
+name: Release
+
+# Cutting a release
+#
+# 1. Set VERSION and merge to main.
+# 2. Run this workflow on main with the same version and the release notes, once every check has
+#    passed on that commit. The notes have a line that starts with "Security:", which names the
+#    vulnerabilities that the release fixes, or says that it fixes none.
+#    The workflow builds and signs the APKs, checks the signing certificate, starts the app, updates
+#    from the previous release without losing data, attests the APKs and creates a draft release
+#    with the APKs, their checksums, their provenance and the bill of materials.
+# 3. Install an APK from the draft, then publish the draft.
+#
+# The signing key is in the repository secrets KEYSTORE_BASE64 and SIGNING_PASSWORD. Keep a copy
+# outside the repository, because every update must be signed with the same key. The SHA-256 of its
+# certificate is in .github/signing-certificate.sha256.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version to release, as written in VERSION
+        required: true
+        type: string
+      notes:
+        description: Release notes, with a line that starts with "Security:"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  release:
+    name: Draft release
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      attestations: write # Records the provenance of the APKs.
+      checks: read # Reads the result of every check of this commit.
+      contents: write # Creates the draft release and its tag.
+      id-token: write # Signs the provenance.
+    env:
+      NOTES: ${{ inputs.notes }}
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the version, the notes and the commit
+        run: |
+          if [ "$VERSION" != "$(tr -d '[:space:]' <VERSION)" ]; then
+            echo "VERSION does not hold $VERSION" >&2
+            exit 1
+          fi
+          if git rev-parse --quiet --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "Tag v$VERSION already exists" >&2
+            exit 1
+          fi
+          printf '%s\n' "$NOTES" >notes.md
+          if ! grep -q '^Security:' notes.md; then
+            echo "The notes have no line that starts with Security:" >&2
+            exit 1
+          fi
+          results=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
+            --jq '.check_runs[] | select(.name != "Draft release") | "\(.conclusion) \(.name)"')
+          if [ -z "$results" ] || grep -v '^success ' <<<"$results"; then
+            echo "Not every check has passed on this commit" >&2
+            exit 1
+          fi
+      # Releases are built without a cache, which an earlier run could have filled.
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build the signed APKs
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE: ${{ runner.temp }}/release.keystore
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_KEY_ALIAS: task-calendar
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d >"$SIGNING_KEYSTORE"
+          ./gradlew --no-build-cache :android:assembleRelease :server:installDist
+          rm "$SIGNING_KEYSTORE"
+          mkdir dist
+          cp android/build/outputs/apk/standalone/release/android-standalone-release.apk "dist/task-calendar-$VERSION.apk"
+          cp android/build/outputs/apk/sync/release/android-sync-release.apk "dist/task-calendar-sync-$VERSION.apk"
+      - name: Check the signing certificate and the permissions
+        run: |
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
+          for apk in dist/*.apk; do
+            actual=$("$tools/apksigner" verify --print-certs "$apk" |
+              sed -n 's/.*certificate SHA-256 digest: //p' | head -1)
+            if [ "$actual" != "$(tr -d '[:space:]' <.github/signing-certificate.sha256)" ]; then
+              echo "$apk is signed with a different certificate" >&2
+              exit 1
+            fi
+          done
+          scripts/check-permissions.sh "dist/task-calendar-$VERSION.apk" none
+          scripts/check-permissions.sh "dist/task-calendar-sync-$VERSION.apk" internet
+      - name: Bill of materials and checksums
+        run: |
+          python3 scripts/sbom.py "dist/task-calendar-$VERSION.spdx.json"
+          (cd dist && sha256sum ./* >../SHA256SUMS)
+          mv SHA256SUMS dist/
+      - name: Server data from the previous release
+        run: scripts/check-server-upgrade.sh "$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')"
+      - run: scripts/enable-kvm.sh
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - name: Start the release builds
+        run: |
+          scripts/check-release.sh "dist/task-calendar-$VERSION.apk"
+          scripts/check-release.sh "dist/task-calendar-sync-$VERSION.apk"
+      - name: Update from the previous release
+        run: |
+          # Releases up to 0.4.0 have one APK. Later ones have a second one with server sync.
+          gh release download "$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')" \
+            --pattern 'task-calendar-[0-9]*.apk' --dir previous
+          scripts/start-test-server.sh
+          scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-sync-$VERSION.apk" sync
+          scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-$VERSION.apk" standalone
+      - name: Attest the APKs
+        id: provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.apk
+      - name: Verify the attestation and create the draft
+        env:
+          BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
+        run: |
+          for apk in dist/*.apk; do
+            gh attestation verify "$apk" --repo "$GITHUB_REPOSITORY" --bundle "$BUNDLE"
+          done
+          cp "$BUNDLE" "dist/task-calendar-$VERSION.intoto.jsonl"
+          gh release create "v$VERSION" dist/* --draft --target "$GITHUB_SHA" \
+            --title "Task Calendar $VERSION" --generate-notes

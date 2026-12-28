@@ -47,6 +47,10 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+          # The planted faults break rules on purpose.
+          config: |
+            paths-ignore:
+              - checks/faults
       # Without the build cache, so that the compiler runs and CodeQL can follow it.
       - if: matrix.build-mode == 'manual'
         run: ./gradlew --no-daemon --no-build-cache :server:compileKotlin :android:compileSyncDebugKotlin :android:compileStandaloneDebugKotlin

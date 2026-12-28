@@ -58,9 +58,10 @@ private fun paletteName(palette: Palette) =
 
 /** The line under "Appearance" in the list of settings. */
 @Composable
-fun appearanceSummary(appearance: Appearance): String =
-    stringResource(paletteName(appearance.palette)) + " · " +
-        stringResource(modeName(appearance.mode))
+fun appearanceSummary(appearance: Appearance): String {
+    val palette = stringResource(paletteName(appearance.palette))
+    return "$palette · ${stringResource(modeName(appearance.mode))}"
+}
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable

@@ -42,6 +42,8 @@ class ScreenRulesTest {
     val rules = appRules(app)
 
     private val rotation = InstrumentationRegistry.getArguments().getString("rotation")
+    private val palette = InstrumentationRegistry.getArguments().getString("palette")
+    private val today = LocalDate.now()
 
     @Before
     fun rotate() {
@@ -55,8 +57,6 @@ class ScreenRulesTest {
     fun releaseRotation() {
         if (rotation != null) device.unfreezeRotation()
     }
-
-    private val palette = InstrumentationRegistry.getArguments().getString("palette")
 
     /** The palette of the run, as the runs of the theme check choose it. */
     @Before
@@ -72,8 +72,6 @@ class ScreenRulesTest {
     fun restoreAppearance() {
         if (palette != null) container.settings.setAppearance(Appearance())
     }
-
-    private val today = LocalDate.now()
 
     /** The layout matrix says what it set up. This fails when a setting did not take effect. */
     @Test

@@ -46,4 +46,8 @@ run "ruff format" "${tools}/python/bin/ruff" format --check scripts
 run actionlint "${tools}/actionlint"
 run zizmor "${tools}/python/bin/zizmor" --pedantic --offline .github/workflows
 run hadolint "${tools}/hadolint" Dockerfile
+run dockerfile python3 scripts/check-dockerfile.py
+run workflow-practices python3 scripts/check-workflows.py
+run "planted faults" env "PATH=${tools}:${tools}/python/bin:${PATH}" \
+  python3 scripts/check-faults.py scripts trees
 exit "${status}"

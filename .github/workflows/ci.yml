@@ -80,6 +80,8 @@ jobs:
         working-directory: web
       - run: npm run lint
         working-directory: web
+      - name: Planted faults of the linter
+        run: python3 scripts/check-faults.py web
       - run: npm run build
         working-directory: web
       - run: npx playwright install --with-deps chromium firefox webkit
@@ -111,6 +113,12 @@ jobs:
         with:
           persist-credentials: false
       - run: scripts/check-compose.sh
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-logs
+          path: compose.log
+          if-no-files-found: ignore
 
   android:
     name: Android API ${{ matrix.api }}
@@ -257,6 +265,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
@@ -273,6 +282,8 @@ jobs:
           :server:detektMain :server:detektTest :checks:recursion:detektMain
           :android:detektStandaloneDebug :android:detektSyncDebug
           :android:detektStandaloneDebugAndroidTest :android:detektSyncDebugAndroidTest
+      - name: Planted faults of the analyzers
+        run: python3 scripts/check-faults.py kotlin
       # The classes are compiled first. In one run of Gradle the check could start before them.
       - name: Recursion in the compiled classes
         run: |

@@ -27,3 +27,8 @@ if (providers.gradleProperty("skipAndroid").orNull == null) {
     include(":android")
     include(":checks:recursion")
 }
+
+// -Pfaults adds the planted faults of the analyzers, which must not compile cleanly.
+if (providers.gradleProperty("faults").orNull != null) {
+    include(":checks:fault-runner")
+}

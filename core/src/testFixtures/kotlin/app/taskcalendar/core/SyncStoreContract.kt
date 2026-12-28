@@ -17,12 +17,12 @@ private const val OLD_REMARK = "kept"
 
 /** How every [SyncStore] behaves, checked through the sync rules. */
 abstract class SyncStoreContract {
-    /** A store with nothing in it. */
-    protected abstract fun emptyStore(): SyncStore
-
     private val store by lazy { emptyStore() }
 
     private val saturday = LocalDate.parse("2027-01-02")
+
+    /** A store with nothing in it. */
+    protected abstract fun emptyStore(): SyncStore
 
     private fun entry(
         id: String,

@@ -14,3 +14,7 @@ ignore = [
     "S607", # adb and the other tools are found on the PATH that the workflow sets.
     "T201", # Printing is how these command line tools report.
 ]
+
+[lint.per-file-ignores]
+# A module that the check scripts import from their own folder, which is not an installed package.
+"scripts/kotlin_source.py" = ["INP001"]
