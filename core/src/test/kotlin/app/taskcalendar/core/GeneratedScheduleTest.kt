@@ -4,6 +4,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.temporal.ChronoUnit
 import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlin.random.Random
@@ -141,10 +142,9 @@ class GeneratedScheduleTest {
             } else {
                 val expected = repeat.addTo(records.maxOf { it.actedDate }, 1)
                 assertTrue("$next is before $expected: $where", next >= expected)
-                var between = expected
-                while (between < next) {
+                for (offset in 0L until ChronoUnit.DAYS.between(expected, next)) {
+                    val between = expected.plusDays(offset)
                     assertTrue("$between was free: $where", records.any { it.dueDate == between })
-                    between = between.plusDays(1)
                 }
             }
             assertEquals("undo: $where", due, pendingDue(task, before + undo(record, now)))
