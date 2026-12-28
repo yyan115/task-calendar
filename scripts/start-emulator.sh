@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Boots the CI emulator and waits until it is ready. Data is kept between boots.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 
 nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
@@ -10,7 +12,7 @@ emulator_pid=$!
 booted() {
   local completed
   completed=$(adb shell getprop sys.boot_completed 2>/dev/null || true)
-  [[ "${completed//$'\r'/}" = 1 ]]
+  [[ "${completed//$'\r'/}" == 1 ]]
 }
 
 for _ in $(seq 300); do

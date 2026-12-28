@@ -2,6 +2,8 @@
 # Takes the app and widget pictures for the README on a running emulator, with the test
 # server running and the debug app and its tests built. Usage: capture-screenshots.sh <folder>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 out=$1
@@ -44,8 +46,8 @@ for scheme in no yes; do
   adb shell cmd uimode night "${scheme}" >/dev/null
   sleep 3
   ui tap Calendar
-  suffix=$([[ "${scheme}" = yes ]] && echo -dark || echo "")
-  [[ "${scheme}" = yes ]] && shot calendar"${suffix}"
+  suffix=$([[ "${scheme}" == yes ]] && echo -dark || echo "")
+  [[ "${scheme}" == yes ]] && shot calendar"${suffix}"
   ui tap View
   ui tap Week
   sleep 2

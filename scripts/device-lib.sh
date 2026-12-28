@@ -56,11 +56,11 @@ fresh_install() {
   adb install "${apk}" >/dev/null
   local level
   level=$(api_level)
-  if [[ "${notifications}" = allowed ]] && [[ "${level}" -ge 33 ]]; then allow_notifications; fi
+  if [[ "${notifications}" == allowed ]] && [[ "${level}" -ge 33 ]]; then allow_notifications; fi
   start_app
   sleep 4
   python3 "$(dirname "${BASH_SOURCE[0]}")/ui.py" tap Continue
-  if [[ "${notifications}" = refused ]]; then refuse_notifications; fi
+  if [[ "${notifications}" == refused ]]; then refuse_notifications; fi
   retry adb shell input keyevent KEYCODE_HOME
   sleep 1
 }

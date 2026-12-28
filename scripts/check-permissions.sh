@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks whether an APK can use the network. Usage: check-permissions.sh <apk> <none|internet>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 
 apk=$1
 expected=$2

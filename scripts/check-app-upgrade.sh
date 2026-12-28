@@ -4,6 +4,8 @@
 # sync, the sign in. A test server must be running.
 # Usage: check-app-upgrade.sh <previous.apk> <new.apk> <sync|standalone>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 
@@ -67,11 +69,11 @@ sleep 5
 ui tap Schedule
 ui expect "${local_title}"
 ui expect ServerTask
-if server_titles | grep -qx "${local_title}"; then fail "the server had the local entry already"; fi
+if grep -qx "${local_title}" < <(server_titles); then fail "the server had the local entry already"; fi
 
-if [[ "${version}" = standalone ]]; then
+if [[ "${version}" == standalone ]]; then
   step "The version without server keeps the data and cannot use the network"
-  if adb shell dumpsys package "${pkg}" | grep -q 'android.permission.INTERNET'; then
+  if grep -q 'android.permission.INTERNET' < <(adb shell dumpsys package "${pkg}"); then
     fail "the app can use the network"
   fi
   adb shell cmd connectivity airplane-mode disable
@@ -87,9 +89,9 @@ adb shell cmd connectivity airplane-mode disable
 sleep 10
 ui tap "Sync now"
 for _ in $(seq 60); do
-  server_titles | grep -qx "${local_title}" && break
+  grep -qx "${local_title}" < <(server_titles) && break
   sleep 2
 done
-server_titles | grep -qx "${local_title}" || fail "the local entry never reached the server"
+grep -qx "${local_title}" < <(server_titles) || fail "the local entry never reached the server"
 
 echo "App update check passed"

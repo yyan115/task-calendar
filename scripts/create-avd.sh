@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Creates the emulator used on CI. Usage: create-avd.sh <api-level>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 
 image="system-images;android-$1;google_apis;x86_64"

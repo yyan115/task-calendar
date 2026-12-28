@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Starts the stack with Docker Compose and checks that data survives recreating the container.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 
 export APP_PASSWORD=test-password
 base=http://localhost:8080
@@ -8,7 +10,7 @@ base=http://localhost:8080
 wait_healthy() {
   for _ in $(seq 60); do
     health=$(docker inspect -f '{{.State.Health.Status}}' task-calendar 2>/dev/null || true)
-    [[ "${health}" = healthy ]] && return 0
+    [[ "${health}" == healthy ]] && return 0
     sleep 2
   done
   docker compose logs
@@ -35,7 +37,7 @@ titles() {
 
 docker compose up -d --build
 wait_healthy
-curl -fsS "${base}/" | grep -q 'id="root"'
+grep -q 'id="root"' < <(curl -fsS "${base}/")
 
 token=$(login)
 curl -fsS -X POST "${base}/api/entries" -H "Authorization: Bearer ${token}" -H 'Content-Type: application/json' \
@@ -43,12 +45,12 @@ curl -fsS -X POST "${base}/api/entries" -H "Authorization: Bearer ${token}" -H '
 
 docker compose restart
 wait_healthy
-curl -fsS "${base}/api/due?today=2027-01-02" -H "Authorization: Bearer ${token}" | grep -q 'Persistence check'
+grep -q 'Persistence check' < <(curl -fsS "${base}/api/due?today=2027-01-02" -H "Authorization: Bearer ${token}")
 
 docker compose down
 docker compose up -d
 wait_healthy
-titles | grep -q 'Persistence check'
+grep -q 'Persistence check' < <(titles)
 
 if APP_PASSWORD='' docker compose config >/dev/null 2>&1; then
   echo "Compose must refuse to start without a password" >&2
@@ -70,14 +72,14 @@ docker compose cp "${backup}/." task-calendar:/data
 docker compose run --rm --user root --entrypoint chown task-calendar -R app /data
 docker compose start
 wait_healthy
-titles | grep -q 'Persistence check'
-if titles | grep -q 'Added after the backup'; then
+grep -q 'Persistence check' < <(titles)
+if grep -q 'Added after the backup' < <(titles); then
   echo "Restore did not replace the data" >&2
   exit 1
 fi
 # The restored database must still accept changes.
 add "Written after the restore"
-titles | grep -q 'Written after the restore'
+grep -q 'Written after the restore' < <(titles)
 
 docker compose down -v
 echo "Docker Compose check passed"

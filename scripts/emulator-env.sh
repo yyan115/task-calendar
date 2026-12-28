@@ -33,7 +33,7 @@ wait_until_stable() {
     first=$(services)
     sleep 10
     second=$(services)
-    [[ -n "${first}" && "${first}" = "${second}" ]] && adb shell pm path android >/dev/null 2>&1 && return 0
+    [[ -n "${first}" && "${first}" == "${second}" ]] && adb shell pm path android >/dev/null 2>&1 && return 0
   done
   echo "The device did not settle" >&2
   return 1

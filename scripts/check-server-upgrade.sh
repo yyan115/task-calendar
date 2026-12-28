@@ -2,6 +2,8 @@
 # A database written by the previous release is read by this version without loss.
 # Usage: check-server-upgrade.sh <previous tag>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 
 previous=$1
 work=$(mktemp -d)

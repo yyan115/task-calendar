@@ -3,6 +3,8 @@
 # Usage: run-app-tests.sh <gestural|threebutton> [comma-separated test classes]
 # FLAVOR selects the version of the app: sync (the default) or standalone.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 
 finish() {

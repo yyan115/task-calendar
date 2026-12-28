@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Sample data for the pictures in the README. Dates are relative to today.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 base=${1:-http://localhost:8080}
 
 login=$(curl -fsS -X POST "${base}/api/login" -H 'Content-Type: application/json' -d '{"password":"test-password"}')

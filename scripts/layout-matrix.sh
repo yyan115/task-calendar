@@ -3,6 +3,8 @@
 # light and dark, portrait and landscape: 24 configurations. The app and test APKs must be installed.
 # Usage: layout-matrix.sh <small|phone|large|fold-closed|fold-open|tablet> <screenshot-folder>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 
 case "$1" in
@@ -32,18 +34,18 @@ for nav in gestural threebutton; do
       adb shell cmd uimode night "${night}" >/dev/null
       for rotation in 0 1; do
         # The window size that the test must see.
-        if [[ "${rotation}" = 0 ]]; then width=${size%x*} height=${size#*x}; else width=${size#*x} height=${size%x*}; fi
+        if [[ "${rotation}" == 0 ]]; then width=${size%x*} height=${size#*x}; else width=${size#*x} height=${size%x*}; fi
         config="$1-${nav}-font${font}-night_${night}-rot${rotation}"
         # Pictures of a representative set. The rules run on every configuration.
         pictures=false
-        [[ "${nav}" = gestural ]] && [[ "${font}" != 1.3 ]] && [[ "${rotation}" = 0 ]] && pictures=true
-        [[ "${nav}" = threebutton ]] && [[ "${font}" = 1.0 ]] && [[ "${night}" = no ]] && pictures=true
+        [[ "${nav}" == gestural ]] && [[ "${font}" != 1.3 ]] && [[ "${rotation}" == 0 ]] && pictures=true
+        [[ "${nav}" == threebutton ]] && [[ "${font}" == 1.0 ]] && [[ "${night}" == no ]] && pictures=true
         # The changes of the settings reach the apps as broadcasts.
         adb shell am wait-for-broadcast-idle >/dev/null
         result=$(adb shell am instrument -w -e class app.taskcalendar.ScreenRulesTest \
           -e config "${config}" -e screenshots "${pictures}" -e fontScale "${font}" -e night "${night}" -e nav "${nav}" \
           -e rotation "${rotation}" -e width "${width}" -e height "${height}" "${runner}" | tr -d '\r')
-        if echo "${result}" | grep -qE '^OK \([0-9]+ tests?\)'; then
+        if grep -qE '^OK \([0-9]+ tests?\)' <<<"${result}"; then
           echo "passed  ${config}"
         else
           echo "FAILED  ${config}"

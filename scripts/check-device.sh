@@ -3,6 +3,8 @@
 # a notification arrives, Done works from it, and reminders survive the phone being switched off.
 # First, typed text survives the system closing the app.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 
 source "$(dirname "$0")/device-lib.sh"
@@ -43,14 +45,14 @@ step "Done from the notification, without opening the app"
 python3 scripts/tap-notification-action.py AlarmTask Done
 for _ in $(seq 30); do active "${task}" || break; sleep 1; done
 active "${task}" && fail "notification stayed after Done"
-if adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q "${pkg}"; then
+if grep -q "${pkg}" < <(adb shell dumpsys activity activities | grep -E 'ResumedActivity'); then
   fail "the app was opened"
 fi
 adb shell cmd statusbar collapse
 adb logcat -c
 adb shell am broadcast -n "${pkg}/.DebugReceiver" -a "${pkg}.DUMP" >/dev/null
 sleep 5
-adb logcat -d -s TaskCalendarDebug | grep -q 'record AlarmTask DONE' || fail "Done was not recorded"
+grep -q 'record AlarmTask DONE' < <(adb logcat -d -s TaskCalendarDebug) || fail "Done was not recorded"
 
 step "Switch off, let a notification come due, switch on"
 later=$(seed LaterEvent EVENT 420)

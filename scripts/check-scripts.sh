@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Checks the shell and Python scripts, the workflows and the Dockerfile. Runs on Linux x86_64.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 cd "$(dirname "$0")/.."
 
 readonly ACTIONLINT_VERSION=1.7.12

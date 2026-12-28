@@ -2,6 +2,8 @@
 # Notifications after a refused permission, an app update, a time zone change,
 # a daylight saving change and with battery saver and Doze on.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 
@@ -50,7 +52,7 @@ active "${spring}" && fail "shown before the clocks changed"
 wait_active "${spring}" 180 Spring
 sleep 20
 shown=$(count_active "${spring}")
-[[ "${shown}" = 1 ]] || fail "shown more than once across the clock change"
+[[ "${shown}" == 1 ]] || fail "shown more than once across the clock change"
 set_zone UTC
 now=$(date -u +%s)
 set_clock "${now}000"

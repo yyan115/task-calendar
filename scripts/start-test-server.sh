@@ -2,6 +2,8 @@
 # Starts the built server in the background for browser and device tests.
 # Usage: start-test-server.sh [web-directory]
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 
 data=$(mktemp -d)
 APP_PASSWORD=${APP_PASSWORD:-test-password} DATA_DIR="${data}" WEB_DIR="${1:-}" \

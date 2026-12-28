@@ -2,6 +2,8 @@
 # Installs the signed release APK on the emulator and checks that it starts and stays running.
 # Usage: check-release.sh <apk>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 export PATH="${ANDROID_HOME:?}/platform-tools:${PATH}"
 pkg=app.taskcalendar
 
@@ -21,9 +23,9 @@ adb shell am start -W -n "${pkg}/.ui.MainActivity"
 sleep 15
 pid=$(adb shell pidof "${pkg}" || true)
 [[ -n "${pid}" ]] || { adb logcat -d -s AndroidRuntime; echo "App is not running" >&2; exit 1; }
-if adb logcat -d -s AndroidRuntime | grep -q 'FATAL EXCEPTION'; then
+if grep -q 'FATAL EXCEPTION' < <(adb logcat -d -s AndroidRuntime); then
   adb logcat -d -s AndroidRuntime
   exit 1
 fi
-adb shell dumpsys activity activities | grep -E 'ResumedActivity' | grep -q "${pkg}"
+grep -q "${pkg}" < <(adb shell dumpsys activity activities | grep -E 'ResumedActivity')
 echo "Release check passed"
