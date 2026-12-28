@@ -521,7 +521,7 @@
    "text": "The build and test process runs in a few minutes.",
    "state": "enforced",
    "check": "Standards: job timeouts",
-   "fault": "checks/faults/ci/no-timeout.yml"
+   "fault": "checks/faults/workflows/no-timeout"
   },
   {
    "standard": "react",
@@ -686,7 +686,7 @@
    "text": "Choose a build platform capable of the desired level.",
    "state": "enforced",
    "check": "Standards: release runs only on GitHub-hosted runners",
-   "fault": "checks/faults/ci/self-hosted.yml"
+   "fault": "checks/faults/workflows/self-hosted"
   },
   {
    "standard": "slsa",
@@ -694,7 +694,7 @@
    "text": "Follow a consistent build process.",
    "state": "enforced",
    "check": "Standards: release is a workflow in the repository",
-   "fault": "checks/faults/ci/self-hosted.yml"
+   "fault": "checks/faults/workflows/self-hosted"
   },
   {
    "standard": "slsa",
@@ -702,7 +702,7 @@
    "text": "Distribute provenance to consumers.",
    "state": "enforced",
    "check": "Standards: release attests the artifacts",
-   "fault": "checks/faults/ci/no-attestation.yml"
+   "fault": "checks/faults/workflows/no-attestation"
   },
   {
    "standard": "slsa",
@@ -710,7 +710,7 @@
    "text": "Provenance exists and identifies each artifact by digest and how it was built.",
    "state": "enforced",
    "check": "Standards: release attests the artifacts",
-   "fault": "checks/faults/ci/no-attestation.yml"
+   "fault": "checks/faults/workflows/no-attestation"
   },
   {
    "standard": "slsa",
@@ -718,7 +718,7 @@
    "text": "Provenance is authentic: consumers can verify its signature.",
    "state": "enforced",
    "check": "Standards: release verifies the attestation",
-   "fault": "checks/faults/ci/no-attestation.yml"
+   "fault": "checks/faults/workflows/no-attestation"
   },
   {
    "standard": "slsa",
@@ -726,7 +726,7 @@
    "text": "Provenance is unforgeable by the build.",
    "state": "enforced",
    "check": "Standards: attestation signed by GitHub, outside the build steps",
-   "fault": "checks/faults/ci/no-attestation.yml"
+   "fault": "checks/faults/workflows/no-attestation"
   },
   {
    "standard": "slsa",
@@ -734,7 +734,7 @@
    "text": "Builds run on a hosted platform.",
    "state": "enforced",
    "check": "Standards: release runs only on GitHub-hosted runners",
-   "fault": "checks/faults/ci/self-hosted.yml"
+   "fault": "checks/faults/workflows/self-hosted"
   },
   {
    "standard": "slsa",
@@ -742,7 +742,7 @@
    "text": "Builds are isolated: no access to signing secrets of the platform, no influence between builds, no cache poisoning.",
    "state": "enforced",
    "check": "Standards: release uses no cache and no self-hosted runner",
-   "fault": "checks/faults/ci/cached-release.yml"
+   "fault": "checks/faults/workflows/cached-release"
   },
   {
    "standard": "sdl",
@@ -782,7 +782,7 @@
    "text": "Secure the software supply chain.",
    "state": "enforced",
    "check": "Standards: Gradle dependency verification, dependency review, pinned actions and images",
-   "fault": "checks/faults/ci/unpinned-action.yml"
+   "fault": "checks/faults/workflows/unpinned-action"
   },
   {
    "standard": "sdl",
@@ -790,7 +790,7 @@
    "text": "Secure the engineering environment.",
    "state": "enforced",
    "check": "Standards: zizmor, read only tokens, secret scanning",
-   "fault": "checks/faults/ci/write-all.yml"
+   "fault": "checks/faults/workflows/write-all"
   },
   {
    "standard": "sdl",
@@ -806,7 +806,7 @@
    "text": "Ensure operational platform security.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint, container runs without root",
-   "fault": "checks/faults/docker/root.Dockerfile"
+   "fault": "checks/faults/docker/root-user"
   },
   {
    "standard": "sdl",
@@ -938,7 +938,7 @@
    "text": "The main branch is always shippable.",
    "state": "enforced",
    "check": "Standards: release accepts only a commit that passed every check",
-   "fault": "checks/faults/ci/release-without-gate.yml"
+   "fault": "checks/faults/workflows/release-without-checks"
   },
   {
    "standard": "msfund",
@@ -946,7 +946,7 @@
    "text": "Access is granted only as needed.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor excessive-permissions",
-   "fault": "checks/faults/ci/write-all.yml"
+   "fault": "checks/faults/workflows/write-all"
   },
   {
    "standard": "msfund",
@@ -1559,7 +1559,7 @@
    "text": "Use multi-stage builds so the output holds only what runs.",
    "state": "enforced",
    "check": "Standards: check-dockerfile",
-   "fault": "checks/faults/docker/single-stage.Dockerfile"
+   "fault": "checks/faults/docker/single-stage"
   },
   {
    "standard": "docker",
@@ -1574,7 +1574,7 @@
    "text": "Choose a trusted and small base image, with a slimmer one for production than for building.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (official images, a runtime image without the build tools)",
-   "fault": "checks/faults/docker/untrusted-base.Dockerfile"
+   "fault": "checks/faults/docker/unofficial-image"
   },
   {
    "standard": "docker",
@@ -1606,7 +1606,7 @@
    "text": "Do not install unnecessary packages.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (no package installs in the runtime stage)",
-   "fault": "checks/faults/docker/extra-package.Dockerfile"
+   "fault": "checks/faults/docker/runtime-install"
   },
   {
    "standard": "docker",
@@ -1614,7 +1614,7 @@
    "text": "Each container has one concern.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (one entry point, one process)",
-   "fault": "checks/faults/docker/supervisor.Dockerfile"
+   "fault": "checks/faults/docker/supervisor"
   },
   {
    "standard": "docker",
@@ -1622,7 +1622,7 @@
    "text": "Sort multi line arguments alphabetically.",
    "state": "enforced",
    "check": "Standards: check-dockerfile",
-   "fault": "checks/faults/docker/unsorted.Dockerfile"
+   "fault": "checks/faults/docker/unsorted"
   },
   {
    "standard": "docker",
@@ -1630,7 +1630,7 @@
    "text": "Order instructions to use the build cache.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (dependency files are copied before sources)",
-   "fault": "checks/faults/docker/sources-first.Dockerfile"
+   "fault": "checks/faults/docker/sources-first"
   },
   {
    "standard": "docker",
@@ -1638,7 +1638,7 @@
    "text": "Pin base images to a digest.",
    "state": "enforced",
    "check": "Standards: check-dockerfile",
-   "fault": "checks/faults/docker/unpinned.Dockerfile"
+   "fault": "checks/faults/docker/unpinned"
   },
   {
    "standard": "docker",
@@ -1654,7 +1654,7 @@
    "text": "Use current official images, Alpine where possible.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (official images)",
-   "fault": "checks/faults/docker/untrusted-base.Dockerfile"
+   "fault": "checks/faults/docker/unofficial-image"
   },
   {
    "standard": "docker",
@@ -1662,7 +1662,7 @@
    "text": "Labels record information about the image.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (source and license labels)",
-   "fault": "checks/faults/docker/no-label.Dockerfile"
+   "fault": "checks/faults/docker/no-label"
   },
   {
    "standard": "docker",
@@ -1670,7 +1670,7 @@
    "text": "Split long RUN statements across lines.",
    "state": "enforced",
    "check": "Standards: check-dockerfile",
-   "fault": "checks/faults/docker/long-run.Dockerfile"
+   "fault": "checks/faults/docker/long-run"
   },
   {
    "standard": "docker",
@@ -1678,7 +1678,7 @@
    "text": "Combine apt-get update and install, without recommends, and clean the lists.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint DL3009 and DL3015",
-   "fault": "checks/faults/docker/DL3015.Dockerfile"
+   "fault": "checks/faults/docker/apt-get"
   },
   {
    "standard": "docker",
@@ -1686,7 +1686,7 @@
    "text": "Set pipefail before commands with pipes.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint DL4006",
-   "fault": "checks/faults/docker/DL4006.Dockerfile"
+   "fault": "checks/faults/docker/pipes"
   },
   {
    "standard": "docker",
@@ -1694,7 +1694,7 @@
    "text": "Use the exec form of CMD.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint DL3025",
-   "fault": "checks/faults/docker/DL3025.Dockerfile"
+   "fault": "checks/faults/docker/shell-cmd"
   },
   {
    "standard": "docker",
@@ -1702,7 +1702,7 @@
    "text": "EXPOSE names the port the application listens on.",
    "state": "enforced",
    "check": "Standards: check-dockerfile",
-   "fault": "checks/faults/docker/no-expose.Dockerfile"
+   "fault": "checks/faults/docker/no-expose"
   },
   {
    "standard": "docker",
@@ -1717,7 +1717,7 @@
    "text": "COPY is preferred to ADD.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint DL3020",
-   "fault": "checks/faults/docker/DL3020.Dockerfile"
+   "fault": "checks/faults/docker/add"
   },
   {
    "standard": "docker",
@@ -1725,7 +1725,7 @@
    "text": "ENTRYPOINT sets the main command.",
    "state": "enforced",
    "check": "Standards: check-dockerfile",
-   "fault": "checks/faults/docker/no-entrypoint.Dockerfile"
+   "fault": "checks/faults/docker/no-entrypoint"
   },
   {
    "standard": "docker",
@@ -1733,7 +1733,7 @@
    "text": "VOLUME declares storage and mutable parts.",
    "state": "enforced",
    "check": "Standards: check-dockerfile (the data folder is a volume)",
-   "fault": "checks/faults/docker/no-volume.Dockerfile"
+   "fault": "checks/faults/docker/no-volume"
   },
   {
    "standard": "docker",
@@ -1741,7 +1741,7 @@
    "text": "Services run as a user without root.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint DL3002",
-   "fault": "checks/faults/docker/DL3002.Dockerfile"
+   "fault": "checks/faults/docker/root-user"
   },
   {
    "standard": "docker",
@@ -1749,7 +1749,7 @@
    "text": "WORKDIR uses absolute paths.",
    "state": "enforced",
    "check": "Scripts and workflows: hadolint DL3000",
-   "fault": "checks/faults/docker/DL3000.Dockerfile"
+   "fault": "checks/faults/docker/workdir"
   },
   {
    "standard": "docker",
@@ -1764,7 +1764,7 @@
    "text": "Credentials and the workflow token have the least permissions required, read only by default.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor excessive-permissions, check-repository settings",
-   "fault": "checks/faults/ci/write-all.yml"
+   "fault": "checks/faults/workflows/write-all"
   },
   {
    "standard": "actions",
@@ -1787,7 +1787,7 @@
    "text": "Structured data is never used as a secret.",
    "state": "enforced",
    "check": "Standards: check-workflows (secret names are single values)",
-   "fault": "checks/faults/ci/json-secret.yml"
+   "fault": "checks/faults/workflows/json-secret"
   },
   {
    "standard": "actions",
@@ -1795,7 +1795,7 @@
    "text": "Values derived from secrets are registered as secrets.",
    "state": "enforced",
    "check": "Standards: check-workflows (decoded secrets are masked)",
-   "fault": "checks/faults/ci/unmasked-derived.yml"
+   "fault": "checks/faults/workflows/unmasked-derived"
   },
   {
    "standard": "actions",
@@ -1824,7 +1824,7 @@
    "text": "Untrusted input reaches inline scripts only through an action or an environment variable.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor template-injection",
-   "fault": "checks/faults/ci/template-injection.yml"
+   "fault": "checks/faults/workflows/template-injection"
   },
   {
    "standard": "actions",
@@ -1832,7 +1832,7 @@
    "text": "Code scanning finds vulnerabilities before release.",
    "state": "enforced",
    "check": "Analyze actions: CodeQL",
-   "fault": "checks/faults/ci/template-injection.yml"
+   "fault": "checks/faults/workflows/template-injection"
   },
   {
    "standard": "actions",
@@ -1840,7 +1840,7 @@
    "text": "Token permissions are restricted.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor excessive-permissions",
-   "fault": "checks/faults/ci/write-all.yml"
+   "fault": "checks/faults/workflows/write-all"
   },
   {
    "standard": "actions",
@@ -1848,7 +1848,7 @@
    "text": "pull_request_target and workflow_run are not used with untrusted code.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor dangerous-triggers",
-   "fault": "checks/faults/ci/pull-request-target.yml"
+   "fault": "checks/faults/workflows/pull-request-target"
   },
   {
    "standard": "actions",
@@ -1856,7 +1856,7 @@
    "text": "Actions and reusable workflows are pinned to a full commit SHA.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor unpinned-uses",
-   "fault": "checks/faults/ci/unpinned-action.yml"
+   "fault": "checks/faults/workflows/unpinned-action"
   },
   {
    "standard": "actions",
@@ -1901,7 +1901,7 @@
    "text": "Code scanning secures workflows.",
    "state": "enforced",
    "check": "Analyze actions: CodeQL",
-   "fault": "checks/faults/ci/template-injection.yml"
+   "fault": "checks/faults/workflows/template-injection"
   },
   {
    "standard": "actions",
@@ -1917,7 +1917,7 @@
    "text": "Self hosted runners are not used for a public repository.",
    "state": "enforced",
    "check": "Scripts and workflows: zizmor self-hosted-runner",
-   "fault": "checks/faults/ci/self-hosted.yml"
+   "fault": "checks/faults/workflows/self-hosted"
   },
   {
    "standard": "actions",
@@ -2286,7 +2286,7 @@
    "text": "The wrapper is validated on every upgrade.",
    "state": "enforced",
    "check": "Standards: wrapper validation action",
-   "fault": "checks/faults/ci/no-wrapper-validation.yml"
+   "fault": "checks/faults/workflows/no-wrapper-validation"
   },
   {
    "standard": "gradle",
@@ -2309,7 +2309,7 @@
    "text": "Published artifacts are built securely.",
    "state": "enforced",
    "check": "Standards: release workflow with attestation",
-   "fault": "checks/faults/ci/no-attestation.yml"
+   "fault": "checks/faults/workflows/no-attestation"
   },
   {
    "standard": "androidarch",
@@ -5391,7 +5391,7 @@
    "text": "Secure Coding and Architecture Documentation: Verify that an inventory catalog, such as software bill of materials (SBOM), is maintained of all third-party libraries in use, including verifying that components come from pre-defined, trusted, and continually maintained repositories.",
    "state": "enforced",
    "check": "Standards: the release publishes a software bill of materials",
-   "fault": "checks/faults/ci/no-sbom.yml"
+   "fault": "checks/faults/workflows/no-sbom"
   },
   {
    "standard": "asvs",
@@ -6837,7 +6837,7 @@
    "text": "A failing large test says what failed and keeps what is needed to find the cause.",
    "state": "enforced",
    "check": "CI keeps logs and reports of failed jobs",
-   "fault": "checks/faults/ci/no-artifacts.yml"
+   "fault": "checks/faults/workflows/no-artifacts"
   },
   {
    "standard": "swe",
@@ -7270,7 +7270,7 @@
    "text": "A release checklist is run before each release.",
    "state": "enforced",
    "check": "Release workflow gate",
-   "fault": "checks/faults/ci/release-without-checks.yml"
+   "fault": "checks/faults/workflows/release-without-checks"
   },
   {
    "standard": "sqlite",
@@ -7332,7 +7332,7 @@
    "text": "Workflows check out no untrusted code and run no untrusted input.",
    "state": "enforced",
    "check": "Lint and wording: zizmor and check-workflows",
-   "fault": "checks/faults/workflows/injection.yml"
+   "fault": "checks/faults/workflows/template-injection"
   },
   {
    "standard": "scorecard",
@@ -7379,7 +7379,7 @@
    "text": "Dependencies of builds and releases are pinned by hash.",
    "state": "enforced",
    "check": "Lint and wording: zizmor and check-workflows",
-   "fault": "checks/faults/workflows/unpinned.yml"
+   "fault": "checks/faults/workflows/unpinned-action"
   },
   {
    "standard": "scorecard",
@@ -7395,7 +7395,7 @@
    "text": "Each release carries a software bill of materials.",
    "state": "enforced",
    "check": "Standards: check-workflows (release publishes an SBOM)",
-   "fault": "checks/faults/workflows/no-sbom.yml"
+   "fault": "checks/faults/workflows/no-sbom"
   },
   {
    "standard": "scorecard",
@@ -7411,7 +7411,7 @@
    "text": "Release files are signed or carry provenance.",
    "state": "enforced",
    "check": "Standards: check-workflows (release publishes provenance)",
-   "fault": "checks/faults/workflows/no-provenance.yml"
+   "fault": "checks/faults/workflows/no-provenance"
   },
   {
    "standard": "scorecard",
@@ -7419,7 +7419,7 @@
    "text": "Workflow tokens have the least permissions.",
    "state": "enforced",
    "check": "Lint and wording: zizmor and check-workflows",
-   "fault": "checks/faults/workflows/write-all.yml"
+   "fault": "checks/faults/workflows/write-all"
   },
   {
    "standard": "scorecard",
@@ -7602,7 +7602,7 @@
    "text": "The project MUST provide, in each release, release notes that are a human-readable summary of major changes in that release to help users determine if they should upgrade and what the upgrade impact will be. The release notes MUST NOT be the raw output of a version control log (e.g., the \"git log\" command results are not release notes). Projects whose results are not intended for reuse in multiple locations (such as the software for a single website or service) AND employ continuous delivery MAY select \"N/A\".",
    "state": "enforced",
    "check": "Standards: check-workflows (release requires written notes)",
-   "fault": "checks/faults/workflows/generated-notes.yml"
+   "fault": "checks/faults/workflows/generated-notes"
   },
   {
    "standard": "badge",
@@ -7610,7 +7610,7 @@
    "text": "The release notes MUST identify every publicly known run-time vulnerability fixed in this release that already had a CVE assignment or similar when the release was created. This criterion may be marked as not applicable (N/A) if users typically cannot practically update the software themselves (e.g., as is often true for kernel updates). This criterion applies only to the project results, not to its dependencies. If there are no release notes or there have been no publicly known vulnerabilities, choose N/A.",
    "state": "enforced",
    "check": "Standards: check-workflows (release requires written notes)",
-   "fault": "checks/faults/workflows/no-security-notes.yml"
+   "fault": "checks/faults/workflows/no-security-notes"
   },
   {
    "standard": "badge",
@@ -7878,7 +7878,7 @@
    "text": "A cryptographic hash (e.g., a sha1sum) MUST NOT be retrieved over http and used without checking for a cryptographic signature.",
    "state": "enforced",
    "check": "Standards: check-workflows (checksums and provenance published over HTTPS)",
-   "fault": "checks/faults/workflows/no-provenance.yml"
+   "fault": "checks/faults/workflows/no-provenance"
   },
   {
    "standard": "badge",
@@ -8223,7 +8223,7 @@
    "text": "Build and unit tests gate every release.",
    "state": "enforced",
    "check": "Release workflow gate",
-   "fault": "checks/faults/ci/release-without-checks.yml"
+   "fault": "checks/faults/workflows/release-without-checks"
   },
   {
    "standard": "aws",
@@ -8254,7 +8254,7 @@
    "text": "The release pipeline is defined in code.",
    "state": "enforced",
    "check": "Lint and wording: zizmor and check-workflows",
-   "fault": "checks/faults/ci/release-without-checks.yml"
+   "fault": "checks/faults/workflows/release-without-checks"
   },
   {
    "standard": "meta",
