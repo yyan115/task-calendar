@@ -1,3 +1,4 @@
+import type { ItemActions } from './actions'
 import { repeatSummary } from './format/repeat'
 import { shortDate } from './format/text'
 import { timeRange } from './format/time'
@@ -5,14 +6,6 @@ import { Icon } from './Icon'
 import { ItemMenu } from './ItemMenu'
 import { text } from './strings'
 import type { Action, AgendaItem } from './types'
-
-export interface ItemActions {
-  open: (entryId: string) => void
-  /** Records the result for today without asking anything. */
-  record: (item: AgendaItem, action: Action) => void
-  /** Opens the dialog with date and remark. */
-  edit: (item: AgendaItem, action: Action) => void
-}
 
 function dateOf(item: AgendaItem, showDate: boolean): string {
   if (item.state === 'OVERDUE') return text.overdueSince(shortDate(item.date))

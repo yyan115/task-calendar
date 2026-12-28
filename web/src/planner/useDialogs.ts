@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ResultTarget } from '../ResultDialog'
+import type { ResultTarget } from '../actions'
 import type { EntryDetail } from '../types'
 
 export interface FormTarget {

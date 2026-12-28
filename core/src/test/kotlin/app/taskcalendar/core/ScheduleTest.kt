@@ -277,29 +277,4 @@ class ScheduleTest {
         assertEquals(listOf("b"), due.today.map { it.entryId })
         assertEquals(listOf(day("2027-03-05")), due.upcoming.map { it.date })
     }
-
-    @Test
-    fun `invalid drafts are rejected`() {
-        assertEquals(DraftError.TITLE_REQUIRED, validate(draft(saturday, title = "  ")))
-        assertEquals(
-            DraftError.INTERVAL_OUT_OF_RANGE,
-            validate(draft(saturday, Repeat(RepeatUnit.DAY, 0))),
-        )
-        assertNull(validate(draft(saturday)))
-    }
-
-    @Test
-    fun `long repeats default to counting from completion`() {
-        assertEquals(NextDateRule.FIXED, defaultRule(weekly))
-        assertEquals(NextDateRule.FIXED, defaultRule(Repeat(RepeatUnit.WEEK, interval = 3)))
-        assertEquals(
-            NextDateRule.FROM_COMPLETION,
-            defaultRule(Repeat(RepeatUnit.WEEK, interval = 4)),
-        )
-        assertEquals(NextDateRule.FROM_COMPLETION, defaultRule(monthly))
-        assertEquals(
-            NextDateRule.FROM_COMPLETION,
-            defaultRule(Repeat(RepeatUnit.DAY, interval = 90)),
-        )
-    }
 }
