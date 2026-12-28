@@ -3,6 +3,7 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
+    `java-test-fixtures`
 }
 
 java {
@@ -23,6 +24,7 @@ val mutation: Configuration by configurations.creating
 
 dependencies {
     api(libs.kotlinx.serialization.json)
+    testFixturesImplementation(libs.junit4)
     testImplementation(libs.junit4)
     mutation(libs.pitest)
 }
@@ -36,7 +38,9 @@ tasks.test {
 tasks.register<JavaExec>("mutationTest") {
     dependsOn(tasks.testClasses)
     val report = layout.buildDirectory.dir("reports/pitest")
-    classpath = mutation + sourceSets.test.get().runtimeClasspath
+    // The compiled rules come first, so that they are read from where faults may be planted and not
+    // from the jar that the test fixtures depend on.
+    classpath = mutation + sourceSets.main.get().output + sourceSets.test.get().runtimeClasspath
     mainClass.set("org.pitest.mutationtest.commandline.MutationCoverageReport")
     args(
         "--reportDir",

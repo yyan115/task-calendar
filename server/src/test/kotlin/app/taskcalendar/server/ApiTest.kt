@@ -62,7 +62,7 @@ class ApiTest {
     private fun run(block: suspend ApplicationTestBuilder.(HttpClient, String) -> Unit) {
         Store(File(dir, "test.db").path).use { store ->
             testApplication {
-                val auth = Auth(PASSWORD, store.secret())
+                val auth = Auth(PASSWORD, store.secret)
                 application { taskCalendar(store, auth) }
                 val client = createClient { install(ContentNegotiation) { json(AppJson) } }
                 block(client, auth.issueToken())
@@ -121,7 +121,7 @@ class ApiTest {
                         contentType(ContentType.Application.Json)
                         setBody(LoginRequest(password))
                     }.status
-            repeat(10) { assertEquals(HttpStatusCode.Unauthorized, attempt("nope")) }
+            repeat(MAX_FAILURES) { assertEquals(HttpStatusCode.Unauthorized, attempt("nope")) }
             assertEquals(HttpStatusCode.TooManyRequests, attempt(PASSWORD))
         }
 
@@ -269,10 +269,10 @@ class ApiTest {
             Store(path).use {
                 it.save(entry)
                 it.save(record)
-                it.serverId()
+                it.serverId
             }
         Store(path).use {
-            assertEquals(serverId, it.serverId())
+            assertEquals(serverId, it.serverId)
             assertEquals(entry, it.entry("kept"))
             assertEquals(listOf(record), it.recordsFor("kept"))
             assertNull(it.entry("missing"))

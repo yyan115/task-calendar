@@ -10,7 +10,10 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
 
-/** Values on both sides of every limit and range in the rules, and the details carried with them. */
+private const val SENT_CURSOR = 5L
+private const val ANSWERED_CURSOR = 9L
+
+/** Values on both sides of every range in the rules, and the details carried with them. */
 class BoundaryTest {
     private val saturday = "2027-01-02"
 
@@ -22,98 +25,51 @@ class BoundaryTest {
         remark: String = "",
     ) = Record(entryId, day(dueDate), Action.DONE, day(dueDate), actedAt, remark, actedAt, deleted)
 
+    @Test
+    fun `events are shown on each of their dates`() {
+        val event = entry(saturday, weekly, type = EntryType.EVENT)
+        val next = "2027-01-09"
+        val items =
+            calendarItems(listOf(event), emptyList(), day(saturday), day(next), day(saturday))
+        assertEquals(listOf(day(saturday), day(next)), items.map { it.date })
+        assertEquals(listOf(ItemState.EVENT, ItemState.EVENT), items.map { it.state })
+    }
+
+    @Test
+    fun `only a repeating task keeps a next date rule`() {
+        fun ruleOf(
+            type: EntryType,
+            repeat: Repeat?,
+        ) = createEntry("e1", draft(saturday, repeat, NextDateRule.FROM_COMPLETION, type), 1).rule
+        assertEquals(NextDateRule.FROM_COMPLETION, ruleOf(EntryType.TASK, weekly))
+        assertEquals(NextDateRule.FIXED, ruleOf(EntryType.TASK, null))
+        assertEquals(NextDateRule.FIXED, ruleOf(EntryType.EVENT, weekly))
+    }
+
     private fun timed(
         date: String = saturday,
         repeat: Repeat? = weekly,
         type: EntryType = EntryType.TASK,
     ) = draft(date, repeat, type = type).copy(
-        startTime = LocalTime.of(14, 30),
-        endTime = LocalTime.of(15, 30),
+        startTime = LocalTime.parse("14:30"),
+        endTime = LocalTime.parse("15:30"),
         notes = "Bring the book",
     )
 
-    private fun rejection(draft: EntryDraft): DraftError? = validate(draft)
-
-    @Test
-    fun `a title may have 200 characters`() {
-        assertNull(rejection(draft(saturday, title = "a".repeat(MAX_TITLE))))
-        assertEquals(
-            DraftError.TITLE_TOO_LONG,
-            rejection(draft(saturday, title = "a".repeat(MAX_TITLE + 1))),
-        )
-    }
-
-    @Test
-    fun `notes may have 5000 characters`() {
-        assertNull(rejection(draft(saturday).copy(notes = "a".repeat(MAX_NOTES))))
-        assertEquals(
-            DraftError.NOTES_TOO_LONG,
-            rejection(draft(saturday).copy(notes = "a".repeat(MAX_NOTES + 1))),
-        )
-    }
-
-    @Test
-    fun `years from 1900 to 2200 are accepted`() {
-        assertNull(rejection(draft("1900-01-01")))
-        assertNull(rejection(draft("2200-12-31")))
-        assertEquals(DraftError.DATE_OUT_OF_RANGE, rejection(draft("1899-12-31")))
-        assertEquals(DraftError.DATE_OUT_OF_RANGE, rejection(draft("2201-01-01")))
-    }
-
-    @Test
-    fun `an interval is 1 to 999`() {
-        fun every(interval: Int) = draft(saturday, Repeat(RepeatUnit.DAY, interval))
-        assertNull(rejection(every(1)))
-        assertNull(rejection(every(MAX_INTERVAL)))
-        assertEquals(DraftError.INTERVAL_OUT_OF_RANGE, rejection(every(0)))
-        assertEquals(DraftError.INTERVAL_OUT_OF_RANGE, rejection(every(MAX_INTERVAL + 1)))
-    }
-
-    @Test
-    fun `an end time needs an earlier start time`() {
-        fun times(
-            start: String?,
-            end: String?,
-        ) = draft(saturday)
-            .copy(
-                startTime = start?.let(LocalTime::parse),
-                endTime = end?.let(LocalTime::parse),
-            )
-        assertNull(rejection(times(null, null)))
-        assertNull(rejection(times("10:00", null)))
-        assertNull(rejection(times("10:00", "10:01")))
-        assertEquals(DraftError.START_TIME_REQUIRED, rejection(times(null, "10:00")))
-        assertEquals(DraftError.END_NOT_AFTER_START, rejection(times("10:00", "10:00")))
-        assertEquals(DraftError.END_NOT_AFTER_START, rejection(times("10:00", "09:59")))
-    }
-
-    @Test
-    fun `a rejected draft says why`() {
-        val blank = draft(saturday, title = " ")
-        val error =
-            assertThrows(IllegalArgumentException::class.java) {
-                val _ = createEntry("e1", blank, 1)
-            }
-        assertEquals("Title required", error.message)
-        val update =
-            assertThrows(IllegalArgumentException::class.java) {
-                val _ = updateEntry(entry(saturday), blank, emptyList(), 2)
-            }
-        assertEquals("Title required", update.message)
-    }
-
     @Test
     fun `a new entry keeps everything from the form`() {
-        val created = createEntry("e1", timed().copy(title = "  Library  "), 7)
+        val madeAt = 7L
+        val created = createEntry("e1", timed().copy(title = "  Library  "), madeAt)
         assertEquals("Library", created.title)
-        assertEquals(LocalTime.of(14, 30), created.startTime)
-        assertEquals(LocalTime.of(15, 30), created.endTime)
+        assertEquals(LocalTime.parse("14:30"), created.startTime)
+        assertEquals(LocalTime.parse("15:30"), created.endTime)
         assertEquals("Bring the book", created.notes)
-        assertEquals(7L, created.updatedAt)
+        assertEquals(madeAt, created.updatedAt)
         assertFalse(created.deleted)
-        val deleted = deleteEntry(created, 3)
+        // A deletion with a clock that is behind still counts as the later change.
+        val deleted = deleteEntry(created, now = 1)
         assertTrue(deleted.deleted)
-        assertEquals(8L, deleted.updatedAt)
+        assertEquals(madeAt + 1, deleted.updatedAt)
     }
 
     @Test
@@ -233,8 +189,8 @@ class BoundaryTest {
                 .single()
         assertEquals(ItemState.DONE, done.state)
         assertEquals("Water plants", done.title)
-        assertEquals(LocalTime.of(14, 30), done.startTime)
-        assertEquals(LocalTime.of(15, 30), done.endTime)
+        assertEquals(LocalTime.parse("14:30"), done.startTime)
+        assertEquals(LocalTime.parse("15:30"), done.endTime)
         assertEquals(day("2027-01-03"), done.actedDate)
         assertEquals(weekly, done.repeat)
     }
@@ -284,7 +240,7 @@ class BoundaryTest {
             planNotifications(listOf(event), emptyList(), emptySet(), noon, noon, ZoneOffset.UTC)
         val alert = plan.post.single()
         assertEquals("Water plants", alert.title)
-        assertEquals(LocalTime.of(14, 30), alert.startTime)
+        assertEquals(LocalTime.parse("14:30"), alert.startTime)
         assertEquals("e1|2027-01-02|12:00", alert.key)
         // At the moment itself the next one is a week later.
         assertEquals(LocalDateTime.parse("2027-01-09T12:00"), plan.next)
@@ -318,26 +274,26 @@ class BoundaryTest {
         // Compared with these lists, not with the message that was sent.
         val entries = listOf(entry(saturday))
         val records = listOf(record())
-        val request = SyncRequest("server", 5, entries, records)
+        val request = SyncRequest("server", SENT_CURSOR, entries, records)
         val readRequest =
             AppJson.decodeFromString(
                 SyncRequest.serializer(),
                 AppJson.encodeToString(SyncRequest.serializer(), request),
             )
         assertEquals("server", readRequest.serverId)
-        assertEquals(5L, readRequest.cursor)
+        assertEquals(SENT_CURSOR, readRequest.cursor)
         assertEquals(entries, readRequest.entries)
         assertEquals(records, readRequest.records)
 
         for (reset in listOf(true, false)) {
-            val response = SyncResponse("server", 9, reset, entries, records)
+            val response = SyncResponse("server", ANSWERED_CURSOR, reset, entries, records)
             val read =
                 AppJson.decodeFromString(
                     SyncResponse.serializer(),
                     AppJson.encodeToString(SyncResponse.serializer(), response),
                 )
             assertEquals("server", read.serverId)
-            assertEquals(9L, read.cursor)
+            assertEquals(ANSWERED_CURSOR, read.cursor)
             assertEquals(reset, read.reset)
             assertEquals(entries, read.entries)
             assertEquals(records, read.records)

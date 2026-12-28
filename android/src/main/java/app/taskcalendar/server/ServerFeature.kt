@@ -11,7 +11,9 @@ enum class ExchangeResult {
     FAILED,
 }
 
-/** What this version of the app does with a server. Each version supplies its own implementation. */
+/**
+ * What this version of the app does with a server. Each version supplies its own implementation.
+ */
 interface ServerFeature {
     /** The page under Settings, or null when this version cannot use a server. */
     val page: ServerSettings?

@@ -1,5 +1,6 @@
 package app.taskcalendar
 
+import androidx.compose.material3.ColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -12,62 +13,76 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 
+/** The contrast that WCAG 2.2 asks of text, and of large text and graphics. */
+private const val TEXT_CONTRAST = 4.5f
+private const val GRAPHIC_CONTRAST = 3f
+
+/** The pairs of colours that are too close in one scheme. */
+internal fun problems(
+    name: String,
+    scheme: ColorScheme,
+): List<String> {
+    val problems = mutableListOf<String>()
+
+    fun need(
+        label: String,
+        minimum: Float,
+        foreground: Color,
+        background: Color,
+    ) {
+        val ratio = contrast(foreground, background)
+        if (ratio < minimum) problems += "$name $label: ${"%.2f".format(ratio)} is under $minimum"
+    }
+    val surfaces =
+        listOf(
+            scheme.background,
+            scheme.surfaceContainerLowest,
+            scheme.surfaceContainerLow,
+            scheme.surfaceContainer,
+            scheme.surfaceContainerHigh,
+            scheme.surfaceContainerHighest,
+        )
+    for (surface in surfaces) {
+        need("text", TEXT_CONTRAST, scheme.onSurface, surface)
+        need("secondary text", TEXT_CONTRAST, scheme.onSurfaceVariant, surface)
+    }
+    val pages = listOf(scheme.background, scheme.surfaceContainer, scheme.surfaceContainerHigh)
+    for (surface in pages) {
+        need("primary", TEXT_CONTRAST, scheme.primary, surface)
+        need("error", TEXT_CONTRAST, scheme.error, surface)
+    }
+    need("event colour", GRAPHIC_CONTRAST, scheme.tertiary, scheme.background)
+    need("outline", GRAPHIC_CONTRAST, scheme.outline, scheme.background)
+    need("on primary", TEXT_CONTRAST, scheme.onPrimary, scheme.primary)
+    need("task", TEXT_CONTRAST, scheme.onPrimaryContainer, scheme.primaryContainer)
+    need("event", TEXT_CONTRAST, scheme.onTertiaryContainer, scheme.tertiaryContainer)
+    need("overdue", TEXT_CONTRAST, scheme.onErrorContainer, scheme.errorContainer)
+    return problems
+}
+
 /** Every palette, light, dark and black, keeps the text readable on every surface. */
 @RunWith(AndroidJUnit4::class)
 class ThemeTest {
     private val context get() = InstrumentationRegistry.getInstrumentation().targetContext
 
+    /** Light, dark and black, as the two settings that give them. */
+    private val modes =
+        listOf(
+            Triple("light", false, false),
+            Triple("dark", true, false),
+            Triple("dark black", true, true),
+        )
+
     @Test
     fun everyPaletteIsReadable() {
-        val problems = mutableListOf<String>()
-
-        fun need(
-            label: String,
-            minimum: Float,
-            foreground: Color,
-            background: Color,
-        ) {
-            val ratio = contrast(foreground, background)
-            if (ratio < minimum) problems += "$label: ${"%.2f".format(ratio)} is under $minimum"
-        }
-        for (palette in fixedPalettes()) {
-            for (dark in listOf(false, true)) {
-                for (black in listOf(false, true)) {
-                    if (black && !dark) continue
+        val found =
+            fixedPalettes().flatMap { palette ->
+                modes.flatMap { (tone, dark, black) ->
                     val appearance = Appearance(ThemeMode.SYSTEM, palette, black)
                     val scheme = colorSchemeFor(appearance, dark, context)
-                    val tone = if (dark) "dark" else "light"
-                    val name = "${palette.code} $tone${if (black) " black" else ""}"
-                    val surfaces =
-                        listOf(
-                            scheme.background,
-                            scheme.surfaceContainerLowest,
-                            scheme.surfaceContainerLow,
-                            scheme.surfaceContainer,
-                            scheme.surfaceContainerHigh,
-                            scheme.surfaceContainerHighest,
-                        )
-                    for (surface in surfaces) {
-                        need("$name text", 4.5f, scheme.onSurface, surface)
-                        need("$name secondary text", 4.5f, scheme.onSurfaceVariant, surface)
-                    }
-                    for (surface in listOf(
-                        scheme.background,
-                        scheme.surfaceContainer,
-                        scheme.surfaceContainerHigh,
-                    )) {
-                        need("$name primary", 4.5f, scheme.primary, surface)
-                        need("$name error", 4.5f, scheme.error, surface)
-                    }
-                    need("$name event colour", 3f, scheme.tertiary, scheme.background)
-                    need("$name outline", 3f, scheme.outline, scheme.background)
-                    need("$name on primary", 4.5f, scheme.onPrimary, scheme.primary)
-                    need("$name task", 4.5f, scheme.onPrimaryContainer, scheme.primaryContainer)
-                    need("$name event", 4.5f, scheme.onTertiaryContainer, scheme.tertiaryContainer)
-                    need("$name overdue", 4.5f, scheme.onErrorContainer, scheme.errorContainer)
+                    problems("${palette.code} $tone", scheme)
                 }
             }
-        }
-        assertTrue(problems.joinToString("\n"), problems.isEmpty())
+        assertTrue(found.joinToString("\n"), found.isEmpty())
     }
 }

@@ -13,8 +13,8 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 /**
- * How dates and times are written right now. A screen that reads these is drawn again when they change,
- * and text outside the screens, such as a notification, reads the same values.
+ * How dates and times are written right now. A screen that reads these is drawn again when they
+ * change, and text outside the screens, such as a notification, reads the same values.
  */
 object Display {
     var use24Hours by mutableStateOf(true)

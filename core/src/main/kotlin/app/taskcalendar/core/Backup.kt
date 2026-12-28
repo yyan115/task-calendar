@@ -37,23 +37,36 @@ fun writeBackup(
         ),
     )
 
-/** Reads an export, and throws a [BackupException] for a file that cannot be imported. */
-fun readBackup(text: String): Backup {
-    val backup =
-        try {
-            AppJson.decodeFromString(Backup.serializer(), text)
-        } catch (_: SerializationException) {
-            throw BackupException(BackupProblem.NOT_AN_EXPORT)
-        } catch (_: IllegalArgumentException) {
-            throw BackupException(BackupProblem.NOT_AN_EXPORT)
-        }
-    if (backup.format != BACKUP_FORMAT) throw BackupException(BackupProblem.NOT_AN_EXPORT)
-    if (backup.version > BACKUP_VERSION) throw BackupException(BackupProblem.NEWER_VERSION)
+private fun decode(text: String): Backup? =
+    try {
+        AppJson.decodeFromString(Backup.serializer(), text)
+    } catch (_: SerializationException) {
+        null
+    } catch (_: IllegalArgumentException) {
+        null
+    }
+
+/** Why a decoded export cannot be imported, or null when it can. */
+private fun problemOf(backup: Backup): BackupProblem? =
+    when {
+        backup.format != BACKUP_FORMAT -> BackupProblem.NOT_AN_EXPORT
+        backup.version > BACKUP_VERSION -> BackupProblem.NEWER_VERSION
+        !hasValidRows(backup) -> BackupProblem.INVALID
+        else -> null
+    }
+
+private fun hasValidRows(backup: Backup): Boolean =
     try {
         checkSyncRequest(SyncRequest(entries = backup.entries, records = backup.records))
+        true
     } catch (_: IllegalArgumentException) {
-        throw BackupException(BackupProblem.INVALID)
+        false
     }
+
+/** Reads an export, and throws a [BackupException] for a file that cannot be imported. */
+fun readBackup(text: String): Backup {
+    val backup = decode(text) ?: throw BackupException(BackupProblem.NOT_AN_EXPORT)
+    problemOf(backup)?.let { throw BackupException(it) }
     return backup
 }
 
@@ -64,8 +77,8 @@ data class ImportPlan(
 )
 
 /**
- * The entries and history of an export that are new, or edited later than the stored copy. Nothing is
- * deleted, and history of an entry that does not exist is left out.
+ * The entries and history of an export that are new, or edited later than the stored copy.
+ * Nothing is deleted, and history of an entry that does not exist is left out.
  */
 fun planImport(
     backup: Backup,

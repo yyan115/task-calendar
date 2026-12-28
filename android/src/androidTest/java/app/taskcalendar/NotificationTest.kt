@@ -87,8 +87,13 @@ class NotificationTest {
         val _ = waitFor("notification") { notification("Once only") }
         context.getSystemService(android.app.NotificationManager::class.java).cancelAll()
         waitFor("cancel") { Unit.takeIf { notification("Once only") == null } }
-        runBlocking { container.scheduler.refresh() }
-        Thread.sleep(1_000)
+        // Planning runs again for a later entry, whose notification shows that posting has
+        // happened.
+        runBlocking {
+            container.scheduler.refresh()
+            val _ = container.repository.create(dueSoon("Later", EntryType.TASK))
+        }
+        val _ = waitFor("the later notification") { notification("Later") }
         assertEquals(null, notification("Once only"))
     }
 }

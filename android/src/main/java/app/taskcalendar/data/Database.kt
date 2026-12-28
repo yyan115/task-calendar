@@ -1,20 +1,14 @@
 package app.taskcalendar.data
 
 import android.content.Context
-import androidx.room.Dao
 import androidx.room.Database
 import androidx.room.Entity
-import androidx.room.Insert
-import androidx.room.OnConflictStrategy
 import androidx.room.PrimaryKey
-import androidx.room.Query
 import androidx.room.Room
 import androidx.room.RoomDatabase
-import androidx.room.Upsert
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.Record
-import kotlinx.coroutines.flow.Flow
 
 /** Rows hold the JSON form used for sync. [dirty] marks changes the server has not received. */
 @Entity(tableName = "entries")
@@ -61,61 +55,17 @@ data class ShownRow(
     @PrimaryKey val alertKey: String,
 )
 
-@Dao
-interface CalendarDao {
-    @Query("SELECT * FROM entries")
-    fun entriesFlow(): Flow<List<EntryRow>>
-
-    @Query("SELECT * FROM records")
-    fun recordsFlow(): Flow<List<RecordRow>>
-
-    @Query("SELECT * FROM entries")
-    suspend fun entries(): List<EntryRow>
-
-    @Query("SELECT * FROM records")
-    suspend fun records(): List<RecordRow>
-
-    @Query("SELECT * FROM entries WHERE id = :id")
-    suspend fun entry(id: String): EntryRow?
-
-    @Query("SELECT * FROM records WHERE id = :id")
-    suspend fun record(id: String): RecordRow?
-
-    @Query("SELECT * FROM records WHERE entryId = :entryId")
-    suspend fun recordsFor(entryId: String): List<RecordRow>
-
-    @Query("SELECT * FROM entries WHERE dirty = 1")
-    suspend fun dirtyEntries(): List<EntryRow>
-
-    @Query("SELECT * FROM records WHERE dirty = 1")
-    suspend fun dirtyRecords(): List<RecordRow>
-
-    @Upsert
-    suspend fun put(row: EntryRow)
-
-    @Upsert
-    suspend fun put(row: RecordRow)
-
-    @Query("UPDATE entries SET dirty = 1")
-    suspend fun markEntriesDirty()
-
-    @Query("UPDATE records SET dirty = 1")
-    suspend fun markRecordsDirty()
-
-    @Query("SELECT alertKey FROM shown")
-    suspend fun shownKeys(): List<String>
-
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    suspend fun addShown(rows: List<ShownRow>)
-}
-
 @Database(
     entities = [EntryRow::class, RecordRow::class, ShownRow::class],
     version = 1,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
-    abstract fun dao(): CalendarDao
+    abstract fun entryDao(): EntryDao
+
+    abstract fun recordDao(): RecordDao
+
+    abstract fun shownDao(): ShownDao
 
     companion object {
         fun open(context: Context): AppDatabase =

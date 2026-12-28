@@ -23,6 +23,11 @@ import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
 
+/** The size of a widget three cells wide and two high, and of one with room for every entry. */
+private const val WIDTH_PX = 900
+private const val HEIGHT_PX = 420
+private const val TALL_PX = 1200
+
 /** Places the real widget in a host, as a launcher does, and reads what it displays. */
 @RunWith(AndroidJUnit4::class)
 class WidgetTest {
@@ -66,10 +71,10 @@ class WidgetTest {
         }
         instrumentation.runOnMainSync {
             view.measure(
-                View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(1200, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(TALL_PX, View.MeasureSpec.EXACTLY),
             )
-            view.layout(0, 0, 900, 1200)
+            view.layout(0, 0, WIDTH_PX, TALL_PX)
             collect(view)
         }
         return found
@@ -77,19 +82,18 @@ class WidgetTest {
 
     /** For the README: the widget as the host draws it. */
     private fun save() {
-        val bitmap = createBitmap(900, 420)
+        val bitmap = createBitmap(WIDTH_PX, HEIGHT_PX)
         instrumentation.runOnMainSync {
-            // The size of a widget three cells wide and two high.
             view.measure(
-                View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(420, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(HEIGHT_PX, View.MeasureSpec.EXACTLY),
             )
-            view.layout(0, 0, 900, 420)
+            view.layout(0, 0, WIDTH_PX, HEIGHT_PX)
             view.draw(Canvas(bitmap))
         }
         val folder = File(context.filesDir, "screens").apply { mkdirs() }
         File(folder, "widget.png").outputStream().use {
-            val _ = bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            val _ = bitmap.compress(Bitmap.CompressFormat.PNG, PNG_QUALITY, it)
         }
     }
 
@@ -101,7 +105,7 @@ class WidgetTest {
         try {
             val _ = waitFor(what) { texts().also { last = it }.takeIf(condition) }
         } catch (error: IllegalStateException) {
-            throw AssertionError("${error.message}. Widget shows $last")
+            throw AssertionError("${error.message}. Widget shows $last", error)
         }
     }
 
@@ -114,9 +118,8 @@ class WidgetTest {
                     .create(draft("Replace air filter", date = today.minusDays(1), repeat = null))
             }
         runBlocking { container.repository.create(draft("Recycling", date = today.plusDays(1))) }
-        runBlocking {
-            container.repository.create(draft("Back up laptop", date = today.plusDays(6)))
-        }
+        val nextWeek = today.plusDays(6)
+        runBlocking { container.repository.create(draft("Back up laptop", date = nextWeek)) }
 
         awaitTexts("all entries") {
             "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it &&

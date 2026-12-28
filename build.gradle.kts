@@ -23,9 +23,11 @@ fun toolClasspath(name: String): Configuration =
     }
 
 val ktlint = toolClasspath("ktlint")
+val detekt = toolClasspath("detekt")
 
 dependencies {
     ktlint(libs.ktlint.cli)
+    detekt(libs.detekt.cli)
 }
 
 fun ktlintTask(
@@ -36,6 +38,14 @@ fun ktlintTask(
     classpath = ktlint
     mainClass.set("io.github.ktlint.core.Main")
     args(*options, "**/*.kt", "**/*.kts", "!**/build/**")
+}
+
+tasks.register<JavaExec>("detekt") {
+    group = "verification"
+    classpath = detekt
+    mainClass.set("dev.detekt.cli.Main")
+    listOf("core/src", "server/src", "android/src").forEach { args("--input", it) }
+    args("--config", "checks/detekt.yml", "--build-upon-default-config")
 }
 
 ktlintTask("ktlintCheck")

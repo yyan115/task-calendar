@@ -27,22 +27,6 @@ import app.taskcalendar.core.MAX_REMARK
 import app.taskcalendar.core.Record
 import java.time.LocalDate
 
-/** The occurrence a result dialog is for. */
-data class ResultTarget(
-    val entryId: String,
-    val dueDate: LocalDate,
-    val action: Action,
-) {
-    fun encode() = "$entryId|$dueDate|${action.name}"
-
-    companion object {
-        fun decode(text: String): ResultTarget {
-            val (id, date, action) = text.split('|')
-            return ResultTarget(id, LocalDate.parse(date), Action.valueOf(action))
-        }
-    }
-}
-
 /** Done or skipped, with the date and an optional remark. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -73,18 +57,7 @@ fun ResultDialog(
                     stringResource(R.string.due_on, shortDate(target.dueDate, today)),
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
-                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    val options =
-                        listOf(Action.DONE to R.string.done, Action.SKIPPED to R.string.skipped)
-                    options.forEachIndexed { index, (value, label) ->
-                        SegmentedButton(
-                            selected = action == value,
-                            onClick = { action = value },
-                            shape = SegmentedButtonDefaults.itemShape(index, options.size),
-                            icon = {},
-                        ) { Text(stringResource(label)) }
-                    }
-                }
+                ActionChoice(action) { action = it }
                 DateField(
                     stringResource(R.string.completion_date),
                     LocalDate.parse(actedDate),
@@ -116,4 +89,23 @@ fun ResultDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun ActionChoice(
+    action: Action,
+    onChange: (Action) -> Unit,
+) {
+    val options = listOf(Action.DONE to R.string.done, Action.SKIPPED to R.string.skipped)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        options.forEachIndexed { index, (value, label) ->
+            SegmentedButton(
+                selected = action == value,
+                onClick = { onChange(value) },
+                shape = SegmentedButtonDefaults.itemShape(index, options.size),
+                icon = {},
+            ) { Text(stringResource(label)) }
+        }
+    }
 }

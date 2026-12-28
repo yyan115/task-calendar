@@ -8,7 +8,9 @@ const val DEFAULT_MINUTES = 30
 /** The shortest block that is drawn, so a short item can still be read and tapped. */
 const val MIN_MINUTES = 20
 
-const val DAY_MINUTES = 24 * 60
+private const val MINUTES_PER_HOUR = 60
+private const val HOURS_PER_DAY = 24
+const val DAY_MINUTES = HOURS_PER_DAY * MINUTES_PER_HOUR
 
 /** The part of a day that an item takes, in minutes from midnight. */
 data class Span(
@@ -24,33 +26,47 @@ data class Slot(
     val columns: Int,
 )
 
-/** The span of an item with a start time. A block never ends after midnight or gets shorter than [MIN_MINUTES]. */
+private fun LocalTime.minutes(): Int = hour * MINUTES_PER_HOUR + minute
+
+/**
+ * The span of an item with a start time. A block never ends after midnight or gets shorter than
+ * [MIN_MINUTES].
+ */
 fun spanOf(
     id: String,
     start: LocalTime,
     end: LocalTime?,
 ): Span {
-    val from = start.hour * 60 + start.minute
-    val to = if (end == null) from + DEFAULT_MINUTES else end.hour * 60 + end.minute
+    val from = start.minutes()
+    val to = end?.minutes() ?: (from + DEFAULT_MINUTES)
     val last = minOf(DAY_MINUTES, maxOf(to, from + MIN_MINUTES))
     return Span(id, minOf(from, DAY_MINUTES - MIN_MINUTES), last)
 }
 
-/**
- * Puts items that overlap in time side by side. Items that overlap each other, directly or through
- * another item, share the same number of columns, and an item takes the first column that is free.
- */
-fun layoutSpans(spans: List<Span>): List<Slot> {
-    val result = ArrayList<Slot>(spans.size)
-    var group = ArrayList<Span>()
-    var groupEnd = 0
+/** The longer of two items that start together goes first, so it is the one on the left. */
+private val spanOrder = compareBy<Span>({ it.start }, { -it.end }, { it.id })
 
-    fun finish() {
-        if (group.isEmpty()) return
-        val columnEnds = ArrayList<Int>()
-        val columns = IntArray(group.size)
-        for (index in group.indices) {
-            val span = group[index]
+/** Items that overlap in time, directly or through another item, in the order they start. */
+private fun groupsOf(spans: List<Span>): List<List<Span>> {
+    val groups = mutableListOf<MutableList<Span>>()
+    var groupEnd = 0
+    for (span in spans.sortedWith(spanOrder)) {
+        if (groups.isEmpty() || span.start >= groupEnd) {
+            groups += mutableListOf(span)
+            groupEnd = span.end
+        } else {
+            groups.last() += span
+            groupEnd = maxOf(groupEnd, span.end)
+        }
+    }
+    return groups
+}
+
+/** The columns of one group, each item in the first column that is free. */
+private fun slotsOf(group: List<Span>): List<Slot> {
+    val columnEnds = mutableListOf<Int>()
+    val columns =
+        group.map { span ->
             val free = columnEnds.indexOfFirst { it <= span.start }
             val column = if (free >= 0) free else columnEnds.size
             if (column ==
@@ -60,21 +76,13 @@ fun layoutSpans(spans: List<Span>): List<Slot> {
             } else {
                 columnEnds[column] = span.end
             }
-            columns[index] = column
+            column
         }
-        for (index in group.indices) {
-            result
-                .add(Slot(group[index].id, columns[index], columnEnds.size))
-        }
-        group = ArrayList()
-    }
-
-    // The longer of two items that start together goes first, so it is the one on the left.
-    for (span in spans.sortedWith(compareBy({ it.start }, { -it.end }, { it.id }))) {
-        if (span.start >= groupEnd) finish()
-        groupEnd = if (group.isEmpty()) span.end else maxOf(groupEnd, span.end)
-        group.add(span)
-    }
-    finish()
-    return result
+    return group.zip(columns) { span, column -> Slot(span.id, column, columnEnds.size) }
 }
+
+/**
+ * Puts items that overlap in time side by side. Items that overlap each other, directly or through
+ * another item, share the same number of columns, and an item takes the first column that is free.
+ */
+fun layoutSpans(spans: List<Span>): List<Slot> = groupsOf(spans).flatMap(::slotsOf)

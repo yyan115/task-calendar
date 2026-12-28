@@ -5,9 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.taskcalendar.app
 import app.taskcalendar.core.Action
-import app.taskcalendar.core.BackupException
 import app.taskcalendar.core.EntryDraft
-import app.taskcalendar.core.readBackup
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.CalendarData
 import app.taskcalendar.data.CalendarView
@@ -20,6 +18,9 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+/** How long the database is still watched after the last screen stops, as during a rotation. */
+private const val SUBSCRIPTION_MILLIS = 5_000L
+
 class AppViewModel(
     application: Application,
 ) : AndroidViewModel(application) {
@@ -29,7 +30,7 @@ class AppViewModel(
     val data: StateFlow<CalendarData?> =
         container.repository.data
             .map<CalendarData, CalendarData?> { it }
-            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(SUBSCRIPTION_MILLIS), null)
     val today = container.today
     val server = container.server.page
     val appearance = container.settings.appearance
@@ -53,22 +54,22 @@ class AppViewModel(
 
     suspend fun exportBackup() = container.repository.exportBackup()
 
-    suspend fun importBackup(text: String): ImportOutcome =
-        try {
-            val plan = container.repository.importBackup(readBackup(text))
-            ImportOutcome.Done(plan.entries.size, plan.records.size)
-        } catch (e: BackupException) {
-            ImportOutcome.Failed(e.problem)
-        }
+    suspend fun importBackup(text: String): ImportOutcome = container.repository.importText(text)
 
-    fun create(draft: EntryDraft) = launch { val _ = container.repository.create(draft) }
+    fun create(draft: EntryDraft) {
+        viewModelScope.launch { val _ = container.repository.create(draft) }
+    }
 
     fun update(
         id: String,
         draft: EntryDraft,
-    ) = launch { val _ = container.repository.update(id, draft) }
+    ) {
+        viewModelScope.launch { val _ = container.repository.update(id, draft) }
+    }
 
-    fun delete(id: String) = launch { val _ = container.repository.delete(id) }
+    fun delete(id: String) {
+        viewModelScope.launch { val _ = container.repository.delete(id) }
+    }
 
     fun record(
         id: String,
@@ -77,21 +78,24 @@ class AppViewModel(
         actedDate: LocalDate,
         remark: String,
         done: (Boolean) -> Unit = {},
-    ) = launch { done(container.repository.record(id, dueDate, action, actedDate, remark)) }
+    ) {
+        viewModelScope.launch {
+            done(container.repository.record(id, dueDate, action, actedDate, remark))
+        }
+    }
 
     fun undo(
         id: String,
         dueDate: LocalDate,
-    ) = launch { val _ = container.repository.undo(id, dueDate) }
+    ) {
+        viewModelScope.launch { val _ = container.repository.undo(id, dueDate) }
+    }
 
     /** Replans notifications and fetches changes made elsewhere. */
-    fun refresh() =
-        launch {
+    fun refresh() {
+        viewModelScope.launch {
             container.scheduler.refresh()
             val _ = container.sync()
         }
-
-    private fun launch(block: suspend () -> Unit) {
-        viewModelScope.launch { block() }
     }
 }
