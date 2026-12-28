@@ -155,6 +155,12 @@
    "version": "2020",
    "link": "https://abseil.io/resources/swe-book",
    "rules": 44
+  },
+  "istqb": {
+   "name": "ISTQB Certified Tester Foundation Level syllabus, chapter 4",
+   "version": "4.0.1",
+   "link": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
+   "rules": 12
   }
  },
  "rules": [
@@ -6926,6 +6932,102 @@
    "text": "Developers add their own analyses for the project.",
    "state": "not applicable",
    "reason": "Needs a group of developers. The project has one."
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.2.1",
+   "text": "Every equivalence partition of every input, valid and invalid, has a test.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (each input lists its partitions and a test for each)",
+   "fault": "checks/faults/requirements/missing-partition.md"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.2.2",
+   "text": "Every boundary of every ordered partition is tested with the boundary and both neighbours.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (each limit has tests below, at and above)",
+   "fault": "checks/faults/requirements/missing-boundary.md"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.2.3",
+   "text": "Rules that combine conditions have a test for every feasible column of their decision table.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (decision tables)",
+   "fault": "checks/faults/requirements/missing-column.md"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.2.4",
+   "text": "Every valid transition of each state machine is tested, and every invalid one is attempted.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (state tables)",
+   "fault": "checks/faults/requirements/missing-transition.md"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.3.1",
+   "text": "Every statement is executed by a test.",
+   "state": "enforced",
+   "check": "Standards: check-coverage",
+   "fault": "checks/faults/tests/uncovered-statement.kt"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.3.2",
+   "text": "Every branch is executed by a test.",
+   "state": "enforced",
+   "check": "Standards: check-coverage",
+   "fault": "checks/faults/tests/uncovered-branch.kt"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.4.1",
+   "text": "Errors are guessed from past faults and known kinds, and tests attack them.",
+   "state": "enforced",
+   "check": "Standards: check-tests (a fix brings a test)",
+   "fault": "checks/faults/changes/fix-without-test.patch"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.4.2",
+   "text": "Exploratory testing looks where specifications are thin.",
+   "state": "enforced",
+   "check": "Nightly: random input exploration of the app",
+   "fault": "test:scripts/monkey.sh#monkey"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.4.3",
+   "text": "Test conditions from a checklist are tested and the checklist is kept current.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (screen rules run on every screen)",
+   "fault": "checks/faults/requirements/unchecked-screen.kt"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.5.1",
+   "text": "Each feature is a user story with its value and acceptance criteria.",
+   "state": "enforced",
+   "check": "Standards: check-requirements",
+   "fault": "checks/faults/requirements/story-without-criteria.md"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.5.2",
+   "text": "Acceptance criteria are well defined, with positive and negative cases.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (each story has a negative scenario)",
+   "fault": "checks/faults/requirements/no-negative.md"
+  },
+  {
+   "standard": "istqb",
+   "rule": "4.5.3",
+   "text": "Acceptance tests are written from the criteria and can be run.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (each scenario names a test that exists)",
+   "fault": "checks/faults/requirements/missing-test.md"
   }
  ]
 }
