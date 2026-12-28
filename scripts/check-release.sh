@@ -23,9 +23,11 @@ adb shell am start -W -n "${pkg}/.ui.MainActivity"
 sleep 15
 pid=$(adb shell pidof "${pkg}" || true)
 [[ -n "${pid}" ]] || { adb logcat -d -s AndroidRuntime; echo "App is not running" >&2; exit 1; }
-if grep -q 'FATAL EXCEPTION' < <(adb logcat -d -s AndroidRuntime); then
+found=$(adb logcat -d -s AndroidRuntime)
+if grep -q 'FATAL EXCEPTION' <<<"${found}"; then
   adb logcat -d -s AndroidRuntime
   exit 1
 fi
-grep -q "${pkg}" < <(adb shell dumpsys activity activities | grep -E 'ResumedActivity')
+found=$(adb shell dumpsys activity activities | grep -E 'ResumedActivity')
+grep -q "${pkg}" <<<"${found}"
 echo "Release check passed"

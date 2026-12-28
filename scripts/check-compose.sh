@@ -37,7 +37,8 @@ titles() {
 
 docker compose up -d --build
 wait_healthy
-grep -q 'id="root"' < <(curl -fsS "${base}/")
+found=$(curl -fsS "${base}/")
+grep -q 'id="root"' <<<"${found}"
 
 token=$(login)
 curl -fsS -X POST "${base}/api/entries" -H "Authorization: Bearer ${token}" -H 'Content-Type: application/json' \
@@ -45,12 +46,14 @@ curl -fsS -X POST "${base}/api/entries" -H "Authorization: Bearer ${token}" -H '
 
 docker compose restart
 wait_healthy
-grep -q 'Persistence check' < <(curl -fsS "${base}/api/due?today=2027-01-02" -H "Authorization: Bearer ${token}")
+found=$(curl -fsS "${base}/api/due?today=2027-01-02" -H "Authorization: Bearer ${token}")
+grep -q 'Persistence check' <<<"${found}"
 
 docker compose down
 docker compose up -d
 wait_healthy
-grep -q 'Persistence check' < <(titles)
+found=$(titles)
+grep -q 'Persistence check' <<<"${found}"
 
 if APP_PASSWORD='' docker compose config >/dev/null 2>&1; then
   echo "Compose must refuse to start without a password" >&2
@@ -72,14 +75,17 @@ docker compose cp "${backup}/." task-calendar:/data
 docker compose run --rm --user root --entrypoint chown task-calendar -R app /data
 docker compose start
 wait_healthy
-grep -q 'Persistence check' < <(titles)
-if grep -q 'Added after the backup' < <(titles); then
+found=$(titles)
+grep -q 'Persistence check' <<<"${found}"
+found=$(titles)
+if grep -q 'Added after the backup' <<<"${found}"; then
   echo "Restore did not replace the data" >&2
   exit 1
 fi
 # The restored database must still accept changes.
 add "Written after the restore"
-grep -q 'Written after the restore' < <(titles)
+found=$(titles)
+grep -q 'Written after the restore' <<<"${found}"
 
 docker compose down -v
 echo "Docker Compose check passed"

@@ -69,11 +69,13 @@ sleep 5
 ui tap Schedule
 ui expect "${local_title}"
 ui expect ServerTask
-if grep -qx "${local_title}" < <(server_titles); then fail "the server had the local entry already"; fi
+found=$(server_titles)
+if grep -qx "${local_title}" <<<"${found}"; then fail "the server had the local entry already"; fi
 
 if [[ "${version}" == standalone ]]; then
   step "The version without server keeps the data and cannot use the network"
-  if grep -q 'android.permission.INTERNET' < <(adb shell dumpsys package "${pkg}"); then
+  found=$(adb shell dumpsys package "${pkg}")
+  if grep -q 'android.permission.INTERNET' <<<"${found}"; then
     fail "the app can use the network"
   fi
   adb shell cmd connectivity airplane-mode disable
@@ -89,9 +91,11 @@ adb shell cmd connectivity airplane-mode disable
 sleep 10
 ui tap "Sync now"
 for _ in $(seq 60); do
-  grep -qx "${local_title}" < <(server_titles) && break
+  found=$(server_titles)
+  grep -qx "${local_title}" <<<"${found}" && break
   sleep 2
 done
-grep -qx "${local_title}" < <(server_titles) || fail "the local entry never reached the server"
+found=$(server_titles)
+grep -qx "${local_title}" <<<"${found}" || fail "the local entry never reached the server"
 
 echo "App update check passed"
