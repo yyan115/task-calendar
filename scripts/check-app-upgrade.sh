@@ -10,6 +10,8 @@ source "$(dirname "$0")/device-lib.sh"
 previous=$1
 new=$2
 version=$3
+# Each run adds its own entry, because the test server keeps what an earlier run sent.
+local_title=LocalOnly$version
 base=http://localhost:8080
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 
@@ -47,10 +49,10 @@ sleep 5
 ui tap Calendar
 ui tap Add
 ui tap Title
-ui type LocalOnly
+ui type "$local_title"
 ui tap Save
 ui tap Schedule
-ui expect LocalOnly
+ui expect "$local_title"
 ui expect ServerTask
 
 step "Install the new version over it"
@@ -58,9 +60,9 @@ adb install -r "$new" >/dev/null
 adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
 sleep 5
 ui tap Schedule
-ui expect LocalOnly
+ui expect "$local_title"
 ui expect ServerTask
-if server_titles | grep -qx LocalOnly; then fail "the server had the local entry already"; fi
+if server_titles | grep -qx "$local_title"; then fail "the server had the local entry already"; fi
 
 if [ "$version" = standalone ]; then
   step "The version without server keeps the data and cannot use the network"
@@ -80,9 +82,9 @@ adb shell cmd connectivity airplane-mode disable
 sleep 10
 ui tap "Sync now"
 for _ in $(seq 60); do
-  server_titles | grep -qx LocalOnly && break
+  server_titles | grep -qx "$local_title" && break
   sleep 2
 done
-server_titles | grep -qx LocalOnly || fail "the local entry never reached the server"
+server_titles | grep -qx "$local_title" || fail "the local entry never reached the server"
 
 echo "App update check passed"
