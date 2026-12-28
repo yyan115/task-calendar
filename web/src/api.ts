@@ -10,37 +10,46 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  let response: Response
-  try {
-    response = await fetch(`/api${path}`, {
-      method,
-      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    })
-  } catch {
-    throw new ApiError(0, text.serverUnreachable)
-  }
-  if (!response.ok) {
-    const error = await response.json().catch(() => null)
-    throw new ApiError(response.status, error?.error ?? text.requestFailed)
-  }
-  const answer = await response.text()
-  return (answer ? JSON.parse(answer) : undefined) as T
+const UNREACHABLE = 0
+
+const errorOf = async (response: Response): Promise<string> => {
+  const body: unknown = await response.json().catch(() => null)
+  const known = typeof body === 'object' && body !== null && 'error' in body
+  return known && typeof body.error === 'string' ? body.error : text.requestFailed
+}
+
+async function send(method: string, path: string, body?: unknown): Promise<Response> {
+  const request: RequestInit =
+    body === undefined
+      ? { method }
+      : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+  const response = await fetch(`/api${path}`, request).catch(() => {
+    throw new ApiError(UNREACHABLE, text.serverUnreachable)
+  })
+  if (!response.ok) throw new ApiError(response.status, await errorOf(response))
+  return response
+}
+
+/** The answer of a request that returns something. The server's types are mirrored in types.ts. */
+const answer = async (method: string, path: string, body?: unknown): Promise<unknown> =>
+  (await send(method, path, body)).json()
+
+const command = async (method: string, path: string, body?: unknown): Promise<void> => {
+  await send(method, path, body)
 }
 
 export const api = {
-  session: () => request<void>('GET', '/session'),
-  login: (password: string) => request<void>('POST', '/login', { password }),
-  logout: () => request<void>('POST', '/logout'),
-  calendar: (from: string, to: string, today: string) =>
-    request<AgendaItem[]>('GET', `/calendar?from=${from}&to=${to}&today=${today}`),
-  due: (today: string) => request<DueList>('GET', `/due?today=${today}`),
-  entry: (id: string) => request<EntryDetail>('GET', `/entries/${id}`),
-  create: (draft: EntryDraft) => request<Entry>('POST', '/entries', draft),
-  update: (id: string, draft: EntryDraft) => request<Entry>('PUT', `/entries/${id}`, draft),
-  remove: (id: string) => request<void>('DELETE', `/entries/${id}`),
+  session: () => command('GET', '/session'),
+  login: (password: string) => command('POST', '/login', { password }),
+  logout: () => command('POST', '/logout'),
+  calendar: async (from: string, to: string, today: string) =>
+    (await answer('GET', `/calendar?from=${from}&to=${to}&today=${today}`)) as AgendaItem[],
+  due: async (today: string) => (await answer('GET', `/due?today=${today}`)) as DueList,
+  entry: async (id: string) => (await answer('GET', `/entries/${id}`)) as EntryDetail,
+  create: async (draft: EntryDraft) => (await answer('POST', '/entries', draft)) as Entry,
+  update: async (id: string, draft: EntryDraft) => (await answer('PUT', `/entries/${id}`, draft)) as Entry,
+  remove: (id: string) => command('DELETE', `/entries/${id}`),
   record: (id: string, dueDate: string, action: Action, actedDate: string, remark: string) =>
-    request<void>('POST', `/entries/${id}/records`, { dueDate, action, actedDate, remark }),
-  removeRecord: (id: string, dueDate: string) => request<void>('DELETE', `/entries/${id}/records/${dueDate}`),
+    command('POST', `/entries/${id}/records`, { dueDate, action, actedDate, remark }),
+  removeRecord: (id: string, dueDate: string) => command('DELETE', `/entries/${id}/records/${dueDate}`),
 }

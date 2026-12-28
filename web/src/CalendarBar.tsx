@@ -1,4 +1,4 @@
-import { fromIso } from './format'
+import { dayOfMonth } from './format/dates'
 import { Icon } from './Icon'
 import { Segmented } from './Segmented'
 import { calendarModes, type CalendarMode } from './settings'
@@ -43,14 +43,14 @@ export function CalendarBar({ title, mode, away, today, onTitle, onStep, onToday
       </button>
       {away && (
         <button className="icon-button today-button" aria-label={text.today} onClick={onToday}>
-          <span className="today-icon" aria-hidden="true">{fromIso(today).getDate()}</span>
+          <span className="today-icon" aria-hidden="true">{dayOfMonth(today)}</span>
         </button>
       )}
       <Segmented
         label={text.view}
         value={mode}
         onChange={onMode}
-        options={calendarModes.map((value) => [value, names[value]] as [CalendarMode, string])}
+        options={calendarModes.map((value): [CalendarMode, string] => [value, names[value]])}
       />
     </header>
   )

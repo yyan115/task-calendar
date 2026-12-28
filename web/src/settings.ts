@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { applyTheme, defaultAppearance, paletteNames, type Appearance, type Mode, type Palette } from './themes'
+import { applyTheme, defaultAppearance, paletteNames, type Appearance, type Mode } from './themes'
 
 export type TimeFormat = 'system' | '12' | '24'
 export type WeekStart = 'system' | 'monday' | 'sunday' | 'saturday'
@@ -22,24 +22,28 @@ const key = 'task-calendar.settings'
 
 const defaults: Settings = { ...defaultAppearance, time: 'system', weekStart: 'system', view: 'month' }
 
-function pick<T extends string>(value: unknown, allowed: readonly T[], fallback: T): T {
-  return allowed.includes(value as T) ? (value as T) : fallback
+const pick = <T extends string>(value: unknown, allowed: readonly T[], fallback: T): T =>
+  allowed.find((candidate) => candidate === value) ?? fallback
+
+function stored(): Partial<Record<keyof Settings, unknown>> {
+  try {
+    const value: unknown = JSON.parse(localStorage.getItem(key) ?? '{}')
+    return typeof value === 'object' && value !== null ? value : {}
+  } catch {
+    // Unreadable settings are replaced by the defaults.
+    return {}
+  }
 }
 
 function read(): Settings {
-  let stored: Record<string, unknown> = {}
-  try {
-    stored = JSON.parse(localStorage.getItem(key) ?? '{}') as Record<string, unknown>
-  } catch {
-    // Unreadable settings are replaced by the defaults.
-  }
+  const value = stored()
   return {
-    mode: pick(stored.mode, modes, defaults.mode),
-    palette: pick<Palette>(stored.palette, paletteNames, defaults.palette),
-    pureBlack: stored.pureBlack === true,
-    time: pick(stored.time, timeFormats, defaults.time),
-    weekStart: pick(stored.weekStart, weekStarts, defaults.weekStart),
-    view: pick(stored.view, calendarModes, defaults.view),
+    mode: pick(value.mode, modes, defaults.mode),
+    palette: pick(value.palette, paletteNames, defaults.palette),
+    pureBlack: value.pureBlack === true,
+    time: pick(value.time, timeFormats, defaults.time),
+    weekStart: pick(value.weekStart, weekStarts, defaults.weekStart),
+    view: pick(value.view, calendarModes, defaults.view),
   }
 }
 
@@ -49,12 +53,14 @@ const systemDark = () => window.matchMedia('(prefers-color-scheme: dark)').match
 
 function publish() {
   applyTheme(current, systemDark())
-  listeners.forEach((listener) => listener())
+  listeners.forEach((listener) => {
+    listener()
+  })
 }
 
 export const getSettings = () => current
 
-export function updateSettings(change: Partial<Settings>) {
+export function updateSettings(change: Partial<Settings>): void {
   current = { ...current, ...change }
   try {
     localStorage.setItem(key, JSON.stringify(current))
@@ -66,14 +72,16 @@ export function updateSettings(change: Partial<Settings>) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener)
-  return () => listeners.delete(listener)
+  return () => {
+    listeners.delete(listener)
+  }
 }
 
 /** The settings, and a render when they change. */
 export const useSettings = () => useSyncExternalStore(subscribe, getSettings)
 
 /** Applies the theme before the first render, and follows the system and other tabs afterwards. */
-export function startSettings() {
+export function startSettings(): void {
   applyTheme(current, systemDark())
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', publish)
   window.addEventListener('storage', (event) => {

@@ -1,4 +1,4 @@
-import { longDate } from './format'
+import { longDate } from './format/text'
 import { Icon } from './Icon'
 import { ItemRow, type ItemActions } from './ItemRow'
 import { text } from './strings'
@@ -10,7 +10,7 @@ interface Props {
   actions: ItemActions
   onAdd: () => void
   /** Present when the list covers the calendar and can be closed. */
-  onClose?: () => void
+  onClose?: (() => void) | undefined
 }
 
 export function DayPanel({ day, items, actions, onAdd, onClose }: Props) {

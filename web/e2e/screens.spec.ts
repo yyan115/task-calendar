@@ -11,9 +11,16 @@ async function check(page: Page, name: string, project: string) {
   }
 }
 
+/** Time limits of the tests that walk through every screen, in milliseconds. */
+const LONG_TEST = 120_000
+const EVERY_PALETTE_TEST = 240_000
+
+/** Window sizes from a small phone to a large monitor, and a phone on its side. */
+const SIZES = '320x568 360x640 414x896 600x960 768x1024 959x700 960x700 1280x720 1920x1080 740x360'.split(' ')
+
 for (const scheme of ['light', 'dark'] as const) {
   test(`every screen is complete and accessible in ${scheme}`, async ({ page }, info) => {
-    test.setTimeout(120_000)
+    test.setTimeout(LONG_TEST)
     const project = info.project.name
     await page.emulateMedia({ colorScheme: scheme })
     await seed(page)
@@ -88,12 +95,13 @@ test('an empty calendar and schedule', async ({ page }, info) => {
 test('every width from a small phone to a large monitor', async ({ page }, info) => {
   // The phone and tablet projects have a fixed size of their own.
   test.skip(!['chromium', 'firefox', 'webkit'].includes(info.project.name), 'desktop browsers only')
-  test.setTimeout(120_000)
+  test.setTimeout(LONG_TEST)
   await seed(page)
   await signIn(page)
-  for (const [width, height] of [[320, 568], [360, 640], [414, 896], [600, 960], [768, 1024], [959, 700], [960, 700], [1280, 720], [1920, 1080], [740, 360]]) {
+  for (const size of SIZES) {
+    const [width = 0, height = 0] = size.split('x').map(Number)
     await page.setViewportSize({ width, height })
-    await page.goto('/#/calendar/' + iso().slice(0, 7))
+    await page.goto(`/#/calendar/${iso().slice(0, 'YYYY-MM'.length)}`)
     await expect(page.locator('.chip, .more').first()).toBeVisible()
     await checkLayout(page, `calendar at ${width}x${height}`)
     for (const mode of ['week', 'day'] as const) {
@@ -124,7 +132,7 @@ test('large browser text keeps everything readable', async ({ page }) => {
 
 test('every palette is readable and complete in light, dark and black', async ({ page }, info) => {
   test.skip(!['chromium', 'android-phone'].includes(info.project.name), 'two projects are enough for the colours')
-  test.setTimeout(240_000)
+  test.setTimeout(EVERY_PALETTE_TEST)
   await seed(page)
   await signIn(page)
   for (const palette of paletteNames) {

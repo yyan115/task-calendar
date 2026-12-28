@@ -1,52 +1,72 @@
 import { expect, test } from '@playwright/test'
-import { contrast, isDark, paletteNames, variables, type Appearance } from '../src/themes'
+import { contrast, isDark, luminance, paletteNames, variables, type Appearance } from '../src/themes'
 
 // The same limits as the ThemeTest of the phone app: every palette, light, dark and black, keeps the text readable.
 
+/** WCAG 2.2: text needs 4.5 to 1, and marks and outlines 3 to 1. */
+const TEXT = 4.5
+const GRAPHICS = 3
+const DECIMALS = 2
+
+type Variables = ReturnType<typeof variables>
+type Role = keyof Variables
+
+const textSurfaces: Role[] = ['--bg', '--panel', '--raised', '--field', '--quiet']
+const markSurfaces: Role[] = ['--bg', '--panel', '--raised']
+
+/** Pairs of foreground, background and the limit they must reach. */
+const pairs: [Role, Role, number][] = [
+  ...textSurfaces.flatMap((surface): [Role, Role, number][] => [
+    ['--text', surface, TEXT],
+    ['--muted', surface, TEXT],
+  ]),
+  ...markSurfaces.flatMap((surface): [Role, Role, number][] => [
+    ['--accent', surface, TEXT],
+    ['--alert', surface, TEXT],
+  ]),
+  ['--event-dot', '--bg', GRAPHICS],
+  ['--faint', '--bg', GRAPHICS],
+  ['--on-accent', '--accent', TEXT],
+  ['--on-task', '--task', TEXT],
+  ['--on-selected', '--selected', TEXT],
+  ['--on-toast', '--toast', TEXT],
+  ['--toast-action', '--toast', TEXT],
+  ['--on-event', '--event', TEXT],
+  ['--on-overdue', '--overdue', TEXT],
+  ['--on-quiet', '--quiet', TEXT],
+  ['--on-alert', '--alert', TEXT],
+  ['--today', '--bg', GRAPHICS],
+  ['--on-today', '--today', TEXT],
+]
+
+const looks = [
+  ['light', false],
+  ['dark', false],
+  ['dark', true],
+] as const
+
+function problemsOf(appearance: Appearance): string[] {
+  const values = variables(appearance, isDark(appearance.mode, false))
+  const name = `${appearance.palette} ${appearance.mode}${appearance.pureBlack ? ' black' : ''}`
+  return pairs.flatMap(([foreground, background, minimum]) => {
+    const ratio = contrast(values[foreground], values[background])
+    const problem = `${name} ${foreground} on ${background}: ${ratio.toFixed(DECIMALS)} is under ${minimum}`
+    return ratio < minimum ? [problem] : []
+  })
+}
+
 test('every palette is readable in light, dark and black', () => {
-  const problems: string[] = []
-  const need = (label: string, minimum: number, foreground: string, background: string) => {
-    const ratio = contrast(foreground, background)
-    if (ratio < minimum) problems.push(`${label}: ${ratio.toFixed(2)} is under ${minimum}`)
-  }
-  for (const palette of paletteNames) {
-    for (const [mode, pureBlack] of [['light', false], ['dark', false], ['dark', true]] as const) {
-      const appearance: Appearance = { mode, palette, pureBlack }
-      const dark = isDark(mode, false)
-      const v = variables(appearance, dark)
-      const name = `${palette} ${mode}${pureBlack ? ' black' : ''}`
-      for (const surface of [v['--bg'], v['--panel'], v['--raised'], v['--field'], v['--quiet']]) {
-        need(`${name} text on ${surface}`, 4.5, v['--text'], surface)
-        need(`${name} secondary text on ${surface}`, 4.5, v['--muted'], surface)
-      }
-      for (const surface of [v['--bg'], v['--panel'], v['--raised']]) {
-        need(`${name} accent on ${surface}`, 4.5, v['--accent'], surface)
-        need(`${name} alert on ${surface}`, 4.5, v['--alert'], surface)
-      }
-      need(`${name} event colour`, 3, v['--event-dot'], v['--bg'])
-      need(`${name} outline`, 3, v['--faint'], v['--bg'])
-      need(`${name} on accent`, 4.5, v['--on-accent'], v['--accent'])
-      need(`${name} task`, 4.5, v['--on-task'], v['--task'])
-      need(`${name} selected`, 4.5, v['--on-selected'], v['--selected'])
-      need(`${name} message`, 4.5, v['--on-toast'], v['--toast'])
-      need(`${name} message action`, 4.5, v['--toast-action'], v['--toast'])
-      need(`${name} event`, 4.5, v['--on-event'], v['--event'])
-      need(`${name} overdue`, 4.5, v['--on-overdue'], v['--overdue'])
-      need(`${name} muted`, 4.5, v['--on-quiet'], v['--quiet'])
-      need(`${name} on alert`, 4.5, v['--on-alert'], v['--alert'])
-      need(`${name} today`, 3, v['--today'], v['--bg'])
-      need(`${name} on today`, 4.5, v['--on-today'], v['--today'])
-    }
-  }
+  const problems = paletteNames.flatMap((palette) =>
+    looks.flatMap(([mode, pureBlack]) => problemsOf({ mode, palette, pureBlack })),
+  )
   expect(problems.join('\n')).toBe('')
 })
 
 test('black keeps the order of the surfaces', () => {
   for (const palette of paletteNames) {
-    const v = variables({ mode: 'dark', palette, pureBlack: true }, true)
-    expect(v['--bg']).toBe('#000000')
-    const lightness = (hex: string) => parseInt(hex.slice(1, 3), 16) + parseInt(hex.slice(3, 5), 16) + parseInt(hex.slice(5, 7), 16)
-    expect(lightness(v['--panel'])).toBeGreaterThanOrEqual(lightness(v['--bg']))
-    expect(lightness(v['--raised'])).toBeGreaterThanOrEqual(lightness(v['--panel']))
+    const values = variables({ mode: 'dark', palette, pureBlack: true }, true)
+    expect(values['--bg']).toBe('#000000')
+    expect(luminance(values['--panel'])).toBeGreaterThanOrEqual(luminance(values['--bg']))
+    expect(luminance(values['--raised'])).toBeGreaterThanOrEqual(luminance(values['--panel']))
   }
 })
