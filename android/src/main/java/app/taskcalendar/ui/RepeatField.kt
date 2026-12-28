@@ -102,7 +102,7 @@ private fun RepeatDialog(
     TypingDialog(
         onDismiss = onDismiss,
         title = stringResource(R.string.repeat),
-        text = {
+        content = {
             Column {
                 choiceNames.forEach { (value, label) ->
                     RadioRow(stringResource(label), choice == value) { choice = value }
@@ -115,18 +115,21 @@ private fun RepeatDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(
-                enabled = choice != RepeatChoice.CUSTOM || count in 1..MAX_INTERVAL,
-                onClick = {
-                    onChange(repeatOf(choice, unit, count))
-                    onDismiss()
+        buttons =
+            DialogButtons(
+                confirm = {
+                    TextButton(
+                        enabled = choice != RepeatChoice.CUSTOM || count in 1..MAX_INTERVAL,
+                        onClick = {
+                            onChange(repeatOf(choice, unit, count))
+                            onDismiss()
+                        },
+                    ) { Text(stringResource(R.string.ok)) }
                 },
-            ) { Text(stringResource(R.string.ok)) }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
+                dismiss = {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                },
+            ),
     )
 }
 

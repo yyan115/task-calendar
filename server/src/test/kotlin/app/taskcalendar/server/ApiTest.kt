@@ -7,6 +7,7 @@ import app.taskcalendar.core.DueList
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryDraft
 import app.taskcalendar.core.EntryType
+import app.taskcalendar.core.Handling
 import app.taskcalendar.core.ItemState
 import app.taskcalendar.core.Record
 import app.taskcalendar.core.Repeat
@@ -204,10 +205,10 @@ class ApiTest {
                     .postJson("/api/sync", token, SyncRequest(entries = listOf(entry)))
                     .body<SyncResponse>()
 
-            val onPhone =
-                recordResult(entry, emptyList(), saturday, Action.DONE, saturday, "phone", 2000)
-            val onOther =
-                recordResult(entry, emptyList(), saturday, Action.SKIPPED, saturday, "other", 3000)
+            val done = Handling(Action.DONE, saturday, "phone")
+            val onPhone = recordResult(entry, emptyList(), saturday, done, 2000)
+            val skipped = Handling(Action.SKIPPED, saturday, "other")
+            val onOther = recordResult(entry, emptyList(), saturday, skipped, 3000)
             val _ =
                 client
                     .postJson(
@@ -264,7 +265,7 @@ class ApiTest {
         val path = File(dir, "restart.db").path
         val entry = createEntry("kept", draft(), 1)
         val record: Record =
-            recordResult(entry, emptyList(), saturday, Action.DONE, saturday, "", 2)
+            recordResult(entry, emptyList(), saturday, Handling(Action.DONE, saturday), 2)
         val serverId =
             Store(path).use {
                 it.save(entry)

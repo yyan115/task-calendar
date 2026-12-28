@@ -5,6 +5,7 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import androidx.glance.appwidget.updateAll
+import app.taskcalendar.core.PlanningMoment
 import app.taskcalendar.core.planNotifications
 import app.taskcalendar.data.AppDatabase
 import app.taskcalendar.data.Repository
@@ -39,16 +40,9 @@ class Scheduler(
             val zone = ZoneId.systemDefault()
             val now = LocalDateTime.now()
             val setUpAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(settings.setUpAt), zone)
-            val plan =
-                planNotifications(
-                    data.entries,
-                    data.records,
-                    shown.keys().toSet(),
-                    now,
-                    setUpAt,
-                    zone,
-                    settings.expectedAlerts,
-                )
+            val moment =
+                PlanningMoment(shown.keys().toSet(), now, setUpAt, zone, settings.expectedAlerts)
+            val plan = planNotifications(data.entries, data.records, moment)
 
             Notifications.cancelStale(context, plan.current)
             // Not marked as shown while notifications are blocked, so they appear once allowed.

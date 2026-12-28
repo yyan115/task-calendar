@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -48,16 +49,30 @@ private val deleteTask =
 private val deleteEvent =
     deleteTask.copy(title = R.string.delete_event, message = R.string.delete_event_message)
 
+/** The item that the screen shows, with its history. */
+@Immutable
+data class DetailContent(
+    val entry: Entry,
+    val records: List<Record>,
+    val today: LocalDate,
+)
+
+/** What the person can do on the screen. */
+@Immutable
+data class DetailActions(
+    val onBack: () -> Unit,
+    val onEdit: () -> Unit,
+    val onResult: (ResultTarget) -> Unit,
+    val onDelete: () -> Unit,
+)
+
 @Composable
 fun DetailScreen(
-    entry: Entry,
-    records: List<Record>,
-    today: LocalDate,
-    onBack: () -> Unit,
-    onEdit: () -> Unit,
-    onResult: (ResultTarget) -> Unit,
-    onDelete: () -> Unit,
+    content: DetailContent,
+    actions: DetailActions,
 ) {
+    val (entry, records, today) = content
+    val (onBack, onEdit, onResult, onDelete) = actions
     var confirming by rememberSaveable { mutableStateOf(false) }
     val task = entry.type == EntryType.TASK
     val pending = pendingDue(entry, records)

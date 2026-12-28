@@ -27,6 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.max
 import app.taskcalendar.R
 import app.taskcalendar.data.CalendarData
+import app.taskcalendar.data.CalendarView
 import app.taskcalendar.ui.Display
 import app.taskcalendar.ui.hourLabel
 import kotlinx.coroutines.delay
@@ -53,7 +54,7 @@ internal class GridActions(
 )
 
 /** What the pages of the time grid share. */
-internal class TimeGrid(
+internal data class TimeGrid(
     val data: CalendarData,
     val today: LocalDate,
     val now: LocalTime,
@@ -68,15 +69,18 @@ internal class TimeGrid(
 /** The weeks or the days, one page each, with the hours of the day down the side. */
 @Composable
 internal fun TimePager(
-    data: CalendarData,
-    today: LocalDate,
-    anchor: LocalDate,
-    days: Int,
-    onAnchor: (LocalDate) -> Unit,
-    actions: GridActions,
+    state: CalendarState,
+    actions: CalendarActions,
     addSpace: Dp,
 ) {
-    val week = days == DAYS_IN_WEEK
+    val (data, today, anchor) = state
+    val onAnchor = actions.onAnchor
+    val week = state.view == CalendarView.WEEK
+    val days = if (week) DAYS_IN_WEEK else 1
+    val openDay = { day: LocalDate ->
+        onAnchor(day)
+        actions.onView(CalendarView.DAY)
+    }
     // The pages mean other dates when the first day of the week changes, so the pager starts again.
     key(week, Display.firstDay) {
         val pager =
@@ -97,7 +101,7 @@ internal fun TimePager(
                     hourHeight = hourHeight,
                     axisWidth = axisWidth(),
                     addSpace = addSpace,
-                    actions = actions,
+                    actions = GridActions(actions.onOpen, actions.onAddAt, openDay),
                 )
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
                 TimePage(grid, first = dateOfTimePage(week, page), days = days)

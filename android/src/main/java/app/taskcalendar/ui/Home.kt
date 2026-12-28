@@ -22,8 +22,11 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.taskcalendar.data.CalendarView
+import app.taskcalendar.ui.calendar.CalendarActions
 import app.taskcalendar.ui.calendar.CalendarScreen
+import app.taskcalendar.ui.calendar.CalendarState
 import app.taskcalendar.ui.calendar.DayList
+import app.taskcalendar.ui.calendar.ShownDay
 import app.taskcalendar.ui.components.AddButtonSpace
 import app.taskcalendar.ui.settings.SettingsModel
 import app.taskcalendar.ui.settings.SettingsScreen
@@ -119,28 +122,30 @@ private fun CalendarTab(
     val places = session.places
     Row(modifier) {
         CalendarScreen(
-            data = session.data,
-            today = session.today,
-            anchor = places.anchor,
-            selected = places.selected,
-            view = places.view,
-            onView = { places.view = it },
-            onAnchor = { places.anchor = it },
-            onDay = {
-                places.selected = it
-                places.sheetDay = it
-            },
-            onOpen = actions.open,
-            onAddAt = { date, time -> places.editor = newTarget(date, time) },
+            CalendarState(
+                session.data,
+                session.today,
+                places.anchor,
+                places.selected,
+                places.view,
+            ),
+            CalendarActions(
+                onView = { places.view = it },
+                onAnchor = { places.anchor = it },
+                onDay = {
+                    places.selected = it
+                    places.sheetDay = it
+                },
+                onOpen = actions.open,
+                onAddAt = { date, time -> places.editor = newTarget(date, time) },
+            ),
             addSpace = if (twoPane) 0.dp else AddButtonSpace,
             modifier = Modifier.weight(CALENDAR_WEIGHT).fillMaxHeight(),
         )
         if (twoPane) {
             VerticalDivider()
             DayList(
-                day = places.selected,
-                data = session.data,
-                today = session.today,
+                ShownDay(places.selected, session.data, session.today),
                 actions = actions,
                 onAdd = { places.editor = newTarget(places.selected) },
                 modifier = Modifier.weight(DAY_WEIGHT).fillMaxHeight().padding(top = 8.dp),
@@ -182,9 +187,7 @@ private fun DaySheet(
     ModalBottomSheet(onDismissRequest = { session.places.sheetDay = null }) {
         Column(Modifier.navigationBarsPadding().testTag("day-sheet")) {
             DayList(
-                day = day,
-                data = session.data,
-                today = session.today,
+                ShownDay(day, session.data, session.today),
                 actions = actions,
                 onAdd = { session.places.editor = newTarget(day) },
                 modifier = Modifier.weight(1f, fill = false),

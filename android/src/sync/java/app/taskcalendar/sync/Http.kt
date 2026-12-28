@@ -1,6 +1,7 @@
 package app.taskcalendar.sync
 
 import app.taskcalendar.core.isLocalAddress
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
@@ -31,8 +32,9 @@ internal suspend fun post(
     url: String,
     token: String?,
     body: String,
+    io: CoroutineDispatcher = Dispatchers.IO,
 ): HttpResult =
-    withContext(Dispatchers.IO) {
+    withContext(io) {
         val target = URL(url)
         checkTransport(target)
         val connection =

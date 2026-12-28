@@ -22,6 +22,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -50,23 +51,29 @@ fun shortWindow(): Boolean =
             .toDp()
     } < ShortHeight
 
+/** The buttons under a dialog. */
+@Immutable
+data class DialogButtons(
+    val confirm: @Composable () -> Unit,
+    val dismiss: @Composable () -> Unit,
+)
+
 /**
  * A dialog with a text field. Its window covers the screen, so that it is told where the keyboard
  * is and stays above it. The window of an ordinary dialog is not always told, which leaves its
  * buttons underneath.
  *
- * [text] scrolls, so it must not scroll itself. The buttons always stay in view. On a low window
+ * [content] scrolls, so it must not scroll itself. The buttons always stay in view. On a low window
  * the title scrolls with the text, because a phone on its side has little room beside the keyboard.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TypingDialog(
     onDismiss: () -> Unit,
-    confirmButton: @Composable () -> Unit,
-    dismissButton: @Composable () -> Unit,
+    buttons: DialogButtons,
     title: String? = null,
     dismissOnClickOutside: Boolean = true,
-    text: @Composable () -> Unit,
+    content: @Composable () -> Unit,
 ) {
     val short = shortWindow()
     val outside by rememberUpdatedState { if (dismissOnClickOutside) onDismiss() }
@@ -86,7 +93,7 @@ fun TypingDialog(
                 .padding(horizontal = 24.dp, vertical = if (short) 4.dp else 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            DialogCard(short, title, confirmButton, dismissButton, text)
+            DialogCard(short, title, buttons, content)
         }
     }
 }
@@ -96,9 +103,8 @@ fun TypingDialog(
 private fun DialogCard(
     short: Boolean,
     title: String?,
-    confirmButton: @Composable () -> Unit,
-    dismissButton: @Composable () -> Unit,
-    text: @Composable () -> Unit,
+    buttons: DialogButtons,
+    content: @Composable () -> Unit,
 ) {
     Surface(
         // Taps on the card do not reach the area around it.
@@ -118,14 +124,14 @@ private fun DialogCard(
                 Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             ) {
                 if (short) DialogTitle(title)
-                text()
+                content()
             }
             FlowRow(
                 Modifier.align(Alignment.End).padding(top = if (short) 0.dp else 16.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
             ) {
-                dismissButton()
-                confirmButton()
+                buttons.dismiss()
+                buttons.confirm()
             }
         }
     }

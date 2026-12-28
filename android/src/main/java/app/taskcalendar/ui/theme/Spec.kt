@@ -7,7 +7,7 @@ private const val OPAQUE = 0xFF000000
 internal fun c(rgb: Long) = Color(OPAQUE or rgb)
 
 /** The colour roles of a palette in one of light and dark. */
-internal class Spec(
+internal data class Spec(
     val primary: Color,
     val onPrimary: Color,
     val primaryContainer: Color,

@@ -4,6 +4,12 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
     alias(libs.plugins.kotlin.serialization)
     application
+    alias(libs.plugins.detekt)
+}
+
+detekt {
+    config.setFrom(rootProject.layout.projectDirectory.file("checks/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 java {

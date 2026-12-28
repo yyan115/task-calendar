@@ -4,8 +4,6 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
-import java.time.LocalTime
-import java.time.ZoneOffset
 import java.time.temporal.ChronoUnit
 import kotlin.random.Random
 
@@ -124,7 +122,7 @@ class GeneratedScheduleTest {
             // Time only moves forward.
             val acted = maxOf(due.plusDays(pattern(random)), lastActed)
             val action = if (random.nextInt(ONE_IN) == 0) Action.SKIPPED else Action.DONE
-            val record = recordResult(task, records, due, action, acted, "", now++)
+            val record = recordResult(task, records, due, Handling(action, acted), now++)
             val before = records
             records = records + record
             lastActed = acted

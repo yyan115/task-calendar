@@ -3,6 +3,12 @@ plugins {
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
+    alias(libs.plugins.detekt)
+}
+
+detekt {
+    config.setFrom(rootProject.layout.projectDirectory.file("checks/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 fun env(name: String): String? =

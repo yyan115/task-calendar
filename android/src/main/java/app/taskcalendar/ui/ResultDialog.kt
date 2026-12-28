@@ -24,21 +24,18 @@ import androidx.compose.ui.unit.dp
 import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.MAX_REMARK
-import app.taskcalendar.core.Record
 import java.time.LocalDate
 
 /** Done or skipped, with the date and an optional remark. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ResultDialog(
-    title: String,
-    target: ResultTarget,
-    record: Record?,
-    today: LocalDate,
+    content: ResultContent,
     onDismiss: () -> Unit,
     onSave: (Action, LocalDate, String) -> Unit,
     onRemove: () -> Unit,
 ) {
+    val (title, target, record, today) = content
     var action by rememberSaveable(target.encode()) {
         mutableStateOf(record?.action ?: target.action)
     }
@@ -51,7 +48,7 @@ fun ResultDialog(
         // A typed remark is not thrown away by a touch outside the dialog.
         dismissOnClickOutside = remark == record?.remark.orEmpty(),
         title = title,
-        text = {
+        content = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
                     stringResource(R.string.due_on, shortDate(target.dueDate, today)),
@@ -80,14 +77,17 @@ fun ResultDialog(
                 }
             }
         },
-        confirmButton = {
-            TextButton(onClick = { onSave(action, LocalDate.parse(actedDate), remark) }) {
-                Text(stringResource(R.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
+        buttons =
+            DialogButtons(
+                confirm = {
+                    TextButton(onClick = { onSave(action, LocalDate.parse(actedDate), remark) }) {
+                        Text(stringResource(R.string.save))
+                    }
+                },
+                dismiss = {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                },
+            ),
     )
 }
 

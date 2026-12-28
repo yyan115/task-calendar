@@ -7,6 +7,7 @@ import app.taskcalendar.core.BackupException
 import app.taskcalendar.core.BackupProblem
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryDraft
+import app.taskcalendar.core.Handling
 import app.taskcalendar.core.ImportPlan
 import app.taskcalendar.core.Record
 import app.taskcalendar.core.createEntry
@@ -141,7 +142,13 @@ class Repository(
             val history = history(id)
             val result =
                 runCatching {
-                    recordResult(entry, history, dueDate, action, actedDate, remark, clock())
+                    recordResult(
+                        entry,
+                        history,
+                        dueDate,
+                        Handling(action, actedDate, remark),
+                        clock(),
+                    )
                 }.getOrNull() ?: return@change false
             records.put(RecordRow.of(result, dirty = true))
             true
@@ -152,7 +159,7 @@ class Repository(
         dueDate: LocalDate,
     ) = change(id) {
         val record =
-            records.find(recordId(id, dueDate))?.decode()?.takeIf { !it.deleted }
+            records.find(recordId(id, dueDate))?.decode()?.takeIf { stored -> !stored.deleted }
                 ?: return@change false
         records.put(RecordRow.of(undoRecord(record, clock()), dirty = true))
         true

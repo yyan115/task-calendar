@@ -94,7 +94,7 @@ class ScreenRulesTest {
             val window = activity.windowManager.currentWindowMetrics.bounds
             assertEquals(
                 "window size",
-                "${arguments.getString("width")}x${arguments.getString("height")}",
+                listOf("width", "height").joinToString("x") { arguments.getString(it).orEmpty() },
                 "${window.width()}x${window.height()}",
             )
         }

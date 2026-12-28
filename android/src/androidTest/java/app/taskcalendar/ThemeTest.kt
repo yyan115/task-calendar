@@ -12,6 +12,7 @@ import app.taskcalendar.ui.theme.fixedPalettes
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.util.Locale
 
 /** The contrast that WCAG 2.2 asks of text, and of large text and graphics. */
 private const val TEXT_CONTRAST = 4.5f
@@ -31,7 +32,8 @@ internal fun problems(
         background: Color,
     ) {
         val ratio = contrast(foreground, background)
-        if (ratio < minimum) problems += "$name $label: ${"%.2f".format(ratio)} is under $minimum"
+        val shown = String.format(Locale.ROOT, "%.2f", ratio)
+        if (ratio < minimum) problems += "$name $label: $shown is under $minimum"
     }
     val surfaces =
         listOf(

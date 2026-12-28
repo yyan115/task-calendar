@@ -29,13 +29,21 @@ data class NotificationPlan(
     val ahead: Set<String>,
 )
 
-/** What one plan knows about the phone and the moment. */
-private data class Moment(
+/**
+ * What a plan knows about the phone and the moment. [shown] holds the notifications already shown.
+ * [setUpAt] is when this phone first ran the app: nothing that came due earlier is announced, so a
+ * new phone is not flooded.
+ *
+ * [expected] holds the notifications that the previous plan listed as still to come. They are
+ * announced even when a clock or time zone change moves them before [setUpAt] or the last change
+ * of their entry.
+ */
+data class PlanningMoment(
     val shown: Set<String>,
     val now: LocalDateTime,
     val setUpAt: LocalDateTime,
     val zone: ZoneId,
-    val expected: Set<String>,
+    val expected: Set<String> = emptySet(),
 )
 
 /** What one entry adds to the plan: a notification that may be due and one still to come. */
@@ -84,7 +92,7 @@ private fun Entry.taskOccurrences(
 /** Whether a notification that has come due is to be shown now. */
 private fun Entry.isNew(
     alert: Alert,
-    moment: Moment,
+    moment: PlanningMoment,
 ): Boolean {
     val scheduled = LocalDateTime.ofInstant(Instant.ofEpochMilli(scheduleFrom), moment.zone)
     val earliest = maxOf(scheduled, moment.setUpAt)
@@ -94,7 +102,7 @@ private fun Entry.isNew(
 
 private fun Entry.plan(
     history: List<Record>,
-    moment: Moment,
+    moment: PlanningMoment,
 ): NotificationPlan? {
     val time = alertTime?.takeIf { !deleted } ?: return null
     val occurrences =
@@ -116,25 +124,13 @@ private fun Entry.plan(
     )
 }
 
-/**
- * Decides which notifications are due. [setUpAt] is when this phone first ran the app:
- * nothing that came due earlier is announced, so a new phone is not flooded.
- *
- * [expected] holds the notifications that the previous plan listed as still to come. They are
- * announced even when a clock or time zone change moves them before [setUpAt] or the last change
- * of their entry.
- */
+/** Decides which notifications are due at [moment]. */
 fun planNotifications(
     entries: List<Entry>,
     records: List<Record>,
-    shown: Set<String>,
-    now: LocalDateTime,
-    setUpAt: LocalDateTime,
-    zone: ZoneId,
-    expected: Set<String> = emptySet(),
+    moment: PlanningMoment,
 ): NotificationPlan {
     val byEntry = records.filter { !it.deleted }.groupBy { it.entryId }
-    val moment = Moment(shown, now, setUpAt, zone, expected)
     val plans = entries.mapNotNull { it.plan(byEntry[it.id].orEmpty(), moment) }
     return NotificationPlan(
         post = plans.flatMap { it.post },

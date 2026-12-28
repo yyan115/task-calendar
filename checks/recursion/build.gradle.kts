@@ -1,6 +1,7 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
+    alias(libs.plugins.detekt)
     alias(libs.plugins.kotlin.jvm)
     application
 }
@@ -17,6 +18,11 @@ kotlin {
         extraWarnings.set(true)
         freeCompilerArgs.add("-Xreturn-value-checker=full")
     }
+}
+
+detekt {
+    config.setFrom(rootProject.layout.projectDirectory.file("checks/detekt.yml"))
+    buildUponDefaultConfig = true
 }
 
 application {

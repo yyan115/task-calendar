@@ -10,7 +10,7 @@ internal fun SemanticsNode.walk(visit: (SemanticsNode) -> Unit) {
     val open = mutableListOf(this)
     var next = 0
     // Each node is added once, by its only parent.
-    for (step in 0 until MOST_NODES) {
+    for (_ in 0 until MOST_NODES) {
         if (next == open.size) break
         val node = open[next++]
         visit(node)

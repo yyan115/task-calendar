@@ -44,6 +44,7 @@ import app.taskcalendar.server.ServerSettings
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
+import app.taskcalendar.ui.components.RowText
 import app.taskcalendar.ui.permissions.Permissions
 
 /** The pages that open from the list of settings. */
@@ -66,7 +67,7 @@ private enum class Page(
 }
 
 /** The values that the pages show, and the ways to change them. */
-class SettingsModel(
+data class SettingsModel(
     val server: ServerSettings?,
     val appearance: Appearance,
     val onAppearance: (Appearance) -> Unit,
@@ -144,7 +145,7 @@ private fun summaries(
     val rows =
         mutableMapOf(
             Page.APPEARANCE to appearanceSummary(model.appearance),
-            Page.DATE_TIME to dateTimeSummary(model.formats),
+            Page.DATE_TIME to dateTimeSummary(),
             Page.PERMISSIONS to stringResource(permissions),
             Page.DATA to stringResource(R.string.data_summary),
             Page.ABOUT to stringResource(R.string.version, BuildConfig.VERSION_NAME),
@@ -200,8 +201,7 @@ private fun Home(
         listed.forEachIndexed { index, page ->
             NavigationRow(
                 icon = page.icon,
-                title = stringResource(page.title),
-                subtitle = subtitles[page],
+                text = RowText(stringResource(page.title), subtitles[page]),
                 onClick = { onOpen(page) },
                 modifier = Modifier.testTag("settings-${page.name.lowercase()}"),
             )

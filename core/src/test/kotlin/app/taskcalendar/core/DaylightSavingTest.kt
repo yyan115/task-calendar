@@ -29,7 +29,8 @@ class DaylightSavingTest {
         // A time inside the hour that is skipped or repeated.
         val time =
             minOf(change.dateTimeBefore, change.dateTimeAfter).toLocalTime().plus(IntoTheChange)
-        val entry = entry(date.toString(), alert = time, created = date.minusDays(2).toString())
+        val entry =
+            entry(date.toString(), created = date.minusDays(2).toString()).copy(alertTime = time)
         val setUp = date.minusDays(2).atStartOfDay()
         val shown = mutableSetOf<String>()
         var count = 0
@@ -37,7 +38,8 @@ class DaylightSavingTest {
         val steps = AroundTheChange.multipliedBy(2).dividedBy(Step)
         for (step in 0 until steps) {
             val now = LocalDateTime.ofInstant(start.plus(Step.multipliedBy(step)), zone)
-            val plan = planNotifications(listOf(entry), emptyList(), shown, now, setUp, zone)
+            val moment = PlanningMoment(shown, now, setUp, zone)
+            val plan = planNotifications(listOf(entry), emptyList(), moment)
             count += plan.post.size
             shown += plan.post.map { it.key }
         }

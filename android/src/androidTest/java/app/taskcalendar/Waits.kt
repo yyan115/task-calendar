@@ -43,7 +43,7 @@ fun App.awaitStill(target: SemanticsNodeInteraction): SemanticsNodeInteraction {
     var last: Pair<Offset, IntSize>? = null
     var samples = 0
     // A node that never rests is tapped where it is once the attempts are used up.
-    for (attempt in 0 until STILL_ATTEMPTS) {
+    for (_ in 0 until STILL_ATTEMPTS) {
         if (samples >= STILL_SAMPLES) break
         waitForIdle()
         val node = target.fetchSemanticsNode()

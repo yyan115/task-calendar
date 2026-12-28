@@ -12,7 +12,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
@@ -29,8 +28,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun CheckCircle(
     checked: Boolean,
-    color: Color,
-    onColor: Color,
+    colors: CircleColors,
     description: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -47,9 +45,9 @@ fun CheckCircle(
         Canvas(Modifier.size(24.dp)) {
             val width = 2.dp.toPx()
             val radius = size.minDimension / 2
-            drawCircle(color, radius = radius - width / 2, style = Stroke(width))
+            drawCircle(colors.ring, radius = radius - width / 2, style = Stroke(width))
             if (progress > 0f) {
-                drawCircle(color, radius = radius * progress)
+                drawCircle(colors.ring, radius = radius * progress)
                 val tick =
                     Path().apply {
                         moveTo(size.width * 0.29f, size.height * 0.52f)
@@ -61,7 +59,7 @@ fun CheckCircle(
                 measure.getSegment(0f, measure.length * progress, drawn, true)
                 drawPath(
                     drawn,
-                    onColor,
+                    colors.tick,
                     style = Stroke(2.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round),
                 )
             }

@@ -75,8 +75,8 @@ class GeneratedAgendaTest {
             repeat(random.nextInt(0, MOST_TICKS + 1)) {
                 val due = pendingDue(entry, records) ?: return@repeat
                 if (due <= today) {
-                    records =
-                        records + recordResult(entry, records, due, Action.DONE, due, "", now = 1)
+                    val done = Handling(Action.DONE, due)
+                    records = records + recordResult(entry, records, due, done, now = 1)
                 }
             }
         }
@@ -143,7 +143,11 @@ class GeneratedAgendaTest {
         val setUp = now.minusDays(random.nextLong(0, SETUP_SPAN_DAYS))
 
         fun plan(shown: Set<String>) =
-            planNotifications(sample.entries, sample.records, shown, now, setUp, ZoneOffset.UTC)
+            planNotifications(
+                sample.entries,
+                sample.records,
+                PlanningMoment(shown, now, setUp, ZoneOffset.UTC),
+            )
 
         val first = plan(emptySet())
         assertEquals(

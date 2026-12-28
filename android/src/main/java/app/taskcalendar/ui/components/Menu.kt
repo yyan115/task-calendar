@@ -17,11 +17,9 @@ fun AppMenuItem(
     icon: Int,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    destructive: Boolean = false,
     selected: Boolean = false,
 ) {
     val colors = MaterialTheme.colorScheme
-    val tint = if (destructive) colors.error else colors.onSurfaceVariant
     DropdownMenuItem(
         text = { Text(text) },
         onClick = onClick,
@@ -41,8 +39,8 @@ fun AppMenuItem(
             },
         colors =
             MenuDefaults.itemColors(
-                textColor = if (destructive) colors.error else colors.onSurface,
-                leadingIconColor = tint,
+                textColor = colors.onSurface,
+                leadingIconColor = colors.onSurfaceVariant,
             ),
     )
 }

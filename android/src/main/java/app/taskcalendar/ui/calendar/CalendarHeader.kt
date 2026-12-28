@@ -19,6 +19,7 @@ import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -62,6 +63,25 @@ private fun name(view: CalendarView) =
         CalendarView.DAY -> R.string.view_day
     }
 
+/** What the header shows. [titles] run from the longest to the shortest. */
+@Immutable
+data class HeaderState(
+    val titles: List<String>,
+    val view: CalendarView,
+    val showToday: Boolean,
+    val today: LocalDate,
+)
+
+/** What the buttons of the header do. */
+@Immutable
+data class HeaderActions(
+    val onTitle: () -> Unit,
+    val onPrevious: () -> Unit,
+    val onNext: () -> Unit,
+    val onToday: () -> Unit,
+    val onView: (CalendarView) -> Unit,
+)
+
 /**
  * The title of what is shown, which opens the picker, then the buttons. The longest title that
  * shares the line with the buttons is shown. With large text, when none does, the buttons move
@@ -70,16 +90,11 @@ private fun name(view: CalendarView) =
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun CalendarHeader(
-    titles: List<String>,
-    view: CalendarView,
-    showToday: Boolean,
-    today: LocalDate,
-    onTitle: () -> Unit,
-    onPrevious: () -> Unit,
-    onNext: () -> Unit,
-    onToday: () -> Unit,
-    onView: (CalendarView) -> Unit,
+    state: HeaderState,
+    actions: HeaderActions,
 ) {
+    val (titles, view, showToday, today) = state
+    val (onTitle, onPrevious, onNext, onToday, onView) = actions
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         val measurer = rememberTextMeasurer()
         val style = MaterialTheme.typography.titleLarge

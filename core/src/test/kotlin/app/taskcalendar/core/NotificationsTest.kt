@@ -14,7 +14,11 @@ class NotificationsTest {
         now: String,
         records: List<Record> = emptyList(),
         shown: Set<String> = emptySet(),
-    ) = planNotifications(entries, records, shown, LocalDateTime.parse(now), setUp, ZoneOffset.UTC)
+    ) = planNotifications(
+        entries,
+        records,
+        PlanningMoment(shown, LocalDateTime.parse(now), setUp, ZoneOffset.UTC),
+    )
 
     @Test
     fun `schedules the next notification`() {
@@ -58,37 +62,21 @@ class NotificationsTest {
             assertEquals(LocalDateTime.parse("2027-01-02T12:00"), before.next)
 
             val now = LocalDateTime.parse("2027-01-02T23:00")
-            val unexpected =
-                planNotifications(listOf(saved), emptyList(), emptySet(), now, setUp, east)
+            val moment = PlanningMoment(emptySet(), now, setUp, east)
+            val unexpected = planNotifications(listOf(saved), emptyList(), moment)
             assertEquals(emptyList<Alert>(), unexpected.post)
-            val moved =
-                planNotifications(
-                    listOf(saved),
-                    emptyList(),
-                    emptySet(),
-                    now,
-                    setUp,
-                    east,
-                    before.ahead,
-                )
+            val expecting = moment.copy(expected = before.ahead)
+            val moved = planNotifications(listOf(saved), emptyList(), expecting)
             assertEquals(listOf(day("2027-01-02")), moved.post.map { it.date })
-            val again =
-                planNotifications(
-                    listOf(saved),
-                    emptyList(),
-                    moved.post.map { it.key }.toSet(),
-                    now,
-                    setUp,
-                    east,
-                    before.ahead,
-                )
+            val seen = expecting.copy(shown = moved.post.map { it.key }.toSet())
+            val again = planNotifications(listOf(saved), emptyList(), seen)
             assertEquals(emptyList<Alert>(), again.post)
         }
     }
 
     @Test
     fun `an entry without a notification time is silent`() {
-        val plan = plan(listOf(entry("2027-01-02", alert = null)), "2027-01-02T13:00")
+        val plan = plan(listOf(entry("2027-01-02").copy(alertTime = null)), "2027-01-02T13:00")
         assertEquals(emptyList<Alert>(), plan.post)
         assertEquals(null, plan.next)
     }

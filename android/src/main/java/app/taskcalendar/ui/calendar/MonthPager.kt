@@ -19,22 +19,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import app.taskcalendar.data.CalendarData
-import java.time.LocalDate
 import java.time.YearMonth
 
 /** The months, one page each. Swiping to another month moves the anchor. */
 @Composable
 internal fun MonthPager(
-    data: CalendarData,
-    today: LocalDate,
-    anchor: LocalDate,
-    selected: LocalDate,
-    onAnchor: (LocalDate) -> Unit,
-    onDay: (LocalDate) -> Unit,
+    state: CalendarState,
+    actions: CalendarActions,
     large: Boolean,
     addSpace: Dp,
 ) {
+    val anchor = state.anchor
+    val onAnchor = actions.onAnchor
     val pager = rememberPagerState(initialPage = pageOf(YearMonth.from(anchor))) { monthCount }
     val currentAnchor by rememberUpdatedState(anchor)
     val report by rememberUpdatedState(onAnchor)
@@ -52,7 +48,7 @@ internal fun MonthPager(
     }
     WeekdayRow(large)
     HorizontalPager(state = pager, modifier = Modifier.fillMaxSize()) { page ->
-        MonthGrid(monthOf(page), data, today, selected, onDay, addSpace)
+        MonthGrid(monthOf(page), state, actions.onDay, addSpace)
     }
 }
 
