@@ -24,7 +24,7 @@ demo network -e wifi hide -e mobile show -e level 4 -e datatype null -e fully tr
 demo notifications -e visible false
 
 scripts/seed-demo.sh
-fresh_install
+fresh_install allowed
 start_app
 sleep 5
 ui tap Settings
@@ -86,7 +86,7 @@ adb exec-out run-as "${pkg}" cat files/screens/widget.png >"${out}/widget.png"
 
 # A notification with its buttons, without the notifications of the emulator itself.
 demo notifications -e visible true
-fresh_install
+fresh_install allowed
 seed "Laundry" TASK 15 >/dev/null
 sleep 25
 for key in $(adb shell cmd notification list | tr -d '\r' | grep -F '|android|'); do

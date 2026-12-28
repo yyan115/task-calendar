@@ -5,6 +5,8 @@ cd "$(dirname "$0")/.."
 
 readonly ACTIONLINT_VERSION=1.7.12
 readonly ACTIONLINT_SHA256=8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8
+readonly SHELLCHECK_VERSION=0.12.0
+readonly SHELLCHECK_SHA256=28827970d4166f58329182a0593f506ea54b40e34f18414ff43392baff9dc754
 readonly HADOLINT_VERSION=2.18.0
 readonly HADOLINT_SHA256=5b4c1223c8490760ac79cc6993233a265c6f939ebd76c6abe86b4780b4753c68
 
@@ -21,6 +23,9 @@ releases=https://github.com
 fetch "${releases}/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
   "${ACTIONLINT_SHA256}" "${tools}/actionlint.tar.gz"
 tar -xzf "${tools}/actionlint.tar.gz" -C "${tools}" actionlint
+fetch "${releases}/koalaman/shellcheck/releases/download/v${SHELLCHECK_VERSION}/shellcheck-v${SHELLCHECK_VERSION}.linux.x86_64.tar.xz" \
+  "${SHELLCHECK_SHA256}" "${tools}/shellcheck.tar.xz"
+tar -xJf "${tools}/shellcheck.tar.xz" -C "${tools}" --strip-components=1 "shellcheck-v${SHELLCHECK_VERSION}/shellcheck"
 fetch "${releases}/hadolint/hadolint/releases/download/v${HADOLINT_VERSION}/hadolint-linux-x86_64" \
   "${HADOLINT_SHA256}" "${tools}/hadolint"
 chmod +x "${tools}/hadolint"
@@ -33,7 +38,7 @@ run() {
   shift
   "$@" || status=1
 }
-run shellcheck shellcheck scripts/*.sh
+run shellcheck "${tools}/shellcheck" scripts/*.sh
 run ruff "${tools}/python/bin/ruff" check scripts
 run "ruff format" "${tools}/python/bin/ruff" format --check scripts
 run actionlint "${tools}/actionlint"

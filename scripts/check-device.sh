@@ -8,7 +8,7 @@ source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 
 step "Typed text is still there after the system closes the app in the background"
-fresh_install
+fresh_install allowed
 adb shell am start -W -n "${pkg}/.ui.MainActivity" >/dev/null
 python3 scripts/ui.py tap Add
 python3 scripts/ui.py tap Title
@@ -27,7 +27,7 @@ python3 scripts/ui.py expect "New task"
 python3 scripts/ui.py expect KeptTitle
 
 step "Install and set up"
-fresh_install
+fresh_install allowed
 adb shell cmd connectivity airplane-mode enable
 
 step "Notification arrives with the app closed and no network"
