@@ -1,0 +1,217 @@
+{
+ "standards": {
+  "p10": {
+   "name": "NASA/JPL, The Power of Ten",
+   "version": "2006",
+   "link": "https://spinroot.com/gerard/pdf/P10.pdf",
+   "rules": 10
+  },
+  "solid": {
+   "name": "SOLID, \"Solid Relevance\" by Robert C. Martin",
+   "version": "2020-10-18",
+   "link": "https://blog.cleancoder.com/uncle-bob/2020/10/18/Solid-Relevance.html",
+   "rules": 5
+  },
+  "clean": {
+   "name": "The Clean Architecture, Robert C. Martin",
+   "version": "2012-08-13",
+   "link": "https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html",
+   "rules": 6
+  },
+  "yagni": {
+   "name": "Yagni, Martin Fowler",
+   "version": "2015-05-26",
+   "link": "https://martinfowler.com/bliki/Yagni.html",
+   "rules": 1
+  },
+  "es45": {
+   "name": "C++ Core Guidelines ES.45: Avoid magic constants; use symbolic constants",
+   "version": "2026",
+   "link": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Res-magic",
+   "rules": 1
+  }
+ },
+ "rules": [
+  {
+   "standard": "p10",
+   "rule": "1",
+   "text": "Restrict all code to very simple control flow constructs: no goto, setjmp or longjmp, and no direct or indirect recursion.",
+   "state": "enforced",
+   "check": "Standards: call graph of the compiled classes and of the web page",
+   "fault": "checks/faults/recursion/Recursion.kt"
+  },
+  {
+   "standard": "p10",
+   "rule": "2",
+   "text": "Give all loops a fixed upper bound that a tool can prove. A loop meant to run for ever must provably not end.",
+   "state": "enforced",
+   "check": "Lint and wording: check-constructs and ESLint no-restricted-syntax",
+   "fault": "checks/faults/constructs/core/src/Loop.kt"
+  },
+  {
+   "standard": "p10",
+   "rule": "3",
+   "text": "Do not use dynamic memory allocation after initialization.",
+   "state": "not applicable",
+   "reason": "Kotlin and TypeScript allocate every object on a managed heap and free it themselves. The code has no allocation or release to restrict."
+  },
+  {
+   "standard": "p10",
+   "rule": "4",
+   "text": "No function longer than about 60 lines, one statement or declaration to a line.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt LongMethod, ESLint max-lines-per-function, ruff, check-constructs",
+   "fault": "checks/faults/detekt/LongMethod.kt"
+  },
+  {
+   "standard": "p10",
+   "rule": "5",
+   "text": "The assertion density averages at least two assertions per function, without assertions that can never fail.",
+   "state": "enforced",
+   "check": "Standards: check-assertions",
+   "fault": "checks/faults/assertions/core/src/main/kotlin/Unchecked.kt",
+   "reason": "Counted over the rules and the server, where values can be wrong. A function that only lays out an interface has no condition that could fail, and the rule forbids assertions that cannot."
+  },
+  {
+   "standard": "p10",
+   "rule": "6",
+   "text": "Declare all data objects at the smallest possible level of scope.",
+   "state": "not checkable",
+   "reason": "No tool for Kotlin or TypeScript reports a declaration that could sit in a smaller scope. Unused and never reassigned declarations are rejected by the compilers and linters."
+  },
+  {
+   "standard": "p10",
+   "rule": "7",
+   "text": "Check the return value of every non-void function, and the validity of every parameter.",
+   "state": "enforced",
+   "check": "Rules and server: -Xreturn-value-checker=full, ESLint no-floating-promises",
+   "fault": "checks/faults/compiler/UnusedResult.kt"
+  },
+  {
+   "standard": "p10",
+   "rule": "8",
+   "text": "Limit the preprocessor to header inclusion and simple macros.",
+   "state": "not applicable",
+   "reason": "Kotlin and TypeScript have no preprocessor."
+  },
+  {
+   "standard": "p10",
+   "rule": "9",
+   "text": "Restrict pointers: at most one level of dereferencing and no function pointers.",
+   "state": "not applicable",
+   "reason": "Kotlin and TypeScript have no pointers. Function values are how Compose, React and Ktor are written."
+  },
+  {
+   "standard": "p10",
+   "rule": "10",
+   "text": "Compile with all warnings on at the most pedantic setting, with none left, and check daily with static analysis.",
+   "state": "enforced",
+   "check": "Rules and server: allWarningsAsErrors, Android lint, ESLint, nightly run",
+   "fault": "checks/faults/compiler/Warning.kt"
+  },
+  {
+   "standard": "solid",
+   "rule": "SRP",
+   "text": "Gather together the things that change for the same reasons. Separate things that change for different reasons.",
+   "state": "enforced",
+   "check": "Lint and wording: check-size, detekt LongMethod and TooManyFunctions, check-layers",
+   "fault": "checks/faults/size/web/src/long.ts"
+  },
+  {
+   "standard": "solid",
+   "rule": "OCP",
+   "text": "A module is open for extension and closed for modification.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt ElseCaseInsteadOfExhaustiveWhen, ESLint switch-exhaustiveness-check",
+   "fault": "checks/faults/detekt/ElseCaseInsteadOfExhaustiveWhen.kt"
+  },
+  {
+   "standard": "solid",
+   "rule": "LSP",
+   "text": "A program that uses an interface is not confused by an implementation of it.",
+   "state": "enforced",
+   "check": "Rules and server: one contract test for every SyncStore",
+   "fault": "test:core/src/testFixtures/kotlin/app/taskcalendar/core/SyncStoreContract.kt#cursor past the end"
+  },
+  {
+   "standard": "solid",
+   "rule": "ISP",
+   "text": "Keep interfaces small so that users do not depend on things they do not need.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt ComplexInterface and TooManyFunctions per interface",
+   "fault": "checks/faults/detekt/ComplexInterface.kt"
+  },
+  {
+   "standard": "solid",
+   "rule": "DIP",
+   "text": "Depend in the direction of abstraction. High level modules do not depend on low level details.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "clean",
+   "rule": "dependency",
+   "text": "Source code dependencies only point inwards. Nothing in an inner circle names anything of an outer one.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/data/Outward.kt"
+  },
+  {
+   "standard": "clean",
+   "rule": "frameworks",
+   "text": "The business rules are independent of frameworks.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "clean",
+   "rule": "testable",
+   "text": "The business rules can be tested without the UI, database or web server.",
+   "state": "enforced",
+   "check": "Rules and server: core tests run on the JVM without them",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#a new task is due on its date"
+  },
+  {
+   "standard": "clean",
+   "rule": "ui",
+   "text": "The business rules are independent of the user interface.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "clean",
+   "rule": "database",
+   "text": "The business rules are independent of the database.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "clean",
+   "rule": "data",
+   "text": "Data crossing a boundary is simple data in the form most convenient for the inner circle.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers, core and server take no Android or database types",
+   "fault": "checks/faults/layers/server/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "yagni",
+   "rule": "1",
+   "text": "Capability presumed to be needed in the future is not built now.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt and compiler unused code, ESLint no-unused-vars, TypeScript noUnusedLocals",
+   "fault": "checks/faults/compiler/Unused.kt"
+  },
+  {
+   "standard": "es45",
+   "rule": "ES.45",
+   "text": "Unnamed constants embedded in expressions are flagged, in code and in tests.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt MagicNumber, ESLint no-magic-numbers, ruff PLR2004",
+   "fault": "checks/faults/detekt/MagicNumber.kt"
+  }
+ ]
+}
