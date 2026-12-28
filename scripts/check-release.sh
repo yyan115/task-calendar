@@ -13,6 +13,7 @@ if grep -qE 'DebugReceiver|android:debuggable' <<<"$manifest"; then
   echo "The release contains debug-only parts" >&2
   exit 1
 fi
+adb uninstall "$pkg" >/dev/null 2>&1 || true
 adb install "$1"
 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
 adb logcat -c

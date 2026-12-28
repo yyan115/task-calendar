@@ -8,7 +8,6 @@ import app.taskcalendar.core.serverReplacesLocal
 import app.taskcalendar.data.AppDatabase
 import app.taskcalendar.data.EntryRow
 import app.taskcalendar.data.RecordRow
-import app.taskcalendar.data.Settings
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
@@ -35,7 +34,7 @@ fun normalizeUrl(input: String): String {
     return if (text.isEmpty() || "://" in text) text else "https://$text"
 }
 
-class SyncClient(private val database: AppDatabase, private val settings: Settings) {
+class SyncClient(private val database: AppDatabase, private val settings: SyncSettings) {
     private val dao = database.dao()
     private val mutex = Mutex()
 

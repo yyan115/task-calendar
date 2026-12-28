@@ -78,7 +78,7 @@ done
 adb shell cmd uimode night no >/dev/null
 
 # The widget, rendered by its test with the same kind of data.
-adb install -r android/build/outputs/apk/androidTest/debug/android-debug-androidTest.apk >/dev/null
+adb install -r android/build/outputs/apk/androidTest/sync/debug/android-sync-debug-androidTest.apk >/dev/null
 adb shell am instrument -w -e class app.taskcalendar.WidgetTest -e screenshots true \
   app.taskcalendar.test/androidx.test.runner.AndroidJUnitRunner
 adb exec-out run-as "$pkg" cat files/screens/widget.png >"$out/widget.png"

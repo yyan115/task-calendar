@@ -39,9 +39,8 @@ import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.ExportedFile
 import app.taskcalendar.data.Formats
 import app.taskcalendar.data.ImportOutcome
-import app.taskcalendar.data.SyncStatus
 import app.taskcalendar.R
-import app.taskcalendar.sync.SyncError
+import app.taskcalendar.server.ServerSettings
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
@@ -65,14 +64,11 @@ private enum class Page(@StringRes val title: Int, val icon: Int, val parent: Pa
 /** A list of settings. Each row opens a page, and going back returns to the list. */
 @Composable
 fun SettingsScreen(
-    status: SyncStatus,
+    server: ServerSettings?,
     appearance: Appearance,
     onAppearance: (Appearance) -> Unit,
     formats: Formats,
     onFormats: (Formats) -> Unit,
-    onSignIn: (String, String, (SyncError?) -> Unit) -> Unit,
-    onSync: () -> Unit,
-    onSignOut: () -> Unit,
     onExport: suspend () -> ExportedFile,
     onImport: suspend (String) -> ImportOutcome,
     modifier: Modifier = Modifier,
@@ -99,14 +95,14 @@ fun SettingsScreen(
             ) {
                 when (page) {
                     null -> Home(
-                        subtitles = mapOf(
-                            Page.APPEARANCE to appearanceSummary(appearance),
-                            Page.DATE_TIME to dateTimeSummary(formats),
-                            Page.PERMISSIONS to stringResource(if (allowed) R.string.permissions_all else R.string.permissions_some),
-                            Page.SERVER to (status.serverUrl.takeIf { status.signedIn } ?: stringResource(R.string.not_connected)),
-                            Page.DATA to stringResource(R.string.data_summary),
-                            Page.ABOUT to stringResource(R.string.version, BuildConfig.VERSION_NAME),
-                        ),
+                        subtitles = buildMap {
+                            put(Page.APPEARANCE, appearanceSummary(appearance))
+                            put(Page.DATE_TIME, dateTimeSummary(formats))
+                            put(Page.PERMISSIONS, stringResource(if (allowed) R.string.permissions_all else R.string.permissions_some))
+                            if (server != null) put(Page.SERVER, server.summary())
+                            put(Page.DATA, stringResource(R.string.data_summary))
+                            put(Page.ABOUT, stringResource(R.string.version, BuildConfig.VERSION_NAME))
+                        },
                         onOpen = { page = it },
                     )
                     Page.APPEARANCE -> AppearancePage(appearance, onAppearance)
@@ -119,7 +115,7 @@ fun SettingsScreen(
                         modifier = Modifier.fillMaxWidth(),
                     ) {
                         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            ServerPage(status, onSignIn, onSync, onSignOut)
+                            server?.Content()
                         }
                     }
                     Page.ABOUT -> AboutPage(onLicenses = { page = Page.LICENSES })
@@ -147,7 +143,8 @@ private fun Header(page: Page?, onBack: () -> Unit) {
 
 @Composable
 private fun Home(subtitles: Map<Page, String>, onOpen: (Page) -> Unit) {
-    val listed = Page.entries.filter { it.listed }
+    // A version without server support has no summary for the server, and no entry.
+    val listed = Page.entries.filter { it.listed && it in subtitles }
     RowGroup {
         listed.forEachIndexed { index, page ->
             NavigationRow(

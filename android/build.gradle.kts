@@ -39,6 +39,18 @@ android {
         }
     }
 
+    // Two versions of one app. Both have the same id and key, so either installs over the other.
+    flavorDimensions += "server"
+    productFlavors {
+        create("standalone") {
+            dimension = "server"
+            isDefault = true
+        }
+        create("sync") {
+            dimension = "server"
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = false

@@ -179,17 +179,4 @@ class StateTest {
             container.settings.setAppearance(Appearance())
         }
     }
-
-    @Test
-    fun typedServerAddressSurvivesTabsAndRecreation() {
-        app.openTab("SETTINGS")
-        app.clickTag("settings-server")
-        app.onNodeWithTag("address").performTextInput("https://calendar.example.org")
-        app.openTab("SCHEDULE")
-        app.openTab("SETTINGS")
-        app.onNodeWithTag("address").assertTextContains("https://calendar.example.org")
-        recreate()
-        app.awaitTag("address")
-        app.onNodeWithTag("address").assertTextContains("https://calendar.example.org")
-    }
 }

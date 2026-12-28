@@ -10,8 +10,9 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SOURCES = ROOT / "android/src/main/java"
-STRINGS = ROOT / "android/src/main/res/values/strings.xml"
+# Every source set of the app: what both versions share and what each adds.
+SOURCES = ROOT / "android/src"
+STRINGS = "*/res/values/strings.xml"
 WEB = ROOT / "web/src"
 
 # Text between tags, or in an attribute that is read or shown, written outside strings.ts.
@@ -26,7 +27,9 @@ LITERAL = re.compile(
 
 
 def literals():
-    for path in sorted(SOURCES.rglob("*.kt")):
+    for path in sorted(SOURCES.glob("*/java/**/*.kt")):
+        if path.relative_to(SOURCES).parts[0].startswith("androidTest"):
+            continue
         source = path.read_text()
         for match in LITERAL.finditer(source):
             line = source.count("\n", 0, match.start()) + 1
@@ -57,11 +60,12 @@ def web_wording():
 
 
 def wording():
-    for element in ET.parse(STRINGS).getroot():
-        name = element.get("name")
-        texts = [element.text] if element.tag == "string" else [item.text for item in element]
-        for text in texts:
-            yield from judge(name, (text or "").strip())
+    for path in sorted(SOURCES.glob(STRINGS)):
+        for element in ET.parse(path).getroot():
+            name = element.get("name")
+            texts = [element.text] if element.tag == "string" else [item.text for item in element]
+            for text in texts:
+                yield from judge(name, (text or "").strip())
 
 
 def main():

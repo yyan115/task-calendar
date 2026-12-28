@@ -120,7 +120,7 @@ jobs:
           cache: gradle
       - name: Enable hardware acceleration
         run: scripts/enable-kvm.sh
-      - run: ./gradlew :server:installDist :android:assembleDebug :android:assembleDebugAndroidTest
+      - run: ./gradlew :server:installDist :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
       - run: scripts/create-avd.sh ${{ matrix.api }}
       - run: scripts/start-emulator.sh
       - run: scripts/start-test-server.sh
@@ -144,6 +144,37 @@ jobs:
             emulator.log
             server.log
 
+  standalone:
+    name: Version without server
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :android:assembleStandaloneDebug :android:assembleStandaloneDebugAndroidTest
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - name: App and screen tests
+        run: >-
+          FLAVOR=standalone scripts/run-app-tests.sh gestural
+          app.taskcalendar.StandaloneTest,app.taskcalendar.AppTest,app.taskcalendar.StateTest,app.taskcalendar.ScreenRulesTest
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-reports-standalone
+          path: |
+            android/build/reports
+            android/build/outputs/androidTest-results
+            emulator.log
+
   layout:
     name: Layout ${{ matrix.size }}
     runs-on: ubuntu-latest
@@ -163,7 +194,7 @@ jobs:
           cache: gradle
       - name: Enable hardware acceleration
         run: scripts/enable-kvm.sh
-      - run: ./gradlew :android:assembleDebug :android:assembleDebugAndroidTest
+      - run: ./gradlew :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
       - run: scripts/create-avd.sh 36
       - run: scripts/start-emulator.sh
       - run: scripts/install-apps.sh
@@ -190,13 +221,10 @@ jobs:
           cache: gradle
       - name: Enable hardware acceleration
         run: scripts/enable-kvm.sh
-      - run: ./gradlew :android:assembleDebug :android:assembleDebugAndroidTest
+      - run: ./gradlew :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
       - run: scripts/create-avd.sh 36
       - run: scripts/start-emulator.sh
-      - run: |
-          source scripts/emulator-env.sh
-          adb install android/build/outputs/apk/debug/android-debug.apk
-          adb install android/build/outputs/apk/androidTest/debug/android-debug-androidTest.apk
+      - run: scripts/install-apps.sh
       - run: scripts/theme-matrix.sh screens
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -220,12 +248,17 @@ jobs:
           cache: gradle
       - run: python3 scripts/check-wording.py
       - run: python3 scripts/check-colours.py
-      - run: ./gradlew :android:lintDebug :android:lintRelease
+      - run: ./gradlew :android:lint
+      - name: Permissions of both versions
+        run: |
+          ./gradlew :android:assembleRelease
+          scripts/check-permissions.sh android/build/outputs/apk/standalone/release/*.apk none
+          scripts/check-permissions.sh android/build/outputs/apk/sync/release/*.apk internet
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: lint-report
-          path: android/build/reports/lint-results-debug.*
+          path: android/build/reports/lint-results-*
 
   upgrade:
     name: Update from the previous release
@@ -236,7 +269,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 45
     env:
-      PREVIOUS: v0.3.0
+      PREVIOUS: v0.4.0
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -263,12 +296,16 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > "$SIGNING_KEYSTORE"
           ./gradlew :android:assembleRelease :server:installDist
           rm "$SIGNING_KEYSTORE"
-          gh release download "$PREVIOUS" --pattern '*.apk' --dir previous
+          gh release download "$PREVIOUS" --pattern 'task-calendar-[0-9]*.apk' --dir previous
       - run: scripts/create-avd.sh 36
       - run: scripts/start-emulator.sh
       - run: scripts/start-test-server.sh
-      - name: App data
-        run: scripts/check-app-upgrade.sh previous/*.apk android/build/outputs/apk/release/android-release.apk
+      - name: App data, updated to the version with server sync
+        run: scripts/check-app-upgrade.sh previous/*.apk android/build/outputs/apk/sync/release/android-sync-release.apk sync
+      - name: App data, updated to the version without server
+        run: >-
+          scripts/check-app-upgrade.sh previous/*.apk
+          android/build/outputs/apk/standalone/release/android-standalone-release.apk standalone
       - if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

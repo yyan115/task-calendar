@@ -4,6 +4,7 @@
 set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 
-for apk in android/build/outputs/apk/debug/android-debug.apk android/build/outputs/apk/androidTest/debug/android-debug-androidTest.apk; do
+for apk in android/build/outputs/apk/sync/debug/android-sync-debug.apk \
+  android/build/outputs/apk/androidTest/sync/debug/android-sync-debug-androidTest.apk; do
   retry adb install -r "$apk"
 done

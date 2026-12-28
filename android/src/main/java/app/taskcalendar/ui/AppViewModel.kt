@@ -13,7 +13,6 @@ import app.taskcalendar.data.CalendarData
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.data.Formats
 import app.taskcalendar.data.ImportOutcome
-import app.taskcalendar.sync.SyncError
 import java.time.LocalDate
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
@@ -29,7 +28,7 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         .map<CalendarData, CalendarData?> { it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val today = container.today
-    val sync = container.settings.status
+    val server = container.server.page
     val appearance = container.settings.appearance
 
     fun setAppearance(value: Appearance) = container.settings.setAppearance(value)
@@ -80,16 +79,6 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         container.scheduler.refresh()
         container.sync()
     }
-
-    fun signIn(address: String, password: String, onResult: (SyncError?) -> Unit) = launch {
-        val error = container.syncClient.signIn(address, password)
-        if (error == null) container.sync()
-        onResult(error)
-    }
-
-    fun signOut() = launch { container.syncClient.signOut() }
-
-    fun syncNow() = launch { container.sync() }
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }

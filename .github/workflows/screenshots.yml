@@ -26,7 +26,7 @@ jobs:
         with:
           node-version: 26
       - run: scripts/enable-kvm.sh
-      - run: ./gradlew :server:installDist :android:assembleDebug :android:assembleDebugAndroidTest
+      - run: ./gradlew :server:installDist :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
       - run: npm ci && npm run build && npx playwright install --with-deps chromium
         working-directory: web
       - run: scripts/start-test-server.sh "$PWD/web/dist"

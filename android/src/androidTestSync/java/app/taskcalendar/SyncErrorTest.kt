@@ -1,8 +1,8 @@
 package app.taskcalendar
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.taskcalendar.data.Settings
 import app.taskcalendar.sync.SyncError
+import app.taskcalendar.sync.SyncSettings
 import app.taskcalendar.ui.syncErrorText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -21,10 +21,10 @@ class SyncErrorTest {
 
     @Test
     fun errorsSurviveStorage() {
-        val settings = Settings(context, "sync-error-test")
+        val settings = SyncSettings(context, "sync-error-test")
         for (error in errors) {
             settings.recordError(error)
-            assertEquals(error, Settings(context, "sync-error-test").status.value.error)
+            assertEquals(error, SyncSettings(context, "sync-error-test").status.value.error)
             assertTrue(syncErrorText(context.resources, error).isNotBlank())
         }
         context.deleteSharedPreferences("sync-error-test")

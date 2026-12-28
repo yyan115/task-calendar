@@ -1,5 +1,5 @@
 # Shared by the device checks. Source after emulator-env.sh.
-apk=android/build/outputs/apk/debug/android-debug.apk
+apk=android/build/outputs/apk/sync/debug/android-sync-debug.apk
 pkg=app.taskcalendar
 
 fail() {

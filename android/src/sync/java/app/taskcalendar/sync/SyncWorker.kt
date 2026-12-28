@@ -12,12 +12,13 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import app.taskcalendar.app
+import app.taskcalendar.server.ExchangeResult
 import java.util.concurrent.TimeUnit
 
 /** Syncs in the background. Waits for a network, so offline changes are sent later. */
 class SyncWorker(context: Context, parameters: WorkerParameters) : CoroutineWorker(context, parameters) {
     override suspend fun doWork(): Result =
-        if (applicationContext.app.sync() is SyncResult.Failed) Result.retry() else Result.success()
+        if (applicationContext.app.sync() == ExchangeResult.FAILED) Result.retry() else Result.success()
 
     companion object {
         const val PERIODIC = "sync-periodic"

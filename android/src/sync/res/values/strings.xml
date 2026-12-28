@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="address">Address</string>
+    <string name="address_example">https://calendar.example.com</string>
+    <string name="password">Password</string>
+    <string name="sign_in">Sign in</string>
+    <string name="sign_out">Sign out</string>
+    <string name="sync_now">Sync now</string>
+    <string name="last_sync">Last sync: %1$s</string>
+    <string name="sync_address_required">Server address required</string>
+    <string name="sync_unreachable">Server unreachable</string>
+    <string name="sync_invalid_address">Invalid server address</string>
+    <string name="sync_wrong_server">Not a Task Calendar server</string>
+    <string name="sync_wrong_password">Wrong password</string>
+    <string name="sync_too_many_attempts">Too many attempts, sign-in blocked for 5 minutes</string>
+    <string name="sync_server_error">Server error %1$d</string>
+    <string name="sync_invalid_response">Invalid response from server</string>
+    <string name="sync_failed">Sync failed</string>
+    <string name="sync_sign_in_required">Sign in required</string>
+    <string name="not_connected">Not connected</string>
+</resources>

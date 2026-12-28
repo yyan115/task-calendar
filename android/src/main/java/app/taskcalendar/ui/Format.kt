@@ -6,7 +6,6 @@ import app.taskcalendar.core.DraftError
 import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.R
-import app.taskcalendar.sync.SyncError
 import java.time.format.DateTimeFormatter
 import java.time.LocalDate
 import java.time.LocalTime
@@ -126,16 +125,3 @@ fun draftErrorText(resources: Resources, error: DraftError): String = resources.
         DraftError.END_NOT_AFTER_START -> R.string.error_end_before_start
     },
 )
-
-fun syncErrorText(resources: Resources, error: SyncError): String = when (error) {
-    SyncError.AddressRequired -> resources.getString(R.string.sync_address_required)
-    SyncError.Unreachable -> resources.getString(R.string.sync_unreachable)
-    SyncError.InvalidAddress -> resources.getString(R.string.sync_invalid_address)
-    SyncError.WrongServer -> resources.getString(R.string.sync_wrong_server)
-    SyncError.WrongPassword -> resources.getString(R.string.sync_wrong_password)
-    SyncError.TooManyAttempts -> resources.getString(R.string.sync_too_many_attempts)
-    is SyncError.Server -> resources.getString(R.string.sync_server_error, error.status)
-    SyncError.InvalidResponse -> resources.getString(R.string.sync_invalid_response)
-    SyncError.Failed -> resources.getString(R.string.sync_failed)
-    SyncError.SignInRequired -> resources.getString(R.string.sync_sign_in_required)
-}
