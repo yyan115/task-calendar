@@ -6,6 +6,9 @@ import org.objectweb.asm.Handle
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 
+/** The package of the project, as class files write it. */
+const val PROJECT = "app/taskcalendar/"
+
 /** A method, named by the class that declares it, its name and its signature. */
 data class Method(
     val owner: String,
@@ -49,9 +52,10 @@ private class CallReader(
         if (name == "updateChangedFlags") info.redraws = true
         val method = Method(owner, name, descriptor)
         info.calls += method
-        if (opcode == Opcodes.INVOKEVIRTUAL || opcode == Opcodes.INVOKEINTERFACE) {
-            info.virtual += method
-        }
+        val dynamic = opcode == Opcodes.INVOKEVIRTUAL || opcode == Opcodes.INVOKEINTERFACE
+        // A call through a type of the language or a library may reach any lambda, which says
+        // nothing about the project. Only the project's own types are followed to their subclasses.
+        if (dynamic && owner.startsWith(PROJECT)) info.virtual += method
     }
 
     override fun visitInvokeDynamicInsn(

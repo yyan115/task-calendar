@@ -39,7 +39,9 @@ fun edgesOf(classes: Collection<ClassInfo>): Map<Method, Set<Method>> {
                 if (info.redraws) {
                     emptyList()
                 } else {
-                    info.calls + info.virtual.flatMap(::overrides) + info.created.flatMap(::lambdasIn)
+                    // A lambda that makes a new one of itself to run is how coroutines start.
+                    val others = info.created.filter { it != method.owner }
+                    info.calls + info.virtual.flatMap(::overrides) + others.flatMap(::lambdasIn)
                 }
             method to reached.filter { it in declared }.toSet()
         }

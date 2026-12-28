@@ -13,7 +13,7 @@ fun main(folders: Array<String>) {
             .flatMap { folder ->
                 File(folder).walkTopDown().filter { it.extension == "class" }.toList()
             }.map { readClass(it.readBytes()) }
-            .filter { it.name.startsWith("app/taskcalendar/") }
+            .filter { it.name.startsWith(PROJECT) }
     if (classes.isEmpty()) {
         println("No classes of the project in ${folders.joinToString()}")
         exitProcess(1)
