@@ -95,6 +95,12 @@
    "version": "docs.docker.com 2026",
    "link": "https://docs.docker.com/build/building/best-practices/",
    "rules": 26
+  },
+  "actions": {
+   "name": "GitHub Actions secure use reference",
+   "version": "docs.github.com 2026",
+   "link": "https://docs.github.com/en/actions/reference/security/secure-use",
+   "rules": 24
   }
  },
  "rules": [
@@ -1644,6 +1650,189 @@
    "text": "ONBUILD is used with care in images meant to be built from.",
    "state": "not applicable",
    "reason": "The image is not a base for others."
+  },
+  {
+   "standard": "actions",
+   "rule": "least-privilege",
+   "text": "Credentials and the workflow token have the least permissions required, read only by default.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor excessive-permissions, check-repository settings",
+   "fault": "checks/faults/ci/write-all.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "mask",
+   "text": "Sensitive data is never stored as plain text in workflows and is masked.",
+   "state": "enforced",
+   "check": "Standards: secret scanning with push protection",
+   "fault": "checks/faults/security/secret.txt"
+  },
+  {
+   "standard": "actions",
+   "rule": "rotate-exposed",
+   "text": "Exposed secrets are deleted and rotated.",
+   "state": "not checkable",
+   "reason": "An action taken after an exposure, not a property of the repository."
+  },
+  {
+   "standard": "actions",
+   "rule": "structured-secrets",
+   "text": "Structured data is never used as a secret.",
+   "state": "enforced",
+   "check": "Standards: check-workflows (secret names are single values)",
+   "fault": "checks/faults/ci/json-secret.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "register-derived",
+   "text": "Values derived from secrets are registered as secrets.",
+   "state": "enforced",
+   "check": "Standards: check-workflows (decoded secrets are masked)",
+   "fault": "checks/faults/ci/unmasked-derived.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "audit-secrets",
+   "text": "The handling of secrets is audited and their logs reviewed.",
+   "state": "not checkable",
+   "reason": "A review by a person."
+  },
+  {
+   "standard": "actions",
+   "rule": "rotate-secrets",
+   "text": "Registered secrets are reviewed and rotated periodically.",
+   "state": "not checkable",
+   "reason": "The one secret is the signing key, which cannot be rotated without breaking updates."
+  },
+  {
+   "standard": "actions",
+   "rule": "secret-review",
+   "text": "Required reviewers protect environment secrets.",
+   "state": "not applicable",
+   "reason": "The project has one developer, so no second reviewer exists."
+  },
+  {
+   "standard": "actions",
+   "rule": "script-injection",
+   "text": "Untrusted input reaches inline scripts only through an action or an environment variable.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor template-injection",
+   "fault": "checks/faults/ci/template-injection.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "code-scanning-templates",
+   "text": "Code scanning finds vulnerabilities before release.",
+   "state": "enforced",
+   "check": "Analyze actions: CodeQL",
+   "fault": "checks/faults/ci/template-injection.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "token-permissions",
+   "text": "Token permissions are restricted.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor excessive-permissions",
+   "fault": "checks/faults/ci/write-all.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "untrusted-checkout",
+   "text": "pull_request_target and workflow_run are not used with untrusted code.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor dangerous-triggers",
+   "fault": "checks/faults/ci/pull-request-target.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "pin-actions",
+   "text": "Actions and reusable workflows are pinned to a full commit SHA.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor unpinned-uses",
+   "fault": "checks/faults/ci/unpinned-action.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "audit-actions",
+   "text": "The source of each action is audited.",
+   "state": "not checkable",
+   "reason": "A review by a person."
+  },
+  {
+   "standard": "actions",
+   "rule": "codeowners",
+   "text": "CODEOWNERS requires approval for workflow changes.",
+   "state": "not applicable",
+   "reason": "The project has one developer, so there is no second approver."
+  },
+  {
+   "standard": "actions",
+   "rule": "oidc",
+   "text": "Cloud access uses OpenID Connect.",
+   "state": "not applicable",
+   "reason": "No workflow accesses a cloud provider."
+  },
+  {
+   "standard": "actions",
+   "rule": "dependabot",
+   "text": "Dependabot keeps actions up to date.",
+   "state": "enforced",
+   "check": "Standards: check-repository (dependabot covers actions)",
+   "fault": "checks/faults/repo/no-action-updates"
+  },
+  {
+   "standard": "actions",
+   "rule": "no-actions-approval",
+   "text": "Workflows cannot create or approve pull requests.",
+   "state": "enforced",
+   "check": "Standards: check-repository settings",
+   "fault": "checks/faults/ruleset/actions-can-approve.json"
+  },
+  {
+   "standard": "actions",
+   "rule": "codeql",
+   "text": "Code scanning secures workflows.",
+   "state": "enforced",
+   "check": "Analyze actions: CodeQL",
+   "fault": "checks/faults/ci/template-injection.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "scorecard",
+   "text": "OpenSSF Scorecard checks the workflow dependencies.",
+   "state": "enforced",
+   "check": "Standards: scorecard",
+   "fault": "checks/faults/scorecard/low.json"
+  },
+  {
+   "standard": "actions",
+   "rule": "hosted-runners",
+   "text": "Self hosted runners are not used for a public repository.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor self-hosted-runner",
+   "fault": "checks/faults/ci/self-hosted.yml"
+  },
+  {
+   "standard": "actions",
+   "rule": "runner-sbom",
+   "text": "The software of the runner image is included in the bill of materials of built artifacts.",
+   "state": "not checkable",
+   "reason": "The bill of materials names the artifact dependencies. The runner image is not part of the artifact."
+  },
+  {
+   "standard": "actions",
+   "rule": "audit-events",
+   "text": "The security log records changes to secrets and settings.",
+   "state": "not checkable",
+   "reason": "A feature of the GitHub account."
+  },
+  {
+   "standard": "actions",
+   "rule": "dependency-graph",
+   "text": "Workflow dependencies and their advisories are tracked.",
+   "state": "enforced",
+   "check": "Standards: dependency review",
+   "fault": "checks/faults/repo/no-dependency-review"
   }
  ]
 }
