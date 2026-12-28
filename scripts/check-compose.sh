@@ -60,7 +60,7 @@ if APP_PASSWORD='' docker compose config >/dev/null 2>&1; then
   exit 1
 fi
 
-# The backup and restore commands in docs/server.md.
+# The backup and restore commands in README.md.
 backup=$(mktemp -d)/backup
 docker compose stop
 docker compose cp task-calendar:/data "${backup}"
