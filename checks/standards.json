@@ -985,7 +985,7 @@
    "text": "Application faults and errors are logged.",
    "state": "enforced",
    "check": "Rules and server: server logs every failed request",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ApiTest.kt#failure"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#unexpected errors are logged"
   },
   {
    "standard": "msfund",
@@ -3172,7 +3172,7 @@
    "text": "Encoding and Sanitization Architecture: Verify that input is decoded or unescaped into a canonical form only once, it is only decoded when encoded data in that form is expected, and that this is done before processing the input further, for example it is not performed after input validation or sanitization.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#input is decoded once"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#input is decoded once"
   },
   {
    "standard": "asvs",
@@ -3204,7 +3204,7 @@
    "text": "Injection Prevention: Verify that output encoding or escaping is used when dynamically building JavaScript content (including JSON), to avoid changing the message or document structure (to avoid JavaScript and JSON injection).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#answers are encoded as JSON"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#answers are encoded as JSON"
   },
   {
    "standard": "asvs",
@@ -3212,7 +3212,7 @@
    "text": "Injection Prevention: Verify that data selection or database queries (e.g., SQL, HQL, NoSQL, Cypher) use parameterized queries, ORMs, entity frameworks, or are otherwise protected from SQL Injection and other database injection attacks. This is also relevant when writing stored procedures.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#database queries take parameters"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#database queries take parameters"
   },
   {
    "standard": "asvs",
@@ -3269,7 +3269,7 @@
    "text": "Sanitization: Verify that the application avoids the use of eval() or other dynamic code execution features such as Spring Expression Language (SpEL). Where there is no alternative, any user input being included must be sanitized before being executed.",
    "state": "enforced",
    "check": "Analyze java-kotlin: CodeQL, and server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#nothing evaluates input as code"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#nothing evaluates input as code"
   },
   {
    "standard": "asvs",
@@ -3277,7 +3277,7 @@
    "text": "Sanitization: Verify that data being passed to a potentially dangerous context is sanitized beforehand to enforce safety measures, such as only allowing characters which are safe for this context and trimming input which is too long.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#input over the limits is refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#input over the limits is refused"
   },
   {
    "standard": "asvs",
@@ -3341,7 +3341,7 @@
    "text": "Sanitization: Verify that regular expressions are free from elements causing exponential backtracking, and ensure untrusted input is sanitized to mitigate ReDoS or Runaway Regex attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#patterns over input finish quickly"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#patterns over input finish quickly"
   },
   {
    "standard": "asvs",
@@ -3356,7 +3356,7 @@
    "text": "Memory, String, and Unmanaged Code: Verify that sign, range, and input validation techniques are used to prevent integer overflows.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#numbers out of range are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#numbers out of range are refused"
   },
   {
    "standard": "asvs",
@@ -3378,7 +3378,7 @@
    "text": "Safe Deserialization: Verify that deserialization of untrusted data enforces safe input handling, such as using an allowlist of object types or restricting client-defined object types, to prevent deserialization attacks. Deserialization mechanisms that are explicitly defined as insecure must not be used with untrusted input.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#unknown types cannot be deserialized"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#unknown types cannot be deserialized"
   },
   {
    "standard": "asvs",
@@ -3386,7 +3386,7 @@
    "text": "Safe Deserialization: Verify that different parsers used in the application for the same data type (e.g., JSON parsers, XML parsers, URL parsers), perform parsing in a consistent way and use the same character encoding mechanism to avoid issues such as JSON Interoperability vulnerabilities or different URI or file parsing behavior being exploited in Remote File Inclusion (RFI) or Server-side Request Forgery (SSRF) attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#one parser reads every request"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#one parser reads every request"
   },
   {
    "standard": "asvs",
@@ -3418,7 +3418,7 @@
    "text": "Input Validation: Verify that input is validated to enforce business or functional expectations for that input. This should either use positive validation against an allow list of values, patterns, and ranges, or be based on comparing the input to an expected structure and logical limits according to predefined rules. For L1, this can focus on input which is used to make specific business or security decisions. For L2 and up, this should apply to all input.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#input over the limits is refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#input over the limits is refused"
   },
   {
    "standard": "asvs",
@@ -3426,7 +3426,7 @@
    "text": "Input Validation: Verify that the application is designed to enforce input validation at a trusted service layer. While client-side validation improves usability and should be encouraged, it must not be relied upon as a security control.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the server validates what the clients validate"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#the server validates what the clients validate"
   },
   {
    "standard": "asvs",
@@ -3434,7 +3434,7 @@
    "text": "Input Validation: Verify that the application ensures that combinations of related data items are reasonable according to the pre-defined rules.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#inconsistent values are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#inconsistent values are refused"
   },
   {
    "standard": "asvs",
@@ -3442,7 +3442,7 @@
    "text": "Business Logic Security: Verify that the application will only process business logic flows for the same user in the expected sequential step order and without skipping steps.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a settled occurrence cannot be settled again"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a settled occurrence cannot be settled again"
   },
   {
    "standard": "asvs",
@@ -3450,7 +3450,7 @@
    "text": "Business Logic Security: Verify that business logic limits are implemented per the application's documentation to avoid business logic flaws being exploited.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#input over the limits is refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#input over the limits is refused"
   },
   {
    "standard": "asvs",
@@ -3458,7 +3458,7 @@
    "text": "Business Logic Security: Verify that transactions are being used at the business logic level such that either a business logic operation succeeds in its entirety or it is rolled back to the previous correct state.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a failed write changes nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFailedWriteLeavesTheDataWhole"
   },
   {
    "standard": "asvs",
@@ -3480,7 +3480,7 @@
    "text": "Anti-automation: Verify that anti-automation controls are in place to protect against excessive calls to application functions that could lead to data exfiltration, garbage-data creation, quota exhaustion, rate-limit breaches, denial-of-service, or overuse of costly resources.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#repeated requests are limited"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#repeated requests are limited"
   },
   {
    "standard": "asvs",
@@ -3503,7 +3503,7 @@
    "text": "Unintended Content Interpretation: Verify that security controls are in place to prevent browsers from rendering content or functionality in HTTP responses in an incorrect context (e.g., when an API, a user-uploaded file or other resource is requested directly). Possible controls could include: not serving the content unless HTTP request header fields (such as Sec-Fetch-\\*) indicate it is the correct context, using the sandbox directive of the Content-Security-Policy header field or using the attachment disposition type in the Content-Disposition header field.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#api answers cannot be rendered as pages"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#api answers cannot be rendered as pages"
   },
   {
    "standard": "asvs",
@@ -3519,7 +3519,7 @@
    "text": "Unintended Content Interpretation: Verify that the application avoids DOM clobbering when using client-side JavaScript by employing explicit variable declarations, performing strict type checking, avoiding storing global variables on the document object, and implementing namespace isolation.",
    "state": "enforced",
    "check": "Analyze java-kotlin: CodeQL, and server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#nothing evaluates input as code"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#nothing evaluates input as code"
   },
   {
    "standard": "asvs",
@@ -3527,7 +3527,7 @@
    "text": "Cookie Setup: Verify that cookies have the 'Secure' attribute set, and if the '\\__Host-' prefix is not used for the cookie name, the '__Secure-' prefix must be used for the cookie name.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the session cookie is secure over https"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the session cookie is secure over https"
   },
   {
    "standard": "asvs",
@@ -3535,7 +3535,7 @@
    "text": "Cookie Setup: Verify that each cookie's 'SameSite' attribute value is set according to the purpose of the cookie, to limit exposure to user interface redress attacks and browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the session cookie is strict"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the session cookie is strict"
   },
   {
    "standard": "asvs",
@@ -3543,7 +3543,7 @@
    "text": "Cookie Setup: Verify that cookies have the '__Host-' prefix for the cookie name unless they are explicitly designed to be shared with other hosts.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the session cookie has the host prefix over https"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the session cookie has the host prefix over https"
   },
   {
    "standard": "asvs",
@@ -3551,7 +3551,7 @@
    "text": "Cookie Setup: Verify that if the value of a cookie is not meant to be accessible to client-side scripts (such as a session token), the cookie must have the 'HttpOnly' attribute set and the same value (e. g. session token) must only be transferred to the client via the 'Set-Cookie' header field.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the session cookie is hidden from scripts"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the session cookie is hidden from scripts"
   },
   {
    "standard": "asvs",
@@ -3559,7 +3559,7 @@
    "text": "Cookie Setup: Verify that when the application writes a cookie, the cookie name and value length combined are not over 4096 bytes. Overly large cookies will not be stored by the browser and therefore not sent with requests, preventing the user from using application functionality which relies on that cookie.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the session cookie is small"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the session cookie is small"
   },
   {
    "standard": "asvs",
@@ -3567,7 +3567,7 @@
    "text": "Browser Security Mechanism Headers: Verify that a Strict-Transport-Security header field is included on all responses to enforce an HTTP Strict Transport Security (HSTS) policy. A maximum age of at least 1 year must be defined, and for L2 and up, the policy must apply to all subdomains as well.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#transport security header is sent over https"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#transport security header is sent over https"
   },
   {
    "standard": "asvs",
@@ -3575,7 +3575,7 @@
    "text": "Browser Security Mechanism Headers: Verify that the Cross-Origin Resource Sharing (CORS) Access-Control-Allow-Origin header field is a fixed value by the application, or if the Origin HTTP request header field value is used, it is validated against an allowlist of trusted origins. When 'Access-Control-Allow-Origin: *' needs to be used, verify that the response does not include any sensitive information.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#no cross origin access is allowed"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#no cross origin access is allowed"
   },
   {
    "standard": "asvs",
@@ -3583,7 +3583,7 @@
    "text": "Browser Security Mechanism Headers: Verify that HTTP responses include a Content-Security-Policy response header field which defines directives to ensure the browser only loads and executes trusted content or resources, in order to limit execution of malicious JavaScript. As a minimum, a global policy must be used which includes the directives object-src 'none' and base-uri 'none' and defines either an allowlist or uses nonces or hashes. For an L3 application, a per-response policy with nonces or hashes must be defined.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#content security policy is sent"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#content security policy is sent"
   },
   {
    "standard": "asvs",
@@ -3591,7 +3591,7 @@
    "text": "Browser Security Mechanism Headers: Verify that all HTTP responses contain an 'X-Content-Type-Options: nosniff' header field. This instructs browsers not to use content sniffing and MIME type guessing for the given response, and to require the response's Content-Type header field value to match the destination resource. For example, the response to a request for a style is only accepted if the response's Content-Type is 'text/css'. This also enables the use of the Cross-Origin Read Blocking (CORB) functionality by the browser.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#content types are not sniffed"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#content types are not sniffed"
   },
   {
    "standard": "asvs",
@@ -3599,7 +3599,7 @@
    "text": "Browser Security Mechanism Headers: Verify that the application sets a referrer policy to prevent leakage of technically sensitive data to third-party services via the 'Referer' HTTP request header field. This can be done using the Referrer-Policy HTTP response header field or via HTML element attributes. Sensitive data could include path and query data in the URL, and for internal non-public applications also the hostname.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#no referrer is sent"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#no referrer is sent"
   },
   {
    "standard": "asvs",
@@ -3607,7 +3607,7 @@
    "text": "Browser Security Mechanism Headers: Verify that the web application uses the frame-ancestors directive of the Content-Security-Policy header field for every HTTP response to ensure that it cannot be embedded by default and that embedding of specific resources is allowed only when necessary. Note that the X-Frame-Options header field, although supported by browsers, is obsolete and may not be relied upon.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the page cannot be framed"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#the page cannot be framed"
   },
   {
    "standard": "asvs",
@@ -3622,7 +3622,7 @@
    "text": "Browser Security Mechanism Headers: Verify that all HTTP responses that initiate a document rendering (such as responses with Content-Type text/html), include the Cross‑Origin‑Opener‑Policy header field with the same-origin directive or the same-origin-allow-popups directive as required. This prevents attacks that abuse shared access to Window objects, such as tabnabbing and frame counting.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the page opener policy is same origin"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#the page opener policy is same origin"
   },
   {
    "standard": "asvs",
@@ -3630,7 +3630,7 @@
    "text": "Browser Origin Separation: Verify that, if the application does not rely on the CORS preflight mechanism to prevent disallowed cross-origin requests to use sensitive functionality, these requests are validated to ensure they originate from the application itself. This may be done by using and validating anti-forgery tokens or requiring extra HTTP header fields that are not CORS-safelisted request-header fields. This is to defend against browser-based request forgery attacks, commonly known as cross-site request forgery (CSRF).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#cross origin requests are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#cross origin requests are refused"
   },
   {
    "standard": "asvs",
@@ -3638,7 +3638,7 @@
    "text": "Browser Origin Separation: Verify that, if the application relies on the CORS preflight mechanism to prevent disallowed cross-origin use of sensitive functionality, it is not possible to call the functionality with a request which does not trigger a CORS-preflight request. This may require checking the values of the 'Origin' and 'Content-Type' request header fields or using an extra header field that is not a CORS-safelisted header-field.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#cross origin requests are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#cross origin requests are refused"
   },
   {
    "standard": "asvs",
@@ -3646,7 +3646,7 @@
    "text": "Browser Origin Separation: Verify that HTTP requests to sensitive functionality use appropriate HTTP methods such as POST, PUT, PATCH, or DELETE, and not methods defined by the HTTP specification as \"safe\" such as HEAD, OPTIONS, or GET. Alternatively, strict validation of the Sec-Fetch-* request header fields can be used to ensure that the request did not originate from an inappropriate cross-origin call, a navigation request, or a resource load (such as an image source) where this is not expected.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#reading requests change nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#reading requests change nothing"
   },
   {
    "standard": "asvs",
@@ -3668,7 +3668,7 @@
    "text": "Browser Origin Separation: Verify that JSONP functionality is not enabled anywhere across the application to avoid Cross-Site Script Inclusion (XSSI) attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#no script is answered with data"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#no script is answered with data"
   },
   {
    "standard": "asvs",
@@ -3676,7 +3676,7 @@
    "text": "Browser Origin Separation: Verify that data requiring authorization is not included in script resource responses, like JavaScript files, to prevent Cross-Site Script Inclusion (XSSI) attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#no script is answered with data"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#no script is answered with data"
   },
   {
    "standard": "asvs",
@@ -3684,7 +3684,7 @@
    "text": "Browser Origin Separation: Verify that authenticated resources (such as images, videos, scripts, and other documents) can be loaded or embedded on behalf of the user only when intended. This can be accomplished by strict validation of the Sec-Fetch-* HTTP request header fields to ensure that the request did not originate from an inappropriate cross-origin call, or by setting a restrictive Cross-Origin-Resource-Policy HTTP response header field to instruct the browser to block returned content.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#resources are not shared across origins"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#resources are not shared across origins"
   },
   {
    "standard": "asvs",
@@ -3692,7 +3692,7 @@
    "text": "External Resource Integrity: Verify that client-side assets, such as JavaScript libraries, CSS, or web fonts, are only hosted externally (e.g., on a Content Delivery Network) if the resource is static and versioned and Subresource Integrity (SRI) is used to validate the integrity of the asset. If this is not possible, there should be a documented security decision to justify this for each resource.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#content security policy is sent"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#content security policy is sent"
   },
   {
    "standard": "asvs",
@@ -3737,7 +3737,7 @@
    "text": "Generic Web Service Security: Verify that every HTTP response with a message body contains a Content-Type header field that matches the actual content of the response, including the charset parameter to specify safe character encoding (e.g., UTF-8, ISO-8859-1) according to IANA Media Types, such as \"text/\", \"/+xml\" and \"/xml\".",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#every answer names its content type"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#every answer names its content type"
   },
   {
    "standard": "asvs",
@@ -3745,7 +3745,7 @@
    "text": "Generic Web Service Security: Verify that only user-facing endpoints (intended for manual web-browser access) automatically redirect from HTTP to HTTPS, while other services or endpoints do not implement transparent redirects. This is to avoid a situation where a client is erroneously sending unencrypted HTTP requests, but since the requests are being automatically redirected to HTTPS, the leakage of sensitive data goes undiscovered.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#plain http is refused, not redirected"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#plain http is refused, not redirected"
   },
   {
    "standard": "asvs",
@@ -3753,7 +3753,7 @@
    "text": "Generic Web Service Security: Verify that any HTTP header field used by the application and set by an intermediary layer, such as a load balancer, a web proxy, or a backend-for-frontend service, cannot be overridden by the end-user. Example headers might include X-Real-IP, X-Forwarded-*, or X-User-ID.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#forwarded headers from outside are ignored"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/TransportTest.kt#forwarded headers from outside are ignored"
   },
   {
    "standard": "asvs",
@@ -3761,7 +3761,7 @@
    "text": "Generic Web Service Security: Verify that only HTTP methods that are explicitly supported by the application or its API (including OPTIONS during preflight requests) can be used and that unused methods are blocked.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#unused methods are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#unused methods are refused"
   },
   {
    "standard": "asvs",
@@ -3776,7 +3776,7 @@
    "text": "HTTP Message Structure Validation: Verify that all application components (including load balancers, firewalls, and application servers) determine boundaries of incoming HTTP messages using the appropriate mechanism for the HTTP version to prevent HTTP request smuggling. In HTTP/1.x, if a Transfer-Encoding header field is present, the Content-Length header must be ignored per RFC 2616. When using HTTP/2 or HTTP/3, if a Content-Length header field is present, the receiver must ensure that it is consistent with the length of the DATA frames.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#conflicting lengths are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ConnectionSecurityTest.kt#conflicting lengths are refused"
   },
   {
    "standard": "asvs",
@@ -3784,7 +3784,7 @@
    "text": "HTTP Message Structure Validation: Verify that when generating HTTP messages, the Content-Length header field does not conflict with the length of the content as determined by the framing of the HTTP protocol, in order to prevent request smuggling attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#conflicting lengths are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ConnectionSecurityTest.kt#conflicting lengths are refused"
   },
   {
    "standard": "asvs",
@@ -3806,7 +3806,7 @@
    "text": "HTTP Message Structure Validation: Verify that, if the application (backend or frontend) builds and sends requests, it uses validation, sanitization, or other mechanisms to avoid creating URIs (such as for API calls) or HTTP request header fields (such as Authorization or Cookie), which are too long to be accepted by the receiving component. This could cause a denial of service, such as when sending an overly long request (e.g., a long cookie header field), which results in the server always responding with an error status.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#long values are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ConnectionSecurityTest.kt#long values are refused"
   },
   {
    "standard": "asvs",
@@ -3905,7 +3905,7 @@
    "text": "File Storage: Verify that files uploaded or generated by untrusted input and stored in a public folder, are not executed as server-side program code when accessed directly with an HTTP request.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#served files cannot leave the web folder"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#served files cannot leave the web folder"
   },
   {
    "standard": "asvs",
@@ -3913,7 +3913,7 @@
    "text": "File Storage: Verify that when the application creates file paths for file operations, instead of user-submitted filenames, it uses internally generated or trusted data, or if user-submitted filenames or file metadata must be used, strict validation and sanitization must be applied. This is to protect against path traversal, local or remote file inclusion (LFI, RFI), and server-side request forgery (SSRF) attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#served files cannot leave the web folder"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#served files cannot leave the web folder"
   },
   {
    "standard": "asvs",
@@ -3973,7 +3973,7 @@
    "text": "Password Security: Verify that user set passwords are at least 8 characters in length although a minimum of 15 characters is strongly recommended.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a short password stops the server"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#a short password stops the server"
   },
   {
    "standard": "asvs",
@@ -4004,7 +4004,7 @@
    "text": "Password Security: Verify that passwords of any composition can be used, without rules limiting the type of characters permitted. There must be no requirement for a minimum number of upper or lower case characters, numbers, or special characters.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#any characters are accepted in a password"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#any characters are accepted in a password"
   },
   {
    "standard": "asvs",
@@ -4028,7 +4028,7 @@
    "text": "Password Security: Verify that the application verifies the user's password exactly as received from the user, without any modifications such as truncation or case transformation.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the password is compared exactly"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#the password is compared exactly"
   },
   {
    "standard": "asvs",
@@ -4036,7 +4036,7 @@
    "text": "Password Security: Verify that passwords of at least 64 characters are permitted.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#long passwords are accepted"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#long passwords are accepted"
   },
   {
    "standard": "asvs",
@@ -4044,7 +4044,7 @@
    "text": "Password Security: Verify that a user's password stays valid until it is discovered to be compromised or the user rotates it. The application must not require periodic credential rotation.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the password never expires"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#the password never expires"
   },
   {
    "standard": "asvs",
@@ -4052,7 +4052,7 @@
    "text": "Password Security: Verify that the documented list of context specific words is used to prevent easy to guess passwords being created.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a short password stops the server"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#a short password stops the server"
   },
   {
    "standard": "asvs",
@@ -4068,7 +4068,7 @@
    "text": "General Authentication Security: Verify that controls to prevent attacks such as credential stuffing and password brute force are implemented according to the application's security documentation.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#repeated wrong passwords are blocked"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#repeated wrong passwords are blocked"
   },
   {
    "standard": "asvs",
@@ -4076,7 +4076,7 @@
    "text": "General Authentication Security: Verify that default user accounts (e.g., \"root\", \"admin\", or \"sa\") are not present in the application or are disabled.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#there is no default password"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#there is no default password"
   },
   {
    "standard": "asvs",
@@ -4100,7 +4100,7 @@
    "text": "General Authentication Security: Verify that users are notified of suspicious authentication attempts (successful or unsuccessful). This may include authentication attempts from an unusual location or client, partially successful authentication (only one of multiple factors), an authentication attempt after a long period of inactivity or a successful authentication after several unsuccessful attempts.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#failed sign ins are logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#failed sign ins are logged"
   },
   {
    "standard": "asvs",
@@ -4122,7 +4122,7 @@
    "text": "General Authentication Security: Verify that valid users cannot be deduced from failed authentication challenges, such as by basing on error messages, HTTP response codes, or different response times. Registration and forgot password functionality must also have this protection.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a wrong password says nothing more"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#a wrong password says nothing more"
   },
   {
    "standard": "asvs",
@@ -4137,7 +4137,7 @@
    "text": "Authentication Factor Lifecycle and Recovery: Verify that password hints or knowledge-based authentication (so-called \"secret questions\") are not present.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#there is no password hint"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#there is no password hint"
   },
   {
    "standard": "asvs",
@@ -4322,7 +4322,7 @@
    "text": "Fundamental Session Management Security: Verify that the application performs all session token verification using a trusted, backend service.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#tokens are checked by the server"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#tokens are checked by the server"
   },
   {
    "standard": "asvs",
@@ -4330,7 +4330,7 @@
    "text": "Fundamental Session Management Security: Verify that the application uses either self-contained or reference tokens that are dynamically generated for session management, i.e. not using static API secrets and keys.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#each sign in gets a new random token"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#each sign in gets a new random token"
   },
   {
    "standard": "asvs",
@@ -4338,7 +4338,7 @@
    "text": "Fundamental Session Management Security: Verify that if reference tokens are used to represent user sessions, they are unique and generated using a cryptographically secure pseudo-random number generator (CSPRNG) and possess at least 128 bits of entropy.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#each sign in gets a new random token"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#each sign in gets a new random token"
   },
   {
    "standard": "asvs",
@@ -4346,7 +4346,7 @@
    "text": "Fundamental Session Management Security: Verify that the application generates a new session token on user authentication, including re-authentication, and terminates the current session token.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#each sign in gets a new random token"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#each sign in gets a new random token"
   },
   {
    "standard": "asvs",
@@ -4354,7 +4354,7 @@
    "text": "Session Timeout: Verify that there is an inactivity timeout such that re-authentication is enforced according to risk analysis and documented security decisions.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#an idle session ends"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#an idle session ends"
   },
   {
    "standard": "asvs",
@@ -4362,7 +4362,7 @@
    "text": "Session Timeout: Verify that there is an absolute maximum session lifetime such that re-authentication is enforced according to risk analysis and documented security decisions.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a session ends after its lifetime"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#a session ends after its lifetime"
   },
   {
    "standard": "asvs",
@@ -4370,7 +4370,7 @@
    "text": "Session Termination: Verify that when session termination is triggered (such as logout or expiration), the application disallows any further use of the session. For reference tokens or stateful sessions, this means invalidating the session data at the application backend. Applications using self-contained tokens will need a solution such as maintaining a list of terminated tokens, disallowing tokens produced before a per-user date and time or rotating a per-user signing key.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a signed out token is refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#a signed out token is refused"
   },
   {
    "standard": "asvs",
@@ -4378,7 +4378,7 @@
    "text": "Session Termination: Verify that the application terminates all active sessions when a user account is disabled or deleted (such as an employee leaving the company).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#changing the password ends every session"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#changing the password ends every session"
   },
   {
    "standard": "asvs",
@@ -4386,7 +4386,7 @@
    "text": "Session Termination: Verify that the application gives the option to terminate all other active sessions after a successful change or removal of any authentication factor (including password change via reset or recovery and, if present, an MFA settings update).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#changing the password ends every session"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#changing the password ends every session"
   },
   {
    "standard": "asvs",
@@ -4402,7 +4402,7 @@
    "text": "Session Termination: Verify that application administrators are able to terminate active sessions for an individual user or for all users.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#changing the password ends every session"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#changing the password ends every session"
   },
   {
    "standard": "asvs",
@@ -4417,7 +4417,7 @@
    "text": "Defenses Against Session Abuse: Verify that users are able to view and (having authenticated again with at least one factor) terminate any or all currently active sessions.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#sessions can be listed and ended"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#sessions can be listed and ended"
   },
   {
    "standard": "asvs",
@@ -4439,7 +4439,7 @@
    "text": "Federated Re-authentication: Verify that creation of a session requires either the user's consent or an explicit action, preventing the creation of new application sessions without user interaction.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a session needs a sign in"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#a session needs a sign in"
   },
   {
    "standard": "asvs",
@@ -4479,7 +4479,7 @@
    "text": "General Authorization Design: Verify that the application ensures that function-level access is restricted to consumers with explicit permissions.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#every data route needs a session"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#every data route needs a session"
   },
   {
    "standard": "asvs",
@@ -4509,7 +4509,7 @@
    "text": "Operation Level Authorization: Verify that the application enforces authorization rules at a trusted service layer and doesn't rely on controls that an untrusted consumer could manipulate, such as client-side JavaScript.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#every data route needs a session"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#every data route needs a session"
   },
   {
    "standard": "asvs",
@@ -4517,7 +4517,7 @@
    "text": "Operation Level Authorization: Verify that changes to values on which authorization decisions are made are applied immediately. Where changes cannot be applied immediately, (such as when relying on data in self-contained tokens), there must be mitigating controls to alert when a consumer performs an action when they are no longer authorized to do so and revert the change. Note that this alternative would not mitigate information leakage.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a signed out token is refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#a signed out token is refused"
   },
   {
    "standard": "asvs",
@@ -4879,7 +4879,7 @@
    "text": "Secure Cryptography Implementation: Verify that industry-validated implementations (including libraries and hardware-accelerated implementations) are used for cryptographic operations.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#platform cryptography is used"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#platform cryptography is used"
   },
   {
    "standard": "asvs",
@@ -4887,7 +4887,7 @@
    "text": "Secure Cryptography Implementation: Verify that the application is designed with crypto agility such that random number, authenticated encryption, MAC, or hashing algorithms, key lengths, rounds, ciphers and modes can be reconfigured, upgraded, or swapped at any time, to protect against cryptographic breaks. Similarly, it must also be possible to replace keys and passwords and re-encrypt data. This will allow for seamless upgrades to post-quantum cryptography (PQC), once high-assurance implementations of approved PQC schemes or standards are widely available.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the token algorithm can be changed"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the token algorithm can be changed"
   },
   {
    "standard": "asvs",
@@ -4895,7 +4895,7 @@
    "text": "Secure Cryptography Implementation: Verify that all cryptographic primitives utilize a minimum of 128-bits of security based on the algorithm, key size, and configuration. For example, a 256-bit ECC key provides roughly 128 bits of security where RSA requires a 3072-bit key to achieve 128 bits of security.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#random values have 128 bits"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#random values have 128 bits"
   },
   {
    "standard": "asvs",
@@ -4903,7 +4903,7 @@
    "text": "Secure Cryptography Implementation: Verify that all cryptographic operations are constant-time, with no 'short-circuit' operations in comparisons, calculations, or returns, to avoid leaking information.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#secrets are compared in constant time"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#secrets are compared in constant time"
   },
   {
    "standard": "asvs",
@@ -4968,7 +4968,7 @@
    "text": "Hashing and Hash-based Functions: Verify that hash functions used in digital signatures, as part of data authentication or data integrity are collision resistant and have appropriate bit-lengths. If collision resistance is required, the output length must be at least 256 bits. If only resistance to second pre-image attacks is required, the output length must be at least 128 bits.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#secrets are compared in constant time"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#secrets are compared in constant time"
   },
   {
    "standard": "asvs",
@@ -4983,7 +4983,7 @@
    "text": "Random Values: Verify that all random numbers and strings which are intended to be non-guessable must be generated using a cryptographically secure pseudo-random number generator (CSPRNG) and have at least 128 bits of entropy. Note that UUIDs do not respect this condition.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#random values have 128 bits"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#random values have 128 bits"
   },
   {
    "standard": "asvs",
@@ -4991,7 +4991,7 @@
    "text": "Random Values: Verify that the random number generation mechanism in use is designed to work securely, even under heavy demand.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#random values have 128 bits"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#random values have 128 bits"
   },
   {
    "standard": "asvs",
@@ -5020,7 +5020,7 @@
    "text": "In-Use Data Cryptography: Verify that data minimization ensures the minimal amount of data is exposed during processing, and ensure that data is encrypted immediately after use or as soon as feasible.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the password is not kept after sign in"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#the password is not kept after sign in"
   },
   {
    "standard": "asvs",
@@ -5063,7 +5063,7 @@
    "text": "HTTPS Communication with External Facing Services: Verify that TLS is used for all connectivity between a client and external facing, HTTP-based services, and does not fall back to insecure or unencrypted communications.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#plain http is refused, not redirected"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#plain http is refused, not redirected"
   },
   {
    "standard": "asvs",
@@ -5146,16 +5146,16 @@
    "rule": "13.2.1 L2",
    "text": "Backend Communication Configuration: Verify that communications between backend application components that don't support the application's standard user session mechanism, including APIs, middleware, and data layers, are authenticated. Authentication must use individual service accounts, short-term tokens, or certificate-based authentication and not unchanging credentials such as passwords, API keys, or shared accounts with privileged access.",
    "state": "enforced",
-   "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the server runs as a user without privileges"
+   "check": "Scripts and workflows: hadolint DL3002 and check-dockerfile",
+   "fault": "checks/faults/docker/root-user"
   },
   {
    "standard": "asvs",
    "rule": "13.2.2 L2",
    "text": "Backend Communication Configuration: Verify that communications between backend application components, including local or operating system services, APIs, middleware, and data layers, are performed with accounts assigned the least necessary privileges.",
    "state": "enforced",
-   "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the server runs as a user without privileges"
+   "check": "Scripts and workflows: hadolint DL3002 and check-dockerfile",
+   "fault": "checks/faults/docker/root-user"
   },
   {
    "standard": "asvs",
@@ -5163,7 +5163,7 @@
    "text": "Backend Communication Configuration: Verify that if a credential has to be used for service authentication, the credential being used by the consumer is not a default credential (e.g., root/root or admin/admin).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#there is no default password"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#there is no default password"
   },
   {
    "standard": "asvs",
@@ -5201,7 +5201,7 @@
    "text": "Secret Management: Verify that access to secret assets adheres to the principle of least privilege.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#the data folder is private to the server user"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ConnectionSecurityTest.kt#the data folder is private to the server user"
   },
   {
    "standard": "asvs",
@@ -5225,7 +5225,7 @@
    "text": "Unintended Information Leakage: Verify that the application is deployed either without any source control metadata, including the .git or .svn folders, or in a way that these folders are inaccessible both externally and to the application itself.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#no source control files are served"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#no source control files are served"
   },
   {
    "standard": "asvs",
@@ -5233,7 +5233,7 @@
    "text": "Unintended Information Leakage: Verify that debug modes are disabled for all components in production environments to prevent exposure of debugging features and information leakage.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#there is no debug mode"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#there is no debug mode"
   },
   {
    "standard": "asvs",
@@ -5241,7 +5241,7 @@
    "text": "Unintended Information Leakage: Verify that web servers do not expose directory listings to clients unless explicitly intended.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#folders are not listed"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#folders are not listed"
   },
   {
    "standard": "asvs",
@@ -5249,7 +5249,7 @@
    "text": "Unintended Information Leakage: Verify that using the HTTP TRACE method is not supported in production environments, to avoid potential information leakage.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#unused methods are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#unused methods are refused"
   },
   {
    "standard": "asvs",
@@ -5257,7 +5257,7 @@
    "text": "Unintended Information Leakage: Verify that documentation (such as for internal APIs) and monitoring endpoints are not exposed unless explicitly intended.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#only documented routes exist"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#only documented routes exist"
   },
   {
    "standard": "asvs",
@@ -5265,7 +5265,7 @@
    "text": "Unintended Information Leakage: Verify that the application does not expose detailed version information of backend components.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#no versions are revealed"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#no versions are revealed"
   },
   {
    "standard": "asvs",
@@ -5273,7 +5273,7 @@
    "text": "Unintended Information Leakage: Verify that the web tier is configured to only serve files with specific file extensions to prevent unintentional information, configuration, and source code leakage.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#only the files of the web page are served"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#only the files of the web page are served"
   },
   {
    "standard": "asvs",
@@ -5297,7 +5297,7 @@
    "text": "General Data Protection: Verify that sensitive data is only sent to the server in the HTTP message body or header fields, and that the URL and query string do not contain sensitive information, such as an API key or session token.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#secrets never travel in the address"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#secrets never travel in the address"
   },
   {
    "standard": "asvs",
@@ -5305,7 +5305,7 @@
    "text": "General Data Protection: Verify that the application prevents sensitive data from being cached in server components, such as load balancers and application caches, or ensures that the data is securely purged after use.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#answers are never cached"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#answers are never cached"
   },
   {
    "standard": "asvs",
@@ -5313,7 +5313,7 @@
    "text": "General Data Protection: Verify that defined sensitive data is not sent to untrusted parties (e.g., user trackers) to prevent unwanted collection of data outside of the application's control.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#nothing is sent to another party"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#nothing is sent to another party"
   },
   {
    "standard": "asvs",
@@ -5329,7 +5329,7 @@
    "text": "General Data Protection: Verify that caching mechanisms are configured to only cache responses which have the expected content type for that resource and do not contain sensitive, dynamic content. The web server should return a 404 or 302 response when a non-existent file is accessed rather than returning a different, valid file. This should prevent Web Cache Deception attacks.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#missing files are not found"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#missing files are not found"
   },
   {
    "standard": "asvs",
@@ -5337,7 +5337,7 @@
    "text": "General Data Protection: Verify that the application only returns the minimum required sensitive data for the application's functionality. For example, only returning some of the digits of a credit card number and not the full number. If the complete data is required, it should be masked in the user interface unless the user specifically views it.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#only the needed data is answered"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#only the needed data is answered"
   },
   {
    "standard": "asvs",
@@ -5367,7 +5367,7 @@
    "text": "Client-side Data Protection: Verify that the application sets sufficient anti-caching HTTP response header fields (i.e., Cache-Control: no-store) so that sensitive data is not cached in browsers.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#answers are never cached"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#answers are never cached"
   },
   {
    "standard": "asvs",
@@ -5431,7 +5431,7 @@
    "text": "Security Architecture and Dependencies: Verify that the application has implemented defenses against loss of availability due to functionality which is time-consuming or resource-demanding, based on the documented security decisions and strategies for this.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#large requests are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#large requests are refused"
   },
   {
    "standard": "asvs",
@@ -5439,7 +5439,7 @@
    "text": "Security Architecture and Dependencies: Verify that the production environment only includes functionality that is required for the application to function, and does not expose extraneous functionality such as test code, sample snippets, and development functionality.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#only documented routes exist"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#only documented routes exist"
   },
   {
    "standard": "asvs",
@@ -5462,7 +5462,7 @@
    "text": "Defensive Coding: Verify that the application only returns the required subset of fields from a data object. For example, it should not return an entire data object, as some individual fields should not be accessible to users.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#only the needed data is answered"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/AnswerSecurityTest.kt#only the needed data is answered"
   },
   {
    "standard": "asvs",
@@ -5477,7 +5477,7 @@
    "text": "Defensive Coding: Verify that the application has countermeasures to protect against mass assignment attacks by limiting allowed fields per controller and action, e.g., it is not possible to insert or update a field value when it was not intended to be part of that action.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#fields the client may not set are ignored"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#fields the client may not set are ignored"
   },
   {
    "standard": "asvs",
@@ -5485,7 +5485,7 @@
    "text": "Defensive Coding: Verify that all proxying and middleware components transfer the user's original IP address correctly using trusted data fields that cannot be manipulated by the end user, and the application and web server use this correct value for logging and security decisions such as rate limiting, taking into account that even the original IP address may not be reliable due to dynamic IPs, VPNs, or corporate firewalls.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#forwarded headers from outside are ignored"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/TransportTest.kt#forwarded headers from outside are ignored"
   },
   {
    "standard": "asvs",
@@ -5493,7 +5493,7 @@
    "text": "Defensive Coding: Verify that the application explicitly ensures that variables are of the correct type and performs strict equality and comparator operations. This is to avoid type juggling or type confusion vulnerabilities caused by the application code making an assumption about a variable type.",
    "state": "enforced",
    "check": "Analyze java-kotlin: CodeQL, and server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#types of input are checked"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#types of input are checked"
   },
   {
    "standard": "asvs",
@@ -5509,7 +5509,7 @@
    "text": "Defensive Coding: Verify that the application has defenses against HTTP parameter pollution attacks, particularly if the application framework makes no distinction about the source of request parameters (query string, body parameters, cookies, or header fields).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated parameter is refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a repeated parameter is refused"
   },
   {
    "standard": "asvs",
@@ -5517,7 +5517,7 @@
    "text": "Safe Concurrency: Verify that shared objects in multi-threaded code (such as caches, files, or in-memory objects accessed by multiple threads) are accessed safely by using thread-safe types and synchronization mechanisms like locks or semaphores to avoid race conditions and data corruption.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#two requests at once keep the data right"
   },
   {
    "standard": "asvs",
@@ -5525,7 +5525,7 @@
    "text": "Safe Concurrency: Verify that checks on a resource's state, such as its existence or permissions, and the actions that depend on them are performed as a single atomic operation to prevent time-of-check to time-of-use (TOCTOU) race conditions. For example, checking if a file exists before opening it, or verifying a user’s access before granting it.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#two requests at once keep the data right"
   },
   {
    "standard": "asvs",
@@ -5533,7 +5533,7 @@
    "text": "Safe Concurrency: Verify that locks are used consistently to avoid threads getting stuck, whether by waiting on each other or retrying endlessly, and that locking logic stays within the code responsible for managing the resource to ensure locks cannot be inadvertently or maliciously modified by external classes or code.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#two requests at once keep the data right"
   },
   {
    "standard": "asvs",
@@ -5541,7 +5541,7 @@
    "text": "Safe Concurrency: Verify that resource allocation policies prevent thread starvation by ensuring fair access to resources, such as by leveraging thread pools, allowing lower-priority threads to proceed within a reasonable timeframe.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#two requests at once keep the data right"
   },
   {
    "standard": "asvs",
@@ -5557,7 +5557,7 @@
    "text": "General Logging: Verify that each log entry includes necessary metadata (such as when, where, who, what) that would allow for a detailed investigation of the timeline when an event happens.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#security events are logged with time, client and action"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#security events are logged with time, client and action"
   },
   {
    "standard": "asvs",
@@ -5565,7 +5565,7 @@
    "text": "General Logging: Verify that time sources for all logging components are synchronized, and that timestamps in security event metadata use UTC or include an explicit time zone offset. UTC is recommended to ensure consistency across distributed systems and to prevent confusion during daylight saving time transitions.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#security events are logged with time, client and action"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#security events are logged with time, client and action"
   },
   {
    "standard": "asvs",
@@ -5581,7 +5581,7 @@
    "text": "General Logging: Verify that logs can be read and correlated by the log processor that is in use, preferably by using a common logging format.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#security events are logged with time, client and action"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#security events are logged with time, client and action"
   },
   {
    "standard": "asvs",
@@ -5589,7 +5589,7 @@
    "text": "General Logging: Verify that when logging sensitive data, the application enforces logging based on the data's protection level. For example, it may not be allowed to log certain data, such as credentials or payment details. Other data, such as session tokens, may only be logged by being hashed or masked, either in full or partially.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#secrets are not logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#secrets are not logged"
   },
   {
    "standard": "asvs",
@@ -5597,7 +5597,7 @@
    "text": "Security Events: Verify that all authentication operations are logged, including successful and unsuccessful attempts. Additional metadata, such as the type of authentication or factors used, should also be collected.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#sign ins are logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#sign ins are logged"
   },
   {
    "standard": "asvs",
@@ -5605,7 +5605,7 @@
    "text": "Security Events: Verify that failed authorization attempts are logged. For L3, this must include logging all authorization decisions, including logging when sensitive data is accessed (without logging the sensitive data itself).",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#refused requests are logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#refused requests are logged"
   },
   {
    "standard": "asvs",
@@ -5613,7 +5613,7 @@
    "text": "Security Events: Verify that the application logs the security events that are defined in the documentation and also logs attempts to bypass the security controls, such as input validation, business logic, and anti-automation.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#refused requests are logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#refused requests are logged"
   },
   {
    "standard": "asvs",
@@ -5621,7 +5621,7 @@
    "text": "Security Events: Verify that the application logs unexpected errors and security control failures such as backend TLS failures.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#unexpected errors are logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#unexpected errors are logged"
   },
   {
    "standard": "asvs",
@@ -5629,7 +5629,7 @@
    "text": "Log Protection: Verify that all logging components appropriately encode data to prevent log injection.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#logged text cannot forge entries"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#logged text cannot forge entries"
   },
   {
    "standard": "asvs",
@@ -5651,7 +5651,7 @@
    "text": "Error Handling: Verify that a generic message is returned to the consumer when an unexpected or security-sensitive error occurs, ensuring no exposure of sensitive internal system data such as stack traces, queries, secret keys, and tokens.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#unexpected errors say nothing internal"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#unexpected errors say nothing internal"
   },
   {
    "standard": "asvs",
@@ -5659,7 +5659,7 @@
    "text": "Error Handling: Verify that the application continues to operate securely when external resource access fails, for example, by using patterns such as circuit breakers or graceful degradation.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a failed write changes nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFailedWriteLeavesTheDataWhole"
   },
   {
    "standard": "asvs",
@@ -5667,7 +5667,7 @@
    "text": "Error Handling: Verify that the application fails gracefully and securely, including when an exception occurs, preventing fail-open conditions such as processing a transaction despite errors resulting from validation logic.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a failed write changes nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFailedWriteLeavesTheDataWhole"
   },
   {
    "standard": "asvs",
@@ -5675,7 +5675,7 @@
    "text": "Error Handling: Verify that a \"last resort\" error handler is defined which will catch all unhandled exceptions. This is both to avoid losing error details that must go to log files and to ensure that an error does not take down the entire application process, leading to a loss of availability.",
    "state": "enforced",
    "check": "Rules and server: server security tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#unexpected errors say nothing internal"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#unexpected errors say nothing internal"
   },
   {
    "standard": "asvs",
@@ -7240,7 +7240,7 @@
    "text": "Locks and thread rules are asserted.",
    "state": "enforced",
    "check": "Rules and server: concurrency tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#two requests at once keep the data right"
   },
   {
    "standard": "sqlite",
@@ -8028,7 +8028,7 @@
    "text": "Only idempotent calls are retried.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated request changes nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a repeated request changes nothing"
   },
   {
    "standard": "aws",
@@ -8052,7 +8052,7 @@
    "text": "A call with side effects carries an identifier from the caller.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated request changes nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a repeated request changes nothing"
   },
   {
    "standard": "aws",
@@ -8060,7 +8060,7 @@
    "text": "The identifier and the changes are recorded in one atomic step.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a failed write changes nothing"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFailedWriteLeavesTheDataWhole"
   },
   {
    "standard": "aws",
@@ -8068,7 +8068,7 @@
    "text": "A repeated request gets an answer that means the same as the first.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated request is answered the same"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a repeated request is answered the same"
   },
   {
    "standard": "aws",
@@ -8076,7 +8076,7 @@
    "text": "A late request cannot undo a later change or bring back what was deleted.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a late request cannot revive a deleted item"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a late request cannot revive a deleted item"
   },
   {
    "standard": "aws",
@@ -8114,7 +8114,7 @@
    "text": "Stored and exchanged formats tolerate fields they do not know.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#fields the client may not set are ignored"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#fields the client may not set are ignored"
   },
   {
    "standard": "aws",
@@ -8168,7 +8168,7 @@
    "text": "Excess work is refused early.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#large requests are refused"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#large requests are refused"
   },
   {
    "standard": "aws",
@@ -8176,7 +8176,7 @@
    "text": "The server limits connections, request size and request time.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#slow requests are cut off"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ConnectionSecurityTest.kt#slow requests are cut off"
   },
   {
    "standard": "aws",
@@ -8184,7 +8184,7 @@
    "text": "Work whose caller has given up is abandoned.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#slow requests are cut off"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ConnectionSecurityTest.kt#slow requests are cut off"
   },
   {
    "standard": "aws",
@@ -8192,7 +8192,7 @@
    "text": "Health checks and cheap requests are answered before expensive ones under load.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#health is answered under load"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#health is answered under load"
   },
   {
    "standard": "aws",
@@ -8208,7 +8208,7 @@
    "text": "Refused requests are visible in the logs.",
    "state": "enforced",
    "check": "Rules and server: server tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#refused requests are logged"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#refused requests are logged"
   },
   {
    "standard": "aws",
@@ -8262,7 +8262,7 @@
    "text": "Data races are found by analysis of concurrent code.",
    "state": "enforced",
    "check": "Analyze java-kotlin: CodeQL, and concurrency tests",
-   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#two requests at once keep the data right"
   },
   {
    "standard": "meta",
