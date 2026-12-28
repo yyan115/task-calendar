@@ -197,6 +197,18 @@
    "version": "2015 to 2025",
    "link": "https://engineering.fb.com/",
    "rules": 6
+  },
+  "tsdos": {
+   "name": "TypeScript handbook, Do's and Don'ts",
+   "version": "2026-12",
+   "link": "https://www.typescriptlang.org/docs/handbook/declaration-files/do-s-and-don-ts.html",
+   "rules": 9
+  },
+  "pep8": {
+   "name": "PEP 8, Style Guide for Python Code",
+   "version": "2026-12",
+   "link": "https://peps.python.org/pep-0008/",
+   "rules": 10
   }
  },
  "rules": [
@@ -8292,6 +8304,157 @@
    "state": "enforced",
    "check": "Rules and server: mutation testing",
    "fault": "checks/faults/tests/assertion-free.kt"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "primitive-types",
+   "text": "The boxed types Number, String, Boolean, Symbol and Object are never used.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "unused-generics",
+   "text": "No generic type leaves its type parameter unused.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "any",
+   "text": "any is not used.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "callback-void",
+   "text": "Callbacks whose value is ignored return void.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "callback-optional",
+   "text": "Callback parameters are not optional unless they may be left out by the caller.",
+   "state": "not checkable",
+   "reason": "Whether a callback is meant to be called with fewer arguments is intent."
+  },
+  {
+   "standard": "tsdos",
+   "rule": "callback-arity",
+   "text": "No overloads differ only in the arity of a callback.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "overload-order",
+   "text": "Specific overloads come before general ones.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "optional-params",
+   "text": "Optional parameters replace overloads that differ in trailing parameters.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "tsdos",
+   "rule": "union-types",
+   "text": "Union types replace overloads that differ in one argument.",
+   "state": "enforced",
+   "check": "Lint and wording: ESLint with type information",
+   "fault": "checks/faults/web/ts-rules.ts"
+  },
+  {
+   "standard": "pep8",
+   "rule": "layout",
+   "text": "Indentation, line length, line breaks, blank lines and encoding follow the layout rules.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/layout.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "imports",
+   "text": "Imports are on separate lines, at the top, grouped and absolute.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/imports.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "quotes",
+   "text": "String quoting is consistent.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/quotes.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "whitespace",
+   "text": "Whitespace in expressions and statements is free of the listed pet peeves.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/whitespace.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "trailing-commas",
+   "text": "Trailing commas are used as described.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/trailing-commas.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "comments",
+   "text": "Comments are complete, current and in English, and public names have docstrings.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/comments.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "naming",
+   "text": "Names follow the naming conventions.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/naming.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "interfaces",
+   "text": "Public and internal interfaces are told apart.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/interfaces.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "recommendations",
+   "text": "The programming recommendations are followed.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/recommendations.py"
+  },
+  {
+   "standard": "pep8",
+   "rule": "annotations",
+   "text": "Function and variable annotations follow PEP 484 and 526 syntax.",
+   "state": "enforced",
+   "check": "Lint and wording: Ruff",
+   "fault": "checks/faults/python/annotations.py"
   }
  ]
 }
