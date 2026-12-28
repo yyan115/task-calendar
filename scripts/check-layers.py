@@ -50,23 +50,23 @@ def references(source: str) -> Iterator[tuple[int, str]]:
 
 
 def part(name: str) -> str:
-    """The first part of a name below the package of the app, such as data or ui."""
+    """Return the first part of a name below the package of the app, such as data or ui."""
     return name.removeprefix(APP).lstrip(".").split(".")[0]
 
 
 def core_fault(name: str) -> bool:
-    """The rules use the language, the date library and serialization, and nothing else."""
+    """Tell whether the rules use more than the language, dates and serialization."""
     return not name.startswith(CORE_USES)
 
 
 def server_fault(name: str) -> bool:
-    """The server shares the rules with the app and nothing of Android."""
+    """Tell whether the server uses more of the app than the rules, or anything of Android."""
     outside = name.startswith(f"{APP}.") and part(name) not in {"core", "server"}
     return outside or name.startswith(SERVER_AVOIDS)
 
 
 def android_fault(path: Path, own: str, name: str) -> bool:
-    """A part of the app uses its own layer and the ones inside it."""
+    """Tell whether a part of the app uses a layer outside its own."""
     if name.startswith(FORBIDDEN.get(own, ())):
         return True
     if not name.startswith(f"{APP}.") or name.startswith(GENERATED):

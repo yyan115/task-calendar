@@ -5,7 +5,7 @@ import { timeRange } from './format/time'
 import { Icon } from './Icon'
 import { ItemMenu } from './ItemMenu'
 import { text } from './strings'
-import type { Action, AgendaItem } from './types'
+import type { AgendaItem } from './types'
 
 function dateOf(item: AgendaItem, showDate: boolean): string {
   if (item.state === 'OVERDUE') return text.overdueSince(shortDate(item.date))
