@@ -83,45 +83,52 @@ class ScreenRulesTest {
         runBlocking {
             val repository = container.repository
             val history = repository.create(draft("Water plants", date = today.minusWeeks(2)))
-            repository.record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
-            repository.record(
-                history,
-                today.minusWeeks(1),
-                Action.SKIPPED,
-                today.minusDays(6),
-                "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
-            )
-            repository
-                .create(
+            val _ =
+                repository
+                    .record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
+            val _ =
+                repository.record(
+                    history,
+                    today.minusWeeks(1),
+                    Action.SKIPPED,
+                    today.minusDays(6),
+                    "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
+                )
+            val _ =
+                repository.create(
                     draft(
                         "Replace air filter",
                         date = today.minusDays(3),
                         repeat = Repeat(RepeatUnit.MONTH, 3),
                     ),
                 )
-            repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
-            repository.create(draft("Take out recycling"))
-            repository.create(
-                draft("Library visit with a rather long title", EntryType.EVENT, today, null).copy(
-                    startTime = LocalTime.of(14, 30),
-                    endTime = LocalTime.of(15, 30),
-                    alertTime = LocalTime.of(14, 0),
-                    notes = "Return the two books and ask about the reservation. " + LONG,
-                ),
-            )
-            repository.create(
-                draft("Dentist appointment", EntryType.EVENT, today, null).copy(
-                    startTime = LocalTime.of(15, 0),
-                    endTime = LocalTime.of(16, 0),
-                ),
-            )
-            repository
-                .create(
+            val _ =
+                repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
+            val _ = repository.create(draft("Take out recycling"))
+            val _ =
+                repository.create(
+                    draft("Library visit with a rather long title", EntryType.EVENT, today, null)
+                        .copy(
+                            startTime = LocalTime.of(14, 30),
+                            endTime = LocalTime.of(15, 30),
+                            alertTime = LocalTime.of(14, 0),
+                            notes = "Return the two books and ask about the reservation. " + LONG,
+                        ),
+                )
+            val _ =
+                repository.create(
+                    draft("Dentist appointment", EntryType.EVENT, today, null).copy(
+                        startTime = LocalTime.of(15, 0),
+                        endTime = LocalTime.of(16, 0),
+                    ),
+                )
+            val _ =
+                repository.create(
                     draft("Call the bank", EntryType.EVENT, today, null)
                         .copy(startTime = LocalTime.of(9, 0)),
                 )
             for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
-                repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
+                val _ = repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
             }
             repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
         }
@@ -156,7 +163,7 @@ class ScreenRulesTest {
     @Test
     fun everyScreenWithData() {
         val rules = ScreenRules(app)
-        seed()
+        val _ = seed()
         // The month is drawn before the database reports the new entries.
         app.await(hasContentDescription("Water plants", substring = true))
         rules.check("calendar")

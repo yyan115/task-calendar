@@ -1,9 +1,9 @@
 package app.taskcalendar.ui.permissions
 
 import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -31,6 +31,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.taskcalendar.R
 import app.taskcalendar.ui.components.RowDivider
@@ -67,7 +68,11 @@ private fun notificationSettings(context: Context) =
 /**
  * One row for each thing that the app needs, with a button that asks for it and a tick when it is
  * allowed. The rows read the system again whenever the screen comes back from the system settings.
+ *
+ * The battery question is suppressed for lint: the app is not distributed through Google Play, and
+ * reminders need the exemption to arrive on time.
  */
+@SuppressLint("BatteryLife")
 @Composable
 fun PermissionsPanel(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -112,7 +117,7 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
                     context,
                     Intent(
                         Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        Uri.parse("package:${context.packageName}"),
+                        "package:${context.packageName}".toUri(),
                     ),
                 )
             },
@@ -130,7 +135,7 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
                         context,
                         Intent(
                             Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            Uri.parse("package:${context.packageName}"),
+                            "package:${context.packageName}".toUri(),
                         ),
                     )
                 },

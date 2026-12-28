@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.SystemClock
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.semantics.SemanticsActions
@@ -156,6 +157,7 @@ class ScreenRules(
      * Google's accessibility checks: labels, contrast and touch size. A row that is only partly
      * scrolled into view reports a tiny size at the bottom edge, which is not a fault.
      */
+    @RequiresApi(34)
     private fun checkAccessibility(
         screen: String,
         index: Int,
@@ -240,10 +242,11 @@ class ScreenRules(
         // Names in the month view are shortened with an ellipsis on purpose.
         val shortened = node.config.getOrNull(SemanticsProperties.TestTag) == "chip"
         val results = mutableListOf<TextLayoutResult>()
-        node.config
-            .getOrNull(SemanticsActions.GetTextLayoutResult)
-            ?.action
-            ?.invoke(results)
+        val _ =
+            node.config
+                .getOrNull(SemanticsActions.GetTextLayoutResult)
+                ?.action
+                ?.invoke(results)
         val layout = results.firstOrNull()
         if (!shortened && layout != null &&
             cutOff(layout, node)

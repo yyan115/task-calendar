@@ -1,5 +1,6 @@
 package app.taskcalendar.notify
 
+import android.app.AlarmManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -10,7 +11,7 @@ import kotlinx.coroutines.launch
 import java.time.LocalDate
 
 /** Runs [block] after onReceive returns, keeping the process alive until it finishes. */
-private fun BroadcastReceiver.runInBackground(
+internal fun BroadcastReceiver.runInBackground(
     context: Context,
     block: suspend AppContainer.() -> Unit,
 ) {
@@ -37,7 +38,21 @@ class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,
         intent: Intent,
-    ) = runInBackground(context) { scheduler.refresh() }
+    ) {
+        if (intent.action in EVENTS) runInBackground(context) { scheduler.refresh() }
+    }
+
+    private companion object {
+        /** The events in the manifest, all of which only the system can send. */
+        val EVENTS =
+            setOf(
+                Intent.ACTION_BOOT_COMPLETED,
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+                Intent.ACTION_TIME_CHANGED,
+                Intent.ACTION_TIMEZONE_CHANGED,
+                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+            )
+    }
 }
 
 /** The Done and Skip buttons. The app is not opened. */
@@ -51,7 +66,8 @@ class ActionReceiver : BroadcastReceiver() {
         val action = intent.getStringExtra(EXTRA_ACTION)?.let(Action::valueOf) ?: return
         val key = intent.getStringExtra(EXTRA_KEY) ?: return
         runInBackground(context) {
-            repository.record(entryId, date, action, LocalDate.now(), "")
+            // An occurrence handled elsewhere is no longer due, and its notification goes too.
+            val _ = repository.record(entryId, date, action, LocalDate.now(), "")
             Notifications.cancel(context.applicationContext, key)
         }
     }

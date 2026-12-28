@@ -145,19 +145,14 @@
     <string name="error_end_before_start">End time must be after start time</string>
 
     <!-- Completion dialog -->
-    <string name="result">Result</string>
-    <string name="completion_date">Date</string>
+    <string name="completion_date">@string/date</string>
     <string name="remark">Remark</string>
     <string name="remove_from_history">Remove from history</string>
 
     <!-- Settings -->
     <string name="server">Server</string>
     <string name="never">Never</string>
-    <string name="notifications">Notifications</string>
     <string name="allowed">Allowed</string>
-    <string name="blocked">Blocked</string>
-    <string name="notification_settings">Notification settings</string>
-    <string name="battery_settings">Battery settings</string>
     <string name="about">About</string>
     <string name="version">Version %1$s</string>
 
@@ -167,11 +162,11 @@
     <string name="channel_reminders">Reminders</string>
     <string name="due_today">Due today</string>
     <string name="missed_on">Missed on %1$s</string>
-    <string name="widget_name">Upcoming</string>
+    <string name="widget_name">@string/upcoming</string>
     <string name="widget_description">Overdue and upcoming tasks and events</string>
     <string name="appearance">Appearance</string>
     <string name="theme">Theme</string>
-    <string name="mode_system">System</string>
+    <string name="mode_system">@string/format_system</string>
     <string name="mode_light">Light</string>
     <string name="mode_dark">Dark</string>
     <string name="colours">Colours</string>
@@ -220,12 +215,10 @@
     <string name="licenses">Licenses</string>
     <string name="privacy">Privacy</string>
     <string name="privacy_text">No ads, analytics or accounts. The app connects only to the server that you enter under Server.</string>
-    <string name="license_app">Task Calendar</string>
-    <string name="license_app_text">Apache License 2.0</string>
+    <string name="license_app">@string/app_name</string>
+    <string name="license_apache">Apache License 2.0</string>
     <string name="license_androidx">Jetpack Compose, Room, WorkManager, Glance and other AndroidX libraries</string>
-    <string name="license_androidx_text">Apache License 2.0</string>
     <string name="license_kotlin">Kotlin, coroutines and serialization</string>
-    <string name="license_kotlin_text">Apache License 2.0</string>
     <string name="permissions_all">All allowed</string>
     <string name="permissions_some">Not all allowed</string>
     <string name="data_summary">Export and import</string>

@@ -511,7 +511,7 @@ private fun Home(
             }
         }
 
-        if (sheetShown && sheetDay != null) {
+        if (sheetShown) {
             ModalBottomSheet(onDismissRequest = onCloseSheet) {
                 Column(Modifier.navigationBarsPadding().testTag("day-sheet")) {
                     DayList(

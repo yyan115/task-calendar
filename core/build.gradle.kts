@@ -11,7 +11,12 @@ java {
 }
 
 kotlin {
-    compilerOptions { jvmTarget.set(JvmTarget.JVM_17) }
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_17)
+        allWarningsAsErrors.set(true)
+        extraWarnings.set(true)
+        freeCompilerArgs.add("-Xreturn-value-checker=full")
+    }
 }
 
 val mutation: Configuration by configurations.creating

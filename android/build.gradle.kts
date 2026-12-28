@@ -24,7 +24,7 @@ android {
     defaultConfig {
         applicationId = "app.taskcalendar"
         minSdk = 31
-        targetSdk = 36
+        targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersion
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -65,6 +65,15 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    // Every lint check is on, and a warning fails the build.
+    lint {
+        checkAllWarnings = true
+        warningsAsErrors = true
+        abortOnError = true
+        checkDependencies = true
+        checkTestSources = true
+    }
+
     buildFeatures {
         compose = true
         buildConfig = true
@@ -72,6 +81,19 @@ android {
 
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
+    }
+}
+
+// Room writes its generated code in Java, so that the Kotlin compiler judges only the project's code.
+ksp {
+    arg("room.generateKotlin", "false")
+}
+
+kotlin {
+    compilerOptions {
+        allWarningsAsErrors.set(true)
+        extraWarnings.set(true)
+        freeCompilerArgs.add("-Xreturn-value-checker=full")
     }
 }
 

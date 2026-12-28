@@ -23,7 +23,8 @@ object Display {
     var firstDay by mutableStateOf(DayOfWeek.MONDAY)
         private set
 
-    var locale: Locale by mutableStateOf(Locale.getDefault())
+    /** Set from the phone's language by [update], which runs when the process starts. */
+    var locale: Locale by mutableStateOf(Locale.ROOT)
         private set
 
     fun update(

@@ -25,8 +25,9 @@ class BackupTest {
         runBlocking {
             val repository = container.repository
             val id = repository.create(draft("Water plants", date = today.minusDays(1)))
-            repository.record(id, today.minusDays(1), Action.SKIPPED, today, "Away that week")
-            repository.create(draft("Rent", date = today.plusDays(9)))
+            val _ =
+                repository.record(id, today.minusDays(1), Action.SKIPPED, today, "Away that week")
+            val _ = repository.create(draft("Rent", date = today.plusDays(9)))
             val before = data()
 
             val file = repository.exportBackup()
@@ -45,7 +46,7 @@ class BackupTest {
     fun importingTheSameFileTwiceChangesNothing() =
         runBlocking {
             val repository = container.repository
-            repository.create(draft("Water plants"))
+            val _ = repository.create(draft("Water plants"))
             val file = repository.exportBackup()
             assertEquals(0, repository.importBackup(readBackup(file.text)).entries.size)
             assertEquals(1, data().entries.size)
@@ -54,8 +55,9 @@ class BackupTest {
     @Test
     fun aFileThatIsNotAnExportIsRefused() {
         val problem =
-            assertThrows(BackupException::class.java) { readBackup("""{"hello":"world"}""") }
-                .problem
+            assertThrows(BackupException::class.java) {
+                val _ = readBackup("""{"hello":"world"}""")
+            }.problem
         assertEquals(BackupProblem.NOT_AN_EXPORT, problem)
     }
 }

@@ -139,12 +139,13 @@ class ApiTest {
             val created = client.postJson("/api/entries", token, draft()).body<Entry>()
             val id = created.id
 
-            client
-                .postJson(
-                    "/api/entries/$id/records",
-                    token,
-                    ResultRequest(saturday, Action.DONE, saturday, "fine"),
-                )
+            val _ =
+                client
+                    .postJson(
+                        "/api/entries/$id/records",
+                        token,
+                        ResultRequest(saturday, Action.DONE, saturday, "fine"),
+                    )
             var detail = client.get("/api/entries/$id") { bearerAuth(token) }.body<EntryDetail>()
             assertEquals(saturday.plusWeeks(1), detail.pending)
             assertEquals("fine", detail.records.single().remark)
@@ -207,12 +208,13 @@ class ApiTest {
                 recordResult(entry, emptyList(), saturday, Action.DONE, saturday, "phone", 2000)
             val onOther =
                 recordResult(entry, emptyList(), saturday, Action.SKIPPED, saturday, "other", 3000)
-            client
-                .postJson(
-                    "/api/sync",
-                    token,
-                    SyncRequest(first.serverId, first.cursor, records = listOf(onOther)),
-                )
+            val _ =
+                client
+                    .postJson(
+                        "/api/sync",
+                        token,
+                        SyncRequest(first.serverId, first.cursor, records = listOf(onOther)),
+                    )
             val answer =
                 client
                     .postJson(

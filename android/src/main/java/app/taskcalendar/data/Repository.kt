@@ -31,7 +31,7 @@ data class CalendarData(
     fun recordsFor(id: String): List<Record> = records.filter { it.entryId == id }
 }
 
-private fun calendarData(
+internal fun calendarData(
     entries: List<EntryRow>,
     records: List<RecordRow>,
 ) = CalendarData(

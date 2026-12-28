@@ -19,6 +19,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.net.HttpURLConnection
@@ -29,6 +30,9 @@ import java.util.UUID
 /** Runs against a real server started on the machine that hosts the emulator. */
 @RunWith(AndroidJUnit4::class)
 class SyncTest {
+    @get:Rule
+    val localNetwork = localNetworkPermission()
+
     private val arguments = InstrumentationRegistry.getArguments()
     private val url = arguments.getString("serverUrl")
     private val password = arguments.getString("serverPassword") ?: "test-password"
@@ -76,8 +80,8 @@ class SyncTest {
 
     private fun network(on: Boolean) {
         val state = if (on) "enable" else "disable"
-        shell("svc wifi $state")
-        shell("svc data $state")
+        val _ = shell("svc wifi $state")
+        val _ = shell("svc data $state")
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         waitFor("network $state", 60_000) { Unit.takeIf { (manager.activeNetwork != null) == on } }
         // A network can be listed before it carries traffic.
@@ -135,15 +139,15 @@ class SyncTest {
     fun editsAndDeletionsReachTheOtherPhone() {
         val first = phone()
         val id = runBlocking { first.repository.create(draft("Before", date = today)) }
-        first.sync()
+        val _ = first.sync()
         val second = phone()
         runBlocking { second.repository.update(id, draft("After", date = today)) }
-        second.sync()
-        first.sync()
+        val _ = second.sync()
+        val _ = first.sync()
         assertEquals("After", first.data().entry(id)?.title)
         runBlocking { first.repository.delete(id) }
-        first.sync()
-        second.sync()
+        val _ = first.sync()
+        val _ = second.sync()
         assertEquals(null, second.data().entry(id))
     }
 
@@ -174,10 +178,11 @@ class SyncTest {
         network(true)
 
         val other = phone()
-        waitFor("the background upload", 120_000) {
-            other.sync()
-            other.data().entry(id)
-        }
+        val _ =
+            waitFor("the background upload", 120_000) {
+                val _ = other.sync()
+                other.data().entry(id)
+            }
         assertEquals(title, other.data().entry(id)?.title)
     }
 }

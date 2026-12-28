@@ -4,6 +4,7 @@ import androidx.room.withTransaction
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.SyncRequest
 import app.taskcalendar.core.SyncResponse
+import app.taskcalendar.core.isLocalAddress
 import app.taskcalendar.core.serverReplacesLocal
 import app.taskcalendar.data.AppDatabase
 import app.taskcalendar.data.EntryRow
@@ -18,6 +19,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
 import java.io.IOException
 import java.net.HttpURLConnection
+import java.net.InetAddress
 import java.net.URL
 
 sealed interface SyncResult {
@@ -34,6 +36,16 @@ private class HttpResult(
     val code: Int,
     val body: String,
 )
+
+/** The address asks for plain HTTP outside the local network. */
+private class InsecureAddressException : IOException()
+
+/** Refuses to send anything in the clear to a server that is not on the local network. */
+internal fun checkTransport(url: URL) {
+    if (url.protocol == "http" && !InetAddress.getAllByName(url.host).all(::isLocalAddress)) {
+        throw InsecureAddressException()
+    }
+}
 
 /** Adds https when no scheme is typed and removes a trailing slash. */
 fun normalizeUrl(input: String): String {
@@ -63,6 +75,8 @@ class SyncClient(
                         null,
                         buildJsonObject { put("password", password) }.toString(),
                     )
+                } catch (error: InsecureAddressException) {
+                    return@withLock SyncError.InsecureAddress
                 } catch (error: IOException) {
                     return@withLock SyncError.Unreachable
                 } catch (error: IllegalArgumentException) {
@@ -114,6 +128,8 @@ class SyncClient(
                 try {
                     // A second round resends everything when the server reports it does not know this phone.
                     round() ?: round() ?: SyncResult.Failed(SyncError.Failed)
+                } catch (error: InsecureAddressException) {
+                    SyncResult.Failed(SyncError.InsecureAddress)
                 } catch (error: IOException) {
                     SyncResult.Failed(SyncError.Unreachable)
                 } catch (error: IllegalArgumentException) {
@@ -210,8 +226,10 @@ class SyncClient(
         body: String,
     ): HttpResult =
         withContext(Dispatchers.IO) {
+            val target = URL(url)
+            checkTransport(target)
             val connection =
-                URL(url).openConnection() as? HttpURLConnection
+                target.openConnection() as? HttpURLConnection
                     ?: throw IllegalArgumentException("Not an HTTP address")
             try {
                 connection.requestMethod = "POST"

@@ -18,9 +18,9 @@ import app.taskcalendar.ui.components.RowGroup
 fun LicensesPage() {
     val entries =
         listOf(
-            R.string.license_app to R.string.license_app_text,
-            R.string.license_androidx to R.string.license_androidx_text,
-            R.string.license_kotlin to R.string.license_kotlin_text,
+            R.string.license_app to R.string.license_apache,
+            R.string.license_androidx to R.string.license_apache,
+            R.string.license_kotlin to R.string.license_apache,
         )
     RowGroup {
         entries.forEachIndexed { index, (name, license) ->

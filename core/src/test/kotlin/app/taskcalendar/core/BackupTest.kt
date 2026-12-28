@@ -26,7 +26,7 @@ class BackupTest {
     private fun storedRecords(vararg records: Record) = records.associateBy { it.id }
 
     private fun problem(text: String) =
-        assertThrows(BackupException::class.java) { readBackup(text) }.problem
+        assertThrows(BackupException::class.java) { val _ = readBackup(text) }.problem
 
     @Test
     fun `an export reads back as it was written`() {
@@ -86,7 +86,7 @@ class BackupTest {
                 current.replace("\"version\":$BACKUP_VERSION", "\"version\":${BACKUP_VERSION + 1}"),
             ),
         )
-        readBackup(current.replace("\"version\":$BACKUP_VERSION", "\"version\":0"))
+        val _ = readBackup(current.replace("\"version\":$BACKUP_VERSION", "\"version\":0"))
     }
 
     @Test

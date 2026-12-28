@@ -9,6 +9,7 @@ import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.graphics.createBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.core.Action
@@ -32,7 +33,7 @@ class WidgetTest {
     @Before
     fun place() {
         reset()
-        shell("appwidget grantbind --package ${context.packageName} --user 0")
+        val _ = shell("appwidget grantbind --package ${context.packageName} --user 0")
         instrumentation.runOnMainSync {
             host = AppWidgetHost(context, 1)
             host.startListening()
@@ -76,6 +77,7 @@ class WidgetTest {
 
     /** For the README: the widget as the host draws it. */
     private fun save() {
+        val bitmap = createBitmap(900, 420)
         instrumentation.runOnMainSync {
             // The size of a widget three cells wide and two high.
             view.measure(
@@ -83,12 +85,11 @@ class WidgetTest {
                 View.MeasureSpec.makeMeasureSpec(420, View.MeasureSpec.EXACTLY),
             )
             view.layout(0, 0, 900, 420)
-            val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
-            val folder = File(context.filesDir, "screens").apply { mkdirs() }
-            File(folder, "widget.png").outputStream().use {
-                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
-            }
+        }
+        val folder = File(context.filesDir, "screens").apply { mkdirs() }
+        File(folder, "widget.png").outputStream().use {
+            val _ = bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
         }
     }
 
@@ -98,7 +99,7 @@ class WidgetTest {
     ) {
         var last = emptyList<String>()
         try {
-            waitFor(what) { texts().also { last = it }.takeIf(condition) }
+            val _ = waitFor(what) { texts().also { last = it }.takeIf(condition) }
         } catch (error: IllegalStateException) {
             throw AssertionError("${error.message}. Widget shows $last")
         }

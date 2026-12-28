@@ -20,6 +20,10 @@ sealed interface SyncError {
         override val code = "WRONG_SERVER"
     }
 
+    data object InsecureAddress : SyncError {
+        override val code = "INSECURE_ADDRESS"
+    }
+
     data object WrongPassword : SyncError {
         override val code = "WRONG_PASSWORD"
     }
@@ -66,6 +70,10 @@ sealed interface SyncError {
 
                 WrongServer.code -> {
                     WrongServer
+                }
+
+                InsecureAddress.code -> {
+                    InsecureAddress
                 }
 
                 WrongPassword.code -> {
