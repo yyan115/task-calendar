@@ -18,7 +18,7 @@ private const val TIMEOUT_MILLIS = 10_000L
 /** A node is at rest after this many samples in the same place, or after the limit. */
 private const val STILL_SAMPLES = 3
 private const val STILL_INTERVAL_MILLIS = 50L
-private const val STILL_LIMIT_MILLIS = 5_000L
+private const val STILL_ATTEMPTS = 100
 
 /** A screen is at rest once no event arrives for this long. */
 internal const val QUIET_MILLIS = 700L
@@ -43,8 +43,9 @@ fun App.awaitText(text: String) = await(hasText(text))
 fun App.awaitStill(target: SemanticsNodeInteraction): SemanticsNodeInteraction {
     var last: Pair<Offset, IntSize>? = null
     var samples = 0
-    val deadline = SystemClock.uptimeMillis() + STILL_LIMIT_MILLIS
-    while (samples < STILL_SAMPLES && SystemClock.uptimeMillis() < deadline) {
+    // A node that never rests is tapped where it is once the attempts are used up.
+    for (attempt in 0 until STILL_ATTEMPTS) {
+        if (samples >= STILL_SAMPLES) break
         waitForIdle()
         val node = target.fetchSemanticsNode()
         val now = node.layoutInfo.coordinates.positionOnScreen() to node.size

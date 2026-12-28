@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react'
 import { Icon } from './Icon'
 import { text } from './strings'
-import type { ItemActions } from './ItemRow'
+import type { ItemActions } from './actions'
 import type { AgendaItem } from './types'
 
 /** The least distance of the menu from the left edge of the window, in pixels. */

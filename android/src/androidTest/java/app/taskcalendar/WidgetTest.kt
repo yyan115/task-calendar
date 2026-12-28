@@ -28,6 +28,9 @@ private const val WIDTH_PX = 900
 private const val HEIGHT_PX = 420
 private const val TALL_PX = 1200
 
+/** Far more views than the widget holds. */
+private const val MOST_VIEWS = 1_000
+
 /** Places the real widget in a host, as a launcher does, and reads what it displays. */
 @RunWith(AndroidJUnit4::class)
 class WidgetTest {
@@ -61,12 +64,15 @@ class WidgetTest {
     private fun texts(): List<String> {
         val found = mutableListOf<String>()
 
-        fun collect(node: View) {
-            if (node is TextView) found += node.text.toString()
-            if (node is ViewGroup) {
-                (0 until node.childCount).forEach {
-                    collect(node.getChildAt(it))
-                }
+        fun collect(root: View) {
+            val open = mutableListOf(root)
+            var next = 0
+            // Each view is added once, by its only parent.
+            for (step in 0 until MOST_VIEWS) {
+                if (next == open.size) break
+                val node = open[next++]
+                if (node is TextView) found += node.text.toString()
+                if (node is ViewGroup) open.addAll((0 until node.childCount).map(node::getChildAt))
             }
         }
         instrumentation.runOnMainSync {

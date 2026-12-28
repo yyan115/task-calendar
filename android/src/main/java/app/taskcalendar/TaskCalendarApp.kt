@@ -10,6 +10,7 @@ import app.taskcalendar.notify.Scheduler
 import app.taskcalendar.server.ExchangeResult
 import app.taskcalendar.server.ServerFeature
 import app.taskcalendar.server.serverFeature
+import app.taskcalendar.ui.AppServices
 import app.taskcalendar.ui.Display
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +37,13 @@ class AppContainer(
             server.changed()
         })
     val scheduler = Scheduler(context, database, repository, settings, today)
+
+    /** What the screens use. */
+    fun services() =
+        AppServices(repository, settings, today, server.page) {
+            scheduler.refresh()
+            val _ = sync()
+        }
 
     /** Exchanges changes with the server, then replans notifications and the widget. */
     suspend fun sync(): ExchangeResult {

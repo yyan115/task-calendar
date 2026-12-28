@@ -25,4 +25,5 @@ include(":core", ":server")
 // -PskipAndroid builds the server without an Android SDK, for the container image.
 if (providers.gradleProperty("skipAndroid").orNull == null) {
     include(":android")
+    include(":checks:recursion")
 }

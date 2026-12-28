@@ -7,14 +7,26 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import app.taskcalendar.app
 import app.taskcalendar.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 
 class MainActivity : ComponentActivity() {
-    private val viewModel: AppViewModel by viewModels()
+    private val viewModel: AppViewModel by viewModels { factory }
+    private val settings: SettingsViewModel by viewModels { factory }
+
+    private val factory by lazy {
+        val services = applicationContext.app.services()
+        viewModelFactory {
+            initializer { AppViewModel(services) }
+            initializer { SettingsViewModel(services) }
+        }
+    }
 
     /** An entry requested by a notification or the widget. */
     private val openEntry = MutableStateFlow<String?>(null)
@@ -26,25 +38,22 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
         setContent {
-            val appearance by applicationContext.app.settings.appearance
-                .collectAsState()
-            val formats by applicationContext.app.settings.formats
-                .collectAsState()
+            val appearance by settings.appearance.collectAsStateWithLifecycle()
+            val formats by settings.formats.collectAsStateWithLifecycle()
             LaunchedEffect(formats) { Display.update(applicationContext, formats) }
-            AppTheme(appearance) { AppRoot(viewModel, openEntry) }
+            LifecycleResumeEffect(Unit) {
+                // The phone may have changed between 12 and 24 hours while the app was away.
+                Display.update(applicationContext, settings.formats.value)
+                viewModel.refresh()
+                onPauseOrDispose { }
+            }
+            AppTheme(appearance) { AppRoot(viewModel, settings, openEntry) }
         }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         read(intent)
-    }
-
-    override fun onResume() {
-        super.onResume()
-        // The phone may have changed between 12 and 24 hours while the app was away.
-        Display.update(this, applicationContext.app.settings.formats.value)
-        viewModel.refresh()
     }
 
     private fun read(intent: Intent) {
