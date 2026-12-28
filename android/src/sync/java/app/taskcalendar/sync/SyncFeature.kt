@@ -56,5 +56,6 @@ class SyncFeature(
     }
 
     @Composable
-    override fun Content(sync: suspend () -> Unit) = ServerPage(viewModel { SyncViewModel(this@SyncFeature, sync) })
+    override fun Content(sync: suspend () -> Unit) =
+        ServerPage(viewModel { SyncViewModel(this@SyncFeature, sync) })
 }

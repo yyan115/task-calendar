@@ -100,7 +100,7 @@ internal fun Home(
                     }
 
                     Tab.SETTINGS -> {
-                        SettingsTab(session.viewModel, modifier)
+                        SettingsTab(session.settings, modifier)
                     }
                 }
             }
