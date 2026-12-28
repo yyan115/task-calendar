@@ -5,11 +5,11 @@ import type { AgendaItem, DueList } from './types'
 function Group({ title, items, empty, actions, tone, showDate = true }: {
   title: string
   items: AgendaItem[]
-  empty?: string
+  empty?: string | undefined
   actions: ItemActions
-  tone?: 'alert'
+  tone?: 'alert' | undefined
   /** The rows under "Today" leave the date to the title of their section. */
-  showDate?: boolean
+  showDate?: boolean | undefined
 }) {
   if (items.length === 0 && !empty) return null
   return (

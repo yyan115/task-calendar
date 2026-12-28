@@ -1,19 +1,24 @@
-import { useState, type FormEvent } from 'react'
+import { useState, type SubmitEvent } from 'react'
 import { api } from './api'
+import { messageOf } from './errors'
 import { text } from './strings'
 
 export function Login({ onSignedIn }: { onSignedIn: () => void }) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
 
-  async function submit(event: FormEvent) {
-    event.preventDefault()
+  async function signIn() {
     try {
       await api.login(password)
       onSignedIn()
     } catch (failure) {
-      setError((failure as Error).message)
+      setError(messageOf(failure))
     }
+  }
+
+  const submit = (event: SubmitEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    void signIn()
   }
 
   return (
@@ -23,8 +28,14 @@ export function Login({ onSignedIn }: { onSignedIn: () => void }) {
         {text.password}
         <input type="password" autoFocus required value={password} onChange={(e) => setPassword(e.target.value)} />
       </label>
-      {error && <p role="alert" className="error">{error}</p>}
-      <button type="submit" className="button primary">{text.signIn}</button>
+      {error && (
+        <p role="alert" className="error">
+          {error}
+        </p>
+      )}
+      <button type="submit" className="button primary">
+        {text.signIn}
+      </button>
     </form>
   )
 }

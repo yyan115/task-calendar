@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isIsoDate, monthOf, todayIso } from './format'
+import { isIsoDate, monthOf, todayIso } from './format/dates'
 import { calendarModes, getSettings, type CalendarMode } from './settings'
 
 /** What is shown, kept in the address, so that Back and reloading return to the same place. */
@@ -15,26 +15,34 @@ export interface Route {
   entry: string | null
 }
 
-const isMonth = (value: string | undefined): value is string => /^\d{4}-(0[1-9]|1[0-2])$/.test(value ?? '')
+type Selection = Pick<Route, 'day' | 'entry'>
+
+const isMonth = (value: string) => /^\d{4}-(0[1-9]|1[0-2])$/.test(value)
+
+const dateOr = (value: string | undefined, fallback: string) => (value && isIsoDate(value) ? value : fallback)
+
+function calendarRoute(selection: Selection, first: string | undefined, second: string | undefined): Route {
+  const today = todayIso()
+  // Earlier versions had the month only: calendar/2026-12.
+  if (first !== undefined && isMonth(first)) {
+    const anchor = monthOf(today) === first ? today : `${first}-01`
+    return { ...selection, view: 'calendar', mode: 'month', anchor }
+  }
+  const mode = calendarModes.find((value) => value === first) ?? getSettings().view
+  return { ...selection, view: 'calendar', mode, anchor: dateOr(second, today) }
+}
 
 export function parseRoute(hash: string): Route {
-  const [path, query] = hash.replace(/^#\/?/, '').split('?')
+  const [path = '', query] = hash.replace(/^#\/?/, '').split('?')
   const [view, first, second] = path.split('/')
   const params = new URLSearchParams(query)
   const day = params.get('day')
-  const today = todayIso()
-  const base = {
-    day: day && isIsoDate(day) ? day : null,
-    entry: params.get('entry'),
-  }
+  const selection = { day: day && isIsoDate(day) ? day : null, entry: params.get('entry') }
   // Earlier versions called the schedule the agenda.
-  if (view === 'schedule' || view === 'agenda') return { ...base, view: 'schedule', mode: getSettings().view, anchor: today }
-  // Earlier versions had the month only: calendar/2026-12.
-  if (isMonth(first)) {
-    return { ...base, view: 'calendar', mode: 'month', anchor: monthOf(today) === first ? today : `${first}-01` }
+  if (view === 'schedule' || view === 'agenda') {
+    return { ...selection, view: 'schedule', mode: getSettings().view, anchor: todayIso() }
   }
-  const mode = calendarModes.find((value) => value === first) ?? getSettings().view
-  return { ...base, view: 'calendar', mode, anchor: second && isIsoDate(second) ? second : today }
+  return calendarRoute(selection, first, second)
 }
 
 export function formatRoute(route: Route): string {
@@ -42,15 +50,25 @@ export function formatRoute(route: Route): string {
   if (route.day) params.set('day', route.day)
   if (route.entry) params.set('entry', route.entry)
   const path = route.view === 'calendar' ? `calendar/${route.mode}/${route.anchor}` : 'schedule'
-  const query = params.toString()
-  return `#/${path}${query ? `?${query}` : ''}`
+  const query = params.size === 0 ? '' : `?${params.toString()}`
+  return `#/${path}${query}`
 }
 
-export function useRoute() {
+/** What [go] leaves in the history when it adds a step. */
+interface Pushed {
+  pushed: true
+}
+
+const wasPushed = (state: unknown): state is Pushed =>
+  typeof state === 'object' && state !== null && 'pushed' in state
+
+function useAddress() {
   const [route, setRoute] = useState(() => parseRoute(window.location.hash))
 
   useEffect(() => {
-    const read = () => setRoute(parseRoute(window.location.hash))
+    const read = () => {
+      setRoute(parseRoute(window.location.hash))
+    }
     window.addEventListener('popstate', read)
     window.addEventListener('hashchange', read)
     // The address may have changed between the first drawing of the page and now.
@@ -61,19 +79,27 @@ export function useRoute() {
     }
   }, [])
 
+  return [route, setRoute] as const
+}
+
+export function useRoute() {
+  const [route, setRoute] = useAddress()
+
   /** [push] adds a history entry, so that Back undoes the step. */
-  const go = useCallback((change: Partial<Route>, push = false) => {
-    const next = { ...parseRoute(window.location.hash), ...change }
-    const state = push ? { pushed: true } : window.history.state
-    if (push) window.history.pushState(state, '', formatRoute(next))
-    else window.history.replaceState(state, '', formatRoute(next))
-    setRoute(next)
-  }, [])
+  const go = useCallback(
+    (change: Partial<Route>, push = false) => {
+      const next = { ...parseRoute(window.location.hash), ...change }
+      if (push) window.history.pushState({ pushed: true } satisfies Pushed, '', formatRoute(next))
+      else window.history.replaceState(window.history.state, '', formatRoute(next))
+      setRoute(next)
+    },
+    [setRoute],
+  )
 
   /** Closes something opened with [go]: the same as Back when there is a step to undo. */
   const close = useCallback(
     (change: Partial<Route>) => {
-      if (window.history.state?.pushed) window.history.back()
+      if (wasPushed(window.history.state)) window.history.back()
       else go(change)
     },
     [go],

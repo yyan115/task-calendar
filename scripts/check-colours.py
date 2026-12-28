@@ -41,7 +41,9 @@ def problems():
 
 
 PALETTES = ROOT / "android/src/main/java/app/taskcalendar/ui/theme/Palettes.kt"
-THEMES = ROOT / "web/src/themes.ts"
+WEB_PALETTES = ROOT / "web/src/theme/palettes"
+# The other places that may name a colour: black, the error colours and the two shades of the frame.
+THEMES = ROOT / "web/src/theme/variables.ts"
 WEB_COLOUR = re.compile(r"#[0-9A-Fa-f]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|color-mix)\(")
 
 
@@ -54,19 +56,17 @@ def kotlin_specs():
 
 
 def web_specs():
-    """The same table from themes.ts."""
-    source = THEMES.read_text()
-    table = source[source.index("export const palettes"):source.index("export const paletteNames")]
+    """The same table from the palette files of the web page."""
     found = {}
-    for name, body in re.findall(r"^  (\w+): \{\n(.*?)\n  \},$", table, re.S | re.M):
-        for mode, fields in re.findall(r"^    (light|dark): \{\n(.*?)\n    \},$", body, re.S | re.M):
-            found.setdefault(name, {})[mode] = dict(re.findall(r"(\w+): '#([0-9A-Fa-f]{6})'", fields))
+    for path in sorted(WEB_PALETTES.glob("*.ts")):
+        for mode, fields in re.findall(r"^  (light|dark): \{\n(.*?)\n  \},?$", path.read_text(), re.S | re.M):
+            found.setdefault(path.stem, {})[mode] = dict(re.findall(r"(\w+): '#([0-9A-Fa-f]{6})'", fields))
     return found
 
 
 def web_problems():
     for path in sorted([*(ROOT / "web/src").rglob("*"), ROOT / "web/index.html"]):
-        if path.suffix not in {".ts", ".tsx", ".css", ".html"} or path == THEMES:
+        if path.suffix not in {".ts", ".tsx", ".css", ".html"} or path == THEMES or path.parent == WEB_PALETTES:
             continue
         for number, line in enumerate(path.read_text().splitlines(), 1):
             if WEB_COLOUR.search(line):

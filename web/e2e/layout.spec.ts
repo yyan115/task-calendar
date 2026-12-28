@@ -1,101 +1,92 @@
 import { expect, test } from '@playwright/test'
-import { DAY_MINUTES, layoutSpans, MIN_MINUTES, spanOf, type Slot, type Span } from '../src/layout'
+import { MINUTES_PER_DAY } from '../src/constants'
+import { layoutSpans, MIN_MINUTES, spanOf, type Span } from '../src/layout'
 
 // The same cases as core/.../TimeLayoutTest.kt, which tests the rules of the phone app.
+// A span is written "id start-end" in minutes, and a slot "id column/columns".
 
-const span = (id: string, start: number, end: number): Span => ({ id, start, end })
-const slots = (...spans: Span[]) => Object.fromEntries(layoutSpans(spans).map((slot) => [slot.id, slot]))
-const slot = (id: string, column: number, columns: number): Slot => ({ id, column, columns })
+function span(written: string): Span {
+  const [id = '', range = ''] = written.split(' ')
+  const [start = 0, end = 0] = range.split('-').map(Number)
+  return { id, start, end }
+}
+
+const slots = (...spans: string[]) =>
+  layoutSpans(spans.map(span))
+    .map(({ id, column, columns }) => `${id} ${column}/${columns}`)
+    .sort()
+
+const minutesOf = ({ start, end }: Span) => `${start}-${end}`
+
+const HALF_HOUR = 30
+const times = { half3pm: 870, nine: 540, quarterPast11: 675, ten: 600, twentyTo12: 1420, halfPast11pm: 1410 }
+/** How long before midnight the last case ends. */
+const BEFORE_MIDNIGHT = 5
 
 test('an item without an end time is half an hour long', () => {
-  expect(spanOf('a', '14:30', null)).toEqual(span('a', 14 * 60 + 30, 15 * 60))
+  expect(minutesOf(spanOf('a', '14:30', null))).toBe(`${times.half3pm}-${times.half3pm + HALF_HOUR}`)
 })
 
 test('an item with an end time takes that time', () => {
-  expect(spanOf('a', '09:00:00', '11:15:00')).toEqual(span('a', 9 * 60, 11 * 60 + 15))
+  expect(minutesOf(spanOf('a', '09:00:00', '11:15:00'))).toBe(`${times.nine}-${times.quarterPast11}`)
 })
 
 test('a short item is drawn at least as long as the minimum', () => {
-  expect(spanOf('a', '10:00', '10:05')).toEqual(span('a', 600, 600 + MIN_MINUTES))
-  expect(spanOf('a', '10:00', `10:${MIN_MINUTES}`)).toEqual(span('a', 600, 600 + MIN_MINUTES))
-  expect(spanOf('a', '10:00', `10:${MIN_MINUTES + 1}`)).toEqual(span('a', 600, 600 + MIN_MINUTES + 1))
+  const shortest = `${times.ten}-${times.ten + MIN_MINUTES}`
+  expect(minutesOf(spanOf('a', '10:00', '10:05'))).toBe(shortest)
+  expect(minutesOf(spanOf('a', '10:00', `10:${MIN_MINUTES}`))).toBe(shortest)
+  expect(minutesOf(spanOf('a', '10:00', `10:${MIN_MINUTES + 1}`))).toBe(`${times.ten}-${times.ten + MIN_MINUTES + 1}`)
 })
 
 test('an item near midnight ends at midnight and keeps its minimum length', () => {
-  expect(spanOf('a', '23:40', null)).toEqual(span('a', 23 * 60 + 40, DAY_MINUTES))
-  expect(spanOf('a', '23:59', null)).toEqual(span('a', DAY_MINUTES - MIN_MINUTES, DAY_MINUTES))
-  expect(spanOf('a', '23:45', '23:50')).toEqual(span('a', DAY_MINUTES - MIN_MINUTES, DAY_MINUTES))
-  expect(spanOf('a', '23:30', '23:55')).toEqual(span('a', 23 * 60 + 30, DAY_MINUTES - 5))
+  const last = `${MINUTES_PER_DAY - MIN_MINUTES}-${MINUTES_PER_DAY}`
+  expect(minutesOf(spanOf('a', '23:40', null))).toBe(`${times.twentyTo12}-${MINUTES_PER_DAY}`)
+  expect(minutesOf(spanOf('a', '23:59', null))).toBe(last)
+  expect(minutesOf(spanOf('a', '23:45', '23:50'))).toBe(last)
+  expect(minutesOf(spanOf('a', '23:30', '23:55'))).toBe(`${times.halfPast11pm}-${MINUTES_PER_DAY - BEFORE_MIDNIGHT}`)
 })
 
 test('items that do not overlap each have the whole width', () => {
-  const result = slots(span('a', 0, 60), span('b', 60, 120), span('c', 200, 260))
-  expect(result.a).toEqual(slot('a', 0, 1))
-  expect(result.b).toEqual(slot('b', 0, 1))
-  expect(result.c).toEqual(slot('c', 0, 1))
+  expect(slots('a 0-60', 'b 60-120', 'c 200-260')).toEqual(['a 0/1', 'b 0/1', 'c 0/1'])
 })
 
 test('two items that overlap are side by side', () => {
-  const result = slots(span('a', 0, 60), span('b', 30, 90))
-  expect(result.a).toEqual(slot('a', 0, 2))
-  expect(result.b).toEqual(slot('b', 1, 2))
+  expect(slots('a 0-60', 'b 30-90')).toEqual(['a 0/2', 'b 1/2'])
 })
 
 test('an item that starts when another ends uses the freed column', () => {
-  const result = slots(span('a', 0, 60), span('b', 30, 90), span('c', 60, 120))
-  expect(result.a).toEqual(slot('a', 0, 2))
-  expect(result.b).toEqual(slot('b', 1, 2))
-  expect(result.c).toEqual(slot('c', 0, 2))
+  expect(slots('a 0-60', 'b 30-90', 'c 60-120')).toEqual(['a 0/2', 'b 1/2', 'c 0/2'])
 })
 
 test('items with the same time get a column each', () => {
-  const result = slots(span('a', 60, 120), span('b', 60, 120), span('c', 60, 120))
-  expect(['a', 'b', 'c'].map((id) => result[id].column)).toEqual([0, 1, 2])
-  expect(['a', 'b', 'c'].map((id) => result[id].columns)).toEqual([3, 3, 3])
+  expect(slots('a 60-120', 'b 60-120', 'c 60-120')).toEqual(['a 0/3', 'b 1/3', 'c 2/3'])
 })
 
 test('a long item keeps its column while shorter ones pass beside it', () => {
-  const result = slots(span('long', 0, 300), span('a', 0, 60), span('b', 60, 120), span('c', 120, 180))
-  expect(result.long).toEqual(slot('long', 0, 2))
-  expect([result.a.column, result.b.column, result.c.column]).toEqual([1, 1, 1])
-  expect(result.c.columns).toBe(2)
+  expect(slots('long 0-300', 'a 0-60', 'b 60-120', 'c 120-180')).toEqual(['a 1/2', 'b 1/2', 'c 1/2', 'long 0/2'])
 })
 
 test('a group lasts as long as its longest item', () => {
-  const result = slots(span('long', 0, 300), span('short', 10, 20), span('later', 100, 120))
-  expect(result.long).toEqual(slot('long', 0, 2))
-  expect(result.short).toEqual(slot('short', 1, 2))
-  expect(result.later).toEqual(slot('later', 1, 2))
+  expect(slots('long 0-300', 'short 10-20', 'later 100-120')).toEqual(['later 1/2', 'long 0/2', 'short 1/2'])
 })
 
 test('a new group starts when the earlier one is over', () => {
-  const result = slots(span('a', 0, 60), span('b', 30, 90), span('c', 90, 150), span('d', 100, 120))
-  expect(result.a.columns).toBe(2)
-  expect(result.c.columns).toBe(2)
-  expect(result.d.column).toBe(1)
-  expect(result.c.column).toBe(0)
+  expect(slots('a 0-60', 'b 30-90', 'c 90-150', 'd 100-120')).toEqual(['a 0/2', 'b 1/2', 'c 0/2', 'd 1/2'])
 })
 
 test('an item that starts when a group of two columns ends has the whole width', () => {
-  const result = slots(span('a', 0, 60), span('b', 30, 90), span('c', 90, 120))
-  expect(result.a).toEqual(slot('a', 0, 2))
-  expect(result.b).toEqual(slot('b', 1, 2))
-  expect(result.c).toEqual(slot('c', 0, 1))
+  expect(slots('a 0-60', 'b 30-90', 'c 90-120')).toEqual(['a 0/2', 'b 1/2', 'c 0/1'])
 })
 
 test('items with the same time are ordered by their id whatever the input order', () => {
-  const result = slots(span('b', 60, 120), span('a', 60, 120))
-  expect(result.a).toEqual(slot('a', 0, 2))
-  expect(result.b).toEqual(slot('b', 1, 2))
+  expect(slots('b 60-120', 'a 60-120')).toEqual(['a 0/2', 'b 1/2'])
 })
 
 test('the order of the input does not matter', () => {
-  const forward = slots(span('a', 0, 60), span('b', 30, 90), span('c', 60, 120))
-  const backward = slots(span('c', 60, 120), span('b', 30, 90), span('a', 0, 60))
-  expect(forward).toEqual(backward)
+  expect(slots('a 0-60', 'b 30-90', 'c 60-120')).toEqual(slots('c 60-120', 'b 30-90', 'a 0-60'))
 })
 
 test('no items give no slots, and a single item has one column', () => {
-  expect(layoutSpans([])).toEqual([])
-  expect(layoutSpans([span('a', 10, 40)])).toEqual([slot('a', 0, 1)])
+  expect(slots()).toEqual([])
+  expect(slots('a 10-40')).toEqual(['a 0/1'])
 })
