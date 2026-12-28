@@ -185,6 +185,18 @@
    "version": "2026-12",
    "link": "https://www.bestpractices.dev/en/criteria/0",
    "rules": 67
+  },
+  "aws": {
+   "name": "Amazon Builders' Library",
+   "version": "2026-12",
+   "link": "https://aws.amazon.com/builders-library/",
+   "rules": 37
+  },
+  "meta": {
+   "name": "Meta engineering practices",
+   "version": "2015 to 2025",
+   "link": "https://engineering.fb.com/",
+   "rules": 6
   }
  },
  "rules": [
@@ -7943,6 +7955,343 @@
    "state": "enforced",
    "check": "All test checks",
    "fault": "checks/faults/repo/broken-build.patch"
+  },
+  {
+   "standard": "aws",
+   "rule": "timeouts-set",
+   "text": "Every remote call has a connection timeout and a request timeout.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#everyCallHasTimeouts"
+  },
+  {
+   "standard": "aws",
+   "rule": "timeouts-chosen",
+   "text": "Timeout values are chosen from the measured latency of the service and the network.",
+   "state": "not checkable",
+   "reason": "Whether a value fits the network of a user cannot be checked. The values are named constants."
+  },
+  {
+   "standard": "aws",
+   "rule": "timeouts-covering",
+   "text": "The timeout covers every remote step of a call, name lookup and handshake included.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#theTimeoutCoversTheWholeCall"
+  },
+  {
+   "standard": "aws",
+   "rule": "retries-backoff",
+   "text": "Retries wait with capped exponential backoff.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#retriesBackOff"
+  },
+  {
+   "standard": "aws",
+   "rule": "retries-limited",
+   "text": "The number of retries is limited.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#retriesStop"
+  },
+  {
+   "standard": "aws",
+   "rule": "retries-one-layer",
+   "text": "Calls are retried at one layer of the stack only.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#onlyOneLayerRetries"
+  },
+  {
+   "standard": "aws",
+   "rule": "retries-budget",
+   "text": "A client limits its retries locally when the server keeps failing.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#retriesStop"
+  },
+  {
+   "standard": "aws",
+   "rule": "retries-idempotent-only",
+   "text": "Only idempotent calls are retried.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated request changes nothing"
+  },
+  {
+   "standard": "aws",
+   "rule": "retries-client-errors",
+   "text": "A request refused as wrong is not retried unchanged.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#refusalsAreNotRetried"
+  },
+  {
+   "standard": "aws",
+   "rule": "jitter",
+   "text": "Retries and periodic work are spread with jitter that is the same each time on one machine.",
+   "state": "enforced",
+   "check": "Rules and server: sync client tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/SyncRetryTest.kt#periodicWorkIsSpread"
+  },
+  {
+   "standard": "aws",
+   "rule": "idempotent-ids",
+   "text": "A call with side effects carries an identifier from the caller.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated request changes nothing"
+  },
+  {
+   "standard": "aws",
+   "rule": "idempotent-atomic",
+   "text": "The identifier and the changes are recorded in one atomic step.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a failed write changes nothing"
+  },
+  {
+   "standard": "aws",
+   "rule": "idempotent-equivalent",
+   "text": "A repeated request gets an answer that means the same as the first.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a repeated request is answered the same"
+  },
+  {
+   "standard": "aws",
+   "rule": "idempotent-late",
+   "text": "A late request cannot undo a later change or bring back what was deleted.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#a late request cannot revive a deleted item"
+  },
+  {
+   "standard": "aws",
+   "rule": "fallback-avoid",
+   "text": "Code paths that only run when something fails are avoided.",
+   "state": "not checkable",
+   "reason": "Telling a fallback from ordinary error handling needs a reader."
+  },
+  {
+   "standard": "aws",
+   "rule": "fallback-exercised",
+   "text": "A fallback that is needed runs often and is tested.",
+   "state": "enforced",
+   "check": "Standards: check-coverage (every branch runs)",
+   "fault": "checks/faults/tests/uncovered-branch.kt"
+  },
+  {
+   "standard": "aws",
+   "rule": "fallback-retries",
+   "text": "Retry rates are watched so retries do not become a fallback.",
+   "state": "not applicable",
+   "reason": "There is no operator and no fleet to watch."
+  },
+  {
+   "standard": "aws",
+   "rule": "rollback-two-phase",
+   "text": "A change of protocol or format is made readable before it is written.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#upgrade"
+  },
+  {
+   "standard": "aws",
+   "rule": "rollback-serialization",
+   "text": "Stored and exchanged formats tolerate fields they do not know.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#fields the client may not set are ignored"
+  },
+  {
+   "standard": "aws",
+   "rule": "rollback-tested",
+   "text": "Going back to the previous version is tested.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#rollback"
+  },
+  {
+   "standard": "aws",
+   "rule": "rollback-mixed",
+   "text": "Old and new versions are tested running together.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#upgrade"
+  },
+  {
+   "standard": "aws",
+   "rule": "health-liveness",
+   "text": "The server answers a health check that the platform runs.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#health"
+  },
+  {
+   "standard": "aws",
+   "rule": "health-version",
+   "text": "Health answers carry the software version so that outdated servers are found.",
+   "state": "not applicable",
+   "reason": "There is one server per person and no fleet."
+  },
+  {
+   "standard": "aws",
+   "rule": "health-disk",
+   "text": "A full disk is detected and handled.",
+   "state": "enforced",
+   "check": "Rules and server: server fault tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFullDiskIsReported"
+  },
+  {
+   "standard": "aws",
+   "rule": "health-fail-open",
+   "text": "Automation that removes servers is limited and fails open.",
+   "state": "not applicable",
+   "reason": "There is one server per person and no fleet."
+  },
+  {
+   "standard": "aws",
+   "rule": "shed-reject",
+   "text": "Excess work is refused early.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#large requests are refused"
+  },
+  {
+   "standard": "aws",
+   "rule": "shed-limits",
+   "text": "The server limits connections, request size and request time.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#slow requests are cut off"
+  },
+  {
+   "standard": "aws",
+   "rule": "shed-deadlines",
+   "text": "Work whose caller has given up is abandoned.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#slow requests are cut off"
+  },
+  {
+   "standard": "aws",
+   "rule": "shed-priority",
+   "text": "Health checks and cheap requests are answered before expensive ones under load.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#health is answered under load"
+  },
+  {
+   "standard": "aws",
+   "rule": "shed-load-test",
+   "text": "Behaviour under overload is tested.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#load"
+  },
+  {
+   "standard": "aws",
+   "rule": "shed-visibility",
+   "text": "Refused requests are visible in the logs.",
+   "state": "enforced",
+   "check": "Rules and server: server tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#refused requests are logged"
+  },
+  {
+   "standard": "aws",
+   "rule": "deploy-review",
+   "text": "Every change is reviewed before release.",
+   "state": "not applicable",
+   "reason": "Needs a second person. The project has one developer."
+  },
+  {
+   "standard": "aws",
+   "rule": "deploy-tests",
+   "text": "Build and unit tests gate every release.",
+   "state": "enforced",
+   "check": "Release workflow gate",
+   "fault": "checks/faults/ci/release-without-checks.yml"
+  },
+  {
+   "standard": "aws",
+   "rule": "deploy-integration",
+   "text": "Releases pass integration tests in an environment like production.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#upgrade"
+  },
+  {
+   "standard": "aws",
+   "rule": "deploy-compatibility",
+   "text": "Backward compatibility is tested before release.",
+   "state": "enforced",
+   "check": "Server: container test",
+   "fault": "test:scripts/container-test.sh#upgrade"
+  },
+  {
+   "standard": "aws",
+   "rule": "deploy-staged",
+   "text": "Production deployments are staggered, baked, watched and rolled back automatically.",
+   "state": "not applicable",
+   "reason": "The project deploys no service. Each person installs releases when they choose."
+  },
+  {
+   "standard": "aws",
+   "rule": "deploy-code",
+   "text": "The release pipeline is defined in code.",
+   "state": "enforced",
+   "check": "Lint and wording: zizmor and check-workflows",
+   "fault": "checks/faults/ci/release-without-checks.yml"
+  },
+  {
+   "standard": "meta",
+   "rule": "race-detection",
+   "text": "Data races are found by analysis of concurrent code.",
+   "state": "enforced",
+   "check": "Analyze java-kotlin: CodeQL, and concurrency tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+  },
+  {
+   "standard": "meta",
+   "rule": "interprocedural",
+   "text": "Analysis follows calls across functions to find null accesses and resource leaks.",
+   "state": "enforced",
+   "check": "Analyze java-kotlin and javascript-typescript: CodeQL",
+   "fault": "checks/faults/security/leak.kt"
+  },
+  {
+   "standard": "meta",
+   "rule": "incremental",
+   "text": "Findings are reported on the change that introduces them.",
+   "state": "enforced",
+   "check": "All required checks on every pull request",
+   "fault": "checks/faults/repo/broken-build.patch"
+  },
+  {
+   "standard": "meta",
+   "rule": "ui-exploration",
+   "text": "An automated explorer drives the user interface and looks for crashes.",
+   "state": "enforced",
+   "check": "Nightly: random input exploration of the app",
+   "fault": "test:scripts/monkey.sh#monkey"
+  },
+  {
+   "standard": "meta",
+   "rule": "flakiness-measured",
+   "text": "The flakiness of each test is measured and watched.",
+   "state": "enforced",
+   "check": "Nightly: repeated test runs",
+   "fault": "checks/faults/tests/flaky.kt"
+  },
+  {
+   "standard": "meta",
+   "rule": "mutation",
+   "text": "Mutation testing shows that the tests catch faults.",
+   "state": "enforced",
+   "check": "Rules and server: mutation testing",
+   "fault": "checks/faults/tests/assertion-free.kt"
   }
  ]
 }
