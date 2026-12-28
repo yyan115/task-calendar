@@ -14,6 +14,16 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scripts:
+    name: Scripts and workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-scripts.sh
+
   server:
     name: Rules and server
     runs-on: ubuntu-latest
@@ -123,7 +133,9 @@ jobs:
       - name: Enable hardware acceleration
         run: scripts/enable-kvm.sh
       - run: ./gradlew :server:installDist :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
-      - run: scripts/create-avd.sh ${{ matrix.api }}
+      - run: scripts/create-avd.sh "$API"
+        env:
+          API: ${{ matrix.api }}
       - run: scripts/start-emulator.sh
       - run: scripts/start-test-server.sh
       - name: App tests, gesture navigation
@@ -200,7 +212,9 @@ jobs:
       - run: scripts/create-avd.sh 36
       - run: scripts/start-emulator.sh
       - run: scripts/install-apps.sh
-      - run: scripts/layout-matrix.sh ${{ matrix.size }} screens
+      - run: scripts/layout-matrix.sh "$SIZE" screens
+        env:
+          SIZE: ${{ matrix.size }}
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

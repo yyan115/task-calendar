@@ -33,7 +33,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     permissions:
-      contents: write
+      contents: write # Creates the draft release and its tag.
     env:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
@@ -70,7 +70,7 @@ jobs:
           cp android/build/outputs/apk/sync/release/android-sync-release.apk "dist/task-calendar-sync-$VERSION.apk"
       - name: Check the signing certificate and the permissions
         run: |
-          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 | sort -V | tail -1)
           for apk in dist/*.apk; do
             actual=$("$tools/apksigner" verify --print-certs "$apk" |
               sed -n 's/.*certificate SHA-256 digest: //p' | head -1)

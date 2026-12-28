@@ -4,9 +4,11 @@
 All text on screen comes from one place (strings.xml, strings.ts), and that text follows the
 wording rules: labels are not questions or exclamations, and a single sentence has no full stop.
 """
+
 import re
 import sys
 import xml.etree.ElementTree as ET
+from collections.abc import Iterator
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -16,7 +18,9 @@ STRINGS = "*/res/values/strings.xml"
 WEB = ROOT / "web/src"
 
 # Text between tags, or in an attribute that is read or shown, written outside strings.ts.
-WEB_LITERAL = re.compile(r'(?:(?<![=\-])>\s*|(?:aria-label|title|placeholder|label)=")[A-Z][a-z]{2,}[^<{}"=()]*[<"]')
+WEB_LITERAL = re.compile(
+    r'(?:(?<![=\-])>\s*|(?:aria-label|title|placeholder|label)=")[A-Z][a-z]{2,}[^<{}"=()]*[<"]'
+)
 
 # Calls and arguments that put text on screen.
 LITERAL = re.compile(
@@ -26,25 +30,30 @@ LITERAL = re.compile(
 )
 
 
-def literals():
+def literals() -> Iterator[str]:
+    """Text written in the Kotlin code instead of the string resources."""
     for path in sorted(SOURCES.glob("*/java/**/*.kt")):
         if path.relative_to(SOURCES).parts[0].startswith("androidTest"):
             continue
         source = path.read_text()
         for match in LITERAL.finditer(source):
             line = source.count("\n", 0, match.start()) + 1
-            yield f"{path.relative_to(ROOT)}:{line}: text outside string resources: {match.group(0).strip()}"
+            where = f"{path.relative_to(ROOT)}:{line}"
+            yield f"{where}: text outside string resources: {match.group(0).strip()}"
 
 
-def web_literals():
+def web_literals() -> Iterator[str]:
+    """Text written in the web components instead of strings.ts."""
     for path in sorted(WEB.rglob("*.tsx")):
         source = path.read_text()
         for match in WEB_LITERAL.finditer(source):
             line = source.count("\n", 0, match.start()) + 1
-            yield f"{path.relative_to(ROOT)}:{line}: text outside strings.ts: {match.group(0).strip()}"
+            where = f"{path.relative_to(ROOT)}:{line}"
+            yield f"{where}: text outside strings.ts: {match.group(0).strip()}"
 
 
-def judge(name, text):
+def judge(name: str, text: str) -> Iterator[str]:
+    """Wording rules that one text breaks."""
     if "?" in text or "!" in text:
         yield f"{name}: a label is not a question or an exclamation: {text}"
     if text.endswith(".") and not re.search(r"[.!?] ", text):
@@ -53,13 +62,15 @@ def judge(name, text):
         yield f"{name}: casual wording: {text}"
 
 
-def web_wording():
+def web_wording() -> Iterator[str]:
+    """Wording problems of the web page."""
     source = (WEB / "strings.ts").read_text()
     for match in re.finditer(r"(\w+): (?:\([^)]*\) =>[^'`]*)?['`]([^'`\n]*)['`]", source):
         yield from judge(match.group(1), match.group(2).strip())
 
 
-def wording():
+def wording() -> Iterator[str]:
+    """Wording problems of the Android app."""
     for path in sorted(SOURCES.glob(STRINGS)):
         for element in ET.parse(path).getroot():
             name = element.get("name")
@@ -68,7 +79,8 @@ def wording():
                 yield from judge(name, (text or "").strip())
 
 
-def main():
+def main() -> None:
+    """Report every problem."""
     problems = [*literals(), *wording(), *web_literals(), *web_wording()]
     for problem in problems:
         print(problem)

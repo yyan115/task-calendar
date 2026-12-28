@@ -4,7 +4,7 @@
 set -euo pipefail
 
 data=$(mktemp -d)
-APP_PASSWORD=${APP_PASSWORD:-test-password} DATA_DIR="$data" WEB_DIR="${1:-}" \
+APP_PASSWORD=${APP_PASSWORD:-test-password} DATA_DIR="${data}" WEB_DIR="${1:-}" \
   nohup server/build/install/server/bin/server >server.log 2>&1 &
 
 for _ in $(seq 60); do

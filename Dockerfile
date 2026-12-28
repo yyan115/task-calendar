@@ -20,9 +20,10 @@ RUN useradd --system --uid 10001 app && mkdir /data && chown app /data
 COPY --from=server /src/server/build/install/server /app
 COPY --from=web /web/dist /app/web
 ENV DATA_DIR=/data WEB_DIR=/app/web PORT=8080
-USER app
+# The number of the app user, so that the host can tell that it is not root.
+USER 10001
 VOLUME /data
 EXPOSE 8080
 HEALTHCHECK --interval=30s --timeout=3s --start-period=20s --start-interval=2s \
-    CMD curl -fsS http://localhost:8080/api/health || exit 1
+    CMD ["curl", "-fsS", "http://localhost:8080/api/health"]
 ENTRYPOINT ["/app/bin/server"]

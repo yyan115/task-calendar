@@ -4,12 +4,14 @@
 Fails when no test ran, or when any test failed or was skipped.
 Usage: summarize-tests.py <directory>...
 """
+
 import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
 
-def main():
+def main() -> None:
+    """Print each result, and fail on none, a failure or a skip."""
     total = failed = skipped = 0
     for directory in sys.argv[1:]:
         for report in sorted(Path(directory).rglob("TEST-*.xml")):
