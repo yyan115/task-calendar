@@ -173,6 +173,18 @@
    "version": "2026-04-21",
    "link": "https://www.sqlite.org/testing.html",
    "rules": 24
+  },
+  "scorecard": {
+   "name": "OpenSSF Scorecard checks",
+   "version": "2026-12",
+   "link": "https://github.com/ossf/scorecard/blob/main/docs/checks.md",
+   "rules": 20
+  },
+  "badge": {
+   "name": "OpenSSF Best Practices passing badge",
+   "version": "2026-12",
+   "link": "https://www.bestpractices.dev/en/criteria/0",
+   "rules": 67
   }
  },
  "rules": [
@@ -7244,6 +7256,693 @@
    "state": "enforced",
    "check": "Lint and wording: warnings are errors",
    "fault": "checks/faults/kotlin/unused-variable.kt"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Binary-Artifacts",
+   "text": "No generated executables are in the repository.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/binary.class"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Branch-Protection",
+   "text": "The main branch cannot be force pushed or deleted and requires checks and pull requests.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/open-branch.json"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "CI-Tests",
+   "text": "Tests run before a pull request is merged.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-required-checks.json"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "CII-Best-Practices",
+   "text": "The project holds an OpenSSF Best Practices badge.",
+   "state": "waiting",
+   "reason": "Needs a decision by the owner: the badge is applied for on an outside site in the name of the owner. Its criteria have their own rules here.",
+   "subject": ".bestpractices.json"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Code-Review",
+   "text": "Changes are reviewed by a second person.",
+   "state": "not applicable",
+   "reason": "Needs more than one developer."
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Contributors",
+   "text": "Contributors come from several organizations.",
+   "state": "not applicable",
+   "reason": "Needs more than one developer."
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Dangerous-Workflow",
+   "text": "Workflows check out no untrusted code and run no untrusted input.",
+   "state": "enforced",
+   "check": "Lint and wording: zizmor and check-workflows",
+   "fault": "checks/faults/workflows/injection.yml"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Dependency-Update-Tool",
+   "text": "A tool proposes dependency updates.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/no-dependabot"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Fuzzing",
+   "text": "The code is fuzzed.",
+   "state": "enforced",
+   "check": "Rules and server: fuzz tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/BackupFuzzTest.kt#random"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "License",
+   "text": "A license file is at the top level.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/no-license"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Maintained",
+   "text": "The project is actively maintained.",
+   "state": "not checkable",
+   "reason": "Activity over months is not a property of a change."
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Packaging",
+   "text": "The project is published as packages.",
+   "state": "waiting",
+   "reason": "Needs a decision by the owner: publishing a server image to a package registry.",
+   "subject": ".github/workflows/publish.yml"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Pinned-Dependencies",
+   "text": "Dependencies of builds and releases are pinned by hash.",
+   "state": "enforced",
+   "check": "Lint and wording: zizmor and check-workflows",
+   "fault": "checks/faults/workflows/unpinned.yml"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "SAST",
+   "text": "Static application security testing runs on every change.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-codeql.json"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "SBOM",
+   "text": "Each release carries a software bill of materials.",
+   "state": "enforced",
+   "check": "Standards: check-workflows (release publishes an SBOM)",
+   "fault": "checks/faults/workflows/no-sbom.yml"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Security-Policy",
+   "text": "The project publishes how to report vulnerabilities.",
+   "state": "enforced",
+   "check": "Standards: check-readme (security section; Scorecard itself only finds SECURITY.md, and README.md is the only Markdown file)",
+   "fault": "checks/faults/readme/no-security.md"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Signed-Releases",
+   "text": "Release files are signed or carry provenance.",
+   "state": "enforced",
+   "check": "Standards: check-workflows (release publishes provenance)",
+   "fault": "checks/faults/workflows/no-provenance.yml"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Token-Permissions",
+   "text": "Workflow tokens have the least permissions.",
+   "state": "enforced",
+   "check": "Lint and wording: zizmor and check-workflows",
+   "fault": "checks/faults/workflows/write-all.yml"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Vulnerabilities",
+   "text": "No known vulnerability is left open.",
+   "state": "enforced",
+   "check": "Standards: dependency review, Nightly: vulnerability scan",
+   "fault": "checks/faults/security/vulnerable-dependency"
+  },
+  {
+   "standard": "scorecard",
+   "rule": "Webhooks",
+   "text": "Webhooks are authenticated with a secret.",
+   "state": "waiting",
+   "reason": "The repository has no webhook.",
+   "subject": ".github/webhooks*"
+  },
+  {
+   "standard": "badge",
+   "rule": "description_good",
+   "text": "The project website MUST succinctly describe what the software does (what problem does it solve?).",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-description.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "interact",
+   "text": "The project website MUST provide information on how to: obtain, provide feedback (as bug reports or enhancements), and contribute to the software.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-feedback.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "contribution",
+   "text": "The information on how to contribute MUST explain the contribution process (e.g., are pull requests used?)",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-contribution.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "contribution_requirements",
+   "text": "The information on how to contribute SHOULD include the requirements for acceptable contributions (e.g., a reference to any required coding standard).",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-contribution.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "floss_license",
+   "text": "The software produced by the project MUST be released as FLOSS.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/no-license"
+  },
+  {
+   "standard": "badge",
+   "rule": "floss_license_osi",
+   "text": "It is SUGGESTED that any required license(s) for the software produced by the project be approved by the Open Source Initiative (OSI).",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/proprietary-license"
+  },
+  {
+   "standard": "badge",
+   "rule": "license_location",
+   "text": "The project MUST post the license(s) of its results in a standard location in their source repository.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/no-license"
+  },
+  {
+   "standard": "badge",
+   "rule": "documentation_basics",
+   "text": "The project MUST provide basic documentation for the software produced by the project.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-usage.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "documentation_interface",
+   "text": "The project MUST provide reference documentation that describes the external interface (both input and output) of the software produced by the project.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/undocumented-route.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "sites_https",
+   "text": "The project sites (website, repository, and download URLs) MUST support HTTPS using TLS.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/http-link.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "discussion",
+   "text": "The project MUST have one or more mechanisms for discussion (including proposed changes and issues) that are searchable, allow messages and topics to be addressed by URL, enable new people to participate in some of the discussions, and do not require client-side installation of proprietary software.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-feedback.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "english",
+   "text": "The project SHOULD provide documentation in English and be able to accept bug reports and comments about code in English.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-feedback.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "maintained",
+   "text": "The project MUST be maintained.",
+   "state": "not checkable",
+   "reason": "Maintenance over time is not a property of a change."
+  },
+  {
+   "standard": "badge",
+   "rule": "repo_public",
+   "text": "The project MUST have a version-controlled source repository that is publicly readable and has a URL.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/private.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "repo_track",
+   "text": "The project's source repository MUST track what changes were made, who made the changes, and when the changes were made.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/no-history"
+  },
+  {
+   "standard": "badge",
+   "rule": "repo_interim",
+   "text": "To enable collaborative review, the project's source repository MUST include interim versions for review between releases; it MUST NOT include only final releases.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/releases-only.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "repo_distributed",
+   "text": "It is SUGGESTED that common distributed version control software be used (e.g., git) for the project's source repository.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/no-history"
+  },
+  {
+   "standard": "badge",
+   "rule": "version_unique",
+   "text": "The project results MUST have a unique version identifier for each release intended to be used by users.",
+   "state": "enforced",
+   "check": "Standards: check-version",
+   "fault": "checks/faults/repo/bad-version"
+  },
+  {
+   "standard": "badge",
+   "rule": "version_semver",
+   "text": "It is SUGGESTED that the Semantic Versioning (SemVer) or Calendar Versioning (CalVer) version numbering format be used for releases. It is SUGGESTED that those who use CalVer include a micro level value.",
+   "state": "enforced",
+   "check": "Standards: check-version",
+   "fault": "checks/faults/repo/bad-version"
+  },
+  {
+   "standard": "badge",
+   "rule": "version_tags",
+   "text": "It is SUGGESTED that projects identify each release within their version control system. For example, it is SUGGESTED that those using git identify each release using git tags.",
+   "state": "enforced",
+   "check": "Standards: check-version",
+   "fault": "checks/faults/repo/bad-version"
+  },
+  {
+   "standard": "badge",
+   "rule": "release_notes",
+   "text": "The project MUST provide, in each release, release notes that are a human-readable summary of major changes in that release to help users determine if they should upgrade and what the upgrade impact will be. The release notes MUST NOT be the raw output of a version control log (e.g., the \"git log\" command results are not release notes). Projects whose results are not intended for reuse in multiple locations (such as the software for a single website or service) AND employ continuous delivery MAY select \"N/A\".",
+   "state": "enforced",
+   "check": "Standards: check-workflows (release requires written notes)",
+   "fault": "checks/faults/workflows/generated-notes.yml"
+  },
+  {
+   "standard": "badge",
+   "rule": "release_notes_vulns",
+   "text": "The release notes MUST identify every publicly known run-time vulnerability fixed in this release that already had a CVE assignment or similar when the release was created. This criterion may be marked as not applicable (N/A) if users typically cannot practically update the software themselves (e.g., as is often true for kernel updates). This criterion applies only to the project results, not to its dependencies. If there are no release notes or there have been no publicly known vulnerabilities, choose N/A.",
+   "state": "enforced",
+   "check": "Standards: check-workflows (release requires written notes)",
+   "fault": "checks/faults/workflows/no-security-notes.yml"
+  },
+  {
+   "standard": "badge",
+   "rule": "report_process",
+   "text": "The project MUST provide a process for users to submit bug reports (e.g., using an issue tracker or a mailing list).",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-feedback.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "report_tracker",
+   "text": "The project SHOULD use an issue tracker for tracking individual issues.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-issues.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "report_responses",
+   "text": "The project MUST acknowledge a majority of bug reports submitted in the last 2-12 months (inclusive); the response need not include a fix.",
+   "state": "enforced",
+   "check": "Nightly: check-reports",
+   "fault": "checks/faults/reports/unanswered-report.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "enhancement_responses",
+   "text": "The project SHOULD respond to a majority (>50%) of enhancement requests in the last 2-12 months (inclusive).",
+   "state": "enforced",
+   "check": "Nightly: check-reports",
+   "fault": "checks/faults/reports/unanswered-request.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "report_archive",
+   "text": "The project MUST have a publicly available archive for reports and responses for later searching.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-issues.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "vulnerability_report_process",
+   "text": "The project MUST publish the process for reporting vulnerabilities on the project site.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-security.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "vulnerability_report_private",
+   "text": "If private vulnerability reports are supported, the project MUST include how to send the information in a way that is kept private.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-private-reporting.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "vulnerability_report_response",
+   "text": "The project's initial response time for any vulnerability report received in the last 6 months MUST be less than or equal to 14 days.",
+   "state": "enforced",
+   "check": "Nightly: check-reports",
+   "fault": "checks/faults/reports/late-vulnerability.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "build",
+   "text": "If the software produced by the project requires building for use, the project MUST provide a working build system that can automatically rebuild the software from source code.",
+   "state": "enforced",
+   "check": "All build checks",
+   "fault": "checks/faults/repo/broken-build.patch"
+  },
+  {
+   "standard": "badge",
+   "rule": "build_common_tools",
+   "text": "It is SUGGESTED that common tools be used for building the software.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/custom-build"
+  },
+  {
+   "standard": "badge",
+   "rule": "build_floss_tools",
+   "text": "The project SHOULD be buildable using only FLOSS tools.",
+   "state": "enforced",
+   "check": "Standards: check-repository",
+   "fault": "checks/faults/repo/custom-build"
+  },
+  {
+   "standard": "badge",
+   "rule": "test",
+   "text": "The project MUST use at least one automated test suite that is publicly released as FLOSS (this test suite may be maintained as a separate FLOSS project). The project MUST clearly show or document how to run the test suite(s) (e.g., via a continuous integration (CI) script or via documentation in files such as BUILD.md, README.md, or CONTRIBUTING.md).",
+   "state": "enforced",
+   "check": "All test checks",
+   "fault": "checks/faults/repo/broken-build.patch"
+  },
+  {
+   "standard": "badge",
+   "rule": "test_invocation",
+   "text": "A test suite SHOULD be invocable in a standard way for that language.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-test-command.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "test_most",
+   "text": "It is SUGGESTED that the test suite cover most (or ideally all) the code branches, input fields, and functionality.",
+   "state": "enforced",
+   "check": "Standards: check-coverage",
+   "fault": "checks/faults/tests/uncovered-branch.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "test_continuous_integration",
+   "text": "It is SUGGESTED that the project implement continuous integration (where new or changed code is frequently integrated into a central code repository and automated tests are run on the result).",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-required-checks.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "test_policy",
+   "text": "The project MUST have a general policy (formal or not) that as major new functionality is added to the software produced by the project, tests of that functionality should be added to an automated test suite.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/changes/untested.patch"
+  },
+  {
+   "standard": "badge",
+   "rule": "tests_are_added",
+   "text": "The project MUST have evidence that the test_policy for adding tests has been adhered to in the most recent major changes to the software produced by the project.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/changes/untested.patch"
+  },
+  {
+   "standard": "badge",
+   "rule": "tests_documented_added",
+   "text": "It is SUGGESTED that this policy on adding tests (see test_policy) be documented in the instructions for change proposals.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/no-test-policy.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "warnings",
+   "text": "The project MUST enable one or more compiler warning flags, a \"safe\" language mode, or use a separate \"linter\" tool to look for code quality errors or common simple mistakes, if there is at least one FLOSS tool that can implement this criterion in the selected language.",
+   "state": "enforced",
+   "check": "Lint and wording: linters",
+   "fault": "checks/faults/kotlin/unused-variable.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "warnings_fixed",
+   "text": "The project MUST address warnings.",
+   "state": "enforced",
+   "check": "Lint and wording: warnings are errors",
+   "fault": "checks/faults/kotlin/unused-variable.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "warnings_strict",
+   "text": "It is SUGGESTED that projects be maximally strict with warnings in the software produced by the project, where practical.",
+   "state": "enforced",
+   "check": "Lint and wording: all warnings on, as errors",
+   "fault": "checks/faults/kotlin/unused-variable.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "know_secure_design",
+   "text": "The project MUST have at least one primary developer who knows how to design secure software. (See ‘details’ for the exact requirements.)",
+   "state": "not checkable",
+   "reason": "The knowledge of a person cannot be tested by a script. The secure design rules are enforced in the code."
+  },
+  {
+   "standard": "badge",
+   "rule": "know_common_errors",
+   "text": "At least one of the project's primary developers MUST know of common kinds of errors that lead to vulnerabilities in this kind of software, as well as at least one method to counter or mitigate each of them.",
+   "state": "not checkable",
+   "reason": "The knowledge of a person cannot be tested by a script. The secure design rules are enforced in the code."
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_published",
+   "text": "The software produced by the project MUST use, by default, only cryptographic protocols and algorithms that are publicly published and reviewed by experts (if cryptographic protocols and algorithms are used).",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_call",
+   "text": "If the software produced by the project is an application or library, and its primary purpose is not to implement cryptography, then it SHOULD only call on software specifically designed to implement cryptographic functions; it SHOULD NOT re-implement its own.",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_floss",
+   "text": "All functionality in the software produced by the project that depends on cryptography MUST be implementable using FLOSS.",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_keylength",
+   "text": "The security mechanisms within the software produced by the project MUST use default keylengths that at least meet the NIST minimum requirements through the year 2030 (as stated in 2012). It MUST be possible to configure the software so that smaller keylengths are completely disabled.",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_working",
+   "text": "The default security mechanisms within the software produced by the project MUST NOT depend on broken cryptographic algorithms (e.g., MD4, MD5, single DES, RC4, Dual_EC_DRBG), or use cipher modes that are inappropriate to the context, unless they are necessary to implement an interoperable protocol (where the protocol implemented is the most recent version of that standard broadly supported by the network ecosystem, that ecosystem requires the use of such an algorithm or mode, and that ecosystem does not offer any more secure alternative). The documentation MUST describe any relevant security risks and any known mitigations if these broken algorithms or modes are necessary for an interoperable protocol.",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_weaknesses",
+   "text": "The default security mechanisms within the software produced by the project SHOULD NOT depend on cryptographic algorithms or modes with known serious weaknesses (e.g., the SHA-1 cryptographic hash algorithm or the CBC mode in SSH).",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_pfs",
+   "text": "The security mechanisms within the software produced by the project SHOULD implement perfect forward secrecy for key agreement protocols so a session key derived from a set of long-term keys cannot be compromised if one of the long-term keys is compromised in the future.",
+   "state": "not applicable",
+   "reason": "The project runs no key agreement of its own. TLS does that outside it."
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_password_storage",
+   "text": "If the software produced by the project causes the storing of passwords for authentication of external users, the passwords MUST be stored as iterated hashes with a per-user salt by using a key stretching (iterated) algorithm (e.g., Argon2id, Bcrypt, Scrypt, or PBKDF2). See also OWASP Password Storage Cheat Sheet.",
+   "state": "not applicable",
+   "reason": "No password of a user is stored. The server password comes from its configuration."
+  },
+  {
+   "standard": "badge",
+   "rule": "crypto_random",
+   "text": "The security mechanisms within the software produced by the project MUST generate all cryptographic keys and nonces using a cryptographically secure random number generator, and MUST NOT do so using generators that are cryptographically insecure.",
+   "state": "enforced",
+   "check": "Standards: check-crypto and CodeQL",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "delivery_mitm",
+   "text": "The project MUST use a delivery mechanism that counters MITM attacks. Using https or ssh+scp is acceptable.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/readme/http-link.md"
+  },
+  {
+   "standard": "badge",
+   "rule": "delivery_unsigned",
+   "text": "A cryptographic hash (e.g., a sha1sum) MUST NOT be retrieved over http and used without checking for a cryptographic signature.",
+   "state": "enforced",
+   "check": "Standards: check-workflows (checksums and provenance published over HTTPS)",
+   "fault": "checks/faults/workflows/no-provenance.yml"
+  },
+  {
+   "standard": "badge",
+   "rule": "vulnerabilities_fixed_60_days",
+   "text": "There MUST be no unpatched vulnerabilities of medium or higher severity that have been publicly known for more than 60 days.",
+   "state": "enforced",
+   "check": "Nightly: vulnerability scan",
+   "fault": "checks/faults/security/vulnerable-dependency"
+  },
+  {
+   "standard": "badge",
+   "rule": "vulnerabilities_critical_fixed",
+   "text": "Projects SHOULD fix all critical vulnerabilities rapidly after they are reported.",
+   "state": "enforced",
+   "check": "Nightly: vulnerability scan",
+   "fault": "checks/faults/security/vulnerable-dependency"
+  },
+  {
+   "standard": "badge",
+   "rule": "no_leaked_credentials",
+   "text": "The public repositories MUST NOT leak a valid private credential (e.g., a working password or private key) that is intended to limit public access.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-secret-scanning.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "static_analysis",
+   "text": "At least one static code analysis tool (beyond compiler warnings and \"safe\" language modes) MUST be applied to any proposed major production release of the software before its release, if there is at least one FLOSS tool that implements this criterion in the selected language.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-codeql.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "static_analysis_common_vulnerabilities",
+   "text": "It is SUGGESTED that at least one of the static analysis tools used for the static_analysis criterion include rules or approaches to look for common vulnerabilities in the analyzed language or environment.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-codeql.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "static_analysis_fixed",
+   "text": "All medium and higher severity exploitable vulnerabilities discovered with static code analysis MUST be fixed in a timely way after they are confirmed.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-codeql.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "static_analysis_often",
+   "text": "It is SUGGESTED that static source code analysis occur on every commit or at least daily.",
+   "state": "enforced",
+   "check": "Nightly: check-repository-settings",
+   "fault": "checks/faults/repo/no-codeql.json"
+  },
+  {
+   "standard": "badge",
+   "rule": "dynamic_analysis",
+   "text": "It is SUGGESTED that at least one dynamic analysis tool be applied to any proposed major production release of the software before its release.",
+   "state": "enforced",
+   "check": "Rules and server: fuzz tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/BackupFuzzTest.kt#random"
+  },
+  {
+   "standard": "badge",
+   "rule": "dynamic_analysis_unsafe",
+   "text": "It is SUGGESTED that if the software produced by the project includes software written using a memory-unsafe language (e.g., C or C++), then at least one dynamic tool (e.g., a fuzzer or web application scanner) be routinely used in combination with a mechanism to detect memory safety problems such as buffer overwrites. If the project does not produce software written in a memory-unsafe language, choose \"not applicable\" (N/A).",
+   "state": "not applicable",
+   "reason": "The project is written in memory safe languages."
+  },
+  {
+   "standard": "badge",
+   "rule": "dynamic_analysis_enable_assertions",
+   "text": "It is SUGGESTED that the project use a configuration for at least some dynamic analysis (such as testing or fuzzing) which enables many assertions. In many cases these assertions should not be enabled in production builds.",
+   "state": "enforced",
+   "check": "Standards: check-assertions",
+   "fault": "checks/faults/tests/silent-default.kt"
+  },
+  {
+   "standard": "badge",
+   "rule": "dynamic_analysis_fixed",
+   "text": "All medium and higher severity exploitable vulnerabilities discovered with dynamic code analysis MUST be fixed in a timely way after they are confirmed.",
+   "state": "enforced",
+   "check": "All test checks",
+   "fault": "checks/faults/repo/broken-build.patch"
   }
  ]
 }
