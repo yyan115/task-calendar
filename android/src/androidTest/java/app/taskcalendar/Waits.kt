@@ -8,7 +8,6 @@ import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.performClick
 import androidx.compose.ui.unit.IntSize
 import androidx.test.platform.app.InstrumentationRegistry
 
@@ -72,8 +71,20 @@ fun App.settle() {
 fun App.openKeyboard(field: SemanticsNodeInteraction) {
     val _ =
         waitFor("the keyboard") {
-            val _ = field.performClick()
+            tapOnScreen(field)
             poll(KEYBOARD_MILLIS) { keyboardWindow() }
         }
     settle()
+}
+
+/**
+ * Taps the middle of a node through the system, as a finger would, so that the window of the node
+ * takes the input focus. A tap that the test framework hands to the view does not do that.
+ */
+private fun App.tapOnScreen(target: SemanticsNodeInteraction) {
+    val node = awaitStill(target).fetchSemanticsNode()
+    val corner = node.layoutInfo.coordinates.positionOnScreen()
+    val x = corner.x + node.size.width / 2
+    val y = corner.y + node.size.height / 2
+    val _ = device.click(x.toInt(), y.toInt())
 }
