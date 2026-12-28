@@ -10,7 +10,7 @@ from pathlib import Path
 
 LABELS = ("org.opencontainers.image.source", "org.opencontainers.image.licenses")
 DEPENDENCY_FILES = re.compile(
-    r"package(-lock)?\.json|\.gradle\.kts|\.properties|gradlew|/?gradle/? "
+    r"package(-lock)?\.json|\.gradle\.kts|\.properties|gradlew|/?gradle/? |^build-logic "
 )
 INSTALL = re.compile(r"\b(apt-get|apk|yum|dnf|microdnf)\b[^\n&]*\b(install|add)\b")
 SUPERVISOR = re.compile(r"supervisord|s6-overlay|[^&]&\s*(\"|'|$)|\s&\s")

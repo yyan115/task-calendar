@@ -16,7 +16,7 @@ from pathlib import Path
 
 from kotlin_source import blank
 
-KOTLIN = ("core/src", "server/src", "android/src")
+KOTLIN = ("core/src", "server/src", "android/src", "benchmark/src", "build-logic/convention/src")
 MAX_SHELL_LINES = 60
 LOOP = re.compile(r"(?<![\w.])(while\s*\(|do\s*\{)")
 FOREVER = re.compile(r"(?<![\w.])while\s*\(true\)\s*\{")

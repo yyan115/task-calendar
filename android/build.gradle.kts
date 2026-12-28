@@ -1,14 +1,10 @@
 plugins {
     alias(libs.plugins.android.application)
+    alias(libs.plugins.baselineprofile)
     alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.detekt)
-}
-
-detekt {
-    config.setFrom(rootProject.layout.projectDirectory.file("checks/detekt.yml"))
-    buildUponDefaultConfig = true
+    id("taskcalendar.checks")
 }
 
 fun env(name: String): String? =
@@ -61,23 +57,11 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
             signingConfig = signingConfigs.findByName("release")
         }
-    }
-
-    compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_17
-        targetCompatibility = JavaVersion.VERSION_17
-    }
-
-    // Every lint check is on, and a warning fails the build.
-    lint {
-        checkAllWarnings = true
-        warningsAsErrors = true
-        abortOnError = true
-        checkDependencies = true
-        checkTestSources = true
     }
 
     buildFeatures {
@@ -95,16 +79,14 @@ ksp {
     arg("room.generateKotlin", "false")
 }
 
-kotlin {
-    compilerOptions {
-        allWarningsAsErrors.set(true)
-        extraWarnings.set(true)
-        freeCompilerArgs.add("-Xreturn-value-checker=full")
-    }
+baselineProfile {
+    // One profile covers both versions of the app.
+    mergeIntoMain = true
 }
 
 dependencies {
     implementation(project(":core"))
+    baselineProfile(project(":benchmark"))
     implementation(libs.kotlinx.coroutines.android)
 
     implementation(platform(libs.compose.bom))
@@ -117,6 +99,7 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+    implementation(libs.profileinstaller)
     implementation(libs.work.runtime)
     implementation(libs.glance.appwidget)
     implementation(libs.glance.material3)

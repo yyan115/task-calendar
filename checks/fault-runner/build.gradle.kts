@@ -1,26 +1,14 @@
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
-    alias(libs.plugins.detekt)
     alias(libs.plugins.kotlin.jvm)
-}
-
-detekt {
-    config.setFrom(rootProject.layout.projectDirectory.file("checks/detekt.yml"))
-    buildUponDefaultConfig = true
-}
-
-java {
-    sourceCompatibility = JavaVersion.VERSION_17
-    targetCompatibility = JavaVersion.VERSION_17
+    id("taskcalendar.checks")
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.JVM_17)
-        extraWarnings.set(true)
-        freeCompilerArgs.add("-Xreturn-value-checker=full")
+        // The faults for detekt must compile, so their warnings do not fail the build.
+        allWarningsAsErrors.set(false)
         // Names each warning, so that a planted fault is matched to the warning it must raise.
         freeCompilerArgs.add("-Xrender-internal-diagnostic-names")
     }
@@ -38,7 +26,7 @@ sourceSets {
     }
 }
 
-// The faults for detekt must compile. The faults for the compiler must not.
+// The faults for the compiler must not compile.
 tasks.named<KotlinCompile>("compileCompilerKotlin") {
     compilerOptions.allWarningsAsErrors.set(true)
 }

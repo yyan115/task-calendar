@@ -4,6 +4,10 @@
 !build.gradle.kts
 !gradle.properties
 !gradle/**
+!build-logic/settings.gradle.kts
+!build-logic/convention/build.gradle.kts
+!build-logic/convention/src/**
+!checks/detekt.yml
 !core/build.gradle.kts
 !core/src/**
 !server/build.gradle.kts

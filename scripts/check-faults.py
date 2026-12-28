@@ -59,7 +59,7 @@ def detekt_found() -> Found:
     """Report what detekt, with type information, finds in its faults."""
     reports = ROOT / "checks" / "fault-runner" / "build" / "reports" / "detekt"
     shutil.rmtree(reports, ignore_errors=True)
-    print(gradle(":checks:fault-runner:detektMain"))
+    print(gradle(":fault-runner:detektMain"))
     found: Found = {}
     for report in reports.rglob("*.xml"):
         for file in ET.parse(report).getroot().iter("file"):
@@ -70,9 +70,9 @@ def detekt_found() -> Found:
 
 def recursion_found() -> Found:
     """Report the recursion found in the compiled fault."""
-    print(gradle(":checks:fault-runner:compileRecursionKotlin"))
+    print(gradle(":fault-runner:compileRecursionKotlin"))
     classes = "checks/fault-runner/build/classes/kotlin/recursion"
-    output = gradle(":checks:recursion:run", f"--args={classes}")
+    output = gradle(":recursion:run", f"--args={classes}")
     print(output)
     reported = "recursion: " in output
     return {"Recursion.kt": {"recursion:"}} if reported else {}
@@ -80,7 +80,7 @@ def recursion_found() -> Found:
 
 def compiler_found() -> Found:
     """Report what the compiler, with warnings as errors, finds in its faults."""
-    output = gradle(":checks:fault-runner:compileCompilerKotlin")
+    output = gradle(":fault-runner:compileCompilerKotlin")
     print(output)
     found: Found = {}
     for file, finding in re.findall(r"^[we]: (\S+?\.kt):\d+:\d+ \[(\w+)\]", output, re.MULTILINE):
@@ -145,6 +145,8 @@ TREES = {
     },
     "trees": {
         "constructs": ("check-constructs",),
+        "benchmark": ("check-benchmarks",),
+        "gradle": ("check-build", "check-build-files", "check-android-build"),
         "layers": ("check-layers",),
         "size": ("check-size",),
     },

@@ -1,5 +1,6 @@
 # Build output
 build/
+bench/
 .gradle/
 .kotlin/
 out/
