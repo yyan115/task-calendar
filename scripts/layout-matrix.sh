@@ -25,7 +25,7 @@ adb shell wm size "${size}"
 adb shell wm density "${density}"
 
 for nav in gestural threebutton; do
-  adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.${nav}"
+  switch_navigation "${nav}"
   for font in 1.0 1.3 2.0; do
     adb shell settings put system font_scale "${font}"
     for night in no yes; do
@@ -38,7 +38,8 @@ for nav in gestural threebutton; do
         pictures=false
         [[ "${nav}" = gestural ]] && [[ "${font}" != 1.3 ]] && [[ "${rotation}" = 0 ]] && pictures=true
         [[ "${nav}" = threebutton ]] && [[ "${font}" = 1.0 ]] && [[ "${night}" = no ]] && pictures=true
-        sleep 3
+        # The changes of the settings reach the apps as broadcasts.
+        adb shell am wait-for-broadcast-idle >/dev/null
         result=$(adb shell am instrument -w -e class app.taskcalendar.ScreenRulesTest \
           -e config "${config}" -e screenshots "${pictures}" -e fontScale "${font}" -e night "${night}" -e nav "${nav}" \
           -e rotation "${rotation}" -e width "${width}" -e height "${height}" "${runner}" | tr -d '\r')

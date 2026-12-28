@@ -5,13 +5,15 @@
 set -euo pipefail
 source "$(dirname "$0")/emulator-env.sh"
 
+finish() {
+  local status=$?
+  [[ "${status}" -eq 0 ]] || report_device
+  restore_clock
+}
+
 set_morning
-trap restore_clock EXIT
-adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"
-sleep 5
-# Changing the navigation bar restarts parts of the system, and the device can drop off for a moment.
-adb wait-for-device
-retry adb shell pm path android >/dev/null
+trap finish EXIT
+switch_navigation "$1"
 
 arguments=(
   -Pandroid.testInstrumentationRunnerArguments.serverUrl=http://10.0.2.2:8080

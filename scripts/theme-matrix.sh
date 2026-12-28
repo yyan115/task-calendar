@@ -13,7 +13,7 @@ total=0
 set_morning
 adb shell wm size 1080x2400
 adb shell wm density 420
-adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.gestural
+switch_navigation gestural
 adb shell settings put system font_scale 1.0
 
 for palette in navy indigo forest rose graphite dynamic; do
@@ -23,7 +23,8 @@ for palette in navy indigo forest rose graphite dynamic; do
     [[ "${variant}" = black ]] && black=true
     adb shell cmd uimode night "${night}" >/dev/null
     config="themes-${palette}-${variant}"
-    sleep 3
+    # The change of the night mode reaches the apps as a broadcast.
+    adb shell am wait-for-broadcast-idle >/dev/null
     total=$((total + 1))
     result=$(adb shell am instrument -w -e class app.taskcalendar.ScreenRulesTest \
       -e config "${config}" -e screenshots true -e fontScale 1.0 -e night "${night}" -e nav gestural \
