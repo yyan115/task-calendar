@@ -58,7 +58,8 @@ class ScreenRules(private val app: App) {
         }
         app.waitForIdle()
         val keyboard = runCatching {
-            waitFor("the keyboard", 10_000) {
+            // The first start of the keyboard takes long on a slow machine.
+            waitFor("the keyboard") {
                 automation.windows.find { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
             }
         }.getOrNull()
