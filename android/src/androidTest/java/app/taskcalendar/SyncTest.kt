@@ -5,12 +5,14 @@ import android.net.ConnectivityManager
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.work.WorkManager
 import app.taskcalendar.core.Action
 import app.taskcalendar.data.AppDatabase
 import app.taskcalendar.data.Repository
 import app.taskcalendar.data.Settings
 import app.taskcalendar.sync.SyncClient
 import app.taskcalendar.sync.SyncResult
+import app.taskcalendar.sync.SyncWorker
 import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
@@ -134,6 +136,18 @@ class SyncTest {
         first.sync()
         second.sync()
         assertEquals(null, second.data().entry(id))
+    }
+
+    @Test
+    fun theBackgroundSyncIsScheduledOnlyWhileSignedIn() {
+        fun scheduled() = WorkManager.getInstance(context).getWorkInfosForUniqueWork(SyncWorker.PERIODIC).get()
+            .any { !it.state.isFinished }
+
+        waitFor("no periodic sync while signed out") { Unit.takeIf { !scheduled() } }
+        assertEquals(null, runBlocking { container.syncClient.signIn(url!!, password) })
+        waitFor("the periodic sync") { Unit.takeIf { scheduled() } }
+        runBlocking { container.syncClient.signOut() }
+        waitFor("no periodic sync after signing out") { Unit.takeIf { !scheduled() } }
     }
 
     @Test

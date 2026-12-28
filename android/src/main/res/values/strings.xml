@@ -202,7 +202,7 @@
     <string name="pure_black_text">A black background in the dark theme</string>
     <string name="not_connected">Not connected</string>
     <string name="permissions">Permissions</string>
-    <string name="first_run_text">Allow these so that reminders arrive on time</string>
+    <string name="first_run_text">Task Calendar requires these permissions to work</string>
     <string name="permission_notifications">Notifications</string>
     <string name="permission_notifications_text">Reminders, with Done and Skip buttons</string>
     <string name="permission_battery">Battery usage</string>
