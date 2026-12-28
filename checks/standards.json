@@ -119,6 +119,12 @@
    "version": "2.2",
    "link": "https://www.w3.org/TR/WCAG22/",
    "rules": 55
+  },
+  "asvs": {
+   "name": "OWASP Application Security Verification Standard",
+   "version": "5.0.0",
+   "link": "https://owasp.org/www-project-application-security-verification-standard/",
+   "rules": 0
   }
  },
  "rules": [
