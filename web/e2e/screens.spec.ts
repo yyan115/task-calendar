@@ -118,7 +118,8 @@ test('every width from a small phone to a large monitor', async ({ page }, info)
 test('large browser text keeps everything readable', async ({ page }) => {
   await seed(page)
   await signIn(page)
-  await page.addStyleTag({ content: ':root { font-size: 200% !important }' })
+  // Set on the element, because the content security policy refuses an added style sheet.
+  await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'))
   await checkLayout(page, 'calendar with large text')
   await chooseView(page, 'Week')
   await checkLayout(page, 'week with large text')

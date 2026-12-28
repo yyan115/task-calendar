@@ -5,16 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" />
-    <script>
-      // The background of the last visit, until the page has set its theme.
-      try {
-        var background = localStorage.getItem('task-calendar.background')
-        if (background) {
-          document.documentElement.style.background = background
-          document.querySelector('meta[name="theme-color"]').setAttribute('content', background)
-        }
-      } catch (error) {}
-    </script>
+    <!-- A file of its own, because the server's content security policy refuses inline scripts. -->
+    <script src="/last-background.js"></script>
     <title>Task Calendar</title>
     <link rel="icon" type="image/png" href="/favicon.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

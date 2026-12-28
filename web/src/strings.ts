@@ -35,6 +35,13 @@ export const text = {
   period: 'AM or PM',
 
   settings: 'Settings',
+  devices: 'Signed-in devices',
+  thisDevice: 'This device',
+  lastUsed: (date: string) => `Last used ${date}`,
+  signOutDevice: (name: string) => `Sign out ${name}`,
+  phoneApp: 'Phone app',
+  browser: 'Browser',
+  confirmPassword: 'Password to confirm',
   appearance: 'Appearance',
   theme: 'Theme',
   colours: 'Colours',

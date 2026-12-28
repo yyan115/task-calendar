@@ -6,28 +6,42 @@ import java.util.UUID
 
 private const val SECRET_BYTES = 32
 
-private const val SCHEMA_VERSION = 1
-
-private val tables =
+/** The tables that each version of the database adds, in order. */
+private val versions =
     listOf(
-        "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
-        "CREATE TABLE entries (id TEXT PRIMARY KEY, body TEXT NOT NULL, seq INTEGER NOT NULL)",
-        "CREATE TABLE records (id TEXT PRIMARY KEY, body TEXT NOT NULL, seq INTEGER NOT NULL)",
-        "CREATE INDEX entries_seq ON entries (seq)",
-        "CREATE INDEX records_seq ON records (seq)",
+        listOf(
+            "CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)",
+            "CREATE TABLE entries (id TEXT PRIMARY KEY, body TEXT NOT NULL, seq INTEGER NOT NULL)",
+            "CREATE TABLE records (id TEXT PRIMARY KEY, body TEXT NOT NULL, seq INTEGER NOT NULL)",
+            "CREATE INDEX entries_seq ON entries (seq)",
+            "CREATE INDEX records_seq ON records (seq)",
+        ),
+        // Added tables are ignored by an earlier server, so going back stays possible.
+        listOf(
+            "CREATE TABLE sessions (id TEXT PRIMARY KEY, token TEXT NOT NULL UNIQUE, " +
+                "created INTEGER NOT NULL, used INTEGER NOT NULL, client TEXT NOT NULL, " +
+                "device TEXT NOT NULL, password TEXT NOT NULL)",
+        ),
     )
 
-/** Creates the tables of a new database, with its id and the secret that signs sessions. */
+private fun SqlDatabase.describe() {
+    setMeta("serverId", UUID.randomUUID().toString())
+    val secret = ByteArray(SECRET_BYTES).also { SecureRandom().nextBytes(it) }
+    setMeta("secret", Base64.getEncoder().encodeToString(secret))
+    setMeta("seq", "0")
+}
+
+/**
+ * Brings a database up to the current version. A new one also gets its id and the secret that
+ * marks sessions.
+ */
 fun SqlDatabase.migrate() {
     val version = query("PRAGMA user_version") { it.getInt(1) }.single()
-    if (version >= SCHEMA_VERSION) return
+    if (version >= versions.size) return
     transaction {
-        tables.forEach { execute(it) }
-        setMeta("serverId", UUID.randomUUID().toString())
-        val secret = ByteArray(SECRET_BYTES).also { SecureRandom().nextBytes(it) }
-        setMeta("secret", Base64.getEncoder().encodeToString(secret))
-        setMeta("seq", "0")
-        execute("PRAGMA user_version = $SCHEMA_VERSION")
+        versions.drop(version).forEach { tables -> tables.forEach { execute(it) } }
+        if (version == 0) describe()
+        execute("PRAGMA user_version = ${versions.size}")
     }
 }
 

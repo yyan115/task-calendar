@@ -5,11 +5,14 @@ import java.sql.DriverManager
 import java.sql.PreparedStatement
 import java.sql.ResultSet
 
+private const val NO_TRANSACTION = "no transaction is active"
+
 /** One SQLite connection. Callers take turns. */
 class SqlDatabase(
     path: String,
 ) : AutoCloseable {
     private val db: Connection = DriverManager.getConnection("jdbc:sqlite:$path")
+    private var inTransaction = false
 
     private fun <T> statement(
         sql: String,
@@ -41,18 +44,26 @@ class SqlDatabase(
 
     /** Runs [block] so that all of its writes are kept or none. Nested calls join the outer one. */
     fun <T> transaction(block: () -> T): T {
-        if (!db.autoCommit) return block()
-        db.autoCommit = false
+        if (inTransaction) return block()
+        execute("BEGIN IMMEDIATE")
+        inTransaction = true
         var committed = false
         try {
             val result = block()
-            db.commit()
+            execute("COMMIT")
             committed = true
             return result
         } finally {
-            if (!committed) db.rollback()
-            db.autoCommit = true
+            inTransaction = false
+            if (!committed) rollback()
         }
+    }
+
+    /** SQLite rolls back by itself after some failures, such as a full disk. */
+    private fun rollback() {
+        val failure = runCatching { execute("ROLLBACK") }.exceptionOrNull() ?: return
+        // There is nothing left to roll back. The failure that caused this is on its way up.
+        if (NO_TRANSACTION !in failure.message.orEmpty()) throw failure
     }
 
     override fun close() = db.close()

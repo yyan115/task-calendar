@@ -46,6 +46,8 @@ private class JsonTable<T>(
  */
 class Store(
     path: String,
+    /** The most pages that the database may hold, or null for no limit of its own. */
+    maxPages: Int? = null,
 ) : SyncStore,
     AutoCloseable {
     private val db = SqlDatabase(path)
@@ -55,12 +57,15 @@ class Store(
     init {
         db.execute("PRAGMA journal_mode = WAL")
         db.execute("PRAGMA busy_timeout = 5000")
+        maxPages?.let { db.execute("PRAGMA max_page_count = $it") }
         db.migrate()
         entries = JsonTable(db, "entries", Entry.serializer())
         records = JsonTable(db, "records", Record.serializer())
     }
 
     override val serverId: String = db.meta("serverId")
+
+    val sessions: Sessions = SessionTable(this, db)
 
     val secret: ByteArray = Base64.getDecoder().decode(db.meta("secret"))
 

@@ -25,6 +25,9 @@ import java.util.UUID
 
 private const val ENTRY = "/entries/{id}"
 
+/** A client gives a new item a random key, so that sending it twice adds it once. */
+private const val IDEMPOTENCY_KEY = "Idempotency-Key"
+
 private fun ApplicationCall.entryId(): String? = parameters["id"]
 
 private fun Store.activeEntry(id: String?): Entry =
@@ -37,6 +40,24 @@ private fun Store.detail(id: String?): EntryDetail {
     return EntryDetail(entry, pending, pending ?: entry.date, records)
 }
 
+/**
+ * The item of [key], added from [draft] unless it is there. An item that was deleted stays
+ * deleted, so a late request cannot bring it back.
+ */
+private fun Store.createOnce(
+    key: String?,
+    draft: EntryDraft,
+    now: Long,
+): Entry {
+    val id = key?.let { UUID.fromString(it).toString() } ?: UUID.randomUUID().toString()
+    val existing = entry(id)
+    if (existing != null) {
+        if (existing.deleted) throw NotFoundException()
+        return existing
+    }
+    return createEntry(id, draft, now).also { save(it) }
+}
+
 private fun Store.change(
     id: String?,
     draft: EntryDraft,
@@ -46,6 +67,8 @@ private fun Store.change(
     return updateEntry(old, draft, recordsFor(old.id), now).also { save(it) }
 }
 
+private fun Record.handling() = Handling(action, actedDate, remark)
+
 private fun Store.act(
     id: String?,
     request: ResultRequest,
@@ -54,6 +77,9 @@ private fun Store.act(
     val entry = activeEntry(id)
     val history = recordsFor(entry.id)
     val handling = Handling(request.action, request.actedDate, request.remark)
+    // A request that is sent again finds its record as it left it.
+    val stored = history.find { it.dueDate == request.dueDate && !it.deleted }
+    if (stored != null && stored.handling() == handling) return stored
     return recordResult(entry, history, request.dueDate, handling, now).also { save(it) }
 }
 
@@ -76,8 +102,8 @@ fun Route.entryRoutes(
 
     post("/entries") {
         val draft = call.receive<EntryDraft>()
-        val entry = createEntry(UUID.randomUUID().toString(), draft, clock())
-        store.save(entry)
+        val key = call.request.headers[IDEMPOTENCY_KEY]
+        val entry = store.locked { createOnce(key, draft, clock()) }
         call.respond(HttpStatusCode.Created, entry)
     }
 

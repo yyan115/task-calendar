@@ -36,6 +36,7 @@ dependencies {
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.cio)
     implementation(libs.ktor.server.auth)
+    implementation(libs.ktor.server.body.limit)
     implementation(libs.ktor.server.content.negotiation)
     implementation(libs.ktor.server.status.pages)
     implementation(libs.ktor.serialization.json)
@@ -48,6 +49,8 @@ dependencies {
     // Runs the contract tests that the core module shares, which are written for JUnit 4.
     testImplementation(testFixtures(project(":core")))
     testImplementation(libs.junit4)
+    // The tests of the security log read what was written.
+    testImplementation(libs.logback)
     testRuntimeOnly(libs.junit.vintage)
     testRuntimeOnly(libs.junit.launcher)
 }

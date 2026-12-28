@@ -6,7 +6,6 @@ import app.taskcalendar.core.Action
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.LocalDateSerializer
 import app.taskcalendar.core.Record
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -57,7 +56,7 @@ fun Route.api(
     get("/health") { call.respond(mapOf("status" to "ok")) }
     signInRoutes(auth)
     authenticate {
-        get("/session") { call.respond(HttpStatusCode.NoContent) }
+        sessionRoutes(auth)
         calendarRoutes(store)
         entryRoutes(store, clock)
         resultRoutes(store, clock)
