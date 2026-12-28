@@ -7,7 +7,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
@@ -130,6 +132,12 @@ fun App.assertTitle(month: YearMonth) = assertTitle(month.atDay(1), month.atEndO
 /** Opens the list of a day from the month view, changing month when needed. */
 fun App.openDay(date: LocalDate) {
     awaitTag("month-title")
+    awaitTag("day-$date")
+    // On a short screen the month scrolls, and its last weeks start out of sight.
+    val inScroll = hasTestTag("day-$date") and hasAnyAncestor(hasScrollAction())
+    if (onAllNodes(inScroll).fetchSemanticsNodes().isNotEmpty()) {
+        onNodeWithTag("day-$date").performScrollTo()
+    }
     clickTag("day-$date")
     awaitTag("day-list")
 }
