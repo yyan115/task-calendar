@@ -143,6 +143,12 @@
    "version": "2026-12",
    "link": "https://developer.android.com/docs/quality-guidelines/core-app-quality",
    "rules": 69
+  },
+  "engreview": {
+   "name": "Google engineering practices",
+   "version": "2026-12",
+   "link": "https://google.github.io/eng-practices/",
+   "rules": 26
   }
  },
  "rules": [
@@ -6374,6 +6380,202 @@
    "state": "waiting",
    "reason": "The app is not on Google Play.",
    "subject": "android/src/main/play/**"
+  },
+  {
+   "standard": "engreview",
+   "rule": "standard",
+   "text": "A change is approved when it improves the health of the code, and never when it worsens it.",
+   "state": "not checkable",
+   "reason": "Health as a whole is a judgement. The measurable parts have their own rules."
+  },
+  {
+   "standard": "engreview",
+   "rule": "style-authority",
+   "text": "On matters of style the style guide is the authority.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint, ESLint",
+   "fault": "checks/faults/ktlint/indent.kt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "design",
+   "text": "The design of a change is sound, belongs in the codebase and integrates well.",
+   "state": "not checkable",
+   "reason": "Design is a judgement."
+  },
+  {
+   "standard": "engreview",
+   "rule": "functionality",
+   "text": "A change does what was intended and handles edge cases and concurrency.",
+   "state": "enforced",
+   "check": "Rules and server and Android API 36: tests",
+   "fault": "test:checks/faults/tests/untested-change.patch#tests"
+  },
+  {
+   "standard": "engreview",
+   "rule": "complexity",
+   "text": "Code is no more complex than it needs to be, with nothing built for a future need.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt complexity and unused code rules",
+   "fault": "checks/faults/detekt/complex.kt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "tests-in-change",
+   "text": "A change carries its tests in the same change.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/changes/untested.patch"
+  },
+  {
+   "standard": "engreview",
+   "rule": "test-quality",
+   "text": "Tests fail when the code is broken and make useful assertions.",
+   "state": "enforced",
+   "check": "Standards: mutation testing of the changed code",
+   "fault": "checks/faults/tests/assertion-free.kt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "naming",
+   "text": "Names say fully what a thing is or does.",
+   "state": "not checkable",
+   "reason": "Whether a name says enough is a judgement. Naming style has its own rules."
+  },
+  {
+   "standard": "engreview",
+   "rule": "comments",
+   "text": "Comments explain why, not what, and unclear code is made simpler.",
+   "state": "not checkable",
+   "reason": "Telling why from what needs a reader."
+  },
+  {
+   "standard": "engreview",
+   "rule": "consistency",
+   "text": "New code is consistent with the style guide and the surrounding code.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint, ESLint, detekt",
+   "fault": "checks/faults/ktlint/indent.kt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "documentation",
+   "text": "A change to how people build, test, use or release the code updates the documentation.",
+   "state": "enforced",
+   "check": "Standards: check-readme",
+   "fault": "checks/faults/changes/undocumented-setting.patch"
+  },
+  {
+   "standard": "engreview",
+   "rule": "every-line",
+   "text": "A reviewer reads every line.",
+   "state": "not applicable",
+   "reason": "Needs a reviewer besides the author. The project has one developer."
+  },
+  {
+   "standard": "engreview",
+   "rule": "context",
+   "text": "A change is judged in the context of the file and the system.",
+   "state": "not applicable",
+   "reason": "Needs a reviewer besides the author. The project has one developer."
+  },
+  {
+   "standard": "engreview",
+   "rule": "review-speed",
+   "text": "A review request is answered within one business day.",
+   "state": "not applicable",
+   "reason": "Needs a reviewer besides the author. The project has one developer."
+  },
+  {
+   "standard": "engreview",
+   "rule": "review-comments",
+   "text": "Review comments are courteous, explain their reason and label their severity.",
+   "state": "not applicable",
+   "reason": "Needs a reviewer besides the author. The project has one developer."
+  },
+  {
+   "standard": "engreview",
+   "rule": "pushback",
+   "text": "Disagreement in review is settled on technical facts.",
+   "state": "not applicable",
+   "reason": "Needs a reviewer besides the author. The project has one developer."
+  },
+  {
+   "standard": "engreview",
+   "rule": "clean-now",
+   "text": "Complexity is cleaned up before the change goes in, not later.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt, no TODO comments",
+   "fault": "checks/faults/detekt/todo.kt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "emergencies",
+   "text": "Only a real emergency skips the standard, and the change is reviewed afterwards.",
+   "state": "enforced",
+   "check": "Ruleset check: main accepts no change that skips the checks",
+   "fault": "checks/faults/repo/ruleset-bypass.json"
+  },
+  {
+   "standard": "engreview",
+   "rule": "first-line",
+   "text": "The first line of a change description is a short imperative sentence, followed by an empty line.",
+   "state": "enforced",
+   "check": "Standards: check-commits",
+   "fault": "checks/faults/repo/long-subject.txt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "informative-body",
+   "text": "The description says what changes and why.",
+   "state": "enforced",
+   "check": "Standards: check-commits (a body is required)",
+   "fault": "checks/faults/repo/no-body.txt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "bad-descriptions",
+   "text": "Descriptions such as \"Fix bug\" or \"Fix build\" are not accepted.",
+   "state": "enforced",
+   "check": "Standards: check-commits",
+   "fault": "checks/faults/repo/fix-bug.txt"
+  },
+  {
+   "standard": "engreview",
+   "rule": "review-description",
+   "text": "The description is read again before the change is submitted.",
+   "state": "not checkable",
+   "reason": "Reading leaves no trace a script can verify."
+  },
+  {
+   "standard": "engreview",
+   "rule": "self-contained",
+   "text": "A change makes one minimal self contained step.",
+   "state": "not checkable",
+   "reason": "Whether a change is one thing is a judgement. Its size has its own rule."
+  },
+  {
+   "standard": "engreview",
+   "rule": "size",
+   "text": "100 lines is reasonable for a change and 1000 is usually too large.",
+   "state": "enforced",
+   "check": "Standards: check-change-size",
+   "fault": "checks/faults/repo/large-change.patch"
+  },
+  {
+   "standard": "engreview",
+   "rule": "system-works",
+   "text": "The system works after each change, and no change breaks the build.",
+   "state": "enforced",
+   "check": "All required checks on every pull request",
+   "fault": "checks/faults/repo/broken-build.patch"
+  },
+  {
+   "standard": "engreview",
+   "rule": "separate-refactoring",
+   "text": "Large refactorings are separate from changes of behaviour.",
+   "state": "not checkable",
+   "reason": "Telling a refactoring from a change of behaviour needs a reader."
   }
  ]
 }
