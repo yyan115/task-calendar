@@ -210,7 +210,7 @@ The web page needs a current version of Chrome, Edge, Firefox or Safari (16.4 or
 
 The server connects to nothing. It accepts HTTP connections and stores data in one SQLite database, through one connection that requests share in turn and that waits up to 5 seconds for a lock. A request that runs longer than 60 seconds is answered with 408, and its work is dropped.
 
-The app connects only to the server entered in Settings. It waits 10 seconds to connect and 30 seconds for an answer. A failed sync is tried again later with a growing pause.
+The app connects only to the server entered in Settings. It waits 10 seconds to connect, 30 seconds for each part of an answer and 60 seconds for a whole request. A sync that fails for a passing reason is tried again up to 5 times, after 15 seconds at first and twice as long each time up to 2 minutes, with a random spread. A refused request is not repeated. The web page gives up on a request after 60 seconds.
 
 ### Data protection
 

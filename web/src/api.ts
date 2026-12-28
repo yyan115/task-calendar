@@ -12,6 +12,9 @@ export class ApiError extends Error {
 
 const UNREACHABLE = 0
 
+/** A request is given up after this long, whether it is connecting, waiting or reading. */
+const REQUEST_MILLIS = 60_000
+
 const errorOf = async (response: Response): Promise<string> => {
   const body: unknown = await response.json().catch(() => null)
   const known = typeof body === 'object' && body !== null && 'error' in body
@@ -28,7 +31,8 @@ async function send(
     body === undefined
       ? { method, headers }
       : { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }
-  const response = await fetch(`/api${path}`, request).catch(() => {
+  const signal = AbortSignal.timeout(REQUEST_MILLIS)
+  const response = await fetch(`/api${path}`, { ...request, signal }).catch(() => {
     throw new ApiError(UNREACHABLE, text.serverUnreachable)
   })
   if (!response.ok) throw new ApiError(response.status, await errorOf(response))

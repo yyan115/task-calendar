@@ -5,6 +5,7 @@ import android.content.SharedPreferences
 import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.security.SecureRandom
 
 private const val SERVER_URL = "serverUrl"
 private const val TOKEN = "token"
@@ -12,6 +13,7 @@ private const val SERVER_ID = "serverId"
 private const val CURSOR = "cursor"
 private const val LAST_SYNC = "lastSync"
 private const val ERROR = "error"
+private const val SEED = "seed"
 
 data class SyncStatus(
     val serverUrl: String = "",
@@ -49,6 +51,15 @@ class SyncSettings(
     var cursor: Long
         get() = preferences.getLong(CURSOR, 0)
         set(value) = write { putLong(CURSOR, value) }
+
+    /** A number of this phone's own, which spreads its syncs apart from those of other phones. */
+    val seed: Long
+        get() =
+            if (preferences.contains(SEED)) {
+                preferences.getLong(SEED, 0)
+            } else {
+                SecureRandom().nextLong().also { write { putLong(SEED, it) } }
+            }
 
     fun recordSuccess(time: Long) =
         write {

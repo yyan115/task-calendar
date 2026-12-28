@@ -3,6 +3,7 @@ package app.taskcalendar.sync
 import androidx.room.withTransaction
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.Entry
+import app.taskcalendar.core.InsecureAddressException
 import app.taskcalendar.core.Record
 import app.taskcalendar.core.SyncRequest
 import app.taskcalendar.core.SyncResponse

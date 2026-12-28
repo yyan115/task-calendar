@@ -56,6 +56,21 @@ test('an out of date browser is told so', async ({ page }) => {
   await expect(page.getByLabel('Password')).toHaveCount(0)
 })
 
+test('every request has a time limit', async ({ page }) => {
+  await page.addInitScript(() => {
+    const send = window.fetch.bind(window)
+    const unlimited: string[] = []
+    Object.assign(window, { unlimited })
+    window.fetch = (input, init) => {
+      if (!init?.signal) unlimited.push(JSON.stringify(input))
+      return send(input, init)
+    }
+  })
+  await signIn(page)
+  await openSchedule(page)
+  expect(await flag(page, 'unlimited')).toEqual([])
+})
+
 test('only supported browser technology is used', async ({ page }) => {
   await signIn(page)
   await expect(page.locator('applet, embed, object, frame, iframe')).toHaveCount(0)
