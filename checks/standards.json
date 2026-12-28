@@ -71,6 +71,18 @@
    "version": "1.2",
    "link": "https://slsa.dev/spec/v1.2/build-requirements",
    "rules": 8
+  },
+  "sdl": {
+   "name": "Microsoft Security Development Lifecycle practices",
+   "version": "2026",
+   "link": "https://www.microsoft.com/en-us/securityengineering/sdl/practices",
+   "rules": 10
+  },
+  "msfund": {
+   "name": "Microsoft Engineering Fundamentals Checklist",
+   "version": "2024-08-26",
+   "link": "https://microsoft.github.io/code-with-engineering-playbook/engineering-fundamentals-checklist/",
+   "rules": 37
   }
  },
  "rules": [
@@ -605,6 +617,368 @@
    "state": "enforced",
    "check": "Standards: release uses no cache and no self-hosted runner",
    "fault": "checks/faults/ci/cached-release.yml"
+  },
+  {
+   "standard": "sdl",
+   "rule": "1",
+   "text": "Establish security standards, metrics and governance.",
+   "state": "enforced",
+   "check": "Standards: this list and its check",
+   "fault": "checks/faults/standards/unenforced.json"
+  },
+  {
+   "standard": "sdl",
+   "rule": "2",
+   "text": "Require the use of proven security features, languages and frameworks.",
+   "state": "enforced",
+   "check": "Standards: CodeQL, dependency review",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "sdl",
+   "rule": "3",
+   "text": "Perform security design review and threat modeling.",
+   "state": "enforced",
+   "check": "Standards: check-threats (each threat has a mitigation and a test)",
+   "fault": "checks/faults/requirements/threat-without-test"
+  },
+  {
+   "standard": "sdl",
+   "rule": "4",
+   "text": "Define and use cryptography standards.",
+   "state": "enforced",
+   "check": "Standards: CodeQL, check-crypto (approved algorithms only)",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "sdl",
+   "rule": "5",
+   "text": "Secure the software supply chain.",
+   "state": "enforced",
+   "check": "Standards: Gradle dependency verification, dependency review, pinned actions and images",
+   "fault": "checks/faults/ci/unpinned-action.yml"
+  },
+  {
+   "standard": "sdl",
+   "rule": "6",
+   "text": "Secure the engineering environment.",
+   "state": "enforced",
+   "check": "Standards: zizmor, read only tokens, secret scanning",
+   "fault": "checks/faults/ci/write-all.yml"
+  },
+  {
+   "standard": "sdl",
+   "rule": "7",
+   "text": "Perform security testing.",
+   "state": "enforced",
+   "check": "Standards: CodeQL and fuzz tests",
+   "fault": "checks/faults/security/weak-crypto.kt"
+  },
+  {
+   "standard": "sdl",
+   "rule": "8",
+   "text": "Ensure operational platform security.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint, container runs without root",
+   "fault": "checks/faults/docker/root.Dockerfile"
+  },
+  {
+   "standard": "sdl",
+   "rule": "9",
+   "text": "Implement security monitoring and response.",
+   "state": "enforced",
+   "check": "Standards: security policy and private vulnerability reporting",
+   "fault": "checks/faults/repo/no-security-policy"
+  },
+  {
+   "standard": "sdl",
+   "rule": "10",
+   "text": "Provide security training.",
+   "state": "not applicable",
+   "reason": "The project has one developer and no staff to train."
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-1",
+   "text": "The default target branch is locked.",
+   "state": "enforced",
+   "check": "Standards: ruleset of the main branch",
+   "fault": "checks/faults/ruleset/no-protection.json"
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-2",
+   "text": "Merges are done through pull requests.",
+   "state": "enforced",
+   "check": "Standards: ruleset of the main branch",
+   "fault": "checks/faults/ruleset/no-protection.json"
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-3",
+   "text": "Pull requests reference related work items.",
+   "state": "not applicable",
+   "reason": "The project keeps no work item tracker. Each pull request describes its own change."
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-4",
+   "text": "Commit history is consistent and commit messages say what and why.",
+   "state": "enforced",
+   "check": "Standards: check-commits",
+   "fault": "checks/faults/change/bad-commit.txt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-5",
+   "text": "Branch naming is consistent.",
+   "state": "enforced",
+   "check": "Standards: check-branches",
+   "fault": "checks/faults/change/branches.txt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-6",
+   "text": "The repository structure is documented.",
+   "state": "enforced",
+   "check": "Standards: check-readme (every module is named)",
+   "fault": "checks/faults/repo/readme-without-module"
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-7",
+   "text": "Secrets are not part of the history or made public.",
+   "state": "enforced",
+   "check": "Standards: secret scanning with push protection",
+   "fault": "checks/faults/security/secret.txt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "source-8",
+   "text": "Public repositories have the required files in the default branch.",
+   "state": "enforced",
+   "check": "Standards: check-repository (README, LICENSE, SECURITY)",
+   "fault": "checks/faults/repo/no-license"
+  },
+  {
+   "standard": "msfund",
+   "rule": "work-1",
+   "text": "All items are tracked in a work item system.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "work-2",
+   "text": "The board is organized.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "testing-1",
+   "text": "Unit tests cover more than 90 percent of all components.",
+   "state": "enforced",
+   "check": "Standards: coverage limits (Kover, vitest)",
+   "fault": "checks/faults/coverage/uncovered.kt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "testing-2",
+   "text": "Integration tests test the solution end to end.",
+   "state": "enforced",
+   "check": "Web page: browser tests against the real server",
+   "fault": "test:web/e2e/planner.spec.ts#test("
+  },
+  {
+   "standard": "msfund",
+   "rule": "cicd-1",
+   "text": "CI builds and tests every pull request.",
+   "state": "enforced",
+   "check": "Standards: ruleset of the main branch",
+   "fault": "checks/faults/ruleset/missing-check.json"
+  },
+  {
+   "standard": "msfund",
+   "rule": "cicd-2",
+   "text": "Changes are deployed to a replica environment before they are merged.",
+   "state": "enforced",
+   "check": "Docker Compose: the server is built and started from the change",
+   "fault": "test:scripts/check-compose.sh#docker compose"
+  },
+  {
+   "standard": "msfund",
+   "rule": "cicd-3",
+   "text": "The main branch is always shippable.",
+   "state": "enforced",
+   "check": "Standards: release accepts only a commit that passed every check",
+   "fault": "checks/faults/ci/release-without-gate.yml"
+  },
+  {
+   "standard": "msfund",
+   "rule": "security-1",
+   "text": "Access is granted only as needed.",
+   "state": "enforced",
+   "check": "Scripts and workflows: zizmor excessive-permissions",
+   "fault": "checks/faults/ci/write-all.yml"
+  },
+  {
+   "standard": "msfund",
+   "rule": "security-2",
+   "text": "Secrets are stored securely and not checked in.",
+   "state": "enforced",
+   "check": "Standards: secret scanning with push protection",
+   "fault": "checks/faults/security/secret.txt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "security-3",
+   "text": "Data is encrypted in transit and passwords are hashed.",
+   "state": "enforced",
+   "check": "Rules and server: transport and authentication tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/TransportTest.kt#HTTPS is accepted from anywhere"
+  },
+  {
+   "standard": "msfund",
+   "rule": "security-4",
+   "text": "The system is split into segments with separation of concerns.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-1",
+   "text": "Significant business and functional events are tracked.",
+   "state": "not applicable",
+   "reason": "A personal calendar with no operator. The app promises to send nothing anywhere."
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-2",
+   "text": "Application faults and errors are logged.",
+   "state": "enforced",
+   "check": "Rules and server: server logs every failed request",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/ApiTest.kt#failure"
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-3",
+   "text": "The health of the system is monitored.",
+   "state": "enforced",
+   "check": "Docker Compose: container health check",
+   "fault": "test:Dockerfile#HEALTHCHECK"
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-4",
+   "text": "Client and server observability data can be told apart.",
+   "state": "not applicable",
+   "reason": "The clients record no observability data."
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-5",
+   "text": "The logging configuration can be changed without code changes.",
+   "state": "enforced",
+   "check": "Docker Compose: log level from the environment",
+   "fault": "checks/faults/server/log-level"
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-6",
+   "text": "Incoming tracing context is propagated.",
+   "state": "not applicable",
+   "reason": "The server calls no other service."
+  },
+  {
+   "standard": "msfund",
+   "rule": "observe-7",
+   "text": "GDPR compliance is ensured for personal information.",
+   "state": "not applicable",
+   "reason": "The maintainer runs no service and receives no data. Each person runs their own server."
+  },
+  {
+   "standard": "msfund",
+   "rule": "agile",
+   "text": "Agile and Scrum ceremonies, roles and working agreement.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "design",
+   "text": "Design reviews with advisors and recorded alternatives.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "review",
+   "text": "Code review agreement, two reviewers and review turnaround.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "retro",
+   "text": "Weekly retrospectives with experiments and owners.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "feedback",
+   "text": "Feedback to the organisation on blockers.",
+   "state": "not applicable",
+   "reason": "Team process. The project has one developer."
+  },
+  {
+   "standard": "msfund",
+   "rule": "devex-1",
+   "text": "Developers can build the source to verify that it compiles.",
+   "state": "enforced",
+   "check": "Rules and server: build of every module",
+   "fault": "checks/faults/compiler/Warning.kt"
+  },
+  {
+   "standard": "msfund",
+   "rule": "devex-2",
+   "text": "Developers can run all automated tests.",
+   "state": "enforced",
+   "check": "Standards: check-all runs every check locally",
+   "fault": "checks/faults/standards/check-all"
+  },
+  {
+   "standard": "msfund",
+   "rule": "devex-3",
+   "text": "Developers can start the system end to end.",
+   "state": "enforced",
+   "check": "Docker Compose: docker compose up",
+   "fault": "test:scripts/check-compose.sh#docker compose"
+  },
+  {
+   "standard": "msfund",
+   "rule": "devex-4",
+   "text": "Developers can attach a debugger.",
+   "state": "not checkable",
+   "reason": "A property of the developer tools, which the repository does not contain."
+  },
+  {
+   "standard": "msfund",
+   "rule": "devex-5",
+   "text": "Dependencies are installed automatically.",
+   "state": "enforced",
+   "check": "Rules and server: Gradle wrapper and npm lock file",
+   "fault": "checks/faults/repo/no-lockfile"
+  },
+  {
+   "standard": "msfund",
+   "rule": "devex-6",
+   "text": "Local development configuration values are provided.",
+   "state": "enforced",
+   "check": "Docker Compose: .env.example",
+   "fault": "test:.env.example#APP_PASSWORD"
   }
  ]
 }
