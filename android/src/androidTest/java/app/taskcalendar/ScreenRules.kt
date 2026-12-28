@@ -74,15 +74,14 @@ class ScreenRules(
             automation.serviceInfo.apply {
                 flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
             }
-        val _ =
-            waitFor("the keyboard") {
-                val _ = field.performClick()
-                val opensWithin = SystemClock.elapsedRealtime() + TAP_MILLIS
-                while (SystemClock.elapsedRealtime() < opensWithin && !keyboardOpen(automation)) {
-                    SystemClock.sleep(POLL_MILLIS)
-                }
-                Unit.takeIf { keyboardOpen(automation) }
+        waitFor("the keyboard") {
+            val _ = field.performClick()
+            val opensWithin = SystemClock.elapsedRealtime() + TAP_MILLIS
+            while (SystemClock.elapsedRealtime() < opensWithin && !keyboardOpen(automation)) {
+                SystemClock.sleep(POLL_MILLIS)
             }
+            Unit.takeIf { keyboardOpen(automation) }
+        }
     }
 
     private fun keyboardOpen(automation: UiAutomation): Boolean =
