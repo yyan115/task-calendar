@@ -26,22 +26,23 @@ import kotlinx.coroutines.withTimeoutOrNull
 @Composable
 fun AppRoot(
     viewModel: AppViewModel,
+    settings: SettingsViewModel,
     openEntry: MutableStateFlow<String?>,
 ) {
-    val loaded by viewModel.data.collectAsStateWithLifecycle()
+    val loaded by viewModel.uiState.collectAsStateWithLifecycle()
     val sized = systemBarsKnown()
     val context = LocalContext.current
-    val asked by viewModel.permissionsShown.collectAsStateWithLifecycle()
+    val asked by settings.permissionsShown.collectAsStateWithLifecycle()
     // Nothing to ask for when everything is allowed already.
     val askNow = !asked && !Permissions.all(context)
     LaunchedEffect(asked, askNow) {
-        if (!asked && !askNow) viewModel.markPermissionsShown()
+        if (!asked && !askNow) settings.markPermissionsShown()
     }
     Surface(Modifier.fillMaxSize()) {
         if (askNow) {
-            FirstRunScreen(onContinue = { viewModel.markPermissionsShown() })
+            FirstRunScreen(onContinue = { settings.markPermissionsShown() })
         } else if (sized) {
-            loaded?.let { Screens(viewModel, it, openEntry) }
+            loaded?.let { Screens(viewModel, settings, it, openEntry) }
         }
     }
 }
