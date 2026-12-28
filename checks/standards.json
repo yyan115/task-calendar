@@ -101,6 +101,12 @@
    "version": "docs.github.com 2026",
    "link": "https://docs.github.com/en/actions/reference/security/secure-use",
    "rules": 24
+  },
+  "gradle": {
+   "name": "Gradle best practices",
+   "version": "Gradle 9 user guide 2026",
+   "link": "https://docs.gradle.org/current/userguide/best_practices_index.html",
+   "rules": 47
   }
  },
  "rules": [
@@ -1833,6 +1839,376 @@
    "state": "enforced",
    "check": "Standards: dependency review",
    "fault": "checks/faults/repo/no-dependency-review"
+  },
+  {
+   "standard": "gradle",
+   "rule": "kotlin-dsl",
+   "text": "Use the Kotlin DSL.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/groovy.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "latest-minor",
+   "text": "Use the latest minor version of Gradle.",
+   "state": "enforced",
+   "check": "Standards: Dependabot updates the wrapper",
+   "fault": "checks/faults/repo/no-gradle-updates"
+  },
+  {
+   "standard": "gradle",
+   "rule": "plugins-block",
+   "text": "Apply plugins with the plugins block.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/apply-plugin.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "plugin-order",
+   "text": "Do not assume a plugin is applied after another.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/plugin-order.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "internal-apis",
+   "text": "Do not use internal APIs.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/internal-api.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "flags-properties",
+   "text": "Set build flags in gradle.properties.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/flag-in-script.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "root-name",
+   "text": "Name the root project.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/unnamed-root.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "subproject-properties",
+   "text": "Do not use gradle.properties in subprojects.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/subproject-properties"
+  },
+  {
+   "standard": "gradle",
+   "rule": "after-evaluate",
+   "text": "Avoid afterEvaluate.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/after-evaluate.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "incubating",
+   "text": "Use incubating APIs with care.",
+   "state": "not checkable",
+   "reason": "Whether a use of an incubating API is careful is a judgement."
+  },
+  {
+   "standard": "gradle",
+   "rule": "loggers",
+   "text": "Obtain loggers with Logging.getLogger outside tasks.",
+   "state": "not applicable",
+   "reason": "The build logs nothing outside tasks."
+  },
+  {
+   "standard": "gradle",
+   "rule": "modularize",
+   "text": "Split the build into modules.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "gradle",
+   "rule": "no-root-sources",
+   "text": "No source files in the root project.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/root-sources"
+  },
+  {
+   "standard": "gradle",
+   "rule": "build-logic",
+   "text": "Shared build logic lives in composite builds, not buildSrc.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/buildsrc"
+  },
+  {
+   "standard": "gradle",
+   "rule": "empty-projects",
+   "text": "No empty projects are created by include.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/empty-project.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "convention-plugins",
+   "text": "Common build logic is in convention plugins.",
+   "state": "enforced",
+   "check": "Standards: check-build (no repeated compiler settings)",
+   "fault": "checks/faults/gradle/repeated-settings.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "version-catalog",
+   "text": "Versions are centralised in a version catalog.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/inline-version.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "catalog-names",
+   "text": "Catalog entries are named as the guide shows.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/bad-alias.toml"
+  },
+  {
+   "standard": "gradle",
+   "rule": "settings-repositories",
+   "text": "Dependency repositories are set in the settings file.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/project-repository.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "no-stdlib",
+   "text": "The Kotlin standard library is not declared explicitly.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/stdlib.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "redundant-dependencies",
+   "text": "No redundant dependency declarations.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/duplicate-dependency.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "gav-string",
+   "text": "Dependencies use one group, artifact and version string.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/split-coordinates.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "content-filtering",
+   "text": "Repositories filter their content when there are several.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/unfiltered-repositories.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "narrow-exclusions",
+   "text": "Exclusions are narrow.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/broad-exclusion.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "attributes",
+   "text": "Consumable and resolvable configurations declare attributes.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/bare-configuration.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "depends-on",
+   "text": "Avoid dependsOn between tasks in favour of wired outputs.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/depends-on.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "cacheable",
+   "text": "Task caching is declared by annotation.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/cache-if.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "provider-get",
+   "text": "get() is not called on a provider outside a task action.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/provider-get.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "group-describe",
+   "text": "Custom tasks have a group and a description.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/undescribed-task.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "eager-files",
+   "text": "Eager file collection APIs are avoided.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/eager-files.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "early-resolve",
+   "text": "Configurations are not resolved before task execution.",
+   "state": "enforced",
+   "check": "Standards: check-build (configuration cache)",
+   "fault": "checks/faults/gradle/early-resolve.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "path-sensitivity",
+   "text": "File inputs use NONE and directories RELATIVE path sensitivity.",
+   "state": "not applicable",
+   "reason": "The build declares no custom task classes with file inputs."
+  },
+  {
+   "standard": "gradle",
+   "rule": "unique-outputs",
+   "text": "Tasks write to unique outputs.",
+   "state": "enforced",
+   "check": "Standards: check-build (configuration cache)",
+   "fault": "checks/faults/gradle/shared-output.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "task-names",
+   "text": "Task names are not hardcoded unless public API.",
+   "state": "not checkable",
+   "reason": "Whether a task name is public API is not recorded anywhere a tool can read."
+  },
+  {
+   "standard": "gradle",
+   "rule": "project-at-execution",
+   "text": "The Project instance is not used during task execution.",
+   "state": "enforced",
+   "check": "Standards: check-build (configuration cache)",
+   "fault": "checks/faults/gradle/project-in-action.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "lazy-wiring",
+   "text": "Lazy outputs are wired with map and flatMap.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/eager-wiring.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "collection-properties",
+   "text": "Collection property types are used for collections.",
+   "state": "not applicable",
+   "reason": "The build declares no custom task classes."
+  },
+  {
+   "standard": "gradle",
+   "rule": "bin-distribution",
+   "text": "Use the bin distribution.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/all-distribution.properties"
+  },
+  {
+   "standard": "gradle",
+   "rule": "utf8",
+   "text": "Files are encoded in UTF-8.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/no-encoding.properties"
+  },
+  {
+   "standard": "gradle",
+   "rule": "build-cache",
+   "text": "Use the build cache.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/no-build-cache.properties"
+  },
+  {
+   "standard": "gradle",
+   "rule": "configuration-cache",
+   "text": "Use the configuration cache.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/no-configuration-cache.properties"
+  },
+  {
+   "standard": "gradle",
+   "rule": "configuration-phase",
+   "text": "No expensive computation in the configuration phase.",
+   "state": "enforced",
+   "check": "Standards: check-build (configuration cache reports problems)",
+   "fault": "checks/faults/gradle/early-resolve.gradle.kts"
+  },
+  {
+   "standard": "gradle",
+   "rule": "distribution-checksum",
+   "text": "The distribution is verified by SHA-256.",
+   "state": "enforced",
+   "check": "Standards: check-build ",
+   "fault": "checks/faults/gradle/no-checksum.properties"
+  },
+  {
+   "standard": "gradle",
+   "rule": "wrapper-validation",
+   "text": "The wrapper is validated on every upgrade.",
+   "state": "enforced",
+   "check": "Standards: wrapper validation action",
+   "fault": "checks/faults/ci/no-wrapper-validation.yml"
+  },
+  {
+   "standard": "gradle",
+   "rule": "untrusted",
+   "text": "gradlew is not run on untrusted projects.",
+   "state": "not applicable",
+   "reason": "The repository runs only its own wrapper."
+  },
+  {
+   "standard": "gradle",
+   "rule": "reproducible",
+   "text": "Build output is byte for byte reproducible.",
+   "state": "enforced",
+   "check": "Standards: check-reproducible",
+   "fault": "checks/faults/reproducible/differ.txt"
+  },
+  {
+   "standard": "gradle",
+   "rule": "publishing",
+   "text": "Published artifacts are built securely.",
+   "state": "enforced",
+   "check": "Standards: release workflow with attestation",
+   "fault": "checks/faults/ci/no-attestation.yml"
   }
  ]
 }
