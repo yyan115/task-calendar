@@ -5,6 +5,7 @@ core/mutation-accepted.txt lists the faults that cannot change behaviour, one pe
     class | method | mutator | description | source line | reason
 The source line is the text of the changed line, so that an entry covers that line only.
 """
+
 import sys
 import xml.etree.ElementTree as ET
 from collections import Counter
@@ -16,15 +17,18 @@ ACCEPTED = ROOT / "core/mutation-accepted.txt"
 SOURCES = ROOT / "core/src/main/kotlin/app/taskcalendar/core"
 
 
-def source_line(mutation):
+def source_line(mutation: ET.Element) -> str:
+    """Return the text of the line that the mutation changed."""
     lines = (SOURCES / mutation.findtext("sourceFile", "")).read_text().splitlines()
     number = int(mutation.findtext("lineNumber", "0"))
     # Code copied in from the standard library has line numbers past the end of the file.
     return lines[number - 1].strip() if 0 < number <= len(lines) else f"(inlined line {number})"
 
 
-def key(mutation):
-    def text(name):
+def key(mutation: ET.Element) -> str:
+    """Return the line that names a mutation in the list of accepted ones."""
+
+    def text(name: str) -> str:
         return mutation.findtext(name, "").strip()
 
     return " | ".join(
@@ -38,7 +42,8 @@ def key(mutation):
     )
 
 
-def accepted():
+def accepted() -> dict[str, str]:
+    """Read the explained mutations and their reasons."""
     entries = {}
     for line in ACCEPTED.read_text().splitlines():
         if line.strip() and not line.startswith("#"):
@@ -49,7 +54,8 @@ def accepted():
     return entries
 
 
-def main():
+def main() -> None:
+    """Fail on a mutation that survived unexplained, or an explanation no longer needed."""
     mutations = list(ET.parse(REPORT).getroot())
     statuses = Counter(m.get("status") for m in mutations)
     print(", ".join(f"{status.lower()}: {count}" for status, count in sorted(statuses.items())))
@@ -58,13 +64,18 @@ def main():
     unexplained = [m for m in unnoticed if key(m) not in explained]
     for mutation in unexplained:
         print(f"UNNOTICED  {key(mutation)}  (line {mutation.findtext('lineNumber')})")
-    # A fault that ran out of time counts as noticed, but how often depends on how busy the machine is.
+    # A fault that ran out of time counts as noticed, but how often depends on how busy the
+    # machine is.
     # Its entry is kept until a run kills it for sure.
     undecided = {key(m) for m in mutations if m.get("status") == "TIMED_OUT"}
     stale = set(explained) - {key(m) for m in unnoticed} - undecided
     for name in sorted(stale):
         print(f"NO LONGER NEEDED  {name}")
-    print(f"{len(mutations)} faults planted, {len(unnoticed) - len(unexplained)} explained, {len(unexplained)} unexplained")
+    explained_count = len(unnoticed) - len(unexplained)
+    print(
+        f"{len(mutations)} faults planted, {explained_count} explained, "
+        f"{len(unexplained)} unexplained"
+    )
     sys.exit(1 if unexplained or stale or not mutations else 0)
 
 

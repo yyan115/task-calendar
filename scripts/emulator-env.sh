@@ -1,25 +1,61 @@
+# shellcheck shell=bash
 # Shared by the emulator scripts. avdmanager and the emulator must agree on where the AVD is.
-export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-$HOME/.android/avd}"
-export PATH="$ANDROID_HOME/platform-tools:$PATH"
+export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-${HOME}/.android/avd}"
+export PATH="${ANDROID_HOME:?}/platform-tools:${PATH}"
 
 # Ten in the morning of the current day, so that a run does not pass midnight and change "today".
 set_morning() {
   adb shell settings put global auto_time 0
   adb shell settings put global auto_time_zone 0
   adb shell cmd alarm set-timezone UTC >/dev/null
-  adb shell cmd alarm set-time "$(date -u -d "$(date -u +%F) 10:00:00" +%s)000" >/dev/null
+  local today morning
+  today=$(date -u +%F)
+  morning=$(date -u -d "${today} 10:00:00" +%s)
+  adb shell cmd alarm set-time "${morning}000" >/dev/null
 }
 
 # The real time again. A restart returns to it, so checks that restart must start from it.
 restore_clock() {
-  adb shell cmd alarm set-time "$(date -u +%s)000" >/dev/null
+  local now
+  now=$(date -u +%s)
+  adb shell cmd alarm set-time "${now}000" >/dev/null
+}
+
+# The process ids of the system server and the compositor, or nothing while they are away.
+services() { adb shell 'pidof system_server surfaceflinger' 2>/dev/null | tr -d '\r' || true; }
+
+# The first boot and a change of the navigation bar restart parts of the system, and every command
+# that runs meanwhile fails. Waits until the services keep their process ids.
+wait_until_stable() {
+  local first second
+  for _ in $(seq 30); do
+    adb wait-for-device
+    first=$(services)
+    sleep 10
+    second=$(services)
+    [[ -n "${first}" && "${first}" == "${second}" ]] && adb shell pm path android >/dev/null 2>&1 && return 0
+  done
+  echo "The device did not settle" >&2
+  return 1
+}
+
+# Usage: switch_navigation <gestural|threebutton>
+switch_navigation() {
+  adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"
+  wait_until_stable
+}
+
+# What is known about a device that stopped answering.
+report_device() {
+  adb devices -l >&2 || true
+  pgrep -af qemu-system >&2 || echo "The emulator process is gone" >&2
+  { sudo -n dmesg 2>/dev/null || true; } | grep -iE 'out of memory|killed process' | tail -5 >&2 || true
 }
 
 # Runs a command until it succeeds, for the first moments after boot when the system services
 # restart and answer "Broken pipe". Usage: retry <command...>
 retry() {
-  local attempt
-  for attempt in $(seq 30); do
+  for _ in $(seq 30); do
     "$@" && return 0
     sleep 2
   done

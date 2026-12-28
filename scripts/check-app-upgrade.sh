@@ -4,6 +4,8 @@
 # sync, the sign in. A test server must be running.
 # Usage: check-app-upgrade.sh <previous.apk> <new.apk> <sync|standalone>
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 
@@ -11,23 +13,28 @@ previous=$1
 new=$2
 version=$3
 # Each run adds its own entry, because the test server keeps what an earlier run sent.
-local_title=LocalOnly$version
+local_title=LocalOnly${version}
 base=http://localhost:8080
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 
 token() {
-  curl -fsS -X POST $base/api/login -H 'Content-Type: application/json' -d '{"password":"test-password"}' | jq -r .token
+  curl -fsS -X POST "${base}"/api/login -H 'Content-Type: application/json' -d '{"password":"test-password"}' | jq -r .token
 }
-api() { curl -fsS -H "Authorization: Bearer $(token)" -H 'Content-Type: application/json' "$@"; }
-server_titles() { api -X POST $base/api/sync -d '{}' | jq -r '.entries[] | select(.deleted | not) | .title'; }
+api() {
+  local session
+  session=$(token)
+  curl -fsS -H "Authorization: Bearer ${session}" -H 'Content-Type: application/json' "$@"
+}
+server_titles() { api -X POST "${base}"/api/sync -d '{}' | jq -r '.entries[] | select(.deleted | not) | .title'; }
 
-api -X POST $base/api/entries -d "{\"title\":\"ServerTask\",\"type\":\"TASK\",\"date\":\"$(date +%F)\"}" >/dev/null
+today=$(date +%F)
+api -X POST "${base}"/api/entries -d "{\"title\":\"ServerTask\",\"type\":\"TASK\",\"date\":\"${today}\"}" >/dev/null
 
 step "Install the previous release and sign in"
-adb uninstall "$pkg" >/dev/null 2>&1 || true
-adb install "$previous" >/dev/null
+adb uninstall "${pkg}" >/dev/null 2>&1 || true
+adb install "${previous}" >/dev/null
 allow_notifications
-adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+adb shell am start -W -n "${pkg}/.ui.MainActivity" >/dev/null
 sleep 5
 # The page that asks for permissions comes first, and Continue leaves it without answering.
 ui tap Continue
@@ -49,24 +56,26 @@ sleep 5
 ui tap Calendar
 ui tap Add
 ui tap Title
-ui type "$local_title"
+ui type "${local_title}"
 ui tap Save
 ui tap Schedule
-ui expect "$local_title"
+ui expect "${local_title}"
 ui expect ServerTask
 
 step "Install the new version over it"
-adb install -r "$new" >/dev/null
-adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
+adb install -r "${new}" >/dev/null
+adb shell am start -W -n "${pkg}/.ui.MainActivity" >/dev/null
 sleep 5
 ui tap Schedule
-ui expect "$local_title"
+ui expect "${local_title}"
 ui expect ServerTask
-if server_titles | grep -qx "$local_title"; then fail "the server had the local entry already"; fi
+found=$(server_titles)
+if grep -qx "${local_title}" <<<"${found}"; then fail "the server had the local entry already"; fi
 
-if [ "$version" = standalone ]; then
+if [[ "${version}" == standalone ]]; then
   step "The version without server keeps the data and cannot use the network"
-  if adb shell dumpsys package "$pkg" | grep -q 'android.permission.INTERNET'; then
+  found=$(adb shell dumpsys package "${pkg}")
+  if grep -q 'android.permission.INTERNET' <<<"${found}"; then
     fail "the app can use the network"
   fi
   adb shell cmd connectivity airplane-mode disable
@@ -82,9 +91,11 @@ adb shell cmd connectivity airplane-mode disable
 sleep 10
 ui tap "Sync now"
 for _ in $(seq 60); do
-  server_titles | grep -qx "$local_title" && break
+  found=$(server_titles)
+  grep -qx "${local_title}" <<<"${found}" && break
   sleep 2
 done
-server_titles | grep -qx "$local_title" || fail "the local entry never reached the server"
+found=$(server_titles)
+grep -qx "${local_title}" <<<"${found}" || fail "the local entry never reached the server"
 
 echo "App update check passed"

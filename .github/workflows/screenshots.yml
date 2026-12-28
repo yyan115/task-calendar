@@ -7,8 +7,13 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: screenshots
+  cancel-in-progress: true
+
 jobs:
   screenshots:
+    name: Screenshots
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     env:

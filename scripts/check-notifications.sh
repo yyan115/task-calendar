@@ -2,6 +2,8 @@
 # Notifications after a refused permission, an app update, a time zone change,
 # a daylight saving change and with battery saver and Doze on.
 set -euo pipefail
+# A command that fails inside $( ) ends the script too.
+shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 source "$(dirname "$0")/device-lib.sh"
 
@@ -15,51 +17,54 @@ step "Refused permission, then allowed"
 fresh_install refused
 refused=$(seed Refused TASK 10)
 sleep 30
-active "$refused" && fail "shown without permission"
+active "${refused}" && fail "shown without permission"
 allow_notifications
-adb shell am start -W -n "$pkg/.ui.MainActivity" >/dev/null
-wait_active "$refused" 30 Refused
+adb shell am start -W -n "${pkg}/.ui.MainActivity" >/dev/null
+wait_active "${refused}" 30 Refused
 
 step "App update keeps the reminder"
-fresh_install
+fresh_install allowed
 updated=$(seed Updated TASK 90)
-adb install -r "$apk" >/dev/null
+adb install -r "${apk}" >/dev/null
 sleep 10
-active "$updated" && fail "shown too early after the update"
-wait_active "$updated" 150 Updated
+active "${updated}" && fail "shown too early after the update"
+wait_active "${updated}" 150 Updated
 
 step "Time zone change"
-fresh_install
+fresh_install allowed
 moved=$(seed Moved TASK 7200)
 sleep 5
-active "$moved" && fail "shown before its time"
+active "${moved}" && fail "shown before its time"
 # Fourteen hours ahead, so the local time of the reminder has passed.
 set_zone Pacific/Kiritimati
-wait_active "$moved" 60 Moved
+wait_active "${moved}" 60 Moved
 set_zone UTC
 
 step "Daylight saving time"
-fresh_install
+fresh_install allowed
 set_zone Europe/London
 # One minute before the clocks go forward from 01:00 to 02:00 on 28 March 2027.
-set_clock "$(date -u -d '2027-03-28T00:59:00Z' +%s)000"
+before_change=$(date -u -d '2027-03-28T00:59:00Z' +%s)
+set_clock "${before_change}000"
 sleep 3
 spring=$(seed Spring TASK 90)
-active "$spring" && fail "shown before the clocks changed"
-wait_active "$spring" 180 Spring
+active "${spring}" && fail "shown before the clocks changed"
+wait_active "${spring}" 180 Spring
 sleep 20
-[ "$(count_active "$spring")" = 1 ] || fail "shown more than once across the clock change"
+shown=$(count_active "${spring}")
+[[ "${shown}" == 1 ]] || fail "shown more than once across the clock change"
 set_zone UTC
-set_clock "$(date -u +%s)000"
+now=$(date -u +%s)
+set_clock "${now}000"
 
 step "Battery saver and Doze"
-fresh_install
+fresh_install allowed
 saver=$(seed Saver TASK 60)
 adb shell dumpsys battery unplug
 adb shell settings put global low_power 1
 adb shell input keyevent KEYCODE_SLEEP
 adb shell dumpsys deviceidle force-idle >/dev/null
-wait_active "$saver" 150 Saver
+wait_active "${saver}" 150 Saver
 adb shell dumpsys deviceidle unforce >/dev/null
 adb shell dumpsys battery reset
 adb shell settings put global low_power 0
