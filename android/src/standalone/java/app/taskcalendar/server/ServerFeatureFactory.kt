@@ -6,7 +6,9 @@ import app.taskcalendar.data.AppDatabase
 import kotlinx.coroutines.CoroutineScope
 
 /** This version has no server support and no permission to use the network. */
-private class NoServer(private val context: Context) : ServerFeature {
+private class NoServer(
+    private val context: Context,
+) : ServerFeature {
     override val page: ServerSettings? = null
 
     /** Removes the background sync that the other version leaves behind when this one replaces it. */
@@ -23,4 +25,7 @@ private class NoServer(private val context: Context) : ServerFeature {
 }
 
 @Suppress("UNUSED_PARAMETER")
-fun serverFeature(context: Context, database: AppDatabase): ServerFeature = NoServer(context)
+fun serverFeature(
+    context: Context,
+    database: AppDatabase,
+): ServerFeature = NoServer(context)

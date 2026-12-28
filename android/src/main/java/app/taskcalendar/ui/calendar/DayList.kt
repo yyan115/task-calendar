@@ -37,13 +37,18 @@ fun DayList(
     onAdd: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val dayItems = remember(data, day, today) { calendarItems(data.entries, data.records, day, day, today) }
+    val dayItems =
+        remember(data, day, today) { calendarItems(data.entries, data.records, day, day, today) }
     Column(modifier.fillMaxWidth().testTag("day-list")) {
         Row(
             Modifier.fillMaxWidth().padding(start = 20.dp, end = 12.dp, bottom = 4.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(longDate(day, today), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(
+                longDate(day, today),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.weight(1f),
+            )
             FilledTonalIconButton(onClick = onAdd) {
                 Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
             }

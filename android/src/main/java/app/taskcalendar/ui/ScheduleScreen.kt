@@ -3,14 +3,14 @@ package app.taskcalendar.ui
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
@@ -20,18 +20,18 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.taskcalendar.R
 import app.taskcalendar.core.AgendaItem
 import app.taskcalendar.core.dueList
 import app.taskcalendar.data.CalendarData
-import app.taskcalendar.R
 import app.taskcalendar.ui.components.AddButtonSpace
 import java.time.LocalDate
 
@@ -46,11 +46,12 @@ fun ScheduleScreen(
 ) {
     val due = remember(data, today) { dueList(data.entries, data.records, today) }
     val empty = due.overdue.isEmpty() && due.today.isEmpty() && due.upcoming.isEmpty()
-    val titles = Triple(
-        stringResource(R.string.overdue),
-        stringResource(R.string.today),
-        stringResource(R.string.upcoming),
-    )
+    val titles =
+        Triple(
+            stringResource(R.string.overdue),
+            stringResource(R.string.today),
+            stringResource(R.string.upcoming),
+        )
     val nothingToday = stringResource(R.string.nothing_due_today)
     val errorColor = MaterialTheme.colorScheme.error
     val titleColor = MaterialTheme.colorScheme.onSurfaceVariant
@@ -58,7 +59,11 @@ fun ScheduleScreen(
     Column(modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
         // A readable width on tablets.
         Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
-            TopAppBar(title = { Text(stringResource(R.string.schedule), Modifier.semantics { heading() }) })
+            TopAppBar(
+                title = {
+                    Text(stringResource(R.string.schedule), Modifier.semantics { heading() })
+                },
+            )
             if (empty) {
                 Column(
                     Modifier.fillMaxSize().padding(24.dp),
@@ -74,11 +79,32 @@ fun ScheduleScreen(
             } else {
                 LazyColumn(
                     Modifier.testTag("schedule-list"),
-                    contentPadding = PaddingValues(start = 12.dp, end = 12.dp, bottom = AddButtonSpace),
+                    contentPadding =
+                        PaddingValues(
+                            start = 12.dp,
+                            end = 12.dp,
+                            bottom = AddButtonSpace,
+                        ),
                 ) {
                     section("overdue", titles.first, errorColor, due.overdue, null, today, actions)
-                    section("today", titles.second, titleColor, due.today, nothingToday, today, actions)
-                    section("upcoming", titles.third, titleColor, due.upcoming, null, today, actions)
+                    section(
+                        "today",
+                        titles.second,
+                        titleColor,
+                        due.today,
+                        nothingToday,
+                        today,
+                        actions,
+                    )
+                    section(
+                        "upcoming",
+                        titles.third,
+                        titleColor,
+                        due.upcoming,
+                        null,
+                        today,
+                        actions,
+                    )
                 }
             }
         }
@@ -101,7 +127,10 @@ private fun LazyListScope.section(
             title,
             style = MaterialTheme.typography.titleSmall,
             color = titleColor,
-            modifier = Modifier.padding(start = 8.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
+            modifier =
+                Modifier.padding(start = 8.dp, top = 16.dp, bottom = 8.dp).semantics {
+                    heading()
+                },
         )
     }
     if (items.isEmpty()) {
@@ -119,7 +148,8 @@ private fun LazyListScope.section(
         val top = if (index == 0) 16.dp else 0.dp
         val bottom = if (index == items.lastIndex) 16.dp else 0.dp
         Column(
-            Modifier.fillMaxWidth()
+            Modifier
+                .fillMaxWidth()
                 .clip(RoundedCornerShape(top, top, bottom, bottom))
                 .background(MaterialTheme.colorScheme.surfaceContainer),
         ) {

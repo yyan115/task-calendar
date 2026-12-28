@@ -11,6 +11,12 @@ indent_size = 4
 [*.{yml,yaml,json,toml,ts,tsx,css,html,sh}]
 indent_size = 2
 
+# The Kotlin coding conventions and the Android Kotlin style guide, checked by ktlint.
+[*.{kt,kts}]
+max_line_length = 100
+ktlint_code_style = ktlint_official
+ktlint_function_naming_ignore_when_annotated_with = Composable
+
 [*.md]
 trim_trailing_whitespace = false
 

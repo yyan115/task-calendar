@@ -12,12 +12,16 @@ object Permissions {
 
     /** With battery use unrestricted, reminders arrive on time when the phone has been idle. */
     fun battery(context: Context) =
-        context.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(context.packageName)
+        context
+            .getSystemService(PowerManager::class.java)
+            .isIgnoringBatteryOptimizations(context.packageName)
 
     /** Android 12 lets a person take back the permission to set alarms at exact times. */
     fun alarmsApply() = Build.VERSION.SDK_INT in 31..32
 
-    fun alarms(context: Context) = !alarmsApply() || context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
+    fun alarms(context: Context) =
+        !alarmsApply() ||
+            context.getSystemService(AlarmManager::class.java).canScheduleExactAlarms()
 
     fun all(context: Context) = notifications(context) && battery(context) && alarms(context)
 }

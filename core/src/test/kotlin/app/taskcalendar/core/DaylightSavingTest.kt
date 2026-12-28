@@ -1,18 +1,22 @@
 package app.taskcalendar.core
 
+import org.junit.Assert.assertEquals
+import org.junit.Test
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
-import org.junit.Assert.assertEquals
-import org.junit.Test
 
 /** Notification times that do not exist, or happen twice, when the clocks change. */
 class DaylightSavingTest {
-    private val zones = listOf("Europe/London", "America/New_York", "Australia/Sydney", "America/Santiago")
-        .map(ZoneId::of)
+    private val zones =
+        listOf("Europe/London", "America/New_York", "Australia/Sydney", "America/Santiago")
+            .map(ZoneId::of)
 
     /** Plans every minute across a clock change and collects what would be shown. */
-    private fun shownAcross(zone: ZoneId, change: java.time.zone.ZoneOffsetTransition): Int {
+    private fun shownAcross(
+        zone: ZoneId,
+        change: java.time.zone.ZoneOffsetTransition,
+    ): Int {
         val date = change.dateTimeBefore.toLocalDate()
         // A time inside the hour that is skipped or repeated.
         val time = minOf(change.dateTimeBefore, change.dateTimeAfter).toLocalTime().plusMinutes(30)

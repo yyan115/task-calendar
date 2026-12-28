@@ -18,23 +18,23 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import app.taskcalendar.R
 import app.taskcalendar.core.BackupProblem
 import app.taskcalendar.data.ExportedFile
 import app.taskcalendar.data.ImportOutcome
-import app.taskcalendar.R
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
-import java.io.ByteArrayOutputStream
-import java.io.InputStream
-import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
+import java.time.LocalDate
 
 /** Exports are small. A file much larger than any calendar is not one. */
 private const val MAX_IMPORT_BYTES = 20 * 1024 * 1024
@@ -51,61 +51,107 @@ private fun readLimited(stream: InputStream): ByteArray? {
 }
 
 @Composable
-fun DataPage(onExport: suspend () -> ExportedFile, onImport: suspend (String) -> ImportOutcome) {
+fun DataPage(
+    onExport: suspend () -> ExportedFile,
+    onImport: suspend (String) -> ImportOutcome,
+) {
     val context = LocalContext.current
     val resources = LocalResources.current
     val scope = rememberCoroutineScope()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
 
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val file = onExport()
-                val saved = withContext(Dispatchers.IO) {
-                    runCatching {
-                        context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(file.text.toByteArray()) }
-                    }.isSuccess
-                }
-                message = if (saved) {
-                    resources.getString(R.string.exported, resources.getQuantityString(R.plurals.entry_count, file.entries, file.entries))
-                } else {
-                    resources.getString(R.string.import_unreadable)
-                }
-            }
-        }
-    }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            scope.launch {
-                val bytes = withContext(Dispatchers.IO) {
-                    runCatching { context.contentResolver.openInputStream(uri)?.use(::readLimited) }.getOrNull()
-                }
-                message = if (bytes == null) {
-                    resources.getString(R.string.import_unreadable)
-                } else {
-                    when (val outcome = onImport(bytes.decodeToString())) {
-                        is ImportOutcome.Failed -> resources.getString(
-                            when (outcome.problem) {
-                                BackupProblem.NOT_AN_EXPORT -> R.string.import_not_export
-                                BackupProblem.NEWER_VERSION -> R.string.import_newer
-                                BackupProblem.INVALID -> R.string.import_invalid
-                            },
-                        )
-                        is ImportOutcome.Done ->
-                            if (outcome.entries == 0 && outcome.records == 0) {
-                                resources.getString(R.string.import_nothing)
-                            } else {
-                                resources.getString(
-                                    R.string.imported,
-                                    resources.getQuantityString(R.plurals.entry_count, outcome.entries, outcome.entries),
-                                    resources.getQuantityString(R.plurals.history_count, outcome.records, outcome.records),
+    val export =
+        rememberLauncherForActivityResult(
+            ActivityResultContracts.CreateDocument("application/json"),
+        ) { uri ->
+            if (uri != null) {
+                scope.launch {
+                    val file = onExport()
+                    val saved =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                context.contentResolver.openOutputStream(uri, "wt")!!.use {
+                                    it.write(file.text.toByteArray())
+                                }
+                            }.isSuccess
+                        }
+                    message =
+                        if (saved) {
+                            resources
+                                .getString(
+                                    R.string.exported,
+                                    resources
+                                        .getQuantityString(
+                                            R.plurals.entry_count,
+                                            file.entries,
+                                            file.entries,
+                                        ),
                                 )
-                            }
-                    }
+                        } else {
+                            resources.getString(R.string.import_unreadable)
+                        }
                 }
             }
         }
-    }
+    val import =
+        rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+            if (uri != null) {
+                scope.launch {
+                    val bytes =
+                        withContext(Dispatchers.IO) {
+                            runCatching {
+                                context.contentResolver.openInputStream(uri)?.use(::readLimited)
+                            }.getOrNull()
+                        }
+                    message =
+                        if (bytes == null) {
+                            resources.getString(R.string.import_unreadable)
+                        } else {
+                            when (val outcome = onImport(bytes.decodeToString())) {
+                                is ImportOutcome.Failed -> {
+                                    resources.getString(
+                                        when (outcome.problem) {
+                                            BackupProblem.NOT_AN_EXPORT -> {
+                                                R.string.import_not_export
+                                            }
+
+                                            BackupProblem.NEWER_VERSION -> {
+                                                R.string.import_newer
+                                            }
+
+                                            BackupProblem.INVALID -> {
+                                                R.string.import_invalid
+                                            }
+                                        },
+                                    )
+                                }
+
+                                is ImportOutcome.Done -> {
+                                    if (outcome.entries == 0 && outcome.records == 0) {
+                                        resources.getString(R.string.import_nothing)
+                                    } else {
+                                        resources.getString(
+                                            R.string.imported,
+                                            resources
+                                                .getQuantityString(
+                                                    R.plurals.entry_count,
+                                                    outcome.entries,
+                                                    outcome.entries,
+                                                ),
+                                            resources
+                                                .getQuantityString(
+                                                    R.plurals.history_count,
+                                                    outcome.records,
+                                                    outcome.records,
+                                                ),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                }
+            }
+        }
 
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RowGroup {
@@ -132,7 +178,11 @@ fun DataPage(onExport: suspend () -> ExportedFile, onImport: suspend (String) ->
                 it,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 8.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("data-message"),
+                modifier =
+                    Modifier
+                        .padding(horizontal = 8.dp)
+                        .semantics { liveRegion = LiveRegionMode.Polite }
+                        .testTag("data-message"),
             )
         }
     }

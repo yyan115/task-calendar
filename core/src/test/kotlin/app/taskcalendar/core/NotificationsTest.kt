@@ -1,16 +1,20 @@
 package app.taskcalendar.core
 
-import java.time.LocalDateTime
-import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
+import java.time.ZoneOffset
 
 class NotificationsTest {
     private val setUp = LocalDateTime.parse("2027-01-01T00:00")
 
-    private fun plan(entries: List<Entry>, now: String, records: List<Record> = emptyList(), shown: Set<String> = emptySet()) =
-        planNotifications(entries, records, shown, LocalDateTime.parse(now), setUp, ZoneOffset.UTC)
+    private fun plan(
+        entries: List<Entry>,
+        now: String,
+        records: List<Record> = emptyList(),
+        shown: Set<String> = emptySet(),
+    ) = planNotifications(entries, records, shown, LocalDateTime.parse(now), setUp, ZoneOffset.UTC)
 
     @Test
     fun `schedules the next notification`() {
@@ -25,7 +29,8 @@ class NotificationsTest {
         val first = plan(listOf(task), "2027-01-23T12:00")
         assertEquals(listOf(day("2027-01-02")), first.post.map { it.date })
         assertEquals(null, first.next)
-        val again = plan(listOf(task), "2027-01-30T12:00", shown = first.post.map { it.key }.toSet())
+        val again =
+            plan(listOf(task), "2027-01-30T12:00", shown = first.post.map { it.key }.toSet())
         assertEquals(emptyList<Alert>(), again.post)
     }
 
@@ -53,13 +58,30 @@ class NotificationsTest {
             assertEquals(LocalDateTime.parse("2027-01-02T12:00"), before.next)
 
             val now = LocalDateTime.parse("2027-01-02T23:00")
-            val unexpected = planNotifications(listOf(saved), emptyList(), emptySet(), now, setUp, east)
+            val unexpected =
+                planNotifications(listOf(saved), emptyList(), emptySet(), now, setUp, east)
             assertEquals(emptyList<Alert>(), unexpected.post)
-            val moved = planNotifications(listOf(saved), emptyList(), emptySet(), now, setUp, east, before.ahead)
+            val moved =
+                planNotifications(
+                    listOf(saved),
+                    emptyList(),
+                    emptySet(),
+                    now,
+                    setUp,
+                    east,
+                    before.ahead,
+                )
             assertEquals(listOf(day("2027-01-02")), moved.post.map { it.date })
-            val again = planNotifications(
-                listOf(saved), emptyList(), moved.post.map { it.key }.toSet(), now, setUp, east, before.ahead,
-            )
+            val again =
+                planNotifications(
+                    listOf(saved),
+                    emptyList(),
+                    moved.post.map { it.key }.toSet(),
+                    now,
+                    setUp,
+                    east,
+                    before.ahead,
+                )
             assertEquals(emptyList<Alert>(), again.post)
         }
     }

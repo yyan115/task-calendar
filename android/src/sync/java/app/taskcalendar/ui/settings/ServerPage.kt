@@ -2,8 +2,8 @@ package app.taskcalendar.ui.settings
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
@@ -44,12 +44,21 @@ fun ServerPage(model: SyncViewModel = viewModel()) {
 
     if (status.signedIn) {
         Text(status.serverUrl, style = MaterialTheme.typography.titleMedium)
-        val last = if (status.lastSync == 0L) {
-            stringResource(R.string.never)
-        } else {
-            dateTime(Instant.ofEpochMilli(status.lastSync).atZone(ZoneId.systemDefault()).toLocalDateTime())
-        }
-        Text(stringResource(R.string.last_sync, last), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val last =
+            if (status.lastSync == 0L) {
+                stringResource(R.string.never)
+            } else {
+                dateTime(
+                    Instant
+                        .ofEpochMilli(status.lastSync)
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDateTime(),
+                )
+            }
+        Text(
+            stringResource(R.string.last_sync, last),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = model::syncNow) { Text(stringResource(R.string.sync_now)) }
             FilledTonalButton(onClick = model::signOut) { Text(stringResource(R.string.sign_out)) }
@@ -85,6 +94,7 @@ fun ServerPage(model: SyncViewModel = viewModel()) {
             },
         ) { Text(stringResource(R.string.sign_in)) }
     }
-    val problem = message?.takeIf { !status.signedIn } ?: status.error?.let { syncErrorText(resources, it) }
+    val problem =
+        message?.takeIf { !status.signedIn } ?: status.error?.let { syncErrorText(resources, it) }
     if (problem != null) Text(problem, color = MaterialTheme.colorScheme.error)
 }

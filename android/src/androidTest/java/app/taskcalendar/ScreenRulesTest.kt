@@ -1,7 +1,6 @@
 package app.taskcalendar
 
 import android.content.res.Configuration
-import android.provider.Settings as AndroidSettings
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasSetTextAction
@@ -23,18 +22,20 @@ import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
-import org.junit.runner.RunWith
 import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.LocalTime
+import android.provider.Settings as AndroidSettings
 
-private const val LONG = "Annual check of the smoke alarms, the fire extinguisher and the first aid box"
+private const val LONG =
+    "Annual check of the smoke alarms, the fire extinguisher and the first aid box"
 
 /** Draws every screen and dialog, full and empty, and applies [ScreenRules] to each. */
 @RunWith(AndroidJUnit4::class)
@@ -66,7 +67,8 @@ class ScreenRulesTest {
     fun choosePalette() {
         if (palette == null) return
         val black = InstrumentationRegistry.getArguments().getString("black") == "true"
-        container.settings.setAppearance(Appearance(ThemeMode.SYSTEM, Palette.fromCode(palette), black))
+        container.settings
+            .setAppearance(Appearance(ThemeMode.SYSTEM, Palette.fromCode(palette), black))
         app.waitForIdle()
     }
 
@@ -77,37 +79,52 @@ class ScreenRulesTest {
 
     private val today = LocalDate.now()
 
-    private fun seed() = runBlocking {
-        val repository = container.repository
-        val history = repository.create(draft("Water plants", date = today.minusWeeks(2)))
-        repository.record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
-        repository.record(
-            history, today.minusWeeks(1), Action.SKIPPED, today.minusDays(6),
-            "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
-        )
-        repository.create(draft("Replace air filter", date = today.minusDays(3), repeat = Repeat(RepeatUnit.MONTH, 3)))
-        repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
-        repository.create(draft("Take out recycling"))
-        repository.create(
-            draft("Library visit with a rather long title", EntryType.EVENT, today, null).copy(
-                startTime = LocalTime.of(14, 30),
-                endTime = LocalTime.of(15, 30),
-                alertTime = LocalTime.of(14, 0),
-                notes = "Return the two books and ask about the reservation. " + LONG,
-            ),
-        )
-        repository.create(
-            draft("Dentist appointment", EntryType.EVENT, today, null).copy(
-                startTime = LocalTime.of(15, 0),
-                endTime = LocalTime.of(16, 0),
-            ),
-        )
-        repository.create(draft("Call the bank", EntryType.EVENT, today, null).copy(startTime = LocalTime.of(9, 0)))
-        for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
-            repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
+    private fun seed() =
+        runBlocking {
+            val repository = container.repository
+            val history = repository.create(draft("Water plants", date = today.minusWeeks(2)))
+            repository.record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
+            repository.record(
+                history,
+                today.minusWeeks(1),
+                Action.SKIPPED,
+                today.minusDays(6),
+                "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
+            )
+            repository
+                .create(
+                    draft(
+                        "Replace air filter",
+                        date = today.minusDays(3),
+                        repeat = Repeat(RepeatUnit.MONTH, 3),
+                    ),
+                )
+            repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
+            repository.create(draft("Take out recycling"))
+            repository.create(
+                draft("Library visit with a rather long title", EntryType.EVENT, today, null).copy(
+                    startTime = LocalTime.of(14, 30),
+                    endTime = LocalTime.of(15, 30),
+                    alertTime = LocalTime.of(14, 0),
+                    notes = "Return the two books and ask about the reservation. " + LONG,
+                ),
+            )
+            repository.create(
+                draft("Dentist appointment", EntryType.EVENT, today, null).copy(
+                    startTime = LocalTime.of(15, 0),
+                    endTime = LocalTime.of(16, 0),
+                ),
+            )
+            repository
+                .create(
+                    draft("Call the bank", EntryType.EVENT, today, null)
+                        .copy(startTime = LocalTime.of(9, 0)),
+                )
+            for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
+                repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
+            }
+            repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
         }
-        repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
-    }
 
     /** The layout matrix says what it set up. This fails when a setting did not take effect. */
     @Test
@@ -116,10 +133,16 @@ class ScreenRulesTest {
         val fontScale = arguments.getString("fontScale")?.toFloat() ?: return
         val configuration = context.resources.configuration
         assertEquals("font scale", fontScale, configuration.fontScale, 0.01f)
-        val night = configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        val night =
+            configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK ==
+                Configuration.UI_MODE_NIGHT_YES
         assertEquals("dark theme", arguments.getString("night") == "yes", night)
         val mode = AndroidSettings.Secure.getInt(context.contentResolver, "navigation_mode")
-        assertEquals("navigation type", if (arguments.getString("nav") == "gestural") 2 else 0, mode)
+        assertEquals(
+            "navigation type",
+            if (arguments.getString("nav") == "gestural") 2 else 0,
+            mode,
+        )
         app.activityRule.scenario.onActivity { activity ->
             val window = activity.windowManager.currentWindowMetrics.bounds
             assertEquals(
@@ -179,7 +202,9 @@ class ScreenRulesTest {
         app.clickTag("row-Water plants")
         app.awaitTag("detail")
         rules.check("task-page")
-        app.onNodeWithTag("detail").performScrollToNode(hasTestTag("history-${today.minusWeeks(1)}"))
+        app
+            .onNodeWithTag("detail")
+            .performScrollToNode(hasTestTag("history-${today.minusWeeks(1)}"))
         rules.check("task-history")
         app.clickTag("history-${today.minusWeeks(1)}")
         app.awaitTag("remark")
@@ -215,7 +240,8 @@ class ScreenRulesTest {
         app.clickDescription("Back")
 
         app.openTab("SCHEDULE")
-        app.onNodeWithTag("schedule-list")
+        app
+            .onNodeWithTag("schedule-list")
             .performScrollToNode(hasTestTag("row-Library visit with a rather long title"))
         app.clickTag("row-Library visit with a rather long title")
         app.awaitTag("detail")
@@ -249,7 +275,8 @@ class ScreenRulesTest {
         app.awaitTag("settings")
         rules.check("settings")
         val server = listOfNotNull("server".takeIf { container.server.page != null })
-        for (page in listOf("appearance", "date_time", "permissions") + server + listOf("data", "about")) {
+        for (page in listOf("appearance", "date_time", "permissions") + server +
+            listOf("data", "about")) {
             // With large text the lower rows are off screen.
             app.onNodeWithTag("settings-$page").performScrollTo()
             app.clickTag("settings-$page")

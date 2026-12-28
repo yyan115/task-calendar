@@ -1,7 +1,9 @@
 package app.taskcalendar.data
 
 /** How times are written. System follows the 12-hour or 24-hour setting of the phone. */
-enum class TimeFormat(val code: String) {
+enum class TimeFormat(
+    val code: String,
+) {
     SYSTEM("system"),
     H12("12"),
     H24("24"),
@@ -13,7 +15,9 @@ enum class TimeFormat(val code: String) {
 }
 
 /** The first day of the week in the calendar. System follows the language of the phone. */
-enum class WeekStart(val code: String) {
+enum class WeekStart(
+    val code: String,
+) {
     SYSTEM("system"),
     MONDAY("monday"),
     SUNDAY("sunday"),
@@ -25,10 +29,15 @@ enum class WeekStart(val code: String) {
     }
 }
 
-data class Formats(val time: TimeFormat = TimeFormat.SYSTEM, val weekStart: WeekStart = WeekStart.SYSTEM)
+data class Formats(
+    val time: TimeFormat = TimeFormat.SYSTEM,
+    val weekStart: WeekStart = WeekStart.SYSTEM,
+)
 
 /** What the calendar shows: a month, a week with hours, or a day with hours. */
-enum class CalendarView(val code: String) {
+enum class CalendarView(
+    val code: String,
+) {
     MONTH("month"),
     WEEK("week"),
     DAY("day"),

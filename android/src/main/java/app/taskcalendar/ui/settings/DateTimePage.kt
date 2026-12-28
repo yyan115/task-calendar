@@ -19,12 +19,13 @@ import app.taskcalendar.ui.components.RowGroup
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
-private fun dayOf(start: WeekStart): DayOfWeek? = when (start) {
-    WeekStart.SYSTEM -> null
-    WeekStart.MONDAY -> DayOfWeek.MONDAY
-    WeekStart.SUNDAY -> DayOfWeek.SUNDAY
-    WeekStart.SATURDAY -> DayOfWeek.SATURDAY
-}
+private fun dayOf(start: WeekStart): DayOfWeek? =
+    when (start) {
+        WeekStart.SYSTEM -> null
+        WeekStart.MONDAY -> DayOfWeek.MONDAY
+        WeekStart.SUNDAY -> DayOfWeek.SUNDAY
+        WeekStart.SATURDAY -> DayOfWeek.SATURDAY
+    }
 
 private fun dayName(day: DayOfWeek) = day.getDisplayName(TextStyle.FULL_STANDALONE, Display.locale)
 
@@ -36,21 +37,32 @@ fun dateTimeSummary(formats: Formats): String {
 }
 
 @Composable
-fun DateTimePage(formats: Formats, onChange: (Formats) -> Unit) {
+fun DateTimePage(
+    formats: Formats,
+    onChange: (Formats) -> Unit,
+) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         GroupLabel(stringResource(R.string.time_format))
         RowGroup(Modifier.testTag("time-format")) {
             val options = TimeFormat.entries
             options.forEachIndexed { index, option ->
                 ChoiceRow(
-                    title = stringResource(
-                        when (option) {
-                            TimeFormat.SYSTEM -> R.string.format_system
-                            TimeFormat.H12 -> R.string.format_12
-                            TimeFormat.H24 -> R.string.format_24
+                    title =
+                        stringResource(
+                            when (option) {
+                                TimeFormat.SYSTEM -> R.string.format_system
+                                TimeFormat.H12 -> R.string.format_12
+                                TimeFormat.H24 -> R.string.format_24
+                            },
+                        ),
+                    subtitle =
+                        if (option ==
+                            TimeFormat.SYSTEM
+                        ) {
+                            stringResource(R.string.follows_phone)
+                        } else {
+                            null
                         },
-                    ),
-                    subtitle = if (option == TimeFormat.SYSTEM) stringResource(R.string.follows_phone) else null,
                     selected = formats.time == option,
                     onClick = { onChange(formats.copy(time = option)) },
                     modifier = Modifier.testTag("time-${option.code}"),
@@ -64,8 +76,22 @@ fun DateTimePage(formats: Formats, onChange: (Formats) -> Unit) {
             options.forEachIndexed { index, option ->
                 val day = dayOf(option)
                 ChoiceRow(
-                    title = if (day == null) stringResource(R.string.format_system) else dayName(day),
-                    subtitle = if (day == null) stringResource(R.string.follows_phone) else null,
+                    title =
+                        if (day ==
+                            null
+                        ) {
+                            stringResource(R.string.format_system)
+                        } else {
+                            dayName(day)
+                        },
+                    subtitle =
+                        if (day ==
+                            null
+                        ) {
+                            stringResource(R.string.follows_phone)
+                        } else {
+                            null
+                        },
                     selected = formats.weekStart == option,
                     onClick = { onChange(formats.copy(weekStart = option)) },
                     modifier = Modifier.testTag("week-${option.code}"),

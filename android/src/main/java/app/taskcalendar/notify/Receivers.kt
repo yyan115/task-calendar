@@ -6,11 +6,14 @@ import android.content.Intent
 import app.taskcalendar.AppContainer
 import app.taskcalendar.app
 import app.taskcalendar.core.Action
-import java.time.LocalDate
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
 /** Runs [block] after onReceive returns, keeping the process alive until it finishes. */
-private fun BroadcastReceiver.runInBackground(context: Context, block: suspend AppContainer.() -> Unit) {
+private fun BroadcastReceiver.runInBackground(
+    context: Context,
+    block: suspend AppContainer.() -> Unit,
+) {
     val pending = goAsync()
     val container = context.app
     container.scope.launch {
@@ -23,17 +26,26 @@ private fun BroadcastReceiver.runInBackground(context: Context, block: suspend A
 }
 
 class AlarmReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = runInBackground(context) { scheduler.refresh() }
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) = runInBackground(context) { scheduler.refresh() }
 }
 
 /** Restores the alarm after a restart, an update or a clock change, and shows what was missed. */
 class SystemEventReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) = runInBackground(context) { scheduler.refresh() }
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) = runInBackground(context) { scheduler.refresh() }
 }
 
 /** The Done and Skip buttons. The app is not opened. */
 class ActionReceiver : BroadcastReceiver() {
-    override fun onReceive(context: Context, intent: Intent) {
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
         val entryId = intent.getStringExtra(EXTRA_ENTRY) ?: return
         val date = intent.getStringExtra(EXTRA_DATE)?.let(LocalDate::parse) ?: return
         val action = intent.getStringExtra(EXTRA_ACTION)?.let(Action::valueOf) ?: return

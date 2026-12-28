@@ -48,7 +48,7 @@ WEB_COLOUR = re.compile(r"#[0-9A-Fa-f]{3,8}\b|\b(rgb|rgba|hsl|hsla|oklch|color-m
 def kotlin_specs():
     """{palette: {light: {field: RRGGBB}, dark: {...}}} from Palettes.kt."""
     found = {}
-    for name, mode, body in re.findall(r"private val (\w+?)(Light|Dark) = Spec\((.*?)\n\)\n", PALETTES.read_text(), re.S):
+    for name, mode, body in re.findall(r"private val (\w+?)(Light|Dark) =\s*Spec\((.*?)\n    \)\n", PALETTES.read_text(), re.S):
         found.setdefault(name, {})[mode.lower()] = dict(re.findall(r"(\w+) = c\(0x([0-9A-Fa-f]{6})\)", body))
     return found
 

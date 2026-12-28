@@ -28,7 +28,11 @@ import app.taskcalendar.core.Record
 import java.time.LocalDate
 
 /** The occurrence a result dialog is for. */
-data class ResultTarget(val entryId: String, val dueDate: LocalDate, val action: Action) {
+data class ResultTarget(
+    val entryId: String,
+    val dueDate: LocalDate,
+    val action: Action,
+) {
     fun encode() = "$entryId|$dueDate|${action.name}"
 
     companion object {
@@ -51,8 +55,12 @@ fun ResultDialog(
     onSave: (Action, LocalDate, String) -> Unit,
     onRemove: () -> Unit,
 ) {
-    var action by rememberSaveable(target.encode()) { mutableStateOf(record?.action ?: target.action) }
-    var actedDate by rememberSaveable(target.encode()) { mutableStateOf((record?.actedDate ?: today).toString()) }
+    var action by rememberSaveable(target.encode()) {
+        mutableStateOf(record?.action ?: target.action)
+    }
+    var actedDate by rememberSaveable(target.encode()) {
+        mutableStateOf((record?.actedDate ?: today).toString())
+    }
     var remark by rememberSaveable(target.encode()) { mutableStateOf(record?.remark.orEmpty()) }
     TypingDialog(
         onDismiss = onDismiss,
@@ -66,7 +74,8 @@ fun ResultDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                    val options = listOf(Action.DONE to R.string.done, Action.SKIPPED to R.string.skipped)
+                    val options =
+                        listOf(Action.DONE to R.string.done, Action.SKIPPED to R.string.skipped)
                     options.forEachIndexed { index, (value, label) ->
                         SegmentedButton(
                             selected = action == value,
@@ -90,7 +99,10 @@ fun ResultDialog(
                 )
                 if (record != null) {
                     TextButton(onClick = onRemove, modifier = Modifier.padding(top = 4.dp)) {
-                        Text(stringResource(R.string.remove_from_history), color = MaterialTheme.colorScheme.error)
+                        Text(
+                            stringResource(R.string.remove_from_history),
+                            color = MaterialTheme.colorScheme.error,
+                        )
                     }
                 }
             }
@@ -100,6 +112,8 @@ fun ResultDialog(
                 Text(stringResource(R.string.save))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
     )
 }

@@ -5,8 +5,10 @@ import android.os.Build
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -21,21 +23,19 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import androidx.compose.ui.test.SemanticsMatcher
-import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.unit.IntSize
 import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
 import androidx.test.uiautomator.UiDevice
-import app.taskcalendar.ui.calendarTitles
 import app.taskcalendar.ui.MainActivity
-import java.time.LocalDate
-import java.time.YearMonth
+import app.taskcalendar.ui.calendarTitles
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
 import org.junit.rules.RuleChain
 import org.junit.rules.TestRule
+import java.time.LocalDate
+import java.time.YearMonth
 
 typealias App = AndroidComposeTestRule<ActivityScenarioRule<MainActivity>, MainActivity>
 
@@ -48,12 +48,17 @@ fun notificationPermission(): TestRule =
     }
 
 /** Notifications allowed, no data, then the app. */
-fun appRules(app: App, onboarded: Boolean = true): TestRule = RuleChain
-    .outerRule(notificationPermission())
-    .around(object : ExternalResource() {
-        override fun before() = reset(onboarded)
-    })
-    .around(app)
+fun appRules(
+    app: App,
+    onboarded: Boolean = true,
+): TestRule =
+    RuleChain
+        .outerRule(notificationPermission())
+        .around(
+            object : ExternalResource() {
+                override fun before() = reset(onboarded)
+            },
+        ).around(app)
 
 fun createApp(): App = createAndroidComposeRule<MainActivity>()
 
@@ -122,7 +127,10 @@ fun App.settle() {
 fun App.openTab(name: String) = clickTag("tab-$name")
 
 /** The header of the calendar shows the longest title that fits, so any of them may be on screen. */
-fun App.assertTitle(first: LocalDate, last: LocalDate = first) {
+fun App.assertTitle(
+    first: LocalDate,
+    last: LocalDate = first,
+) {
     val titles = calendarTitles(first, last).map { hasText(it) }
     onNodeWithTag("month-title").assert(titles.reduce { any, next -> any or next })
 }
@@ -148,7 +156,11 @@ fun App.closeDay() {
 }
 
 /** Fills the new entry form that is open and saves it. */
-fun App.fillAndSave(title: String, type: String = "Task", repeat: String? = null) {
+fun App.fillAndSave(
+    title: String,
+    type: String = "Task",
+    repeat: String? = null,
+) {
     awaitTag("title")
     onNodeWithTag("title").performTextInput(title)
     click(type)
@@ -162,7 +174,11 @@ fun App.fillAndSave(title: String, type: String = "Task", repeat: String? = null
     waitUntil(10_000) { data().entries.any { it.title == title } }
 }
 
-fun App.add(title: String, type: String = "Task", repeat: String? = null) {
+fun App.add(
+    title: String,
+    type: String = "Task",
+    repeat: String? = null,
+) {
     await(hasContentDescription("Add"))
     clickDescription("Add")
     fillAndSave(title, type, repeat)

@@ -11,13 +11,13 @@ import app.taskcalendar.data.Repository
 import app.taskcalendar.data.Settings
 import app.taskcalendar.data.ShownRow
 import app.taskcalendar.widget.DueWidget
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.ZoneId
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * Shows what is due and sets one alarm for the next moment something changes. Everything is
@@ -39,9 +39,16 @@ class Scheduler(
             val zone = ZoneId.systemDefault()
             val now = LocalDateTime.now()
             val setUpAt = LocalDateTime.ofInstant(Instant.ofEpochMilli(settings.setUpAt), zone)
-            val plan = planNotifications(
-                data.entries, data.records, dao.shownKeys().toSet(), now, setUpAt, zone, settings.expectedAlerts,
-            )
+            val plan =
+                planNotifications(
+                    data.entries,
+                    data.records,
+                    dao.shownKeys().toSet(),
+                    now,
+                    setUpAt,
+                    zone,
+                    settings.expectedAlerts,
+                )
 
             Notifications.cancelStale(context, plan.current)
             // Not marked as shown while notifications are blocked, so they appear once allowed.
@@ -55,7 +62,13 @@ class Scheduler(
 
             // Midnight at the latest, so the widget and overdue state follow the date.
             val midnight = now.toLocalDate().plusDays(1).atStartOfDay()
-            setAlarm(listOfNotNull(plan.next, midnight).min().atZone(zone).toInstant().toEpochMilli())
+            setAlarm(
+                listOfNotNull(plan.next, midnight)
+                    .min()
+                    .atZone(zone)
+                    .toInstant()
+                    .toEpochMilli(),
+            )
             today.value = now.toLocalDate()
         }
         DueWidget().updateAll(context)
@@ -63,10 +76,13 @@ class Scheduler(
 
     private fun setAlarm(time: Long) {
         val alarms = context.getSystemService(AlarmManager::class.java)
-        val intent = PendingIntent.getBroadcast(
-            context, 0, Intent(context, AlarmReceiver::class.java),
-            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-        )
+        val intent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, AlarmReceiver::class.java),
+                PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+            )
         if (alarms.canScheduleExactAlarms()) {
             alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, time, intent)
         } else {

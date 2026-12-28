@@ -102,11 +102,17 @@ class ScheduleTest {
         val fixed = entry("2024-02-29", yearly)
         var history = tickPending(fixed, emptyList(), "2024-02-29")
         assertEquals(day("2025-02-28"), pendingDue(fixed, history))
-        for (date in listOf("2025-02-28", "2026-02-28", "2027-02-28")) history = tickPending(fixed, history, date)
+        for (date in listOf("2025-02-28", "2026-02-28", "2027-02-28")) {
+            history =
+                tickPending(fixed, history, date)
+        }
         assertEquals(day("2028-02-29"), pendingDue(fixed, history))
 
         val counted = entry("2024-02-29", yearly, NextDateRule.FROM_COMPLETION)
-        assertEquals(day("2025-02-28"), pendingDue(counted, tickPending(counted, emptyList(), "2024-02-29")))
+        assertEquals(
+            day("2025-02-28"),
+            pendingDue(counted, tickPending(counted, emptyList(), "2024-02-29")),
+        )
     }
 
     @Test
@@ -114,7 +120,10 @@ class ScheduleTest {
         val task = entry(saturday)
         val history = tickPending(task, emptyList(), saturday)
         assertNull(pendingDue(task, history))
-        assertEquals(day(saturday), pendingDue(task, history.map { undo(it, millis(saturday) + 5) }))
+        assertEquals(
+            day(saturday),
+            pendingDue(task, history.map { undo(it, millis(saturday) + 5) }),
+        )
     }
 
     @Test
@@ -122,7 +131,16 @@ class ScheduleTest {
         val task = entry(saturday, weekly)
         val first = tickPending(task, emptyList(), saturday).single()
         val removed = undo(first, millis(saturday))
-        val again = recordResult(task, listOf(removed), day(saturday), Action.SKIPPED, day(saturday), "", millis(saturday))
+        val again =
+            recordResult(
+                task,
+                listOf(removed),
+                day(saturday),
+                Action.SKIPPED,
+                day(saturday),
+                "",
+                millis(saturday),
+            )
         assertEquals(first.id, again.id)
         assertTrue(again.updatedAt > removed.updatedAt)
         assertEquals(false, again.deleted)
@@ -132,7 +150,16 @@ class ScheduleTest {
     fun `editing history keeps the tick time`() {
         val task = entry(saturday, weekly)
         val record = tickPending(task, emptyList(), saturday).single()
-        val edited = recordResult(task, listOf(record), record.dueDate, Action.SKIPPED, record.actedDate, "away", 0)
+        val edited =
+            recordResult(
+                task,
+                listOf(record),
+                record.dueDate,
+                Action.SKIPPED,
+                record.actedDate,
+                "away",
+                0,
+            )
         assertEquals(record.actedAt, edited.actedAt)
         assertEquals("away", edited.remark)
         assertTrue(edited.updatedAt > record.updatedAt)
@@ -141,7 +168,8 @@ class ScheduleTest {
     @Test
     fun `a tick on a device with a slow clock still counts`() {
         val task = entry(saturday, weekly)
-        val record = recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), "", now = 0)
+        val record =
+            recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), "", now = 0)
         assertEquals(day("2027-01-09"), pendingDue(task, listOf(record)))
     }
 
@@ -150,7 +178,13 @@ class ScheduleTest {
         val task = entry(saturday, weekly)
         val history = tickPending(task, emptyList(), saturday)
         val shown = shownDate(task, history)
-        val renamed = updateEntry(task, draft(shown.toString(), weekly, title = "Plants"), history, millis("2027-01-03"))
+        val renamed =
+            updateEntry(
+                task,
+                draft(shown.toString(), weekly, title = "Plants"),
+                history,
+                millis("2027-01-03"),
+            )
         assertEquals(task.scheduleFrom, renamed.scheduleFrom)
         assertEquals(task.date, renamed.date)
         assertEquals(day("2027-01-09"), pendingDue(renamed, history))
@@ -161,9 +195,13 @@ class ScheduleTest {
         val task = entry(saturday, monthly, NextDateRule.FROM_COMPLETION)
         // The form shows the 2nd. The task is then ticked elsewhere before the form is saved.
         val history = tickPending(task, emptyList(), saturday)
-        val saved = updateEntry(
-            task, draft(saturday, monthly, NextDateRule.FROM_COMPLETION, title = "Renamed"), history, millis("2027-01-03"),
-        )
+        val saved =
+            updateEntry(
+                task,
+                draft(saturday, monthly, NextDateRule.FROM_COMPLETION, title = "Renamed"),
+                history,
+                millis("2027-01-03"),
+            )
         assertEquals(task.scheduleFrom, saved.scheduleFrom)
         assertEquals(day("2027-02-02"), pendingDue(saved, history))
     }
@@ -172,7 +210,13 @@ class ScheduleTest {
     fun `changing the date sets the next due date`() {
         val task = entry(saturday, quarterly, NextDateRule.FROM_COMPLETION)
         val history = tickPending(task, emptyList(), saturday)
-        val moved = updateEntry(task, draft("2027-02-15", quarterly, NextDateRule.FROM_COMPLETION), history, millis("2027-01-03"))
+        val moved =
+            updateEntry(
+                task,
+                draft("2027-02-15", quarterly, NextDateRule.FROM_COMPLETION),
+                history,
+                millis("2027-01-03"),
+            )
         assertEquals(day("2027-02-15"), pendingDue(moved, history))
     }
 
@@ -180,7 +224,14 @@ class ScheduleTest {
     fun `calendar shows history, the pending date and later dates`() {
         val task = entry(saturday, weekly)
         val history = tickPending(task, emptyList(), saturday, remark = "ok")
-        val items = calendarItems(listOf(task), history, day("2027-01-01"), day("2027-01-31"), day("2027-01-03"))
+        val items =
+            calendarItems(
+                listOf(task),
+                history,
+                day("2027-01-01"),
+                day("2027-01-31"),
+                day("2027-01-03"),
+            )
         assertEquals(
             listOf(
                 day(saturday) to ItemState.DONE,
@@ -197,7 +248,14 @@ class ScheduleTest {
     @Test
     fun `calendar shows a missed task once and nothing between it and today`() {
         val task = entry(saturday, weekly)
-        val items = calendarItems(listOf(task), emptyList(), day("2027-01-01"), day("2027-01-31"), day("2027-01-20"))
+        val items =
+            calendarItems(
+                listOf(task),
+                emptyList(),
+                day("2027-01-01"),
+                day("2027-01-31"),
+                day("2027-01-20"),
+            )
         assertEquals(
             listOf(
                 day(saturday) to ItemState.OVERDUE,
@@ -223,7 +281,10 @@ class ScheduleTest {
     @Test
     fun `invalid drafts are rejected`() {
         assertEquals(DraftError.TITLE_REQUIRED, validate(draft(saturday, title = "  ")))
-        assertEquals(DraftError.INTERVAL_OUT_OF_RANGE, validate(draft(saturday, Repeat(RepeatUnit.DAY, 0))))
+        assertEquals(
+            DraftError.INTERVAL_OUT_OF_RANGE,
+            validate(draft(saturday, Repeat(RepeatUnit.DAY, 0))),
+        )
         assertNull(validate(draft(saturday)))
     }
 

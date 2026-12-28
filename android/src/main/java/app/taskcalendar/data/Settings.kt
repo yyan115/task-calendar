@@ -6,15 +6,20 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
 /** Device settings. Kept in app-private storage, which is not backed up. */
-class Settings(context: Context, name: String = "settings") {
-    private val preferences = context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
+class Settings(
+    context: Context,
+    name: String = "settings",
+) {
+    private val preferences =
+        context.applicationContext.getSharedPreferences(name, Context.MODE_PRIVATE)
 
     /** True when an earlier version of the app already ran here, which has asked for its permissions. */
     private val ranBefore = preferences.contains("setUpAt")
 
     /** When this phone first ran the app. Nothing that came due earlier is notified. */
-    val setUpAt: Long = preferences.getLong("setUpAt", 0).takeIf { it > 0 }
-        ?: System.currentTimeMillis().also { preferences.edit { putLong("setUpAt", it) } }
+    val setUpAt: Long =
+        preferences.getLong("setUpAt", 0).takeIf { it > 0 }
+            ?: System.currentTimeMillis().also { preferences.edit { putLong("setUpAt", it) } }
 
     /** The notifications that the last plan listed as still to come. */
     var expectedAlerts: Set<String>
@@ -59,14 +64,16 @@ class Settings(context: Context, name: String = "settings") {
         look.value = value
     }
 
-    private fun readFormats() = Formats(
-        time = TimeFormat.fromCode(preferences.getString("timeFormat", null)),
-        weekStart = WeekStart.fromCode(preferences.getString("weekStart", null)),
-    )
+    private fun readFormats() =
+        Formats(
+            time = TimeFormat.fromCode(preferences.getString("timeFormat", null)),
+            weekStart = WeekStart.fromCode(preferences.getString("weekStart", null)),
+        )
 
-    private fun readAppearance() = Appearance(
-        mode = ThemeMode.fromCode(preferences.getString("themeMode", null)),
-        palette = Palette.fromCode(preferences.getString("palette", null)),
-        pureBlack = preferences.getBoolean("pureBlack", false),
-    )
+    private fun readAppearance() =
+        Appearance(
+            mode = ThemeMode.fromCode(preferences.getString("themeMode", null)),
+            palette = Palette.fromCode(preferences.getString("palette", null)),
+            pureBlack = preferences.getBoolean("pureBlack", false),
+        )
 }

@@ -27,14 +27,22 @@ fun AppMenuItem(
         onClick = onClick,
         modifier = modifier,
         leadingIcon = { Icon(painterResource(icon), contentDescription = null) },
-        trailingIcon = if (selected) {
-            { Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.primary) }
-        } else {
-            null
-        },
-        colors = MenuDefaults.itemColors(
-            textColor = if (destructive) colors.error else colors.onSurface,
-            leadingIconColor = tint,
-        ),
+        trailingIcon =
+            if (selected) {
+                {
+                    Icon(
+                        painterResource(R.drawable.ic_check),
+                        contentDescription = null,
+                        tint = colors.primary,
+                    )
+                }
+            } else {
+                null
+            },
+        colors =
+            MenuDefaults.itemColors(
+                textColor = if (destructive) colors.error else colors.onSurface,
+                leadingIconColor = tint,
+            ),
     )
 }

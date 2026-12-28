@@ -1,14 +1,14 @@
 package app.taskcalendar.core
 
-import java.time.LocalDateTime
-import java.time.LocalTime
-import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.ZoneOffset
 
 /** Values on both sides of every limit and range in the rules, and the details carried with them. */
 class BoundaryTest {
@@ -22,25 +22,34 @@ class BoundaryTest {
         remark: String = "",
     ) = Record(entryId, day(dueDate), Action.DONE, day(dueDate), actedAt, remark, actedAt, deleted)
 
-    private fun timed(date: String = saturday, repeat: Repeat? = weekly, type: EntryType = EntryType.TASK) =
-        draft(date, repeat, type = type).copy(
-            startTime = LocalTime.of(14, 30),
-            endTime = LocalTime.of(15, 30),
-            notes = "Bring the book",
-        )
+    private fun timed(
+        date: String = saturday,
+        repeat: Repeat? = weekly,
+        type: EntryType = EntryType.TASK,
+    ) = draft(date, repeat, type = type).copy(
+        startTime = LocalTime.of(14, 30),
+        endTime = LocalTime.of(15, 30),
+        notes = "Bring the book",
+    )
 
     private fun rejection(draft: EntryDraft): DraftError? = validate(draft)
 
     @Test
     fun `a title may have 200 characters`() {
         assertNull(rejection(draft(saturday, title = "a".repeat(MAX_TITLE))))
-        assertEquals(DraftError.TITLE_TOO_LONG, rejection(draft(saturday, title = "a".repeat(MAX_TITLE + 1))))
+        assertEquals(
+            DraftError.TITLE_TOO_LONG,
+            rejection(draft(saturday, title = "a".repeat(MAX_TITLE + 1))),
+        )
     }
 
     @Test
     fun `notes may have 5000 characters`() {
         assertNull(rejection(draft(saturday).copy(notes = "a".repeat(MAX_NOTES))))
-        assertEquals(DraftError.NOTES_TOO_LONG, rejection(draft(saturday).copy(notes = "a".repeat(MAX_NOTES + 1))))
+        assertEquals(
+            DraftError.NOTES_TOO_LONG,
+            rejection(draft(saturday).copy(notes = "a".repeat(MAX_NOTES + 1))),
+        )
     }
 
     @Test
@@ -62,8 +71,14 @@ class BoundaryTest {
 
     @Test
     fun `an end time needs an earlier start time`() {
-        fun times(start: String?, end: String?) =
-            draft(saturday).copy(startTime = start?.let(LocalTime::parse), endTime = end?.let(LocalTime::parse))
+        fun times(
+            start: String?,
+            end: String?,
+        ) = draft(saturday)
+            .copy(
+                startTime = start?.let(LocalTime::parse),
+                endTime = end?.let(LocalTime::parse),
+            )
         assertNull(rejection(times(null, null)))
         assertNull(rejection(times("10:00", null)))
         assertNull(rejection(times("10:00", "10:01")))
@@ -75,11 +90,13 @@ class BoundaryTest {
     @Test
     fun `a rejected draft says why`() {
         val blank = draft(saturday, title = " ")
-        val error = assertThrows(IllegalArgumentException::class.java) { createEntry("e1", blank, 1) }
+        val error =
+            assertThrows(IllegalArgumentException::class.java) { createEntry("e1", blank, 1) }
         assertEquals("Title required", error.message)
-        val update = assertThrows(IllegalArgumentException::class.java) {
-            updateEntry(entry(saturday), blank, emptyList(), 2)
-        }
+        val update =
+            assertThrows(IllegalArgumentException::class.java) {
+                updateEntry(entry(saturday), blank, emptyList(), 2)
+            }
         assertEquals("Title required", update.message)
     }
 
@@ -101,7 +118,10 @@ class BoundaryTest {
     fun `the form shows the next due date of a task and the first date of an event`() {
         val task = entry(saturday, weekly)
         assertEquals(day("2027-01-09"), shownDate(task, tickPending(task, emptyList(), saturday)))
-        assertEquals(day(saturday), shownDate(entry(saturday, weekly, type = EntryType.EVENT), emptyList()))
+        assertEquals(
+            day(saturday),
+            shownDate(entry(saturday, weekly, type = EntryType.EVENT), emptyList()),
+        )
     }
 
     @Test
@@ -109,7 +129,8 @@ class BoundaryTest {
         val task = entry(saturday, weekly)
         val far = millis("2030-01-01")
         val other = record(entryId = "other", dueDate = "2027-02-15", actedAt = far)
-        val moved = updateEntry(task, draft("2027-02-15", weekly), listOf(other), millis("2027-01-03"))
+        val moved =
+            updateEntry(task, draft("2027-02-15", weekly), listOf(other), millis("2027-01-03"))
         assertEquals(day("2027-02-15"), moved.date)
         assertEquals(millis("2027-01-03"), moved.scheduleFrom)
     }
@@ -118,7 +139,8 @@ class BoundaryTest {
     fun `removed history does not stop a date change`() {
         val task = entry(saturday, weekly)
         val removed = record(dueDate = "2027-02-15", deleted = true)
-        val moved = updateEntry(task, draft("2027-02-15", weekly), listOf(removed), millis("2027-01-03"))
+        val moved =
+            updateEntry(task, draft("2027-02-15", weekly), listOf(removed), millis("2027-01-03"))
         assertEquals(day("2027-02-15"), moved.date)
     }
 
@@ -126,13 +148,15 @@ class BoundaryTest {
     fun `a new schedule starts after the latest completion`() {
         val task = entry(saturday, weekly)
         val ahead = record(actedAt = millis("2027-03-01"))
-        val moved = updateEntry(task, draft("2027-02-15", weekly), listOf(ahead), millis("2027-01-03"))
+        val moved =
+            updateEntry(task, draft("2027-02-15", weekly), listOf(ahead), millis("2027-01-03"))
         assertEquals(millis("2027-03-01") + 1, moved.scheduleFrom)
     }
 
     @Test
     fun `a remark may have 1000 characters`() {
         val task = entry(saturday, weekly)
+
         fun tick(remark: String) =
             recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), remark, 1)
         assertEquals(MAX_REMARK, tick("a".repeat(MAX_REMARK)).remark.length)
@@ -148,7 +172,16 @@ class BoundaryTest {
     @Test
     fun `a tick recorded at the moment the schedule was set counts`() {
         val task = entry(saturday, monthly, NextDateRule.FROM_COMPLETION)
-        val late = recordResult(task, emptyList(), day(saturday), Action.DONE, day("2027-01-05"), "", now = 0)
+        val late =
+            recordResult(
+                task,
+                emptyList(),
+                day(saturday),
+                Action.DONE,
+                day("2027-01-05"),
+                "",
+                now = 0,
+            )
         assertEquals(task.scheduleFrom, late.actedAt)
         assertEquals(day("2027-02-05"), pendingDue(task, listOf(late)))
     }
@@ -164,7 +197,10 @@ class BoundaryTest {
     fun `a range includes both of its ends`() {
         val once = entry(saturday, type = EntryType.EVENT)
         assertEquals(listOf(day(saturday)), once.seriesBetween(day(saturday), day(saturday)))
-        assertEquals(listOf(day(saturday)), once.seriesBetween(day("2027-01-01"), day("2027-01-03")))
+        assertEquals(
+            listOf(day(saturday)),
+            once.seriesBetween(day("2027-01-01"), day("2027-01-03")),
+        )
         assertEquals(emptyList<Any>(), once.seriesBetween(day("2027-01-03"), day("2027-01-09")))
         assertEquals(emptyList<Any>(), once.seriesBetween(day("2026-12-01"), day("2027-01-01")))
         assertEquals(emptyList<Any>(), once.seriesBetween(day("2027-01-03"), day("2027-01-01")))
@@ -188,7 +224,9 @@ class BoundaryTest {
     fun `calendar items carry the details of their entry and record`() {
         val task = createEntry("e1", timed(), millis(saturday))
         val history = tickPending(task, emptyList(), "2027-01-03")
-        val done = calendarItems(listOf(task), history, day(saturday), day(saturday), day("2027-01-03")).single()
+        val done =
+            calendarItems(listOf(task), history, day(saturday), day(saturday), day("2027-01-03"))
+                .single()
         assertEquals(ItemState.DONE, done.state)
         assertEquals("Water plants", done.title)
         assertEquals(LocalTime.of(14, 30), done.startTime)
@@ -200,7 +238,14 @@ class BoundaryTest {
     @Test
     fun `planned dates counted from completion stay inside the range`() {
         val task = entry(saturday, monthly, NextDateRule.FROM_COMPLETION)
-        val items = calendarItems(listOf(task), emptyList(), day("2027-03-02"), day("2027-04-02"), day(saturday))
+        val items =
+            calendarItems(
+                listOf(task),
+                emptyList(),
+                day("2027-03-02"),
+                day("2027-04-02"),
+                day(saturday),
+            )
         assertEquals(listOf(day("2027-03-02"), day("2027-04-02")), items.map { it.date })
     }
 
@@ -216,14 +261,23 @@ class BoundaryTest {
         assertEquals(ItemState.DUE, due.today.single().state)
         assertEquals(listOf(day("2027-01-09")), due.upcoming.map { it.date })
         assertEquals(emptyList<AgendaItem>(), due.overdue)
-        assertEquals(ItemState.OVERDUE, dueList(listOf(task), emptyList(), day("2027-01-03")).overdue.single().state)
+        assertEquals(
+            ItemState.OVERDUE,
+            dueList(listOf(task), emptyList(), day("2027-01-03")).overdue.single().state,
+        )
     }
 
     @Test
     fun `a notification due at the moment of setup is shown with its details`() {
-        val event = createEntry("e1", timed(type = EntryType.EVENT).copy(alertTime = LocalTime.NOON), millis("2027-01-01"))
+        val event =
+            createEntry(
+                "e1",
+                timed(type = EntryType.EVENT).copy(alertTime = LocalTime.NOON),
+                millis("2027-01-01"),
+            )
         val noon = LocalDateTime.parse("2027-01-02T12:00")
-        val plan = planNotifications(listOf(event), emptyList(), emptySet(), noon, noon, ZoneOffset.UTC)
+        val plan =
+            planNotifications(listOf(event), emptyList(), emptySet(), noon, noon, ZoneOffset.UTC)
         val alert = plan.post.single()
         assertEquals("Water plants", alert.title)
         assertEquals(LocalTime.of(14, 30), alert.startTime)
@@ -242,13 +296,16 @@ class BoundaryTest {
         val good = entry(saturday)
         val blank = good.copy(title = " ")
         checkSyncRequest(SyncRequest(entries = listOf(good, blank.copy(deleted = true))))
-        val rejected = assertThrows(IllegalArgumentException::class.java) {
-            checkSyncRequest(SyncRequest(entries = listOf(blank)))
-        }
+        val rejected =
+            assertThrows(IllegalArgumentException::class.java) {
+                checkSyncRequest(SyncRequest(entries = listOf(blank)))
+            }
         assertEquals("Title required", rejected.message)
         checkSyncRequest(SyncRequest(records = listOf(record(remark = "a".repeat(MAX_REMARK)))))
         for (bad in listOf(record(remark = "a".repeat(MAX_REMARK + 1)), record(entryId = "a:b"))) {
-            assertThrows(IllegalArgumentException::class.java) { checkSyncRequest(SyncRequest(records = listOf(bad))) }
+            assertThrows(IllegalArgumentException::class.java) {
+                checkSyncRequest(SyncRequest(records = listOf(bad)))
+            }
         }
     }
 
@@ -258,9 +315,11 @@ class BoundaryTest {
         val entries = listOf(entry(saturday))
         val records = listOf(record())
         val request = SyncRequest("server", 5, entries, records)
-        val readRequest = AppJson.decodeFromString(
-            SyncRequest.serializer(), AppJson.encodeToString(SyncRequest.serializer(), request),
-        )
+        val readRequest =
+            AppJson.decodeFromString(
+                SyncRequest.serializer(),
+                AppJson.encodeToString(SyncRequest.serializer(), request),
+            )
         assertEquals("server", readRequest.serverId)
         assertEquals(5L, readRequest.cursor)
         assertEquals(entries, readRequest.entries)
@@ -268,9 +327,11 @@ class BoundaryTest {
 
         for (reset in listOf(true, false)) {
             val response = SyncResponse("server", 9, reset, entries, records)
-            val read = AppJson.decodeFromString(
-                SyncResponse.serializer(), AppJson.encodeToString(SyncResponse.serializer(), response),
-            )
+            val read =
+                AppJson.decodeFromString(
+                    SyncResponse.serializer(),
+                    AppJson.encodeToString(SyncResponse.serializer(), response),
+                )
             assertEquals("server", read.serverId)
             assertEquals(9L, read.cursor)
             assertEquals(reset, read.reset)

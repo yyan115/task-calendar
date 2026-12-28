@@ -17,7 +17,11 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Keeps the phone and the server in step. */
-class SyncFeature(private val context: Context, database: AppDatabase) : ServerFeature, ServerSettings {
+class SyncFeature(
+    private val context: Context,
+    database: AppDatabase,
+) : ServerFeature,
+    ServerSettings {
     val settings = SyncSettings(context)
     val client = SyncClient(database, settings)
 
@@ -35,11 +39,12 @@ class SyncFeature(private val context: Context, database: AppDatabase) : ServerF
         if (settings.status.value.signedIn) SyncWorker.requestNow(context)
     }
 
-    override suspend fun exchange(): ExchangeResult = when (client.sync()) {
-        SyncResult.Done -> ExchangeResult.DONE
-        SyncResult.NotSignedIn -> ExchangeResult.SKIPPED
-        is SyncResult.Failed -> ExchangeResult.FAILED
-    }
+    override suspend fun exchange(): ExchangeResult =
+        when (client.sync()) {
+            SyncResult.Done -> ExchangeResult.DONE
+            SyncResult.NotSignedIn -> ExchangeResult.SKIPPED
+            is SyncResult.Failed -> ExchangeResult.FAILED
+        }
 
     override suspend fun signOut() = client.signOut()
 

@@ -21,7 +21,10 @@ import app.taskcalendar.data.ThemeMode
 
 /** A background and the text colour drawn on it. */
 @Immutable
-data class Tone(val container: Color, val content: Color)
+data class Tone(
+    val container: Color,
+    val content: Color,
+)
 
 /** The colour of each kind of calendar item. */
 @Immutable
@@ -49,19 +52,24 @@ fun tonesFor(scheme: ColorScheme): ItemTones {
     )
 }
 
-val LocalItemTones = staticCompositionLocalOf<ItemTones> { error("Screens are drawn inside AppTheme") }
+val LocalItemTones =
+    staticCompositionLocalOf<ItemTones> { error("Screens are drawn inside AppTheme") }
 
 /** Whether the colours in use are the dark ones. */
 val LocalDarkTheme = staticCompositionLocalOf { false }
 
 @Composable
-fun AppTheme(appearance: Appearance, content: @Composable () -> Unit) {
+fun AppTheme(
+    appearance: Appearance,
+    content: @Composable () -> Unit,
+) {
     val system = isSystemInDarkTheme()
-    val dark = when (appearance.mode) {
-        ThemeMode.SYSTEM -> system
-        ThemeMode.LIGHT -> false
-        ThemeMode.DARK -> true
-    }
+    val dark =
+        when (appearance.mode) {
+            ThemeMode.SYSTEM -> system
+            ThemeMode.LIGHT -> false
+            ThemeMode.DARK -> true
+        }
     val context = LocalContext.current
     val scheme = remember(appearance, dark) { colorSchemeFor(appearance, dark, context) }
     val tones = remember(scheme) { tonesFor(scheme) }

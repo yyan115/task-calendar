@@ -22,12 +22,17 @@ data class SyncResponse(
 )
 
 /** The latest change wins. A tie keeps the stored version. */
-fun incomingWins(incomingUpdatedAt: Long, storedUpdatedAt: Long?): Boolean =
-    storedUpdatedAt == null || incomingUpdatedAt > storedUpdatedAt
+fun incomingWins(
+    incomingUpdatedAt: Long,
+    storedUpdatedAt: Long?,
+): Boolean = storedUpdatedAt == null || incomingUpdatedAt > storedUpdatedAt
 
 /** Whether a device should replace its own copy with the server's. */
-fun serverReplacesLocal(serverUpdatedAt: Long, localUpdatedAt: Long?, localDirty: Boolean): Boolean =
-    localUpdatedAt == null || !localDirty || serverUpdatedAt >= localUpdatedAt
+fun serverReplacesLocal(
+    serverUpdatedAt: Long,
+    localUpdatedAt: Long?,
+    localDirty: Boolean,
+): Boolean = localUpdatedAt == null || !localDirty || serverUpdatedAt >= localUpdatedAt
 
 private val idPattern = Regex("[A-Za-z0-9-]{1,64}")
 
@@ -36,10 +41,18 @@ fun checkSyncRequest(request: SyncRequest) {
     for (entry in request.entries) {
         require(idPattern.matches(entry.id)) { "Invalid entry id" }
         if (!entry.deleted) {
-            val draft = EntryDraft(
-                entry.title, entry.type, entry.date, entry.startTime, entry.endTime,
-                entry.repeat, entry.rule, entry.alertTime, entry.notes,
-            )
+            val draft =
+                EntryDraft(
+                    entry.title,
+                    entry.type,
+                    entry.date,
+                    entry.startTime,
+                    entry.endTime,
+                    entry.repeat,
+                    entry.rule,
+                    entry.alertTime,
+                    entry.notes,
+                )
             validate(draft)?.let { throw IllegalArgumentException(it.message) }
         }
     }

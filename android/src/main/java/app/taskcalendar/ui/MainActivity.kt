@@ -6,9 +6,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.LaunchedEffect
 import app.taskcalendar.app
 import app.taskcalendar.ui.theme.AppTheme
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,8 +26,10 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
         setContent {
-            val appearance by applicationContext.app.settings.appearance.collectAsState()
-            val formats by applicationContext.app.settings.formats.collectAsState()
+            val appearance by applicationContext.app.settings.appearance
+                .collectAsState()
+            val formats by applicationContext.app.settings.formats
+                .collectAsState()
             LaunchedEffect(formats) { Display.update(applicationContext, formats) }
             AppTheme(appearance) { AppRoot(viewModel, openEntry) }
         }

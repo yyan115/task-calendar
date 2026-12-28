@@ -15,8 +15,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -32,7 +32,10 @@ import app.taskcalendar.ui.components.RowGroup
 
 private const val REPOSITORY = "https://github.com/yyan115/task-calendar"
 
-private fun open(context: Context, address: String) {
+private fun open(
+    context: Context,
+    address: String,
+) {
     try {
         context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
     } catch (_: ActivityNotFoundException) {
@@ -73,17 +76,37 @@ fun AboutPage(onLicenses: () -> Unit) {
             )
         }
         RowGroup {
-            NavigationRow(null, stringResource(R.string.source_code), null, { open(context, REPOSITORY) }, trailing = R.drawable.ic_open)
-            RowDivider()
             NavigationRow(
-                null, stringResource(R.string.release_notes), null, { open(context, "$REPOSITORY/releases") }, trailing = R.drawable.ic_open,
+                null,
+                stringResource(R.string.source_code),
+                null,
+                { open(context, REPOSITORY) },
+                trailing = R.drawable.ic_open,
             )
             RowDivider()
             NavigationRow(
-                null, stringResource(R.string.report_issue), null, { open(context, "$REPOSITORY/issues") }, trailing = R.drawable.ic_open,
+                null,
+                stringResource(R.string.release_notes),
+                null,
+                { open(context, "$REPOSITORY/releases") },
+                trailing = R.drawable.ic_open,
             )
             RowDivider()
-            NavigationRow(null, stringResource(R.string.licenses), null, onLicenses, modifier = Modifier.testTag("licenses"))
+            NavigationRow(
+                null,
+                stringResource(R.string.report_issue),
+                null,
+                { open(context, "$REPOSITORY/issues") },
+                trailing = R.drawable.ic_open,
+            )
+            RowDivider()
+            NavigationRow(
+                null,
+                stringResource(R.string.licenses),
+                null,
+                onLicenses,
+                modifier = Modifier.testTag("licenses"),
+            )
         }
         GroupLabel(stringResource(R.string.privacy))
         Text(

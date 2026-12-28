@@ -13,11 +13,19 @@ import org.junit.runner.RunWith
 /** Every error can be stored, read back and shown. */
 @RunWith(AndroidJUnit4::class)
 class SyncErrorTest {
-    private val errors = listOf(
-        SyncError.AddressRequired, SyncError.Unreachable, SyncError.InvalidAddress, SyncError.WrongServer,
-        SyncError.WrongPassword, SyncError.TooManyAttempts, SyncError.Server(502), SyncError.InvalidResponse,
-        SyncError.Failed, SyncError.SignInRequired,
-    )
+    private val errors =
+        listOf(
+            SyncError.AddressRequired,
+            SyncError.Unreachable,
+            SyncError.InvalidAddress,
+            SyncError.WrongServer,
+            SyncError.WrongPassword,
+            SyncError.TooManyAttempts,
+            SyncError.Server(502),
+            SyncError.InvalidResponse,
+            SyncError.Failed,
+            SyncError.SignInRequired,
+        )
 
     @Test
     fun errorsSurviveStorage() {

@@ -2,11 +2,11 @@
 
 package app.taskcalendar.core
 
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import java.time.LocalDate
+import java.time.LocalTime
 
 /** An event only notifies. A task stays due until it is done or skipped, and keeps history. */
 @Serializable
@@ -28,7 +28,10 @@ enum class NextDateRule { FIXED, FROM_COMPLETION }
 enum class Action { DONE, SKIPPED }
 
 @Serializable
-data class Repeat(val unit: RepeatUnit, val interval: Int = 1)
+data class Repeat(
+    val unit: RepeatUnit,
+    val interval: Int = 1,
+)
 
 @Serializable
 data class Entry(
@@ -66,7 +69,10 @@ data class Record(
     val id: String get() = recordId(entryId, dueDate)
 }
 
-fun recordId(entryId: String, dueDate: LocalDate): String = "$entryId:$dueDate"
+fun recordId(
+    entryId: String,
+    dueDate: LocalDate,
+): String = "$entryId:$dueDate"
 
 /** The editable fields of an entry. */
 @Serializable

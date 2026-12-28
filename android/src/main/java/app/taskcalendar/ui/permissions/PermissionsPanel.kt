@@ -1,8 +1,8 @@
 package app.taskcalendar.ui.permissions
 
+import android.Manifest
 import android.content.Context
 import android.content.Intent
-import android.Manifest
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
@@ -10,10 +10,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
@@ -36,11 +36,23 @@ import app.taskcalendar.R
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
 
-private class State(val notifications: Boolean, val battery: Boolean, val alarms: Boolean)
+private class State(
+    val notifications: Boolean,
+    val battery: Boolean,
+    val alarms: Boolean,
+)
 
-private fun read(context: Context) = State(Permissions.notifications(context), Permissions.battery(context), Permissions.alarms(context))
+private fun read(context: Context) =
+    State(
+        Permissions.notifications(context),
+        Permissions.battery(context),
+        Permissions.alarms(context),
+    )
 
-private fun open(context: Context, intent: Intent) {
+private fun open(
+    context: Context,
+    intent: Intent,
+) {
     try {
         context.startActivity(intent)
     } catch (_: android.content.ActivityNotFoundException) {
@@ -48,8 +60,9 @@ private fun open(context: Context, intent: Intent) {
     }
 }
 
-private fun notificationSettings(context: Context) = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-    .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+private fun notificationSettings(context: Context) =
+    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
 
 /**
  * One row for each thing that the app needs, with a button that asks for it and a tick when it is
@@ -63,11 +76,12 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
         state = read(context)
         onPauseOrDispose { }
     }
-    val request = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        state = read(context)
-        // A refused question is not asked again, so the settings page is the way left.
-        if (!granted) open(context, notificationSettings(context))
-    }
+    val request =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            state = read(context)
+            // A refused question is not asked again, so the settings page is the way left.
+            if (!granted) open(context, notificationSettings(context))
+        }
 
     RowGroup(modifier) {
         PermissionRow(
@@ -77,7 +91,8 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
             allowed = state.notifications,
             onAllow = {
                 if (Build.VERSION.SDK_INT >= 33 &&
-                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != android.content.pm.PackageManager.PERMISSION_GRANTED
+                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+                    android.content.pm.PackageManager.PERMISSION_GRANTED
                 ) {
                     request.launch(Manifest.permission.POST_NOTIFICATIONS)
                 } else {
@@ -95,7 +110,10 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
             onAllow = {
                 open(
                     context,
-                    Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${context.packageName}")),
+                    Intent(
+                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                        Uri.parse("package:${context.packageName}"),
+                    ),
                 )
             },
             tag = "permission-battery",
@@ -110,7 +128,10 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
                 onAllow = {
                     open(
                         context,
-                        Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:${context.packageName}")),
+                        Intent(
+                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
+                            Uri.parse("package:${context.packageName}"),
+                        ),
                     )
                 },
                 tag = "permission-alarms",
@@ -120,16 +141,39 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun PermissionRow(icon: Int, title: String, reason: String, allowed: Boolean, onAllow: () -> Unit, tag: String) {
+private fun PermissionRow(
+    icon: Int,
+    title: String,
+    reason: String,
+    allowed: Boolean,
+    onAllow: () -> Unit,
+    tag: String,
+) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp).testTag(tag),
+        Modifier
+            .fillMaxWidth()
+            .heightIn(min = 72.dp)
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .testTag(tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(painterResource(icon), contentDescription = null, tint = colors.primary, modifier = Modifier.size(24.dp))
-        Column(Modifier.weight(1f).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Icon(
+            painterResource(icon),
+            contentDescription = null,
+            tint = colors.primary,
+            modifier = Modifier.size(24.dp),
+        )
+        Column(
+            Modifier.weight(1f).padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
             Text(title, style = MaterialTheme.typography.titleMedium)
-            Text(reason, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            Text(
+                reason,
+                style = MaterialTheme.typography.bodyMedium,
+                color = colors.onSurfaceVariant,
+            )
         }
         if (allowed) {
             Icon(
