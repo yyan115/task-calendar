@@ -89,6 +89,12 @@
    "version": "kotlinlang.org 2026",
    "link": "https://kotlinlang.org/docs/coding-conventions.html",
    "rules": 58
+  },
+  "docker": {
+   "name": "Docker build best practices",
+   "version": "docs.docker.com 2026",
+   "link": "https://docs.docker.com/build/building/best-practices/",
+   "rules": 26
   }
  },
  "rules": [
@@ -1433,6 +1439,211 @@
    "text": "Libraries declare visibility, types and documentation for public members.",
    "state": "not applicable",
    "reason": "The project publishes no library."
+  },
+  {
+   "standard": "docker",
+   "rule": "multi-stage",
+   "text": "Use multi-stage builds so the output holds only what runs.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/single-stage.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "reusable-stages",
+   "text": "Images with much in common share a base stage.",
+   "state": "not applicable",
+   "reason": "The project builds one image."
+  },
+  {
+   "standard": "docker",
+   "rule": "base-image",
+   "text": "Choose a trusted and small base image, with a slimmer one for production than for building.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (official images, a runtime image without the build tools)",
+   "fault": "checks/faults/docker/untrusted-base.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "rebuild",
+   "text": "Rebuild images often with fresh base images.",
+   "state": "enforced",
+   "check": "Standards: Dependabot proposes new base images",
+   "fault": "checks/faults/repo/no-docker-updates"
+  },
+  {
+   "standard": "docker",
+   "rule": "dockerignore",
+   "text": "Exclude files that the build does not need with .dockerignore.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/no-dockerignore"
+  },
+  {
+   "standard": "docker",
+   "rule": "ephemeral",
+   "text": "Containers can be stopped, destroyed and replaced with little setup.",
+   "state": "enforced",
+   "check": "Docker Compose: the container is recreated and keeps its data",
+   "fault": "test:scripts/check-compose.sh#docker compose"
+  },
+  {
+   "standard": "docker",
+   "rule": "unnecessary-packages",
+   "text": "Do not install unnecessary packages.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (no package installs in the runtime stage)",
+   "fault": "checks/faults/docker/extra-package.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "one-concern",
+   "text": "Each container has one concern.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (one entry point, one process)",
+   "fault": "checks/faults/docker/supervisor.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "sorted-arguments",
+   "text": "Sort multi line arguments alphabetically.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/unsorted.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "build-cache",
+   "text": "Order instructions to use the build cache.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (dependency files are copied before sources)",
+   "fault": "checks/faults/docker/sources-first.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "pin-base",
+   "text": "Pin base images to a digest.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/unpinned.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "ci-build",
+   "text": "Build and test the image in CI.",
+   "state": "enforced",
+   "check": "Standards: ruleset requires the Docker Compose job",
+   "fault": "checks/faults/ruleset/missing-check.json"
+  },
+  {
+   "standard": "docker",
+   "rule": "from",
+   "text": "Use current official images, Alpine where possible.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (official images)",
+   "fault": "checks/faults/docker/untrusted-base.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "labels",
+   "text": "Labels record information about the image.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (source and license labels)",
+   "fault": "checks/faults/docker/no-label.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "run-lines",
+   "text": "Split long RUN statements across lines.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/long-run.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "apt-get",
+   "text": "Combine apt-get update and install, without recommends, and clean the lists.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint DL3009 and DL3015",
+   "fault": "checks/faults/docker/DL3015.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "pipes",
+   "text": "Set pipefail before commands with pipes.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint DL4006",
+   "fault": "checks/faults/docker/DL4006.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "cmd",
+   "text": "Use the exec form of CMD.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint DL3025",
+   "fault": "checks/faults/docker/DL3025.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "expose",
+   "text": "EXPOSE names the port the application listens on.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/no-expose.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "env",
+   "text": "ENV sets paths and versions for the application.",
+   "state": "not checkable",
+   "reason": "Which values belong in ENV is a judgement."
+  },
+  {
+   "standard": "docker",
+   "rule": "add-copy",
+   "text": "COPY is preferred to ADD.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint DL3020",
+   "fault": "checks/faults/docker/DL3020.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "entrypoint",
+   "text": "ENTRYPOINT sets the main command.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile",
+   "fault": "checks/faults/docker/no-entrypoint.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "volume",
+   "text": "VOLUME declares storage and mutable parts.",
+   "state": "enforced",
+   "check": "Standards: check-dockerfile (the data folder is a volume)",
+   "fault": "checks/faults/docker/no-volume.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "user",
+   "text": "Services run as a user without root.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint DL3002",
+   "fault": "checks/faults/docker/DL3002.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "workdir",
+   "text": "WORKDIR uses absolute paths.",
+   "state": "enforced",
+   "check": "Scripts and workflows: hadolint DL3000",
+   "fault": "checks/faults/docker/DL3000.Dockerfile"
+  },
+  {
+   "standard": "docker",
+   "rule": "onbuild",
+   "text": "ONBUILD is used with care in images meant to be built from.",
+   "state": "not applicable",
+   "reason": "The image is not a base for others."
   }
  ]
 }
