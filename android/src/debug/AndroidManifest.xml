@@ -4,6 +4,7 @@
         <!-- Debug builds only: lets the device check create data from the command line. -->
         <receiver
             android:name=".DebugReceiver"
-            android:exported="true" />
+            android:exported="true"
+            android:permission="android.permission.DUMP" />
     </application>
 </manifest>

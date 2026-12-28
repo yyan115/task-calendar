@@ -83,45 +83,52 @@ class ScreenRulesTest {
         runBlocking {
             val repository = container.repository
             val history = repository.create(draft("Water plants", date = today.minusWeeks(2)))
-            repository.record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
-            repository.record(
-                history,
-                today.minusWeeks(1),
-                Action.SKIPPED,
-                today.minusDays(6),
-                "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
-            )
-            repository
-                .create(
+            val _ =
+                repository
+                    .record(history, today.minusWeeks(2), Action.DONE, today.minusWeeks(2), "")
+            val _ =
+                repository.record(
+                    history,
+                    today.minusWeeks(1),
+                    Action.SKIPPED,
+                    today.minusDays(6),
+                    "Away for the whole week, so a neighbour looked after the plants on the balcony instead",
+                )
+            val _ =
+                repository.create(
                     draft(
                         "Replace air filter",
                         date = today.minusDays(3),
                         repeat = Repeat(RepeatUnit.MONTH, 3),
                     ),
                 )
-            repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
-            repository.create(draft("Take out recycling"))
-            repository.create(
-                draft("Library visit with a rather long title", EntryType.EVENT, today, null).copy(
-                    startTime = LocalTime.of(14, 30),
-                    endTime = LocalTime.of(15, 30),
-                    alertTime = LocalTime.of(14, 0),
-                    notes = "Return the two books and ask about the reservation. " + LONG,
-                ),
-            )
-            repository.create(
-                draft("Dentist appointment", EntryType.EVENT, today, null).copy(
-                    startTime = LocalTime.of(15, 0),
-                    endTime = LocalTime.of(16, 0),
-                ),
-            )
-            repository
-                .create(
+            val _ =
+                repository.create(draft(LONG, date = today, repeat = Repeat(RepeatUnit.YEAR, 1)))
+            val _ = repository.create(draft("Take out recycling"))
+            val _ =
+                repository.create(
+                    draft("Library visit with a rather long title", EntryType.EVENT, today, null)
+                        .copy(
+                            startTime = LocalTime.of(14, 30),
+                            endTime = LocalTime.of(15, 30),
+                            alertTime = LocalTime.of(14, 0),
+                            notes = "Return the two books and ask about the reservation. " + LONG,
+                        ),
+                )
+            val _ =
+                repository.create(
+                    draft("Dentist appointment", EntryType.EVENT, today, null).copy(
+                        startTime = LocalTime.of(15, 0),
+                        endTime = LocalTime.of(16, 0),
+                    ),
+                )
+            val _ =
+                repository.create(
                     draft("Call the bank", EntryType.EVENT, today, null)
                         .copy(startTime = LocalTime.of(9, 0)),
                 )
             for (title in listOf("🎂 Birthday", "عيد ميلاد", "Bins", "Rent", "Bank")) {
-                repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
+                val _ = repository.create(draft(title, EntryType.EVENT, today.plusDays(2), null))
             }
             repository.create(draft("Passport renewal", date = today.plusMonths(14), repeat = null))
         }
@@ -156,7 +163,7 @@ class ScreenRulesTest {
     @Test
     fun everyScreenWithData() {
         val rules = ScreenRules(app)
-        seed()
+        val _ = seed()
         // The month is drawn before the database reports the new entries.
         app.await(hasContentDescription("Water plants", substring = true))
         rules.check("calendar")
@@ -209,9 +216,8 @@ class ScreenRulesTest {
         app.clickTag("history-${today.minusWeeks(1)}")
         app.awaitTag("remark")
         rules.check("result-dialog")
-        // A dialog that has just opened may not take a tap yet, and then no keyboard comes.
         app.settle()
-        app.onNodeWithTag("remark").performScrollTo().performClick()
+        rules.openKeyboard(app.onNodeWithTag("remark").performScrollTo())
         rules.checkAboveKeyboard("result-dialog", "Save", "Cancel")
         app.click("Cancel")
 
@@ -227,7 +233,7 @@ class ScreenRulesTest {
         app.onNodeWithText("Custom").performScrollTo().performClick()
         rules.check("repeat-dialog")
         app.settle()
-        app.onNodeWithTag("interval").performScrollTo().performClick()
+        rules.openKeyboard(app.onNodeWithTag("interval").performScrollTo())
         rules.checkAboveKeyboard("repeat-dialog", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("title").performScrollTo().performTextInput("Changed ")
@@ -255,14 +261,15 @@ class ScreenRulesTest {
         val dateField = app.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))
         if (dateField.fetchSemanticsNodes().isNotEmpty()) {
             app.settle()
-            dateField[0].performClick()
+            rules.openKeyboard(dateField[0])
             rules.checkAboveKeyboard("date-picker", "OK", "Cancel")
         }
         app.click("Cancel")
         app.onNodeWithText("Start time").performScrollTo().performClick()
         rules.check("time-picker")
         app.settle()
-        app.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[0].performClick()
+        val typed = hasSetTextAction() and hasAnyAncestor(isDialog())
+        rules.openKeyboard(app.onAllNodes(typed)[0])
         rules.checkAboveKeyboard("time-picker", "OK", "Cancel")
         app.click("Cancel")
         app.onNodeWithTag("notes").performScrollTo()

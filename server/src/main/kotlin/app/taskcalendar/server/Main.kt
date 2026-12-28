@@ -27,6 +27,7 @@ fun Application.taskCalendar(
     webDir: File? = null,
     clock: () -> Long = System::currentTimeMillis,
 ) {
+    install(SecureTransport)
     install(ContentNegotiation) { json(AppJson) }
     install(Authentication) {
         bearer {

@@ -22,7 +22,9 @@ class SyncViewModel(
     ) {
         viewModelScope.launch {
             val error = feature.client.signIn(address, password)
-            if (error == null) container.sync()
+            if (error == null) {
+                val _ = container.sync()
+            }
             onResult(error)
         }
     }
@@ -32,6 +34,6 @@ class SyncViewModel(
     }
 
     fun syncNow() {
-        viewModelScope.launch { container.sync() }
+        viewModelScope.launch { val _ = container.sync() }
     }
 }

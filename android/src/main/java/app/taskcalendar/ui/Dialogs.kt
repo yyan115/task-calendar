@@ -131,12 +131,12 @@ fun TypingDialog(
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun inViewWhileTyping(): Modifier {
+fun Modifier.inViewWhileTyping(): Modifier {
     val requester = remember { BringIntoViewRequester() }
     var focused by remember { mutableStateOf(false) }
     val keyboard = WindowInsets.ime.getBottom(LocalDensity.current)
     LaunchedEffect(focused, keyboard) {
         if (focused) requester.bringIntoView()
     }
-    return Modifier.bringIntoViewRequester(requester).onFocusChanged { focused = it.isFocused }
+    return bringIntoViewRequester(requester).onFocusChanged { focused = it.isFocused }
 }

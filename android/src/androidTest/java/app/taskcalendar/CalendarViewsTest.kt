@@ -42,13 +42,13 @@ import java.time.LocalTime
 import java.time.YearMonth
 
 /** Opens a view of the calendar from the menu in the top bar. */
-private fun App.openView(name: String) {
+internal fun App.openView(name: String) {
     clickTag("view-menu")
     clickTag("view-$name")
     awaitTag(if (name == "month") "month-title" else "$name-view")
 }
 
-private fun timed(
+internal fun timed(
     title: String,
     from: LocalTime,
     to: LocalTime?,
@@ -124,9 +124,9 @@ class CalendarViewsTest {
 
     @Test
     fun overlappingItemsStandSideBySide() {
-        timed("Alpha", LocalTime.of(10, 0), LocalTime.of(11, 0))
-        timed("Beta", LocalTime.of(10, 30), LocalTime.of(11, 30))
-        timed("Gamma", LocalTime.of(14, 0), LocalTime.of(15, 0))
+        val _ = timed("Alpha", LocalTime.of(10, 0), LocalTime.of(11, 0))
+        val _ = timed("Beta", LocalTime.of(10, 30), LocalTime.of(11, 30))
+        val _ = timed("Gamma", LocalTime.of(14, 0), LocalTime.of(15, 0))
         app.openView("day")
         app.await(hasContentDescription("Alpha", substring = true))
         val blocks = app.onAllNodesWithTag("block").fetchSemanticsNodes()
@@ -157,7 +157,7 @@ class CalendarViewsTest {
 
     @Test
     fun anItemWithoutAnEndTimeTakesHalfAnHour() {
-        timed("Short", LocalTime.of(9, 0), null)
+        val _ = timed("Short", LocalTime.of(9, 0), null)
         app.openView("day")
         app.await(hasContentDescription("Short", substring = true))
         val block = app.onNodeWithTag("block").fetchSemanticsNode()
@@ -208,7 +208,7 @@ class CalendarViewsTest {
 
     @Test
     fun tappingABlockOpensTheItem() {
-        timed("Standup", LocalTime.of(10, 0), LocalTime.of(10, 45))
+        val _ = timed("Standup", LocalTime.of(10, 0), LocalTime.of(10, 45))
         app.openView("day")
         app.await(hasContentDescription("Standup", substring = true))
         app.onNodeWithTag("block").performTouchInput { click() }
@@ -218,7 +218,7 @@ class CalendarViewsTest {
 
     @Test
     fun theHeaderOfAWeekDayOpensThatDay() {
-        timed("Standup", LocalTime.of(10, 0), LocalTime.of(10, 45))
+        val _ = timed("Standup", LocalTime.of(10, 0), LocalTime.of(10, 45))
         app.openView("week")
         app.awaitTag("header-$today")
         app.onNodeWithTag("header-$today").performTouchInput { click() }
@@ -304,7 +304,7 @@ class CalendarViewsTest {
 
     @Test
     fun theTimeFormatChangesEveryTime() {
-        timed("Lunch", LocalTime.of(14, 30), LocalTime.of(15, 30))
+        val _ = timed("Lunch", LocalTime.of(14, 30), LocalTime.of(15, 30))
         container.settings.setFormats(Formats(time = TimeFormat.H12))
         app.openTab("SCHEDULE")
         app.awaitTag("row-Lunch")
@@ -337,7 +337,7 @@ class CalendarViewsTest {
     @Test
     fun aTimeIsTypedOnATwelveHourClock() {
         container.settings.setFormats(Formats(time = TimeFormat.H12))
-        timed("Lunch", LocalTime.of(12, 0), null)
+        val _ = timed("Lunch", LocalTime.of(12, 0), null)
         app.openTab("SCHEDULE")
         app.clickTag("row-Lunch")
         app.clickDescription("Edit")

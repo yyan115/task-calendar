@@ -11,6 +11,7 @@
     <string name="sync_unreachable">Server unreachable</string>
     <string name="sync_invalid_address">Invalid server address</string>
     <string name="sync_wrong_server">Not a Task Calendar server</string>
+    <string name="sync_insecure_address">Use https for a server outside the local network</string>
     <string name="sync_wrong_password">Wrong password</string>
     <string name="sync_too_many_attempts">Too many attempts, sign-in blocked for 5 minutes</string>
     <string name="sync_server_error">Server error %1$d</string>

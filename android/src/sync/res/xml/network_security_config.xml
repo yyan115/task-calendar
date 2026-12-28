@@ -1,5 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The server is chosen by the user and may be plain HTTP on a private network. -->
-<network-security-config>
+<!-- The server is chosen by the user and may be plain HTTP on the local network, which this file
+     cannot express. The app checks the address before it sends anything. -->
+<network-security-config xmlns:tools="http://schemas.android.com/tools"
+    tools:ignore="InsecureBaseConfiguration">
     <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

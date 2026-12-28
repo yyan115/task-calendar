@@ -491,7 +491,7 @@ private fun RepeatField(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .then(inViewWhileTyping())
+                                .inViewWhileTyping()
                                 .testTag("interval"),
                     )
                     unitNames.forEach { (value, label) ->

@@ -1,27 +1,36 @@
 package app.taskcalendar
 
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.app.UiAutomation
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.SystemClock
 import android.view.WindowInsets
 import android.view.accessibility.AccessibilityWindowInfo
+import androidx.annotation.RequiresApi
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.isRoot
 import androidx.compose.ui.test.junit4.accessibility.disableAccessibilityChecks
 import androidx.compose.ui.test.junit4.accessibility.enableAccessibilityChecks
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.tryPerformAccessibilityChecks
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 import java.io.File
+
+/** How long one tap has to open the keyboard before the field is tapped again. */
+private const val TAP_MILLIS = 5_000L
+
+private const val POLL_MILLIS = 250L
 
 /**
  * Rules that hold on every screen, whatever its size, font, theme or navigation type:
@@ -57,6 +66,26 @@ class ScreenRules(
             if (Build.VERSION.SDK_INT >= 34) checkAccessibility(screen, index)
         }
     }
+
+    /** Taps [field] until the keyboard is open. A window that has just opened may not take a tap yet. */
+    fun openKeyboard(field: SemanticsNodeInteraction) {
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        automation.serviceInfo =
+            automation.serviceInfo.apply {
+                flags = flags or AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS
+            }
+        waitFor("the keyboard") {
+            val _ = field.performClick()
+            val opensWithin = SystemClock.elapsedRealtime() + TAP_MILLIS
+            while (SystemClock.elapsedRealtime() < opensWithin && !keyboardOpen(automation)) {
+                SystemClock.sleep(POLL_MILLIS)
+            }
+            Unit.takeIf { keyboardOpen(automation) }
+        }
+    }
+
+    private fun keyboardOpen(automation: UiAutomation): Boolean =
+        automation.windows.any { it.type == AccessibilityWindowInfo.TYPE_INPUT_METHOD }
 
     /** The buttons of a dialog stay reachable while the keyboard is open. */
     fun checkAboveKeyboard(
@@ -156,6 +185,7 @@ class ScreenRules(
      * Google's accessibility checks: labels, contrast and touch size. A row that is only partly
      * scrolled into view reports a tiny size at the bottom edge, which is not a fault.
      */
+    @RequiresApi(34)
     private fun checkAccessibility(
         screen: String,
         index: Int,
@@ -240,10 +270,11 @@ class ScreenRules(
         // Names in the month view are shortened with an ellipsis on purpose.
         val shortened = node.config.getOrNull(SemanticsProperties.TestTag) == "chip"
         val results = mutableListOf<TextLayoutResult>()
-        node.config
-            .getOrNull(SemanticsActions.GetTextLayoutResult)
-            ?.action
-            ?.invoke(results)
+        val _ =
+            node.config
+                .getOrNull(SemanticsActions.GetTextLayoutResult)
+                ?.action
+                ?.invoke(results)
         val layout = results.firstOrNull()
         if (!shortened && layout != null &&
             cutOff(layout, node)

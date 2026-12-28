@@ -3,7 +3,6 @@ package app.taskcalendar.ui.settings
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -23,6 +22,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import app.taskcalendar.BuildConfig
 import app.taskcalendar.R
 import app.taskcalendar.ui.components.GroupLabel
@@ -37,7 +37,7 @@ private fun open(
     address: String,
 ) {
     try {
-        context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)))
+        context.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
     } catch (_: ActivityNotFoundException) {
         // A phone without a browser has nowhere to open the link.
     }

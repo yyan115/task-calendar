@@ -19,6 +19,7 @@ class SyncErrorTest {
             SyncError.Unreachable,
             SyncError.InvalidAddress,
             SyncError.WrongServer,
+            SyncError.InsecureAddress,
             SyncError.WrongPassword,
             SyncError.TooManyAttempts,
             SyncError.Server(502),

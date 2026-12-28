@@ -74,7 +74,7 @@ class NotificationTest {
     fun tickingInTheAppRemovesTheNotification() {
         val id =
             runBlocking { container.repository.create(dueSoon("Ticked in app", EntryType.TASK)) }
-        waitFor("notification") { notification("Ticked in app") }
+        val _ = waitFor("notification") { notification("Ticked in app") }
         runBlocking {
             container.repository.record(id, LocalDate.now(), Action.DONE, LocalDate.now(), "")
         }
@@ -84,7 +84,7 @@ class NotificationTest {
     @Test
     fun aShownNotificationIsNotRepeated() {
         runBlocking { container.repository.create(dueSoon("Once only", EntryType.TASK)) }
-        waitFor("notification") { notification("Once only") }
+        val _ = waitFor("notification") { notification("Once only") }
         context.getSystemService(android.app.NotificationManager::class.java).cancelAll()
         waitFor("cancel") { Unit.takeIf { notification("Once only") == null } }
         runBlocking { container.scheduler.refresh() }

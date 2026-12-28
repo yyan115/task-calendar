@@ -15,7 +15,7 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -96,19 +96,19 @@ private const val STILL_SAMPLES = 3
 private const val STILL_INTERVAL_MILLIS = 50L
 
 /** The clicks wait for their target, which may follow the first load of the data. */
-fun App.click(text: String): SemanticsNodeInteraction {
+fun App.click(text: String) {
     awaitText(text)
-    return awaitStill(onNodeWithText(text)).performClick()
+    val _ = awaitStill(onNodeWithText(text)).performClick()
 }
 
-fun App.clickTag(tag: String): SemanticsNodeInteraction {
+fun App.clickTag(tag: String) {
     awaitTag(tag)
-    return awaitStill(onNodeWithTag(tag)).performClick()
+    val _ = awaitStill(onNodeWithTag(tag)).performClick()
 }
 
-fun App.clickDescription(description: String): SemanticsNodeInteraction {
+fun App.clickDescription(description: String) {
     await(hasContentDescription(description))
-    return awaitStill(onNodeWithContentDescription(description)).performClick()
+    val _ = awaitStill(onNodeWithContentDescription(description)).performClick()
 }
 
 fun App.back() {

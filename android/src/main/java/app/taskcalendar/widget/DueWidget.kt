@@ -2,12 +2,12 @@ package app.taskcalendar.widget
 
 import android.content.Context
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
 import androidx.glance.GlanceTheme
@@ -77,7 +77,7 @@ fun widgetRows(
 }
 
 /** The widget uses the colours of the app: the chosen palette, light or dark as the app is set. */
-private fun widgetColors(
+internal fun widgetColors(
     context: Context,
     appearance: Appearance,
 ): ColorProviders {
@@ -110,7 +110,7 @@ class DueWidget : GlanceAppWidget() {
 }
 
 @Composable
-private fun WidgetContent(rows: List<WidgetRow>) {
+internal fun WidgetContent(rows: List<WidgetRow>) {
     val context = LocalContext.current
     Column(
         GlanceModifier
@@ -147,7 +147,7 @@ private fun Line(row: WidgetRow) {
     val context = LocalContext.current
     val open =
         Intent(context, MainActivity::class.java)
-            .setData(Uri.parse("taskcalendar://entry/${row.entryId}"))
+            .setData("taskcalendar://entry/${row.entryId}".toUri())
             .putExtra(MainActivity.EXTRA_ENTRY, row.entryId)
     val dot =
         when {

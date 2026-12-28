@@ -95,7 +95,7 @@ fun ResultDialog(
                     value = remark,
                     onValueChange = { remark = it.take(MAX_REMARK) },
                     label = { Text(stringResource(R.string.remark)) },
-                    modifier = Modifier.fillMaxWidth().then(inViewWhileTyping()).testTag("remark"),
+                    modifier = Modifier.fillMaxWidth().inViewWhileTyping().testTag("remark"),
                 )
                 if (record != null) {
                     TextButton(onClick = onRemove, modifier = Modifier.padding(top = 4.dp)) {

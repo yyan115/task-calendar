@@ -91,11 +91,13 @@ class BoundaryTest {
     fun `a rejected draft says why`() {
         val blank = draft(saturday, title = " ")
         val error =
-            assertThrows(IllegalArgumentException::class.java) { createEntry("e1", blank, 1) }
+            assertThrows(IllegalArgumentException::class.java) {
+                val _ = createEntry("e1", blank, 1)
+            }
         assertEquals("Title required", error.message)
         val update =
             assertThrows(IllegalArgumentException::class.java) {
-                updateEntry(entry(saturday), blank, emptyList(), 2)
+                val _ = updateEntry(entry(saturday), blank, emptyList(), 2)
             }
         assertEquals("Title required", update.message)
     }
@@ -160,7 +162,9 @@ class BoundaryTest {
         fun tick(remark: String) =
             recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), remark, 1)
         assertEquals(MAX_REMARK, tick("a".repeat(MAX_REMARK)).remark.length)
-        assertThrows(IllegalArgumentException::class.java) { tick("a".repeat(MAX_REMARK + 1)) }
+        assertThrows(IllegalArgumentException::class.java) {
+            val _ = tick("a".repeat(MAX_REMARK + 1))
+        }
     }
 
     @Test

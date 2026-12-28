@@ -89,14 +89,15 @@ class StateTest {
     fun theScheduleScrollPositionSurvives() {
         runBlocking {
             repeat(40) {
-                container.repository.create(
-                    draft(
-                        "Event $it",
-                        EntryType.EVENT,
-                        date = today.plusDays(it.toLong()),
-                        repeat = null,
-                    ),
-                )
+                val _ =
+                    container.repository.create(
+                        draft(
+                            "Event $it",
+                            EntryType.EVENT,
+                            date = today.plusDays(it.toLong()),
+                            repeat = null,
+                        ),
+                    )
             }
         }
         app.openTab("SCHEDULE")
@@ -122,7 +123,7 @@ class StateTest {
                 container.repository.create(draft("Long history", date = today.minusWeeks(weeks)))
             for (week in weeks downTo 1) {
                 val date = today.minusWeeks(week)
-                container.repository.record(id, date, Action.DONE, date, "")
+                val _ = container.repository.record(id, date, Action.DONE, date, "")
             }
         }
         val oldest = "history-${today.minusWeeks(weeks)}"
@@ -177,10 +178,11 @@ class StateTest {
             app.clickTag("settings-appearance")
             app.clickTag("palette-forest")
             app.clickTag("pure-black")
-            waitFor("the choice") {
-                container.settings.appearance.value
-                    .takeIf { it.palette == Palette.FOREST && it.pureBlack }
-            }
+            val _ =
+                waitFor("the choice") {
+                    container.settings.appearance.value
+                        .takeIf { it.palette == Palette.FOREST && it.pureBlack }
+                }
             recreate()
             app.awaitTag("palette-forest")
             assertEquals(

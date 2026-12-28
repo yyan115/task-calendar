@@ -5,9 +5,12 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -21,12 +24,12 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.taskcalendar.R
 import app.taskcalendar.sync.SyncViewModel
+import app.taskcalendar.sync.rememberWithLocalNetwork
 import app.taskcalendar.ui.dateTime
 import app.taskcalendar.ui.syncErrorText
 import java.time.Instant
@@ -38,7 +41,7 @@ fun ServerPage(model: SyncViewModel = viewModel()) {
     val status by model.status.collectAsStateWithLifecycle()
     val resources = LocalResources.current
     var address by rememberSaveable { mutableStateOf(status.serverUrl) }
-    var password by rememberSaveable { mutableStateOf("") }
+    val password = rememberTextFieldState()
     var message by rememberSaveable { mutableStateOf<String?>(null) }
     var busy by remember { mutableStateOf(false) }
 
@@ -60,7 +63,9 @@ fun ServerPage(model: SyncViewModel = viewModel()) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = model::syncNow) { Text(stringResource(R.string.sync_now)) }
+            Button(onClick = rememberWithLocalNetwork(model::syncNow)) {
+                Text(stringResource(R.string.sync_now))
+            }
             FilledTonalButton(onClick = model::signOut) { Text(stringResource(R.string.sign_out)) }
         }
     } else {
@@ -73,26 +78,23 @@ fun ServerPage(model: SyncViewModel = viewModel()) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
             modifier = Modifier.fillMaxWidth().testTag("address"),
         )
-        OutlinedTextField(
-            value = password,
-            onValueChange = { password = it },
+        OutlinedSecureTextField(
+            state = password,
             label = { Text(stringResource(R.string.password)) },
-            singleLine = true,
-            visualTransformation = PasswordVisualTransformation(),
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
             modifier = Modifier.fillMaxWidth().testTag("password"),
         )
-        Button(
-            enabled = !busy && password.isNotEmpty(),
-            onClick = {
+        val signIn =
+            rememberWithLocalNetwork {
                 busy = true
-                model.signIn(address, password) { error ->
+                model.signIn(address, password.text.toString()) { error ->
                     busy = false
                     message = error?.let { syncErrorText(resources, it) }
-                    if (error == null) password = ""
+                    if (error == null) password.clearText()
                 }
-            },
-        ) { Text(stringResource(R.string.sign_in)) }
+            }
+        Button(enabled = !busy && password.text.isNotEmpty(), onClick = signIn) {
+            Text(stringResource(R.string.sign_in))
+        }
     }
     val problem =
         message?.takeIf { !status.signedIn } ?: status.error?.let { syncErrorText(resources, it) }

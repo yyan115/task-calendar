@@ -249,7 +249,9 @@ jobs:
       - run: python3 scripts/check-wording.py
       - run: python3 scripts/check-colours.py
       - run: ./gradlew ktlintCheck
-      - run: ./gradlew :android:lint
+      - run: >-
+          ./gradlew :android:lintStandaloneDebug :android:lintSyncDebug
+          :android:lintStandaloneRelease :android:lintSyncRelease
       - name: Permissions of both versions
         run: |
           ./gradlew :android:assembleRelease

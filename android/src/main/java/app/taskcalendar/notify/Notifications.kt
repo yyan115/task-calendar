@@ -9,7 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
-import android.net.Uri
+import androidx.core.net.toUri
 import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.Alert
@@ -65,7 +65,7 @@ object Notifications {
             }
         val open =
             Intent(context, MainActivity::class.java)
-                .setData(Uri.parse("taskcalendar://entry/${alert.entryId}"))
+                .setData("taskcalendar://entry/${alert.entryId}".toUri())
                 .putExtra(MainActivity.EXTRA_ENTRY, alert.entryId)
         val builder =
             Notification
@@ -114,10 +114,7 @@ object Notifications {
             Intent(context, ActionReceiver::class.java)
                 // The data makes each pending intent distinct.
                 .setData(
-                    Uri
-                        .parse(
-                            "taskcalendar://action/${action.name}/${alert.entryId}/${alert.date}",
-                        ),
+                    "taskcalendar://action/${action.name}/${alert.entryId}/${alert.date}".toUri(),
                 ).putExtra(ActionReceiver.EXTRA_ENTRY, alert.entryId)
                 .putExtra(ActionReceiver.EXTRA_DATE, alert.date.toString())
                 .putExtra(ActionReceiver.EXTRA_ACTION, action.name)

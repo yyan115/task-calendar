@@ -75,7 +75,7 @@ cp .env.example .env    # set APP_PASSWORD
 docker compose up -d --build
 ```
 
-In the sync version of the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address.
+In the sync version of the app, open Settings, Server, enter the server address and password, and sign in. Put `http://` in front of a plain HTTP address. Plain HTTP works only on the local network or a private VPN. Elsewhere, both the app and the server require HTTPS.
 
 [docs/server.md](docs/server.md) covers the web page, HTTPS, backup, restore and updates.
 

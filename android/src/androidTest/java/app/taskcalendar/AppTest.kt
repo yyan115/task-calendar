@@ -231,7 +231,9 @@ class AppTest {
 
     @Test
     fun aDayWithManyItemsCountsTheHiddenOnes() {
-        runBlocking { repeat(12) { container.repository.create(draft("Item $it", repeat = null)) } }
+        runBlocking {
+            repeat(12) { val _ = container.repository.create(draft("Item $it", repeat = null)) }
+        }
         app.openDay(today)
         app.awaitTag("row-Item 0")
     }

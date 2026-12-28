@@ -61,14 +61,14 @@ class AppViewModel(
             ImportOutcome.Failed(e.problem)
         }
 
-    fun create(draft: EntryDraft) = launch { container.repository.create(draft) }
+    fun create(draft: EntryDraft) = launch { val _ = container.repository.create(draft) }
 
     fun update(
         id: String,
         draft: EntryDraft,
-    ) = launch { container.repository.update(id, draft) }
+    ) = launch { val _ = container.repository.update(id, draft) }
 
-    fun delete(id: String) = launch { container.repository.delete(id) }
+    fun delete(id: String) = launch { val _ = container.repository.delete(id) }
 
     fun record(
         id: String,
@@ -82,13 +82,13 @@ class AppViewModel(
     fun undo(
         id: String,
         dueDate: LocalDate,
-    ) = launch { container.repository.undo(id, dueDate) }
+    ) = launch { val _ = container.repository.undo(id, dueDate) }
 
     /** Replans notifications and fetches changes made elsewhere. */
     fun refresh() =
         launch {
             container.scheduler.refresh()
-            container.sync()
+            val _ = container.sync()
         }
 
     private fun launch(block: suspend () -> Unit) {
