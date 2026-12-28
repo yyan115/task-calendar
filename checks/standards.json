@@ -149,6 +149,12 @@
    "version": "2026-12",
    "link": "https://google.github.io/eng-practices/",
    "rules": 26
+  },
+  "swe": {
+   "name": "Software Engineering at Google, chapters 11 to 14 and 20",
+   "version": "2020",
+   "link": "https://abseil.io/resources/swe-book",
+   "rules": 44
   }
  },
  "rules": [
@@ -6576,6 +6582,350 @@
    "text": "Large refactorings are separate from changes of behaviour.",
    "state": "not checkable",
    "reason": "Telling a refactoring from a change of behaviour needs a reader."
+  },
+  {
+   "standard": "swe",
+   "rule": "11-automated",
+   "text": "Tests are automated and run on every change.",
+   "state": "enforced",
+   "check": "All required checks on every pull request",
+   "fault": "checks/faults/repo/broken-build.patch"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-small",
+   "text": "Small tests run in one process and do not sleep, block or touch the network or disk.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no sleep, file or network use in unit tests)",
+   "fault": "checks/faults/tests/sleeping-unit-test.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-medium",
+   "text": "Medium tests reach no machine but their own.",
+   "state": "enforced",
+   "check": "Standards: check-tests (only local addresses in tests)",
+   "fault": "checks/faults/tests/remote-address.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-hermetic",
+   "text": "Tests set up and clear their own environment and do not depend on their order.",
+   "state": "enforced",
+   "check": "Rules and server: tests in random order",
+   "fault": "checks/faults/tests/order-dependent.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-obvious",
+   "text": "Tests hold no conditions or loops.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/logic-in-test.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-mix",
+   "text": "About 80 percent of the tests are unit tests, 15 percent integration tests and 5 percent end to end tests.",
+   "state": "enforced",
+   "check": "Standards: check-tests (counts by size)",
+   "fault": "checks/faults/tests/too-many-end-to-end.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-beyonce",
+   "text": "Everything that must not break has a test, including performance, accessibility, security and failure handling.",
+   "state": "not checkable",
+   "reason": "Which behaviour must not break is a judgement. Requirements, coverage and mutation testing have their own rules."
+  },
+  {
+   "standard": "swe",
+   "rule": "11-coverage",
+   "text": "Coverage is measured from small tests only, and the floor is not treated as a ceiling.",
+   "state": "enforced",
+   "check": "Standards: check-coverage (unit tests only, and the floor only rises)",
+   "fault": "checks/faults/tests/lower-floor.json"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-flaky",
+   "text": "Flaky tests are found and removed.",
+   "state": "enforced",
+   "check": "Nightly: repeated test runs",
+   "fault": "checks/faults/tests/flaky.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "11-exploratory",
+   "text": "A fault found by exploring gets an automated test.",
+   "state": "enforced",
+   "check": "Standards: check-tests (a fix brings a test)",
+   "fault": "checks/faults/changes/fix-without-test.patch"
+  },
+  {
+   "standard": "swe",
+   "rule": "12-unchanging",
+   "text": "Tests change only when the behaviour they describe changes.",
+   "state": "not checkable",
+   "reason": "Telling a refactoring from a change of behaviour needs a reader."
+  },
+  {
+   "standard": "swe",
+   "rule": "12-public-api",
+   "text": "Tests call public interfaces, not implementation details.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no reflection or access to private members)",
+   "fault": "checks/faults/tests/reflection.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "12-state",
+   "text": "Tests check state, not interactions.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no mocking library)",
+   "fault": "checks/faults/tests/mockito.gradle.kts"
+  },
+  {
+   "standard": "swe",
+   "rule": "12-complete",
+   "text": "A test holds all a reader needs and nothing irrelevant.",
+   "state": "not checkable",
+   "reason": "What a reader needs is a judgement."
+  },
+  {
+   "standard": "swe",
+   "rule": "12-behaviors",
+   "text": "One test covers one behaviour and is named after it.",
+   "state": "enforced",
+   "check": "Standards: check-tests (names describe behaviour)",
+   "fault": "checks/faults/tests/method-name.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "12-no-logic",
+   "text": "Tests hold no logic.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/logic-in-test.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "12-messages",
+   "text": "A failing test says what was expected and what happened.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no bare boolean assertions)",
+   "fault": "checks/faults/tests/bare-assert.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "12-damp",
+   "text": "Tests repeat themselves where that makes them clearer, and shared values have descriptive names.",
+   "state": "not checkable",
+   "reason": "Clarity is a judgement."
+  },
+  {
+   "standard": "swe",
+   "rule": "13-real",
+   "text": "Real implementations are preferred over test doubles when they are fast and deterministic.",
+   "state": "not checkable",
+   "reason": "Whether a real implementation is fast enough is a judgement."
+  },
+  {
+   "standard": "swe",
+   "rule": "13-fakes",
+   "text": "A fake stands in where a real implementation cannot, and it is tested against the same contract.",
+   "state": "enforced",
+   "check": "Rules and server: contract tests run against the fake and the real store",
+   "fault": "test:core/src/testFixtures/kotlin/app/taskcalendar/core/SyncStoreContract.kt#contract"
+  },
+  {
+   "standard": "swe",
+   "rule": "13-stubbing",
+   "text": "Stubbing is not overused.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no mocking library)",
+   "fault": "checks/faults/tests/mockito.gradle.kts"
+  },
+  {
+   "standard": "swe",
+   "rule": "13-interaction",
+   "text": "Interaction testing is avoided.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no mocking library)",
+   "fault": "checks/faults/tests/mockito.gradle.kts"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-larger",
+   "text": "Larger tests cover what unit tests cannot: configuration, load, devices and browsers.",
+   "state": "enforced",
+   "check": "Android, Server and Web end to end checks",
+   "fault": "test:scripts/container-test.sh#container"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-hermetic",
+   "text": "The system under test runs on one machine without outside services.",
+   "state": "enforced",
+   "check": "Standards: check-tests (only local addresses in tests)",
+   "fault": "checks/faults/tests/remote-address.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-no-sleep",
+   "text": "Larger tests wait for events or poll with a limit instead of sleeping.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/sleeping-device-test.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-failures",
+   "text": "A failing large test says what failed and keeps what is needed to find the cause.",
+   "state": "enforced",
+   "check": "CI keeps logs and reports of failed jobs",
+   "fault": "checks/faults/ci/no-artifacts.yml"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-owners",
+   "text": "Larger tests have a named owner.",
+   "state": "enforced",
+   "check": "Standards: check-repository (CODEOWNERS)",
+   "fault": "checks/faults/repo/no-codeowners"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-functional",
+   "text": "Binaries are tested as they are built for release.",
+   "state": "enforced",
+   "check": "Android: release APK start test",
+   "fault": "test:scripts/release-smoke.sh#release"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-devices",
+   "text": "The app and the web page are tested on devices and browsers.",
+   "state": "enforced",
+   "check": "Android device tests and browser tests",
+   "fault": "test:scripts/layout-matrix.sh#layout"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-performance",
+   "text": "Performance is compared between versions.",
+   "state": "enforced",
+   "check": "Performance: benchmarks against the main branch",
+   "fault": "checks/faults/perf/slow-start.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-configuration",
+   "text": "Deployment configuration is tested by starting with it.",
+   "state": "enforced",
+   "check": "Server: container starts with the published configuration",
+   "fault": "test:scripts/check-compose.sh#compose"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-exploratory",
+   "text": "Exploratory testing looks for unexpected behaviour.",
+   "state": "enforced",
+   "check": "Nightly: random input exploration of the app",
+   "fault": "test:scripts/monkey.sh#monkey"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-strategy",
+   "text": "A test strategy names the main risks and the tests that cover them.",
+   "state": "enforced",
+   "check": "Standards: check-security-docs (test strategy)",
+   "fault": "checks/faults/security-docs/no-test-strategy.md"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-diff",
+   "text": "Differences between versions are reviewed for unintended change.",
+   "state": "enforced",
+   "check": "Screenshots are compared with the main branch",
+   "fault": "checks/faults/screenshots/changed.png"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-probers",
+   "text": "Production is watched with probes and canaries.",
+   "state": "not applicable",
+   "reason": "The project runs no production service. Each person runs their own server."
+  },
+  {
+   "standard": "swe",
+   "rule": "14-recovery",
+   "text": "Recovery from disaster is exercised.",
+   "state": "enforced",
+   "check": "Server: backup and restore test",
+   "fault": "test:scripts/container-test.sh#restore"
+  },
+  {
+   "standard": "swe",
+   "rule": "14-evaluation",
+   "text": "Releases are evaluated by users before wide use.",
+   "state": "not applicable",
+   "reason": "Needs a group of users. The project has its owner."
+  },
+  {
+   "standard": "swe",
+   "rule": "20-workflow",
+   "text": "Static analysis is part of every change.",
+   "state": "enforced",
+   "check": "All required checks on every pull request",
+   "fault": "checks/faults/repo/ruleset-bypass.json"
+  },
+  {
+   "standard": "swe",
+   "rule": "20-false-positives",
+   "text": "Only analyses with few false positives run, and a suppressed finding has a reason.",
+   "state": "enforced",
+   "check": "Standards: check-suppressions",
+   "fault": "checks/faults/repo/bare-suppression.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "20-fixes",
+   "text": "What can be fixed automatically is fixed automatically.",
+   "state": "enforced",
+   "check": "Lint and wording: format checks with an automatic fix",
+   "fault": "checks/faults/ktlint/indent.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "20-presubmit",
+   "text": "Changes are checked before they are merged, tests included with code.",
+   "state": "enforced",
+   "check": "Standards: check-tests, check-commits",
+   "fault": "checks/faults/changes/untested.patch"
+  },
+  {
+   "standard": "swe",
+   "rule": "20-compiler",
+   "text": "Analysis runs in the compiler where it can, and there are no compiler warnings.",
+   "state": "enforced",
+   "check": "Lint and wording: warnings are errors",
+   "fault": "checks/faults/kotlin/unused-variable.kt"
+  },
+  {
+   "standard": "swe",
+   "rule": "20-cleanup",
+   "text": "A new check is turned on only once the whole codebase passes it.",
+   "state": "enforced",
+   "check": "Standards: check-suppressions (no baseline files)",
+   "fault": "checks/faults/repo/lint-baseline.xml"
+  },
+  {
+   "standard": "swe",
+   "rule": "20-contribute",
+   "text": "Developers add their own analyses for the project.",
+   "state": "not applicable",
+   "reason": "Needs a group of developers. The project has one."
   }
  ]
 }
