@@ -6,6 +6,13 @@ import androidx.core.content.edit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
+private const val SERVER_URL = "serverUrl"
+private const val TOKEN = "token"
+private const val SERVER_ID = "serverId"
+private const val CURSOR = "cursor"
+private const val LAST_SYNC = "lastSync"
+private const val ERROR = "error"
+
 data class SyncStatus(
     val serverUrl: String = "",
     val signedIn: Boolean = false,
@@ -28,28 +35,28 @@ class SyncSettings(
     val status: StateFlow<SyncStatus> = state
 
     var serverUrl: String
-        get() = preferences.getString("serverUrl", "").orEmpty()
-        set(value) = write { putString("serverUrl", value) }
+        get() = preferences.getString(SERVER_URL, "").orEmpty()
+        set(value) = write { putString(SERVER_URL, value) }
 
     var token: String?
-        get() = preferences.getString("token", null)
-        set(value) = write { putString("token", value) }
+        get() = preferences.getString(TOKEN, null)
+        set(value) = write { putString(TOKEN, value) }
 
     var serverId: String?
-        get() = preferences.getString("serverId", null)
-        set(value) = write { putString("serverId", value) }
+        get() = preferences.getString(SERVER_ID, null)
+        set(value) = write { putString(SERVER_ID, value) }
 
     var cursor: Long
-        get() = preferences.getLong("cursor", 0)
-        set(value) = write { putLong("cursor", value) }
+        get() = preferences.getLong(CURSOR, 0)
+        set(value) = write { putLong(CURSOR, value) }
 
     fun recordSuccess(time: Long) =
         write {
-            putLong("lastSync", time)
-            remove("error")
+            putLong(LAST_SYNC, time)
+            remove(ERROR)
         }
 
-    fun recordError(error: SyncError) = write { putString("error", error.code) }
+    fun recordError(error: SyncError) = write { putString(ERROR, error.code) }
 
     private fun write(change: SharedPreferences.Editor.() -> Unit) {
         preferences.edit(action = change)
@@ -58,9 +65,9 @@ class SyncSettings(
 
     private fun read() =
         SyncStatus(
-            serverUrl = preferences.getString("serverUrl", "").orEmpty(),
-            signedIn = preferences.getString("token", null) != null,
-            lastSync = preferences.getLong("lastSync", 0),
-            error = preferences.getString("error", null)?.let(SyncError::fromCode),
+            serverUrl = preferences.getString(SERVER_URL, "").orEmpty(),
+            signedIn = preferences.getString(TOKEN, null) != null,
+            lastSync = preferences.getLong(LAST_SYNC, 0),
+            error = preferences.getString(ERROR, null)?.let(SyncError::fromCode),
         )
 }

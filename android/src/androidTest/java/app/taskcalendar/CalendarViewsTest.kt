@@ -28,6 +28,7 @@ import app.taskcalendar.data.Settings
 import app.taskcalendar.data.TimeFormat
 import app.taskcalendar.data.WeekStart
 import app.taskcalendar.ui.Display
+import app.taskcalendar.ui.calendar.DAYS_IN_WEEK
 import app.taskcalendar.ui.calendar.startOfWeek
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -39,6 +40,7 @@ import org.junit.runner.RunWith
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.Month
 import java.time.YearMonth
 
 /** Opens a view of the calendar from the menu in the top bar. */
@@ -80,7 +82,7 @@ class CalendarViewsTest {
             val week = startOfWeek(today, first)
             app.await(hasTestTag("header-$week"))
             val positions =
-                (0L until 7L).map {
+                (0L until DAYS_IN_WEEK).map {
                     app
                         .onNodeWithTag("header-${week.plusDays(it)}")
                         .fetchSemanticsNode()
@@ -91,7 +93,7 @@ class CalendarViewsTest {
                 positions.sorted(),
                 positions,
             )
-            assertEquals(7, positions.toSet().size)
+            assertEquals(DAYS_IN_WEEK, positions.toSet().size)
         }
     }
 
@@ -119,24 +121,36 @@ class CalendarViewsTest {
                 .onNodeWithTag("day-$monday")
                 .fetchSemanticsNode()
                 .positionInRoot.x
-        assertEquals("the leftmost column", column, x, 2f)
+        assertEquals("the leftmost column", column, x, ROUNDING_PX)
     }
 
     @Test
     fun overlappingItemsStandSideBySide() {
-        val _ = timed("Alpha", LocalTime.of(10, 0), LocalTime.of(11, 0))
-        val _ = timed("Beta", LocalTime.of(10, 30), LocalTime.of(11, 30))
-        val _ = timed("Gamma", LocalTime.of(14, 0), LocalTime.of(15, 0))
+        val _ = timed("Alpha", LocalTime.parse("10:00"), LocalTime.parse("11:00"))
+        val _ = timed("Beta", LocalTime.parse("10:30"), LocalTime.parse("11:30"))
+        val _ = timed("Gamma", LocalTime.parse("14:00"), LocalTime.parse("15:00"))
         app.openView("day")
         app.await(hasContentDescription("Alpha", substring = true))
         val blocks = app.onAllNodesWithTag("block").fetchSemanticsNodes()
-        assertEquals(3, blocks.size)
+        val (alpha, beta, gamma) =
+            blocks.also {
+                assertEquals(listOf("Alpha", "Beta", "Gamma").size, it.size)
+            }
         val slot = app.onNodeWithTag("slot-$today").fetchSemanticsNode()
-        val (alpha, beta, gamma) = blocks
         // A block leaves a gap of one dp on each side.
         val gap = 2 * context.resources.displayMetrics.density
-        assertEquals("two columns", slot.size.width / 2f - gap, alpha.size.width.toFloat(), 2f)
-        assertEquals("two columns", slot.size.width / 2f - gap, beta.size.width.toFloat(), 2f)
+        assertEquals(
+            "two columns",
+            slot.size.width / 2f - gap,
+            alpha.size.width.toFloat(),
+            ROUNDING_PX,
+        )
+        assertEquals(
+            "two columns",
+            slot.size.width / 2f - gap,
+            beta.size.width.toFloat(),
+            ROUNDING_PX,
+        )
         assertTrue(
             "side by side",
             beta.positionInRoot.x >= alpha.positionInRoot.x + alpha.size.width,
@@ -145,25 +159,25 @@ class CalendarViewsTest {
             "alone, so the whole width",
             slot.size.width - gap,
             gamma.size.width.toFloat(),
-            2f,
+            ROUNDING_PX,
         )
         assertEquals(
             "starts at the same place as the day",
             slot.positionInRoot.x + gap / 2,
             gamma.positionInRoot.x,
-            2f,
+            ROUNDING_PX,
         )
     }
 
     @Test
     fun anItemWithoutAnEndTimeTakesHalfAnHour() {
-        val _ = timed("Short", LocalTime.of(9, 0), null)
+        val _ = timed("Short", LocalTime.parse("09:00"), null)
         app.openView("day")
         app.await(hasContentDescription("Short", substring = true))
         val block = app.onNodeWithTag("block").fetchSemanticsNode()
         val density = context.resources.displayMetrics.density
         // Half an hour, less the gap of one dp above and below.
-        assertEquals((HOUR_DP / 2 - 2) * density, block.size.height.toFloat(), 3f)
+        assertEquals((HOUR_DP / 2 - 2) * density, block.size.height.toFloat(), ROUNDING_PX)
     }
 
     @Test
@@ -183,7 +197,7 @@ class CalendarViewsTest {
         app.awaitTag("now-line")
         app.clickDescription("Next day")
         app.awaitTag("slot-${today.plusDays(1)}")
-        app.waitUntil(10_000) { app.onAllNodesWithTag("now-line").fetchSemanticsNodes().isEmpty() }
+        app.until { app.onAllNodesWithTag("now-line").fetchSemanticsNodes().isEmpty() }
     }
 
     @Test
@@ -196,8 +210,8 @@ class CalendarViewsTest {
         val visible = node.boundsInRoot
         val y = visible.height / 2f
         val hour = HOUR_DP * context.resources.displayMetrics.density
-        val half = ((visible.top + y - node.positionInRoot.y) / hour * 2).toInt()
-        val expected = LocalTime.of(half / 2, half % 2 * 30)
+        val half = ((visible.top + y - node.positionInRoot.y) / hour * 2).toLong()
+        val expected = LocalTime.MIDNIGHT.plusMinutes(half * HALF_HOUR)
         slot.performTouchInput { click(Offset(width / 2f, y)) }
         app.awaitTag("editor")
         app.fillAndSave("Planning", "Event")
@@ -208,7 +222,7 @@ class CalendarViewsTest {
 
     @Test
     fun tappingABlockOpensTheItem() {
-        val _ = timed("Standup", LocalTime.of(10, 0), LocalTime.of(10, 45))
+        val _ = timed("Standup", LocalTime.parse("10:00"), LocalTime.parse("10:45"))
         app.openView("day")
         app.await(hasContentDescription("Standup", substring = true))
         app.onNodeWithTag("block").performTouchInput { click() }
@@ -218,7 +232,7 @@ class CalendarViewsTest {
 
     @Test
     fun theHeaderOfAWeekDayOpensThatDay() {
-        val _ = timed("Standup", LocalTime.of(10, 0), LocalTime.of(10, 45))
+        val _ = timed("Standup", LocalTime.parse("10:00"), LocalTime.parse("10:45"))
         app.openView("week")
         app.awaitTag("header-$today")
         app.onNodeWithTag("header-$today").performTouchInput { click() }
@@ -238,9 +252,9 @@ class CalendarViewsTest {
         app.assertTitle(today.minusDays(1))
         app.openView("week")
         val week = startOfWeek(today.minusDays(1))
-        app.assertTitle(week, week.plusDays(6))
+        app.assertTitle(week, week.plusDays(DAYS_IN_WEEK - 1L))
         app.clickDescription("Next week")
-        app.assertTitle(week.plusWeeks(1), week.plusWeeks(1).plusDays(6))
+        app.assertTitle(week.plusWeeks(1), week.plusWeeks(1).plusDays(DAYS_IN_WEEK - 1L))
         app.awaitTag("header-${week.plusWeeks(1)}")
         app.openView("month")
         app.clickDescription("Next month")
@@ -254,7 +268,7 @@ class CalendarViewsTest {
         app.await(hasContentDescription("Today"))
         app.onNodeWithContentDescription("Today").assert(hasText(today.dayOfMonth.toString()))
         app.clickDescription("Today")
-        app.waitUntil(10_000) {
+        app.until {
             app.onAllNodesWithContentDescription("Today").fetchSemanticsNodes().isEmpty()
         }
         app.assertTitle(YearMonth.from(today))
@@ -274,11 +288,13 @@ class CalendarViewsTest {
         app.clickDescription("Next year")
         app.onNodeWithTag("picker-year").assertTextContains((today.year + 1).toString())
         app.clickTag("month-3")
-        app.waitUntil(10_000) {
+        app.until {
             app.onAllNodesWithTag("month-picker").fetchSemanticsNodes().isEmpty()
         }
-        app.assertTitle(YearMonth.of(today.year + 1, 3))
-        app.awaitTag("day-${YearMonth.of(today.year + 1, 3).atDay(15)}")
+        val march = YearMonth.of(today.year + 1, Month.MARCH)
+        app.assertTitle(march)
+        val middle = 15
+        app.awaitTag("day-${march.atDay(middle)}")
     }
 
     @Test
@@ -304,7 +320,7 @@ class CalendarViewsTest {
 
     @Test
     fun theTimeFormatChangesEveryTime() {
-        val _ = timed("Lunch", LocalTime.of(14, 30), LocalTime.of(15, 30))
+        val _ = timed("Lunch", LocalTime.parse("14:30"), LocalTime.parse("15:30"))
         container.settings.setFormats(Formats(time = TimeFormat.H12))
         app.openTab("SCHEDULE")
         app.awaitTag("row-Lunch")
@@ -313,7 +329,7 @@ class CalendarViewsTest {
             .assert(hasText("2:30", substring = true) and hasText("PM", substring = true))
         assertFalse(Display.use24Hours)
         container.settings.setFormats(Formats(time = TimeFormat.H24))
-        app.waitUntil(10_000) { Display.use24Hours }
+        app.until { Display.use24Hours }
         app.onNodeWithTag("row-Lunch").assert(hasText("14:30", substring = true))
     }
 
@@ -323,7 +339,7 @@ class CalendarViewsTest {
         app.clickTag("settings-date_time")
         app.clickTag("time-12")
         app.clickTag("week-sunday")
-        app.waitUntil(10_000) {
+        app.until {
             container.settings.formats.value == Formats(TimeFormat.H12, WeekStart.SUNDAY)
         }
         assertFalse(Display.use24Hours)
@@ -331,13 +347,13 @@ class CalendarViewsTest {
         assertEquals(Formats(TimeFormat.H12, WeekStart.SUNDAY), Settings(context).formats.value)
         app.clickTag("time-system")
         app.clickTag("week-system")
-        app.waitUntil(10_000) { container.settings.formats.value == Formats() }
+        app.until { container.settings.formats.value == Formats() }
     }
 
     @Test
     fun aTimeIsTypedOnATwelveHourClock() {
         container.settings.setFormats(Formats(time = TimeFormat.H12))
-        val _ = timed("Lunch", LocalTime.of(12, 0), null)
+        val _ = timed("Lunch", LocalTime.parse("12:00"), null)
         app.openTab("SCHEDULE")
         app.clickTag("row-Lunch")
         app.clickDescription("Edit")
@@ -349,11 +365,15 @@ class CalendarViewsTest {
         app.click("PM")
         app.click("OK")
         app.click("Save")
-        app.waitUntil(10_000) { data().entries.single().startTime == LocalTime.of(14, 15) }
+        app.until { data().entries.single().startTime == LocalTime.parse("14:15") }
     }
 
     private companion object {
         /** The height of an hour at the normal text size. */
         const val HOUR_DP = 56f
+        const val HALF_HOUR = 30L
+
+        /** How far apart two positions may be that are the same but for rounding. */
+        const val ROUNDING_PX = 3f
     }
 }

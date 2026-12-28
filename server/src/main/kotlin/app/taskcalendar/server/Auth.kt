@@ -5,10 +5,17 @@ import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
 import javax.crypto.Mac
 import javax.crypto.spec.SecretKeySpec
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 
-private const val TOKEN_LIFETIME_MS = 365L * 24 * 60 * 60 * 1000
-private const val FAILURE_WINDOW_MS = 5L * 60 * 1000
-private const val MAX_FAILURES = 10
+/** How long a sign in lasts, for the token and for the cookie that holds it. */
+internal val SESSION_LIFETIME = 365.days
+
+/** Failed sign ins are counted over this time, and block for it. */
+internal val FAILURE_WINDOW = 5.minutes
+
+internal const val MAX_FAILURES = 10
+private const val TOKEN_PARTS = 2
 
 /**
  * Single-password sign in. A token is an expiry time signed with the server secret
@@ -28,7 +35,7 @@ class Auth(
 
     fun isBlocked(client: String): Boolean {
         val entry = failures[client] ?: return false
-        if (clock() - entry.since > FAILURE_WINDOW_MS) {
+        if (clock() - entry.since > FAILURE_WINDOW.inWholeMilliseconds) {
             failures.remove(client)
             return false
         }
@@ -50,13 +57,13 @@ class Auth(
     }
 
     fun issueToken(): String {
-        val expiry = clock() + TOKEN_LIFETIME_MS
+        val expiry = clock() + SESSION_LIFETIME.inWholeMilliseconds
         return "$expiry.${sign(expiry.toString())}"
     }
 
     fun verify(token: String): Boolean {
-        val parts = token.split('.', limit = 2)
-        if (parts.size != 2) return false
+        val parts = token.split('.', limit = TOKEN_PARTS)
+        if (parts.size != TOKEN_PARTS) return false
         val expiry = parts[0].toLongOrNull() ?: return false
         return expiry > clock() &&
             MessageDigest.isEqual(parts[1].toByteArray(), sign(parts[0]).toByteArray())

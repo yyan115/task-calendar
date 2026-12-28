@@ -264,7 +264,7 @@ jobs:
           cache: gradle
       - run: python3 scripts/check-wording.py
       - run: python3 scripts/check-colours.py
-      - run: ./gradlew ktlintCheck
+      - run: ./gradlew ktlintCheck detekt
       - run: >-
           ./gradlew :android:lintStandaloneDebug :android:lintSyncDebug
           :android:lintStandaloneRelease :android:lintSyncRelease

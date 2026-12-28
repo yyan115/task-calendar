@@ -68,6 +68,62 @@ private fun Entry.item(
     repeat = repeat,
 )
 
+/** The days shown, both ends included, and the current day. */
+private data class Window(
+    val days: ClosedRange<LocalDate>,
+    val today: LocalDate,
+)
+
+private fun Entry.historyItems(
+    history: List<Record>,
+    window: Window,
+): List<AgendaItem> =
+    history.filter { it.dueDate in window.days }.map { record ->
+        val state = if (record.action == Action.DONE) ItemState.DONE else ItemState.SKIPPED
+        item(record.dueDate, state, record)
+    }
+
+private fun Entry.eventItems(window: Window): List<AgendaItem> =
+    seriesBetween(maxOf(window.days.start, date), window.days.endInclusive)
+        .map { item(it, ItemState.EVENT) }
+
+private fun Entry.pendingState(
+    due: LocalDate,
+    today: LocalDate,
+): ItemState = if (due < today) ItemState.OVERDUE else ItemState.DUE
+
+/** The dates after the pending one that a repeating task will come round on. */
+private fun Entry.plannedDates(
+    repeat: Repeat,
+    after: LocalDate,
+    window: Window,
+): List<LocalDate> {
+    val from = window.days.start
+    val to = window.days.endInclusive
+    if (rule == NextDateRule.FIXED) return seriesBetween(maxOf(from, after.plusDays(1)), to)
+    return generateSequence(1L) { it + 1 }
+        .map { repeat.addTo(after, it) }
+        .takeWhile { it <= to }
+        .filter { it >= from }
+        .toList()
+}
+
+private fun Entry.taskItems(
+    history: List<Record>,
+    window: Window,
+): List<AgendaItem> {
+    val pending = pendingDue(this, history) ?: return emptyList()
+    val shown = listOf(pending).filter { it in window.days }
+    val current = shown.map { item(it, pendingState(pending, window.today)) }
+    val repeat = repeat ?: return current
+    val taken = history.mapTo(HashSet()) { it.dueDate }
+    val planned = plannedDates(repeat, maxOf(pending, window.today), window)
+    return current + planned.filter { it !in taken }.map { item(it, ItemState.PLANNED) }
+}
+
+private fun liveHistory(records: List<Record>): Map<String, List<Record>> =
+    records.filter { !it.deleted }.groupBy { it.entryId }
+
 /** Everything shown on the calendar between [from] and [to], both included. */
 fun calendarItems(
     entries: List<Entry>,
@@ -76,43 +132,28 @@ fun calendarItems(
     to: LocalDate,
     today: LocalDate,
 ): List<AgendaItem> {
-    val byEntry = records.filter { !it.deleted }.groupBy { it.entryId }
-    val items = mutableListOf<AgendaItem>()
-    for (entry in entries) {
-        if (entry.deleted) continue
-        val history = byEntry[entry.id].orEmpty()
-        for (record in history) {
-            if (record.dueDate in from..to) {
-                val state = if (record.action == Action.DONE) ItemState.DONE else ItemState.SKIPPED
-                items += entry.item(record.dueDate, state, record)
-            }
-        }
-        if (entry.type == EntryType.EVENT) {
-            entry.seriesBetween(maxOf(from, entry.date), to).forEach {
-                items += entry.item(it, ItemState.EVENT)
-            }
-            continue
-        }
-        val pending = pendingDue(entry, history) ?: continue
-        if (pending in from..to) {
-            items += entry.item(pending, if (pending < today) ItemState.OVERDUE else ItemState.DUE)
-        }
-        val repeat = entry.repeat ?: continue
-        val after = maxOf(pending, today)
-        val planned =
-            if (entry.rule == NextDateRule.FIXED) {
-                entry.seriesBetween(maxOf(from, after.plusDays(1)), to)
-            } else {
-                generateSequence(1L) { it + 1 }
-                    .map { repeat.addTo(after, it) }
-                    .takeWhile { it <= to }
-                    .filter { it >= from }
-                    .toList()
-            }
-        val taken = history.mapTo(HashSet()) { it.dueDate }
-        planned.filter { it !in taken }.forEach { items += entry.item(it, ItemState.PLANNED) }
-    }
-    return items.sortedWith(itemOrder)
+    val byEntry = liveHistory(records)
+    val window = Window(from..to, today)
+    return entries
+        .filter { !it.deleted }
+        .flatMap { entry ->
+            val history = byEntry[entry.id].orEmpty()
+            val ahead =
+                if (entry.type == EntryType.EVENT) {
+                    entry.eventItems(window)
+                } else {
+                    entry.taskItems(history, window)
+                }
+            entry.historyItems(history, window) + ahead
+        }.sortedWith(itemOrder)
+}
+
+private fun Entry.nextItem(
+    history: List<Record>,
+    today: LocalDate,
+): AgendaItem? {
+    if (type == EntryType.EVENT) return firstOnOrAfter(today)?.let { item(it, ItemState.EVENT) }
+    return pendingDue(this, history)?.let { item(it, pendingState(it, today)) }
 }
 
 /** The next occurrence of every active entry, grouped by urgency. */
@@ -121,19 +162,12 @@ fun dueList(
     records: List<Record>,
     today: LocalDate,
 ): DueList {
-    val byEntry = records.filter { !it.deleted }.groupBy { it.entryId }
+    val byEntry = liveHistory(records)
     val items =
         entries
             .filter { !it.deleted }
-            .mapNotNull { entry ->
-                if (entry.type == EntryType.EVENT) {
-                    entry.firstOnOrAfter(today)?.let { entry.item(it, ItemState.EVENT) }
-                } else {
-                    pendingDue(entry, byEntry[entry.id].orEmpty())?.let {
-                        entry.item(it, if (it < today) ItemState.OVERDUE else ItemState.DUE)
-                    }
-                }
-            }.sortedWith(itemOrder)
+            .mapNotNull { it.nextItem(byEntry[it.id].orEmpty(), today) }
+            .sortedWith(itemOrder)
     return DueList(
         overdue = items.filter { it.date < today },
         today = items.filter { it.date == today },

@@ -65,16 +65,23 @@ private enum class Page(
     val listed get() = parent == null
 }
 
+/** The values that the pages show, and the ways to change them. */
+class SettingsModel(
+    val server: ServerSettings?,
+    val appearance: Appearance,
+    val onAppearance: (Appearance) -> Unit,
+    val formats: Formats,
+    val onFormats: (Formats) -> Unit,
+    val onExport: suspend () -> ExportedFile,
+    val onImport: suspend (String) -> ImportOutcome,
+)
+
+private val ReadableWidth = 640.dp
+
 /** A list of settings. Each row opens a page, and going back returns to the list. */
 @Composable
 fun SettingsScreen(
-    server: ServerSettings?,
-    appearance: Appearance,
-    onAppearance: (Appearance) -> Unit,
-    formats: Formats,
-    onFormats: (Formats) -> Unit,
-    onExport: suspend () -> ExportedFile,
-    onImport: suspend (String) -> ImportOutcome,
+    model: SettingsModel,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -91,7 +98,7 @@ fun SettingsScreen(
         modifier.fillMaxSize().imePadding().testTag("settings"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
+        Column(Modifier.widthIn(max = ReadableWidth).fillMaxSize()) {
             Header(page, onBack = { page = page?.parent })
             Column(
                 Modifier
@@ -100,74 +107,59 @@ fun SettingsScreen(
                     .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
-                when (page) {
-                    null -> {
-                        Home(
-                            subtitles =
-                                buildMap {
-                                    put(Page.APPEARANCE, appearanceSummary(appearance))
-                                    put(Page.DATE_TIME, dateTimeSummary(formats))
-                                    put(
-                                        Page.PERMISSIONS,
-                                        stringResource(
-                                            if (allowed) {
-                                                R.string.permissions_all
-                                            } else {
-                                                R.string.permissions_some
-                                            },
-                                        ),
-                                    )
-                                    if (server != null) put(Page.SERVER, server.summary())
-                                    put(Page.DATA, stringResource(R.string.data_summary))
-                                    put(
-                                        Page.ABOUT,
-                                        stringResource(R.string.version, BuildConfig.VERSION_NAME),
-                                    )
-                                },
-                            onOpen = { page = it },
-                        )
-                    }
-
-                    Page.APPEARANCE -> {
-                        AppearancePage(appearance, onAppearance)
-                    }
-
-                    Page.DATE_TIME -> {
-                        DateTimePage(formats, onFormats)
-                    }
-
-                    Page.PERMISSIONS -> {
-                        PermissionsPage()
-                    }
-
-                    Page.DATA -> {
-                        DataPage(onExport, onImport)
-                    }
-
-                    Page.SERVER -> {
-                        Surface(
-                            color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = MaterialTheme.shapes.large,
-                            modifier = Modifier.fillMaxWidth(),
-                        ) {
-                            Column(
-                                Modifier.padding(16.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                server?.Content()
-                            }
-                        }
-                    }
-
-                    Page.ABOUT -> {
-                        AboutPage(onLicenses = { page = Page.LICENSES })
-                    }
-
-                    Page.LICENSES -> {
-                        LicensesPage()
-                    }
-                }
+                PageContent(page, model, allowed) { page = it }
             }
+        }
+    }
+}
+
+@Composable
+private fun PageContent(
+    page: Page?,
+    model: SettingsModel,
+    allowed: Boolean,
+    onOpen: (Page) -> Unit,
+) {
+    when (page) {
+        null -> Home(summaries(model, allowed), onOpen)
+        Page.APPEARANCE -> AppearancePage(model.appearance, model.onAppearance)
+        Page.DATE_TIME -> DateTimePage(model.formats, model.onFormats)
+        Page.PERMISSIONS -> PermissionsPage()
+        Page.DATA -> DataPage(model.onExport, model.onImport)
+        Page.SERVER -> ServerCard(model.server)
+        Page.ABOUT -> AboutPage(onLicenses = { onOpen(Page.LICENSES) })
+        Page.LICENSES -> LicensesPage()
+    }
+}
+
+/** What each row of the list says under its title. A page without a summary has no row. */
+@Composable
+private fun summaries(
+    model: SettingsModel,
+    allowed: Boolean,
+): Map<Page, String> {
+    val permissions = if (allowed) R.string.permissions_all else R.string.permissions_some
+    val rows =
+        mutableMapOf(
+            Page.APPEARANCE to appearanceSummary(model.appearance),
+            Page.DATE_TIME to dateTimeSummary(model.formats),
+            Page.PERMISSIONS to stringResource(permissions),
+            Page.DATA to stringResource(R.string.data_summary),
+            Page.ABOUT to stringResource(R.string.version, BuildConfig.VERSION_NAME),
+        )
+    model.server?.let { rows[Page.SERVER] = it.summary() }
+    return rows
+}
+
+@Composable
+private fun ServerCard(server: ServerSettings?) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = MaterialTheme.shapes.large,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            server?.Content()
         }
     }
 }

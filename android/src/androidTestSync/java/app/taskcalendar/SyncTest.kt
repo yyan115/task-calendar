@@ -27,6 +27,14 @@ import java.net.URL
 import java.time.LocalDate
 import java.util.UUID
 
+/** A network takes this long at most to come or go. */
+private const val NETWORK_MILLIS = 60_000L
+
+/** The background sync runs within this time of the network returning. */
+private const val UPLOAD_MILLIS = 120_000L
+
+private const val PROBE_MILLIS = 2_000
+
 /** Runs against a real server started on the machine that hosts the emulator. */
 @RunWith(AndroidJUnit4::class)
 class SyncTest {
@@ -83,16 +91,18 @@ class SyncTest {
         val _ = shell("svc wifi $state")
         val _ = shell("svc data $state")
         val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        waitFor("network $state", 60_000) { Unit.takeIf { (manager.activeNetwork != null) == on } }
+        waitFor("network $state", NETWORK_MILLIS) {
+            Unit.takeIf { (manager.activeNetwork != null) == on }
+        }
         // A network can be listed before it carries traffic.
-        if (on) waitFor("the test server", 60_000) { Unit.takeIf { serverAnswers() } }
+        if (on) waitFor("the test server", NETWORK_MILLIS) { Unit.takeIf { serverAnswers() } }
     }
 
     private fun serverAnswers(): Boolean =
         runCatching {
             val connection = URL("$url/api/session").openConnection() as HttpURLConnection
-            connection.connectTimeout = 2_000
-            connection.readTimeout = 2_000
+            connection.connectTimeout = PROBE_MILLIS
+            connection.readTimeout = PROBE_MILLIS
             connection.responseCode
             connection.disconnect()
         }.isSuccess
@@ -109,7 +119,9 @@ class SyncTest {
         network(false)
         runBlocking {
             assertTrue(first.repository.record(id, today, Action.DONE, today, "first"))
-            Thread.sleep(10)
+            // The second tick has to be the later one.
+            val ticked = System.currentTimeMillis()
+            waitFor("a later time") { Unit.takeIf { System.currentTimeMillis() > ticked } }
             assertTrue(second.repository.record(id, today, Action.SKIPPED, today, "second"))
         }
         assertTrue(first.sync() is SyncResult.Failed)
@@ -179,7 +191,7 @@ class SyncTest {
 
         val other = phone()
         val _ =
-            waitFor("the background upload", 120_000) {
+            waitFor("the background upload", UPLOAD_MILLIS) {
                 val _ = other.sync()
                 other.data().entry(id)
             }

@@ -23,8 +23,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /**
- * The round button of a task. An empty ring is open, and a filled ring with a tick is done. The fill
- * grows from the middle and the tick draws itself when [checked] changes.
+ * The round button of a task. An empty ring is open, and a filled ring with a tick is done. The
+ * fill grows from the middle and the tick draws itself when [checked] changes.
  */
 @Composable
 fun CheckCircle(

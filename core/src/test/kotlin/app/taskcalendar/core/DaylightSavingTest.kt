@@ -1,12 +1,20 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
 
 /** Notification times that do not exist, or happen twice, when the clocks change. */
+private val IntoTheChange = Duration.ofMinutes(30)
+private val AroundTheChange = Duration.ofHours(3)
+private val Step = Duration.ofMinutes(1)
+private const val CHANGES_PER_ZONE = 4
+private const val FEWEST_CHANGES = 8
+
 class DaylightSavingTest {
     private val zones =
         listOf("Europe/London", "America/New_York", "Australia/Sydney", "America/Santiago")
@@ -19,18 +27,19 @@ class DaylightSavingTest {
     ): Int {
         val date = change.dateTimeBefore.toLocalDate()
         // A time inside the hour that is skipped or repeated.
-        val time = minOf(change.dateTimeBefore, change.dateTimeAfter).toLocalTime().plusMinutes(30)
+        val time =
+            minOf(change.dateTimeBefore, change.dateTimeAfter).toLocalTime().plus(IntoTheChange)
         val entry = entry(date.toString(), alert = time, created = date.minusDays(2).toString())
         val setUp = date.minusDays(2).atStartOfDay()
         val shown = mutableSetOf<String>()
         var count = 0
-        var instant = change.instant.minusSeconds(3 * 60 * 60)
-        while (instant < change.instant.plusSeconds(3 * 60 * 60)) {
+        var instant = change.instant.minus(AroundTheChange)
+        while (instant < change.instant.plus(AroundTheChange)) {
             val now = LocalDateTime.ofInstant(instant, zone)
             val plan = planNotifications(listOf(entry), emptyList(), shown, now, setUp, zone)
             count += plan.post.size
             shown += plan.post.map { it.key }
-            instant = instant.plusSeconds(60)
+            instant = instant.plus(Step)
         }
         return count
     }
@@ -40,7 +49,7 @@ class DaylightSavingTest {
         var changes = 0
         for (zone in zones) {
             var change = zone.rules.nextTransition(day("2027-01-01").atStartOfDay(zone).toInstant())
-            repeat(4) {
+            repeat(CHANGES_PER_ZONE) {
                 // Midnight changes would move the entry to another date.
                 if (change.dateTimeBefore.toLocalTime() != LocalTime.MIDNIGHT) {
                     assertEquals("$zone $change", 1, shownAcross(zone, change))
@@ -49,6 +58,6 @@ class DaylightSavingTest {
                 change = zone.rules.nextTransition(change.instant)
             }
         }
-        assertEquals(true, changes >= 8)
+        assertTrue(changes >= FEWEST_CHANGES)
     }
 }

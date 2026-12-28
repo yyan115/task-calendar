@@ -41,8 +41,8 @@ fun dueSoon(
 }
 
 /**
- * Removes all data, notifications and the server connection left by an earlier test. The page that asks
- * for permissions counts as dealt with unless [onboarded] is false.
+ * Removes all data, notifications and the server connection left by an earlier test. The page that
+ * asks for permissions counts as dealt with unless [onboarded] is false.
  */
 fun reset(onboarded: Boolean = true) =
     runBlocking {
@@ -60,18 +60,32 @@ fun shell(command: String): String {
     return ParcelFileDescriptor.AutoCloseInputStream(output).bufferedReader().use { it.readText() }
 }
 
+/** Pictures are kept without loss. */
+internal const val PNG_QUALITY = 100
+
+private const val WAIT_MILLIS = 45_000L
+private const val POLL_MILLIS = 100L
+
+/** Asks until there is an answer, or null when the time is up. */
+fun <T : Any> poll(
+    timeoutMillis: Long = WAIT_MILLIS,
+    probe: () -> T?,
+): T? {
+    val end = SystemClock.elapsedRealtime() + timeoutMillis
+    var answer = probe()
+    for (attempt in 0 until timeoutMillis / POLL_MILLIS) {
+        if (answer != null || SystemClock.elapsedRealtime() >= end) break
+        SystemClock.sleep(POLL_MILLIS)
+        answer = probe()
+    }
+    return answer
+}
+
 fun <T : Any> waitFor(
     what: String,
-    timeoutMs: Long = 45_000,
+    timeoutMillis: Long = WAIT_MILLIS,
     probe: () -> T?,
-): T {
-    val end = SystemClock.elapsedRealtime() + timeoutMs
-    while (true) {
-        probe()?.let { return it }
-        check(SystemClock.elapsedRealtime() < end) { "Timed out waiting for $what" }
-        SystemClock.sleep(250)
-    }
-}
+): T = checkNotNull(poll(timeoutMillis, probe)) { "Timed out waiting for $what" }
 
 fun notification(title: String): StatusBarNotification? =
     context

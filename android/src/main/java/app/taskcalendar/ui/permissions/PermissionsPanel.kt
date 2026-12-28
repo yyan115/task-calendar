@@ -4,10 +4,13 @@ import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -68,11 +71,7 @@ private fun notificationSettings(context: Context) =
 /**
  * One row for each thing that the app needs, with a button that asks for it and a tick when it is
  * allowed. The rows read the system again whenever the screen comes back from the system settings.
- *
- * The battery question is suppressed for lint: the app is not distributed through Google Play, and
- * reminders need the exemption to arrive on time.
  */
-@SuppressLint("BatteryLife")
 @Composable
 fun PermissionsPanel(modifier: Modifier = Modifier) {
     val context = LocalContext.current
@@ -81,78 +80,111 @@ fun PermissionsPanel(modifier: Modifier = Modifier) {
         state = read(context)
         onPauseOrDispose { }
     }
-    val request =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            state = read(context)
-            // A refused question is not asked again, so the settings page is the way left.
-            if (!granted) open(context, notificationSettings(context))
-        }
-
     RowGroup(modifier) {
-        PermissionRow(
-            icon = R.drawable.ic_bell,
-            title = stringResource(R.string.permission_notifications),
-            reason = stringResource(R.string.permission_notifications_text),
-            allowed = state.notifications,
-            onAllow = {
-                if (Build.VERSION.SDK_INT >= 33 &&
-                    context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
-                    android.content.pm.PackageManager.PERMISSION_GRANTED
-                ) {
-                    request.launch(Manifest.permission.POST_NOTIFICATIONS)
-                } else {
-                    open(context, notificationSettings(context))
-                }
-            },
-            tag = "permission-notifications",
-        )
+        NotificationRow(state.notifications) { state = read(context) }
         RowDivider()
-        PermissionRow(
-            icon = R.drawable.ic_battery,
-            title = stringResource(R.string.permission_battery),
-            reason = stringResource(R.string.permission_battery_text),
-            allowed = state.battery,
-            onAllow = {
-                open(
-                    context,
-                    Intent(
-                        Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
-                        "package:${context.packageName}".toUri(),
-                    ),
-                )
-            },
-            tag = "permission-battery",
-        )
+        BatteryRow(state.battery)
         if (Permissions.alarmsApply()) {
             RowDivider()
-            PermissionRow(
-                icon = R.drawable.ic_alarm,
-                title = stringResource(R.string.permission_alarms),
-                reason = stringResource(R.string.permission_alarms_text),
-                allowed = state.alarms,
-                onAllow = {
-                    open(
-                        context,
-                        Intent(
-                            Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM,
-                            "package:${context.packageName}".toUri(),
-                        ),
-                    )
-                },
-                tag = "permission-alarms",
-            )
+            AlarmRow(state.alarms)
         }
     }
 }
 
 @Composable
+private fun NotificationRow(
+    allowed: Boolean,
+    onAnswered: () -> Unit,
+) {
+    val context = LocalContext.current
+    val request =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            onAnswered()
+            // A refused question is not asked again, so the settings page is the way left.
+            if (!granted) open(context, notificationSettings(context))
+        }
+    PermissionRow(
+        PermissionText(
+            icon = R.drawable.ic_bell,
+            title = R.string.permission_notifications,
+            reason = R.string.permission_notifications_text,
+            tag = "permission-notifications",
+        ),
+        allowed = allowed,
+        onAllow = {
+            if (canAsk(context)) {
+                request.launch(Manifest.permission.POST_NOTIFICATIONS)
+            } else {
+                open(context, notificationSettings(context))
+            }
+        },
+    )
+}
+
+/** Whether the system still shows its own question about notifications. */
+private fun canAsk(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+        PackageManager.PERMISSION_GRANTED
+
+private fun appSettings(
+    context: Context,
+    action: String,
+) = Intent(action, "package:${context.packageName}".toUri())
+
+/**
+ * The battery question is suppressed for lint: the app is not distributed through Google Play, and
+ * reminders need the exemption to arrive on time.
+ */
+@SuppressLint("BatteryLife")
+@Composable
+private fun BatteryRow(allowed: Boolean) {
+    val context = LocalContext.current
+    PermissionRow(
+        PermissionText(
+            icon = R.drawable.ic_battery,
+            title = R.string.permission_battery,
+            reason = R.string.permission_battery_text,
+            tag = "permission-battery",
+        ),
+        allowed = allowed,
+        onAllow = {
+            val action = Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS
+            open(context, appSettings(context, action))
+        },
+    )
+}
+
+@Composable
+private fun AlarmRow(allowed: Boolean) {
+    val context = LocalContext.current
+    PermissionRow(
+        PermissionText(
+            icon = R.drawable.ic_alarm,
+            title = R.string.permission_alarms,
+            reason = R.string.permission_alarms_text,
+            tag = "permission-alarms",
+        ),
+        allowed = allowed,
+        onAllow = {
+            open(context, appSettings(context, Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM))
+        },
+    )
+}
+
+/** What a permission row says. */
+private class PermissionText(
+    @DrawableRes val icon: Int,
+    @StringRes val title: Int,
+    @StringRes val reason: Int,
+    val tag: String,
+)
+
+@Composable
 private fun PermissionRow(
-    icon: Int,
-    title: String,
-    reason: String,
+    text: PermissionText,
     allowed: Boolean,
     onAllow: () -> Unit,
-    tag: String,
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
@@ -160,11 +192,11 @@ private fun PermissionRow(
             .fillMaxWidth()
             .heightIn(min = 72.dp)
             .padding(horizontal = 16.dp, vertical = 12.dp)
-            .testTag(tag),
+            .testTag(text.tag),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            painterResource(icon),
+            painterResource(text.icon),
             contentDescription = null,
             tint = colors.primary,
             modifier = Modifier.size(24.dp),
@@ -173,9 +205,9 @@ private fun PermissionRow(
             Modifier.weight(1f).padding(horizontal = 16.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(text.title), style = MaterialTheme.typography.titleMedium)
             Text(
-                reason,
+                stringResource(text.reason),
                 style = MaterialTheme.typography.bodyMedium,
                 color = colors.onSurfaceVariant,
             )

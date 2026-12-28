@@ -11,7 +11,9 @@ private class NoServer(
 ) : ServerFeature {
     override val page: ServerSettings? = null
 
-    /** Removes the background sync that the other version leaves behind when this one replaces it. */
+    /**
+     * Removes the background sync that the other version leaves behind when this one replaces it.
+     */
     override fun start(scope: CoroutineScope) {
         WorkManager.getInstance(context).cancelUniqueWork("sync-periodic")
         WorkManager.getInstance(context).cancelUniqueWork("sync-now")

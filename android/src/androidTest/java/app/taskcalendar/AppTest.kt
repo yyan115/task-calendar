@@ -4,6 +4,7 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithTag
@@ -42,7 +43,7 @@ class AppTest {
         app.openDay(today)
         app.clickDescription("Mark Water plants as done")
         app.awaitText("Marked as done")
-        app.waitUntil(10_000) { data().records.size == 1 }
+        app.until { data().records.size == 1 }
 
         app.clickTag("row-Water plants")
         app.awaitTag("history-$today")
@@ -55,7 +56,7 @@ class AppTest {
         app.clickTag("history-$today")
         app.onNodeWithTag("remark").performTextInput("Used rain water")
         // The dialog moves as the keyboard opens.
-        app.settle()
+        app.awaitKeyboard()
         app.click("Save")
         app.awaitText("Used rain water")
 
@@ -107,11 +108,8 @@ class AppTest {
         app.clickDescription("Mark Water plants as done")
         app.awaitText("Marked as done")
         app.click("Undo")
-        app.waitUntil(10_000) { data().records.isEmpty() }
-        app.await(
-            androidx.compose.ui.test
-                .hasContentDescription("Mark Water plants as done"),
-        )
+        app.until { data().records.isEmpty() }
+        app.await(hasContentDescription("Mark Water plants as done"))
     }
 
     @Test
@@ -122,7 +120,7 @@ class AppTest {
         app.awaitText("Overdue since ${shortDate(yesterday)} · Every week")
         app.clickDescription("More options")
         app.click("Skip")
-        app.waitUntil(10_000) { data().records.singleOrNull()?.action == Action.SKIPPED }
+        app.until { data().records.singleOrNull()?.action == Action.SKIPPED }
 
         app.openTab("CALENDAR")
         // The grid starts on a Monday, so on a Monday the 1st yesterday is on the previous page.
@@ -142,9 +140,9 @@ class AppTest {
         app.click("Complete with remark")
         app.onNodeWithTag("remark").performTextInput("Half of them")
         // The dialog moves as the keyboard opens.
-        app.settle()
+        app.awaitKeyboard()
         app.click("Save")
-        app.waitUntil(10_000) { data().records.singleOrNull()?.remark == "Half of them" }
+        app.until { data().records.singleOrNull()?.remark == "Half of them" }
     }
 
     @Test
@@ -165,12 +163,12 @@ class AppTest {
                 app.clickDescription("Edit")
                 app.onNodeWithTag("title").performTextReplacement("$title edited")
                 app.click("Save")
-                app.waitUntil(10_000) { data().entries.single().title == "$title edited" }
+                app.until { data().entries.single().title == "$title edited" }
 
                 app.awaitText("$title edited")
                 app.clickDescription("Delete")
                 app.click("Delete")
-                app.waitUntil(10_000) { data().entries.isEmpty() }
+                app.until { data().entries.isEmpty() }
                 app.awaitText("Nothing scheduled")
             }
         }
@@ -184,17 +182,18 @@ class AppTest {
         app.click("Custom")
         app.onNodeWithTag("interval").performScrollTo().performTextReplacement("3")
         // The dialog moves as the keyboard opens.
-        app.settle()
+        app.awaitKeyboard()
         app.awaitStill(app.onNodeWithText("Months").performScrollTo()).performClick()
         app.click("OK")
         app.awaitText("Every 3 months")
         app.click("Save")
-        app.waitUntil(10_000) {
+        val months = 3
+        app.until {
             data()
                 .entries
                 .singleOrNull()
                 ?.repeat
-                ?.interval == 3
+                ?.interval == months
         }
         assertEquals(
             RepeatUnit.MONTH,
@@ -231,8 +230,9 @@ class AppTest {
 
     @Test
     fun aDayWithManyItemsCountsTheHiddenOnes() {
+        val crowd = 12
         runBlocking {
-            repeat(12) { val _ = container.repository.create(draft("Item $it", repeat = null)) }
+            repeat(crowd) { val _ = container.repository.create(draft("Item $it", repeat = null)) }
         }
         app.openDay(today)
         app.awaitTag("row-Item 0")

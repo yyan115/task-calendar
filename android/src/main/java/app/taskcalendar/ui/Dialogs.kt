@@ -40,13 +40,15 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 
+private val ShortHeight = 480.dp
+
 /** True when the window is too low for spacious dialogs, as with a phone on its side. */
 @Composable
 fun shortWindow(): Boolean =
     with(LocalDensity.current) {
         LocalWindowInfo.current.containerSize.height
             .toDp()
-    } < 480.dp
+    } < ShortHeight
 
 /**
  * A dialog with a text field. Its window covers the screen, so that it is told where the keyboard
@@ -84,46 +86,59 @@ fun TypingDialog(
                 .padding(horizontal = 24.dp, vertical = if (short) 4.dp else 8.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Surface(
-                // Taps on the card do not reach the area around it.
-                modifier =
-                    Modifier.widthIn(min = 280.dp, max = 560.dp).pointerInput(Unit) {
-                        detectTapGestures { }
-                    },
-                shape = AlertDialogDefaults.shape,
-                color = AlertDialogDefaults.containerColor,
-                tonalElevation = AlertDialogDefaults.TonalElevation,
+            DialogCard(short, title, confirmButton, dismissButton, text)
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun DialogCard(
+    short: Boolean,
+    title: String?,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable () -> Unit,
+    text: @Composable () -> Unit,
+) {
+    Surface(
+        // Taps on the card do not reach the area around it.
+        modifier =
+            Modifier.widthIn(min = 280.dp, max = 560.dp).pointerInput(Unit) {
+                detectTapGestures { }
+            },
+        shape = AlertDialogDefaults.shape,
+        color = AlertDialogDefaults.containerColor,
+        tonalElevation = AlertDialogDefaults.TonalElevation,
+    ) {
+        val edge = if (short) 4.dp else 24.dp
+        Column(Modifier.padding(horizontal = 24.dp, vertical = edge)) {
+            if (!short) DialogTitle(title)
+            // Takes what the buttons leave.
+            Column(
+                Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
             ) {
-                val edge = if (short) 4.dp else 24.dp
-                Column(Modifier.padding(horizontal = 24.dp, vertical = edge)) {
-                    val heading: @Composable () -> Unit = {
-                        if (title != null) {
-                            Text(
-                                title,
-                                style = MaterialTheme.typography.headlineSmall,
-                                modifier = Modifier.padding(bottom = 16.dp).semantics { heading() },
-                            )
-                        }
-                    }
-                    if (!short) heading()
-                    // Takes what the buttons leave.
-                    Column(
-                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    ) {
-                        if (short) heading()
-                        text()
-                    }
-                    FlowRow(
-                        Modifier.align(Alignment.End).padding(top = if (short) 0.dp else 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-                    ) {
-                        dismissButton()
-                        confirmButton()
-                    }
-                }
+                if (short) DialogTitle(title)
+                text()
+            }
+            FlowRow(
+                Modifier.align(Alignment.End).padding(top = if (short) 0.dp else 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
+            ) {
+                dismissButton()
+                confirmButton()
             }
         }
     }
+}
+
+@Composable
+private fun DialogTitle(title: String?) {
+    if (title == null) return
+    Text(
+        title,
+        style = MaterialTheme.typography.headlineSmall,
+        modifier = Modifier.padding(bottom = 16.dp).semantics { heading() },
+    )
 }
 
 /**

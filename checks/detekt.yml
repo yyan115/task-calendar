@@ -1,0 +1,71 @@
+# Static analysis of all Kotlin code. Built on detekt's defaults, with the limits of the project's
+# standards: NASA's Power of Ten, SOLID, named constants and the Kotlin coding conventions.
+config:
+  validation: true
+  warningsAsErrors: true
+
+complexity:
+  LongMethod:
+    allowedLines: 60
+  LargeClass:
+    allowedLines: 300
+  CognitiveComplexMethod:
+    active: true
+    allowedComplexity: 15
+  CyclomaticComplexMethod:
+    allowedComplexity: 10
+    # An exhaustive mapping of a closed set is checked by the compiler and reads as a table.
+    ignoreSimpleWhenEntries: true
+  ComplexInterface:
+    active: true
+    allowedDefinitions: 10
+  TooManyFunctions:
+    excludes: []
+    allowedFunctionsPerInterface: 8
+    # The limit is on behaviour. A class of tests has one function for each case.
+    ignoreAnnotatedFunctions: ['Test']
+  StringLiteralDuplication:
+    active: true
+    # The literal values of a test are its data. Numbers in tests still need names.
+    excludes: ['**/test/**', '**/androidTest*/**']
+
+naming:
+  FunctionNaming:
+    excludes: []
+    ignoreAnnotated: ['Composable']
+    # Tests are named after the behaviour they check.
+    functionPattern: '[a-z][a-zA-Z0-9]*|`[a-zA-Z0-9 ,.''-]+`'
+
+coroutines:
+  GlobalCoroutineUsage:
+    active: true
+  SuspendFunSwallowedCancellation:
+    active: true
+
+exceptions:
+  NotImplementedDeclaration:
+    active: true
+
+potential-bugs:
+  CastNullableToNonNullableType:
+    active: true
+  ElseCaseInsteadOfExhaustiveWhen:
+    active: true
+  NullableToStringCall:
+    active: true
+  UnconditionalJumpStatementInLoop:
+    active: true
+
+style:
+  ForbiddenComment:
+    active: true
+  MagicNumber:
+    excludes: []
+    ignorePropertyDeclaration: true
+    ignoreLocalVariableDeclaration: true
+    ignoreConstantDeclaration: true
+    ignoreNamedArgument: true
+  MaxLineLength:
+    maxLineLength: 100
+  ReturnCount:
+    excludeGuardClauses: true

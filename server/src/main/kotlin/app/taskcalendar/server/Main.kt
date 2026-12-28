@@ -21,6 +21,8 @@ import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import java.io.File
 
+private const val DEFAULT_PORT = 8080
+
 fun Application.taskCalendar(
     store: Store,
     auth: Auth,
@@ -68,12 +70,12 @@ fun main() {
     val password =
         System.getenv("APP_PASSWORD")?.takeIf { it.isNotBlank() }
             ?: error("APP_PASSWORD must be set")
-    val port = System.getenv("PORT")?.toInt() ?: 8080
+    val port = System.getenv("PORT")?.toInt() ?: DEFAULT_PORT
     val dataDir = File(System.getenv("DATA_DIR") ?: "data").apply { mkdirs() }
     val webDir = System.getenv("WEB_DIR")?.let(::File)
     val store = Store(File(dataDir, "task-calendar.db").path)
     Runtime.getRuntime().addShutdownHook(Thread { store.close() })
-    val auth = Auth(password, store.secret())
+    val auth = Auth(password, store.secret)
     embeddedServer(CIO, port = port, host = "0.0.0.0") {
         taskCalendar(store, auth, webDir)
     }.start(wait = true)

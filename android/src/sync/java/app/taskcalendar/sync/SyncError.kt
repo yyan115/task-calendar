@@ -53,56 +53,30 @@ sealed interface SyncError {
     companion object {
         private const val SERVER_PREFIX = "SERVER:"
 
+        /** The errors that are stored as they are. Built on first use, after the objects exist. */
+        private val fixed by lazy {
+            listOf(
+                AddressRequired,
+                Unreachable,
+                InvalidAddress,
+                WrongServer,
+                InsecureAddress,
+                WrongPassword,
+                TooManyAttempts,
+                InvalidResponse,
+                Failed,
+                SignInRequired,
+            )
+        }
+
         /** Null for text stored by an earlier version. */
-        fun fromCode(code: String): SyncError? =
-            when (code) {
-                AddressRequired.code -> {
-                    AddressRequired
-                }
+        fun fromCode(code: String): SyncError? = fixed.find { it.code == code } ?: serverError(code)
 
-                Unreachable.code -> {
-                    Unreachable
-                }
-
-                InvalidAddress.code -> {
-                    InvalidAddress
-                }
-
-                WrongServer.code -> {
-                    WrongServer
-                }
-
-                InsecureAddress.code -> {
-                    InsecureAddress
-                }
-
-                WrongPassword.code -> {
-                    WrongPassword
-                }
-
-                TooManyAttempts.code -> {
-                    TooManyAttempts
-                }
-
-                InvalidResponse.code -> {
-                    InvalidResponse
-                }
-
-                Failed.code -> {
-                    Failed
-                }
-
-                SignInRequired.code -> {
-                    SignInRequired
-                }
-
-                else -> {
-                    code
-                        .removePrefix(SERVER_PREFIX)
-                        .takeIf { it != code }
-                        ?.toIntOrNull()
-                        ?.let(::Server)
-                }
-            }
+        private fun serverError(code: String): Server? =
+            code
+                .removePrefix(SERVER_PREFIX)
+                .takeIf { it != code }
+                ?.toIntOrNull()
+                ?.let(::Server)
     }
 }
