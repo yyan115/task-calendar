@@ -20,12 +20,12 @@ import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.ui.longDate
 import app.taskcalendar.ui.shortDate
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class AppTest {
@@ -46,7 +46,8 @@ class AppTest {
 
         app.clickTag("row-Water plants")
         app.awaitTag("history-$today")
-        app.onNodeWithTag("history-$today")
+        app
+            .onNodeWithTag("history-$today")
             .assert(hasText("Done ${shortDate(today)}"))
             .assert(hasText("Due ${shortDate(today)}"))
         assertEquals(Action.DONE, data().records.single().action)
@@ -107,7 +108,10 @@ class AppTest {
         app.awaitText("Marked as done")
         app.click("Undo")
         app.waitUntil(10_000) { data().records.isEmpty() }
-        app.await(androidx.compose.ui.test.hasContentDescription("Mark Water plants as done"))
+        app.await(
+            androidx.compose.ui.test
+                .hasContentDescription("Mark Water plants as done"),
+        )
     }
 
     @Test
@@ -185,8 +189,21 @@ class AppTest {
         app.click("OK")
         app.awaitText("Every 3 months")
         app.click("Save")
-        app.waitUntil(10_000) { data().entries.singleOrNull()?.repeat?.interval == 3 }
-        assertEquals(RepeatUnit.MONTH, data().entries.single().repeat?.unit)
+        app.waitUntil(10_000) {
+            data()
+                .entries
+                .singleOrNull()
+                ?.repeat
+                ?.interval == 3
+        }
+        assertEquals(
+            RepeatUnit.MONTH,
+            data()
+                .entries
+                .single()
+                .repeat
+                ?.unit,
+        )
     }
 
     @Test

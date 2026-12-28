@@ -4,12 +4,12 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -37,8 +37,8 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +50,9 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import app.taskcalendar.R
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.DEFAULT_ALERT_TIME
-import app.taskcalendar.core.defaultRule
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryDraft
 import app.taskcalendar.core.EntryType
@@ -62,12 +62,12 @@ import app.taskcalendar.core.NextDateRule
 import app.taskcalendar.core.Record
 import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
+import app.taskcalendar.core.defaultRule
 import app.taskcalendar.core.shownDate
 import app.taskcalendar.core.validate
-import app.taskcalendar.R
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
-import kotlinx.serialization.Serializable
 
 /** Everything typed into the form, saved so that rotating or reopening keeps it. */
 @Serializable
@@ -88,27 +88,43 @@ private data class Form(
     val repeat: Repeat? get() = unit?.let { Repeat(it, interval) }
     val nextDateRule: NextDateRule get() = rule ?: defaultRule(repeat)
     val alertTime: LocalTime
-        get() = alert?.let(LocalTime::parse) ?: if (allDay) DEFAULT_ALERT_TIME else LocalTime.parse(start)
+        get() =
+            alert?.let(LocalTime::parse)
+                ?: if (allDay) DEFAULT_ALERT_TIME else LocalTime.parse(start)
 
-    fun draft() = EntryDraft(
-        title = title,
-        type = type,
-        date = LocalDate.parse(date),
-        startTime = if (allDay) null else LocalTime.parse(start),
-        endTime = if (allDay) null else end?.let(LocalTime::parse),
-        repeat = repeat,
-        rule = if (type == EntryType.TASK && repeat != null) nextDateRule else NextDateRule.FIXED,
-        alertTime = if (notify) alertTime else null,
-        notes = notes,
-    )
+    fun draft() =
+        EntryDraft(
+            title = title,
+            type = type,
+            date = LocalDate.parse(date),
+            startTime = if (allDay) null else LocalTime.parse(start),
+            endTime = if (allDay) null else end?.let(LocalTime::parse),
+            repeat = repeat,
+            rule =
+                if (type == EntryType.TASK &&
+                    repeat != null
+                ) {
+                    nextDateRule
+                } else {
+                    NextDateRule.FIXED
+                },
+            alertTime = if (notify) alertTime else null,
+            notes = notes,
+        )
 }
 
-private val formSaver = Saver<Form, String>(
-    save = { AppJson.encodeToString(Form.serializer(), it) },
-    restore = { AppJson.decodeFromString(Form.serializer(), it) },
-)
+private val formSaver =
+    Saver<Form, String>(
+        save = { AppJson.encodeToString(Form.serializer(), it) },
+        restore = { AppJson.decodeFromString(Form.serializer(), it) },
+    )
 
-private fun formOf(entry: Entry?, records: List<Record>, initialDate: LocalDate, initialTime: LocalTime?) = Form(
+private fun formOf(
+    entry: Entry?,
+    records: List<Record>,
+    initialDate: LocalDate,
+    initialTime: LocalTime?,
+) = Form(
     title = entry?.title.orEmpty(),
     type = entry?.type ?: EntryType.TASK,
     date = (entry?.let { shownDate(it, records) } ?: initialDate).toString(),
@@ -133,16 +149,18 @@ fun EditorScreen(
     onCancel: () -> Unit,
     onSave: (EntryDraft) -> Unit,
 ) {
-    val original = rememberSaveable(saver = formSaver) { formOf(entry, records, initialDate, initialTime) }
+    val original =
+        rememberSaveable(saver = formSaver) { formOf(entry, records, initialDate, initialTime) }
     var form by rememberSaveable(stateSaver = formSaver) { mutableStateOf(original) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var discarding by rememberSaveable { mutableStateOf(false) }
     val resources = LocalResources.current
     val task = form.type == EntryType.TASK
-    val heading = when {
-        entry == null -> if (task) R.string.new_task else R.string.new_event
-        else -> if (task) R.string.edit_task else R.string.edit_event
-    }
+    val heading =
+        when {
+            entry == null -> if (task) R.string.new_task else R.string.new_event
+            else -> if (task) R.string.edit_task else R.string.edit_event
+        }
 
     fun close() {
         if (form == original) onCancel() else discarding = true
@@ -174,7 +192,10 @@ fun EditorScreen(
             )
         },
     ) { padding ->
-        Column(Modifier.padding(padding).fillMaxSize().imePadding(), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(
+            Modifier.padding(padding).fillMaxSize().imePadding(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
             // Outside the scrolling part, so it is visible wherever the form is scrolled to.
             error?.let {
                 Text(
@@ -184,7 +205,8 @@ fun EditorScreen(
                 )
             }
             Column(
-                Modifier.widthIn(max = 640.dp)
+                Modifier
+                    .widthIn(max = 640.dp)
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp)
@@ -196,13 +218,24 @@ fun EditorScreen(
                     onValueChange = { form = form.copy(title = it.take(MAX_TITLE)) },
                     label = { Text(stringResource(R.string.title)) },
                     textStyle = MaterialTheme.typography.titleLarge,
-                    keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+                    keyboardOptions =
+                        KeyboardOptions(
+                            capitalization = KeyboardCapitalization.Sentences,
+                        ),
                     modifier = Modifier.fillMaxWidth().testTag("title"),
                 )
                 TypeSelector(form.type) { form = form.copy(type = it) }
                 Group {
                     DateField(
-                        stringResource(if (entry?.repeat != null && task) R.string.next_due_date else R.string.date),
+                        stringResource(
+                            if (entry?.repeat != null &&
+                                task
+                            ) {
+                                R.string.next_due_date
+                            } else {
+                                R.string.date
+                            },
+                        ),
                         LocalDate.parse(form.date),
                         { form = form.copy(date = it.toString()) },
                     )
@@ -212,11 +245,17 @@ fun EditorScreen(
                     }
                     if (!form.allDay) {
                         Divider()
-                        TimeField(stringResource(R.string.start_time), LocalTime.parse(form.start)) {
+                        TimeField(
+                            stringResource(R.string.start_time),
+                            LocalTime.parse(form.start),
+                        ) {
                             form = form.copy(start = it.toString())
                         }
                         Divider()
-                        TimeField(stringResource(R.string.end_time), form.end?.let(LocalTime::parse)) {
+                        TimeField(
+                            stringResource(R.string.end_time),
+                            form.end?.let(LocalTime::parse),
+                        ) {
                             form = form.copy(end = it.toString())
                         }
                         if (form.end != null) {
@@ -239,7 +278,10 @@ fun EditorScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(start = 16.dp, top = 12.dp),
                         )
-                        RadioRow(stringResource(R.string.fixed_schedule), form.nextDateRule == NextDateRule.FIXED) {
+                        RadioRow(
+                            stringResource(R.string.fixed_schedule),
+                            form.nextDateRule == NextDateRule.FIXED,
+                        ) {
                             form = form.copy(rule = NextDateRule.FIXED)
                         }
                         RadioRow(
@@ -284,10 +326,14 @@ fun EditorScreen(
                 TextButton(onClick = {
                     discarding = false
                     onCancel()
-                }) { Text(stringResource(R.string.discard), color = MaterialTheme.colorScheme.error) }
+                }) {
+                    Text(stringResource(R.string.discard), color = MaterialTheme.colorScheme.error)
+                }
             },
             dismissButton = {
-                TextButton(onClick = { discarding = false }) { Text(stringResource(R.string.keep_editing)) }
+                TextButton(onClick = { discarding = false }) {
+                    Text(stringResource(R.string.keep_editing))
+                }
             },
         )
     }
@@ -295,7 +341,10 @@ fun EditorScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun TypeSelector(type: EntryType, onChange: (EntryType) -> Unit) {
+private fun TypeSelector(
+    type: EntryType,
+    onChange: (EntryType) -> Unit,
+) {
     val options = listOf(EntryType.TASK to R.string.task, EntryType.EVENT to R.string.event)
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         options.forEachIndexed { index, (value, label) ->
@@ -323,13 +372,22 @@ private fun Group(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 private fun Divider() {
-    HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+    HorizontalDivider(
+        Modifier.padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant,
+    )
 }
 
 @Composable
-private fun Toggle(label: String, checked: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+private fun Toggle(
+    label: String,
+    checked: Boolean,
+    tag: String,
+    onChange: (Boolean) -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth()
+        Modifier
+            .fillMaxWidth()
             .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
             .heightIn(min = 56.dp)
             .padding(horizontal = 16.dp)
@@ -342,37 +400,51 @@ private fun Toggle(label: String, checked: Boolean, tag: String, onChange: (Bool
 }
 
 @Composable
-private fun RadioRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun RadioRow(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
     Row(
-        Modifier.fillMaxWidth()
+        Modifier
+            .fillMaxWidth()
             .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 52.dp)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RadioButton(selected = selected, onClick = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 12.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            modifier = Modifier.padding(start = 12.dp),
+        )
     }
 }
 
 private enum class RepeatChoice { NONE, DAY, WEEK, MONTH, YEAR, CUSTOM }
 
-private fun choiceOf(repeat: Repeat?): RepeatChoice = when {
-    repeat == null -> RepeatChoice.NONE
-    repeat.interval != 1 -> RepeatChoice.CUSTOM
-    else -> RepeatChoice.valueOf(repeat.unit.name)
-}
+private fun choiceOf(repeat: Repeat?): RepeatChoice =
+    when {
+        repeat == null -> RepeatChoice.NONE
+        repeat.interval != 1 -> RepeatChoice.CUSTOM
+        else -> RepeatChoice.valueOf(repeat.unit.name)
+    }
 
-private val unitNames = listOf(
-    RepeatUnit.DAY to R.string.days,
-    RepeatUnit.WEEK to R.string.weeks,
-    RepeatUnit.MONTH to R.string.months,
-    RepeatUnit.YEAR to R.string.years,
-)
+private val unitNames =
+    listOf(
+        RepeatUnit.DAY to R.string.days,
+        RepeatUnit.WEEK to R.string.weeks,
+        RepeatUnit.MONTH to R.string.months,
+        RepeatUnit.YEAR to R.string.years,
+    )
 
 /** The repeat row and its dialog: the common choices, or a custom interval. */
 @Composable
-private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
+private fun RepeatField(
+    repeat: Repeat?,
+    onChange: (Repeat?) -> Unit,
+) {
     var open by rememberSaveable { mutableStateOf(false) }
     var choice by rememberSaveable { mutableStateOf(RepeatChoice.NONE) }
     var interval by rememberSaveable { mutableStateOf("") }
@@ -392,14 +464,15 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
     )
     if (!open) return
 
-    val choices = listOf(
-        RepeatChoice.NONE to R.string.never,
-        RepeatChoice.DAY to R.string.every_day,
-        RepeatChoice.WEEK to R.string.every_week,
-        RepeatChoice.MONTH to R.string.every_month,
-        RepeatChoice.YEAR to R.string.every_year,
-        RepeatChoice.CUSTOM to R.string.custom,
-    )
+    val choices =
+        listOf(
+            RepeatChoice.NONE to R.string.never,
+            RepeatChoice.DAY to R.string.every_day,
+            RepeatChoice.WEEK to R.string.every_week,
+            RepeatChoice.MONTH to R.string.every_month,
+            RepeatChoice.YEAR to R.string.every_year,
+            RepeatChoice.CUSTOM to R.string.custom,
+        )
     TypingDialog(
         onDismiss = { open = false },
         title = stringResource(R.string.repeat),
@@ -415,7 +488,11 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
                         label = { Text(stringResource(R.string.interval)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        modifier = Modifier.fillMaxWidth().then(inViewWhileTyping()).testTag("interval"),
+                        modifier =
+                            Modifier
+                                .fillMaxWidth()
+                                .then(inViewWhileTyping())
+                                .testTag("interval"),
                     )
                     unitNames.forEach { (value, label) ->
                         RadioRow(stringResource(label), unit == value) { unit = value }
@@ -439,6 +516,8 @@ private fun RepeatField(repeat: Repeat?, onChange: (Repeat?) -> Unit) {
                 },
             ) { Text(stringResource(R.string.ok)) }
         },
-        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = { open = false }) { Text(stringResource(R.string.cancel)) }
+        },
     )
 }

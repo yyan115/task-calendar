@@ -58,12 +58,17 @@ fun planNotifications(
         val scheduled = LocalDateTime.ofInstant(Instant.ofEpochMilli(entry.scheduleFrom), zone)
         val earliest = maxOf(scheduled, setUpAt)
 
-        fun alertOn(date: LocalDate) = Alert(entry.id, entry.title, entry.type, date, time, entry.startTime)
+        fun alertOn(date: LocalDate) =
+            Alert(entry.id, entry.title, entry.type, date, time, entry.startTime)
 
         fun consider(date: LocalDate) {
             val alert = alertOn(date)
             current += alert.key
-            if ((date.atTime(time) >= earliest || alert.key in expected) && alert.key !in shown) post += alert
+            if ((date.atTime(time) >= earliest || alert.key in expected) &&
+                alert.key !in shown
+            ) {
+                post += alert
+            }
         }
 
         fun await(date: LocalDate) {
@@ -77,7 +82,11 @@ fun planNotifications(
         } else {
             val today = now.toLocalDate()
             var latest = entry.lastOnOrBefore(today)
-            if (latest != null && latest.atTime(time) > now) latest = entry.lastOnOrBefore(today.minusDays(1))
+            if (latest != null &&
+                latest.atTime(time) > now
+            ) {
+                latest = entry.lastOnOrBefore(today.minusDays(1))
+            }
             if (latest != null) consider(latest)
             var following = entry.firstOnOrAfter(today)
             if (following != null && following.atTime(time) <= now) {

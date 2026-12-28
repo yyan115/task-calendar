@@ -3,12 +3,12 @@ package app.taskcalendar.ui.calendar
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -36,10 +36,10 @@ import app.taskcalendar.R
 import app.taskcalendar.ui.DateDialog
 import app.taskcalendar.ui.Display
 import app.taskcalendar.ui.theme.LocalItemTones
-import java.time.format.TextStyle
 import java.time.LocalDate
 import java.time.Month
 import java.time.YearMonth
+import java.time.format.TextStyle
 
 private const val FIRST_YEAR = 1900
 private const val LAST_YEAR = 2200
@@ -69,7 +69,9 @@ fun MonthPicker(
                 Text(stringResource(R.string.go_to_date))
             }
         },
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) } },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
         text = {
             // Scrolls on short screens, such as a phone on its side.
             Column(
@@ -78,7 +80,10 @@ fun MonthPicker(
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     IconButton(onClick = { if (year > FIRST_YEAR) year-- }) {
-                        Icon(painterResource(R.drawable.ic_chevron_left), stringResource(R.string.previous_year))
+                        Icon(
+                            painterResource(R.drawable.ic_chevron_left),
+                            stringResource(R.string.previous_year),
+                        )
                     }
                     Text(
                         year.toString(),
@@ -87,34 +92,53 @@ fun MonthPicker(
                         modifier = Modifier.weight(1f).testTag("picker-year"),
                     )
                     IconButton(onClick = { if (year < LAST_YEAR) year++ }) {
-                        Icon(painterResource(R.drawable.ic_chevron_right), stringResource(R.string.next_year))
+                        Icon(
+                            painterResource(R.drawable.ic_chevron_right),
+                            stringResource(R.string.next_year),
+                        )
                     }
                 }
                 Month.entries.chunked(columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
                         row.forEach { month ->
                             val target = YearMonth.of(year, month)
                             val chosen = target == current
                             Surface(
                                 onClick = { onPick(target) },
-                                color = if (chosen) colors.primaryContainer else colors.surfaceContainerHighest,
-                                contentColor = if (chosen) colors.onPrimaryContainer else colors.onSurface,
+                                color =
+                                    if (chosen) {
+                                        colors.primaryContainer
+                                    } else {
+                                        colors.surfaceContainerHighest
+                                    },
+                                contentColor =
+                                    if (chosen) colors.onPrimaryContainer else colors.onSurface,
                                 shape = MaterialTheme.shapes.medium,
-                                border = if (target == YearMonth.from(today)) {
-                                    BorderStroke(2.dp, LocalItemTones.current.today.container)
-                                } else {
-                                    null
-                                },
-                                modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                    .semantics { selected = chosen }
-                                    .testTag("month-${month.value}"),
+                                border =
+                                    if (target == YearMonth.from(today)) {
+                                        BorderStroke(2.dp, LocalItemTones.current.today.container)
+                                    } else {
+                                        null
+                                    },
+                                modifier =
+                                    Modifier
+                                        .weight(1f)
+                                        .heightIn(min = 48.dp)
+                                        .semantics { selected = chosen }
+                                        .testTag("month-${month.value}"),
                             ) {
                                 Text(
-                                    month.getDisplayName(TextStyle.SHORT_STANDALONE, Display.locale),
+                                    month
+                                        .getDisplayName(TextStyle.SHORT_STANDALONE, Display.locale),
                                     style = MaterialTheme.typography.titleMedium,
                                     textAlign = TextAlign.Center,
                                     maxLines = 1,
-                                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp),
+                                    modifier =
+                                        Modifier
+                                            .padding(horizontal = 4.dp, vertical = 12.dp),
                                 )
                             }
                         }

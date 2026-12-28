@@ -15,7 +15,14 @@ fun draft(
     type: EntryType = EntryType.TASK,
     title: String = "Water plants",
     alert: LocalTime? = LocalTime.NOON,
-) = EntryDraft(title = title, type = type, date = day(date), repeat = repeat, rule = rule, alertTime = alert)
+) = EntryDraft(
+    title = title,
+    type = type,
+    date = day(date),
+    repeat = repeat,
+    rule = rule,
+    alertTime = alert,
+)
 
 fun entry(
     date: String,

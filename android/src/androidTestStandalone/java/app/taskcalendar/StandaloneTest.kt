@@ -21,7 +21,9 @@ class StandaloneTest {
 
     @Test
     fun theAppDoesNotAskForTheNetwork() {
-        val info = context.packageManager.getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
+        val info =
+            context.packageManager
+                .getPackageInfo(context.packageName, PackageManager.GET_PERMISSIONS)
         assertFalse(Manifest.permission.INTERNET in info.requestedPermissions.orEmpty())
     }
 

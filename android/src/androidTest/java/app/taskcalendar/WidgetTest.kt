@@ -13,14 +13,14 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.core.Action
 import app.taskcalendar.widget.DueWidgetReceiver
-import java.io.File
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.io.File
+import java.time.LocalDate
 
 /** Places the real widget in a host, as a launcher does, and reads what it displays. */
 @RunWith(AndroidJUnit4::class)
@@ -54,9 +54,14 @@ class WidgetTest {
 
     private fun texts(): List<String> {
         val found = mutableListOf<String>()
+
         fun collect(node: View) {
             if (node is TextView) found += node.text.toString()
-            if (node is ViewGroup) (0 until node.childCount).forEach { collect(node.getChildAt(it)) }
+            if (node is ViewGroup) {
+                (0 until node.childCount).forEach {
+                    collect(node.getChildAt(it))
+                }
+            }
         }
         instrumentation.runOnMainSync {
             view.measure(
@@ -81,11 +86,16 @@ class WidgetTest {
             val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
             view.draw(Canvas(bitmap))
             val folder = File(context.filesDir, "screens").apply { mkdirs() }
-            File(folder, "widget.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(folder, "widget.png").outputStream().use {
+                bitmap.compress(Bitmap.CompressFormat.PNG, 100, it)
+            }
         }
     }
 
-    private fun awaitTexts(what: String, condition: (List<String>) -> Boolean) {
+    private fun awaitTexts(
+        what: String,
+        condition: (List<String>) -> Boolean,
+    ) {
         var last = emptyList<String>()
         try {
             waitFor(what) { texts().also { last = it }.takeIf(condition) }
@@ -97,16 +107,27 @@ class WidgetTest {
     @Test
     fun showsOverdueAndUpcomingAndFollowsATick() {
         val today = LocalDate.now()
-        val late = runBlocking {
-            container.repository.create(draft("Replace air filter", date = today.minusDays(1), repeat = null))
-        }
+        val late =
+            runBlocking {
+                container.repository
+                    .create(draft("Replace air filter", date = today.minusDays(1), repeat = null))
+            }
         runBlocking { container.repository.create(draft("Recycling", date = today.plusDays(1))) }
-        runBlocking { container.repository.create(draft("Back up laptop", date = today.plusDays(6))) }
+        runBlocking {
+            container.repository.create(draft("Back up laptop", date = today.plusDays(6)))
+        }
 
-        awaitTexts("all entries") { "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it && "Overdue" in it }
+        awaitTexts("all entries") {
+            "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it &&
+                "Overdue" in it
+        }
         if (InstrumentationRegistry.getArguments().getString("screenshots") == "true") save()
 
-        runBlocking { container.repository.record(late, today.minusDays(1), Action.DONE, today, "") }
-        awaitTexts("the tick") { "Replace air filter" !in it && "Overdue" !in it && "Back up laptop" in it }
+        runBlocking {
+            container.repository.record(late, today.minusDays(1), Action.DONE, today, "")
+        }
+        awaitTexts("the tick") {
+            "Replace air filter" !in it && "Overdue" !in it && "Back up laptop" in it
+        }
     }
 }

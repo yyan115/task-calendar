@@ -9,8 +9,8 @@ import app.taskcalendar.ui.theme.colorSchemeFor
 import app.taskcalendar.ui.theme.contrast
 import app.taskcalendar.ui.theme.fixedPalettes
 import org.junit.Assert.assertTrue
-import org.junit.runner.RunWith
 import org.junit.Test
+import org.junit.runner.RunWith
 
 /** Every palette, light, dark and black, keeps the text readable on every surface. */
 @RunWith(AndroidJUnit4::class)
@@ -20,7 +20,13 @@ class ThemeTest {
     @Test
     fun everyPaletteIsReadable() {
         val problems = mutableListOf<String>()
-        fun need(label: String, minimum: Float, foreground: Color, background: Color) {
+
+        fun need(
+            label: String,
+            minimum: Float,
+            foreground: Color,
+            background: Color,
+        ) {
             val ratio = contrast(foreground, background)
             if (ratio < minimum) problems += "$label: ${"%.2f".format(ratio)} is under $minimum"
         }
@@ -30,16 +36,26 @@ class ThemeTest {
                     if (black && !dark) continue
                     val appearance = Appearance(ThemeMode.SYSTEM, palette, black)
                     val scheme = colorSchemeFor(appearance, dark, context)
-                    val name = "${palette.code} ${if (dark) "dark" else "light"}${if (black) " black" else ""}"
-                    val surfaces = listOf(
-                        scheme.background, scheme.surfaceContainerLowest, scheme.surfaceContainerLow,
-                        scheme.surfaceContainer, scheme.surfaceContainerHigh, scheme.surfaceContainerHighest,
-                    )
+                    val tone = if (dark) "dark" else "light"
+                    val name = "${palette.code} $tone${if (black) " black" else ""}"
+                    val surfaces =
+                        listOf(
+                            scheme.background,
+                            scheme.surfaceContainerLowest,
+                            scheme.surfaceContainerLow,
+                            scheme.surfaceContainer,
+                            scheme.surfaceContainerHigh,
+                            scheme.surfaceContainerHighest,
+                        )
                     for (surface in surfaces) {
                         need("$name text", 4.5f, scheme.onSurface, surface)
                         need("$name secondary text", 4.5f, scheme.onSurfaceVariant, surface)
                     }
-                    for (surface in listOf(scheme.background, scheme.surfaceContainer, scheme.surfaceContainerHigh)) {
+                    for (surface in listOf(
+                        scheme.background,
+                        scheme.surfaceContainer,
+                        scheme.surfaceContainerHigh,
+                    )) {
                         need("$name primary", 4.5f, scheme.primary, surface)
                         need("$name error", 4.5f, scheme.error, surface)
                     }

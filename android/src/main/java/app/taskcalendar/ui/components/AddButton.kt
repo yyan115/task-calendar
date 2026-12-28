@@ -18,7 +18,10 @@ val AddButtonSpace = 88.dp
 
 /** The button that adds a task or an event. It floats above the content of a screen. */
 @Composable
-fun AddButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun AddButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     FloatingActionButton(onClick = onClick, modifier = modifier.testTag("add-button")) {
         Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add))
     }

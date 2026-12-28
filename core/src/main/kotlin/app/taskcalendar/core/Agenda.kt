@@ -2,10 +2,10 @@
 
 package app.taskcalendar.core
 
-import java.time.LocalDate
-import java.time.LocalTime
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.UseSerializers
+import java.time.LocalDate
+import java.time.LocalTime
 
 @Serializable
 enum class ItemState {
@@ -46,11 +46,16 @@ data class DueList(
     val upcoming: List<AgendaItem>,
 )
 
-private val itemOrder = compareBy<AgendaItem> { it.date }
-    .thenBy { it.startTime }
-    .thenBy { it.title.lowercase() }
+private val itemOrder =
+    compareBy<AgendaItem> { it.date }
+        .thenBy { it.startTime }
+        .thenBy { it.title.lowercase() }
 
-private fun Entry.item(date: LocalDate, state: ItemState, record: Record? = null) = AgendaItem(
+private fun Entry.item(
+    date: LocalDate,
+    state: ItemState,
+    record: Record? = null,
+) = AgendaItem(
     entryId = id,
     title = title,
     type = type,
@@ -94,15 +99,16 @@ fun calendarItems(
         }
         val repeat = entry.repeat ?: continue
         val after = maxOf(pending, today)
-        val planned = if (entry.rule == NextDateRule.FIXED) {
-            entry.seriesBetween(maxOf(from, after.plusDays(1)), to)
-        } else {
-            generateSequence(1L) { it + 1 }
-                .map { repeat.addTo(after, it) }
-                .takeWhile { it <= to }
-                .filter { it >= from }
-                .toList()
-        }
+        val planned =
+            if (entry.rule == NextDateRule.FIXED) {
+                entry.seriesBetween(maxOf(from, after.plusDays(1)), to)
+            } else {
+                generateSequence(1L) { it + 1 }
+                    .map { repeat.addTo(after, it) }
+                    .takeWhile { it <= to }
+                    .filter { it >= from }
+                    .toList()
+            }
         val taken = history.mapTo(HashSet()) { it.dueDate }
         planned.filter { it !in taken }.forEach { items += entry.item(it, ItemState.PLANNED) }
     }
@@ -110,17 +116,24 @@ fun calendarItems(
 }
 
 /** The next occurrence of every active entry, grouped by urgency. */
-fun dueList(entries: List<Entry>, records: List<Record>, today: LocalDate): DueList {
+fun dueList(
+    entries: List<Entry>,
+    records: List<Record>,
+    today: LocalDate,
+): DueList {
     val byEntry = records.filter { !it.deleted }.groupBy { it.entryId }
-    val items = entries.filter { !it.deleted }.mapNotNull { entry ->
-        if (entry.type == EntryType.EVENT) {
-            entry.firstOnOrAfter(today)?.let { entry.item(it, ItemState.EVENT) }
-        } else {
-            pendingDue(entry, byEntry[entry.id].orEmpty())?.let {
-                entry.item(it, if (it < today) ItemState.OVERDUE else ItemState.DUE)
-            }
-        }
-    }.sortedWith(itemOrder)
+    val items =
+        entries
+            .filter { !it.deleted }
+            .mapNotNull { entry ->
+                if (entry.type == EntryType.EVENT) {
+                    entry.firstOnOrAfter(today)?.let { entry.item(it, ItemState.EVENT) }
+                } else {
+                    pendingDue(entry, byEntry[entry.id].orEmpty())?.let {
+                        entry.item(it, if (it < today) ItemState.OVERDUE else ItemState.DUE)
+                    }
+                }
+            }.sortedWith(itemOrder)
     return DueList(
         overdue = items.filter { it.date < today },
         today = items.filter { it.date == today },

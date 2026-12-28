@@ -5,14 +5,14 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.systemBars
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -34,8 +34,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,9 +54,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.data.CalendarData
-import app.taskcalendar.R
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.ui.calendar.CalendarScreen
 import app.taskcalendar.ui.calendar.DayList
@@ -65,26 +65,35 @@ import app.taskcalendar.ui.components.AddButtonSpace
 import app.taskcalendar.ui.permissions.FirstRunScreen
 import app.taskcalendar.ui.permissions.Permissions
 import app.taskcalendar.ui.settings.SettingsScreen
-import java.time.LocalDate
-import java.time.LocalTime
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.time.LocalDate
+import java.time.LocalTime
 
-private enum class Tab(@StringRes val label: Int, @DrawableRes val icon: Int) {
+private enum class Tab(
+    @StringRes val label: Int,
+    @DrawableRes val icon: Int,
+) {
     CALENDAR(R.string.calendar, R.drawable.ic_calendar),
     SCHEDULE(R.string.schedule, R.drawable.ic_schedule),
     SETTINGS(R.string.settings, R.drawable.ic_settings),
 }
 
 /** Editor targets: "new:<date>", "new:<date>@<time>" or "edit:<id>". */
-private fun newTarget(date: LocalDate, time: LocalTime? = null) = "new:$date" + (time?.let { "@$it" } ?: "")
+private fun newTarget(
+    date: LocalDate,
+    time: LocalTime? = null,
+) = "new:$date" + (time?.let { "@$it" } ?: "")
 
 private fun editTarget(id: String) = "edit:$id"
 
 @Composable
-fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
+fun AppRoot(
+    viewModel: AppViewModel,
+    openEntry: MutableStateFlow<String?>,
+) {
     val loaded by viewModel.data.collectAsStateWithLifecycle()
     val sized = systemBarsKnown()
     val context = LocalContext.current
@@ -107,7 +116,7 @@ fun AppRoot(viewModel: AppViewModel, openEntry: MutableStateFlow<String?>) {
 private const val SIZES_WAIT_MILLIS = 500L
 
 /**
- * True once Compose has the sizes of the system bars, which arrive with the first frames. A list that
+ * True once Compose has the system bar sizes, which arrive with the first frames. A list that
  * is first measured without them is taller than the screen allows, and loses part of its restored
  * scroll position.
  */
@@ -129,8 +138,14 @@ private fun systemBarsKnown(): Boolean {
                     bars.getBottom(density),
                 )
             }.first { sizes ->
-                val actual = view.rootWindowInsets?.getInsets(android.view.WindowInsets.Type.systemBars())
-                actual != null && sizes == listOf(actual.left, actual.top, actual.right, actual.bottom)
+                val actual =
+                    view.rootWindowInsets
+                        ?.getInsets(
+                            android.view.WindowInsets.Type
+                                .systemBars(),
+                        )
+                actual != null &&
+                    sizes == listOf(actual.left, actual.top, actual.right, actual.bottom)
             }
         }
         known = true
@@ -143,7 +158,11 @@ private fun systemBarsKnown(): Boolean {
  * going back returns to the same month, scroll position and typed text.
  */
 @Composable
-private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: MutableStateFlow<String?>) {
+private fun Screens(
+    viewModel: AppViewModel,
+    data: CalendarData,
+    openEntry: MutableStateFlow<String?>,
+) {
     val today by viewModel.today.collectAsStateWithLifecycle()
     var detail by rememberSaveable { mutableStateOf<String?>(null) }
     var editor by rememberSaveable { mutableStateOf<String?>(null) }
@@ -170,24 +189,32 @@ private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: Muta
         }
     }
 
-    val actions = ItemActions(
-        open = { detail = it },
-        record = { item, action ->
-            viewModel.record(item.entryId, item.date, action, today, "") { saved ->
-                if (saved) {
-                    scope.launch {
-                        val answer = snackbar.showSnackbar(
-                            if (action == Action.DONE) markedDone else markedSkipped,
-                            actionLabel = undo,
-                            duration = SnackbarDuration.Short,
-                        )
-                        if (answer == SnackbarResult.ActionPerformed) viewModel.undo(item.entryId, item.date)
+    val actions =
+        ItemActions(
+            open = { detail = it },
+            record = { item, action ->
+                viewModel.record(item.entryId, item.date, action, today, "") { saved ->
+                    if (saved) {
+                        scope.launch {
+                            val answer =
+                                snackbar.showSnackbar(
+                                    if (action == Action.DONE) markedDone else markedSkipped,
+                                    actionLabel = undo,
+                                    duration = SnackbarDuration.Short,
+                                )
+                            if (answer ==
+                                SnackbarResult.ActionPerformed
+                            ) {
+                                viewModel.undo(item.entryId, item.date)
+                            }
+                        }
                     }
                 }
-            }
-        },
-        edit = { item, action -> result = ResultTarget(item.entryId, item.date, action).encode() },
-    )
+            },
+            edit = { item, action ->
+                result = ResultTarget(item.entryId, item.date, action).encode()
+            },
+        )
 
     val editing = editor
     val viewed = detail?.let { data.entry(it) }
@@ -196,80 +223,110 @@ private fun Screens(viewModel: AppViewModel, data: CalendarData, openEntry: Muta
     }
 
     when {
-        editing != null -> holder.SaveableStateProvider("editor:$editing") {
-            val entry = if (editing.startsWith("edit:")) data.entry(editing.removePrefix("edit:")) else null
-            fun close() {
-                editor = null
-                holder.removeState("editor:$editing")
-            }
-            if (editing.startsWith("edit:") && entry == null) {
-                // The entry was deleted on another device.
-                LaunchedEffect(editing) { close() }
-            } else {
-                EditorScreen(
-                    entry = entry,
-                    records = entry?.let { data.recordsFor(it.id) }.orEmpty(),
-                    initialDate = if (entry == null) LocalDate.parse(editing.removePrefix("new:").substringBefore('@')) else today,
-                    initialTime = if (entry == null) {
-                        editing.substringAfter('@', "").takeIf { it.isNotEmpty() }?.let(LocalTime::parse)
+        editing != null -> {
+            holder.SaveableStateProvider("editor:$editing") {
+                val entry =
+                    if (editing.startsWith("edit:")) {
+                        data
+                            .entry(editing.removePrefix("edit:"))
                     } else {
                         null
-                    },
-                    onCancel = ::close,
-                    onSave = { draft ->
-                        if (entry == null) viewModel.create(draft) else viewModel.update(entry.id, draft)
+                    }
+
+                fun close() {
+                    editor = null
+                    holder.removeState("editor:$editing")
+                }
+                if (editing.startsWith("edit:") && entry == null) {
+                    // The entry was deleted on another device.
+                    LaunchedEffect(editing) { close() }
+                } else {
+                    EditorScreen(
+                        entry = entry,
+                        records = entry?.let { data.recordsFor(it.id) }.orEmpty(),
+                        initialDate =
+                            if (entry ==
+                                null
+                            ) {
+                                LocalDate.parse(editing.removePrefix("new:").substringBefore('@'))
+                            } else {
+                                today
+                            },
+                        initialTime =
+                            if (entry == null) {
+                                editing
+                                    .substringAfter('@', "")
+                                    .takeIf { it.isNotEmpty() }
+                                    ?.let(LocalTime::parse)
+                            } else {
+                                null
+                            },
+                        onCancel = ::close,
+                        onSave = { draft ->
+                            if (entry ==
+                                null
+                            ) {
+                                viewModel.create(draft)
+                            } else {
+                                viewModel.update(entry.id, draft)
+                            }
+                            close()
+                        },
+                    )
+                }
+            }
+        }
+
+        viewed != null -> {
+            holder.SaveableStateProvider("detail:${viewed.id}") {
+                fun close() {
+                    detail = null
+                    holder.removeState("detail:${viewed.id}")
+                }
+                BackHandler { close() }
+                DetailScreen(
+                    entry = viewed,
+                    records = data.recordsFor(viewed.id),
+                    today = today,
+                    onBack = ::close,
+                    onEdit = { editor = editTarget(viewed.id) },
+                    onResult = { result = it.encode() },
+                    onDelete = {
                         close()
+                        viewModel.delete(viewed.id)
                     },
                 )
             }
         }
 
-        viewed != null -> holder.SaveableStateProvider("detail:${viewed.id}") {
-            fun close() {
-                detail = null
-                holder.removeState("detail:${viewed.id}")
+        else -> {
+            holder.SaveableStateProvider("home") {
+                Home(
+                    viewModel = viewModel,
+                    data = data,
+                    today = today,
+                    tab = tab,
+                    onTab = { tab = it },
+                    selected = LocalDate.parse(selected),
+                    anchor = LocalDate.parse(anchor),
+                    view = view,
+                    onAnchor = { anchor = it.toString() },
+                    onView = {
+                        view = it
+                        viewModel.calendarView = it
+                    },
+                    sheetDay = sheetDay?.let(LocalDate::parse),
+                    onDay = {
+                        selected = it.toString()
+                        sheetDay = it.toString()
+                    },
+                    onCloseSheet = { sheetDay = null },
+                    onAdd = { editor = newTarget(it) },
+                    onAddAt = { date, time -> editor = newTarget(date, time) },
+                    actions = actions,
+                    snackbar = snackbar,
+                )
             }
-            BackHandler { close() }
-            DetailScreen(
-                entry = viewed,
-                records = data.recordsFor(viewed.id),
-                today = today,
-                onBack = ::close,
-                onEdit = { editor = editTarget(viewed.id) },
-                onResult = { result = it.encode() },
-                onDelete = {
-                    close()
-                    viewModel.delete(viewed.id)
-                },
-            )
-        }
-
-        else -> holder.SaveableStateProvider("home") {
-            Home(
-                viewModel = viewModel,
-                data = data,
-                today = today,
-                tab = tab,
-                onTab = { tab = it },
-                selected = LocalDate.parse(selected),
-                anchor = LocalDate.parse(anchor),
-                view = view,
-                onAnchor = { anchor = it.toString() },
-                onView = {
-                    view = it
-                    viewModel.calendarView = it
-                },
-                sheetDay = sheetDay?.let(LocalDate::parse),
-                onDay = {
-                    selected = it.toString()
-                    sheetDay = it.toString()
-                },
-                onCloseSheet = { sheetDay = null },
-                onAdd = { editor = newTarget(it) },
-                onAddAt = { date, time -> editor = newTarget(date, time) },
-                actions = actions,
-                snackbar = snackbar,
-            )
         }
     }
 
@@ -322,20 +379,22 @@ private fun Home(
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val rail = maxWidth >= 600.dp
         // Large text needs a wider screen before the day fits beside the month.
-        val twoPane = view == CalendarView.MONTH &&
-            maxWidth >= 840.dp * (LocalDensity.current.fontScale - 0.3f).coerceIn(1f, 1.5f)
+        val twoPane =
+            view == CalendarView.MONTH &&
+                maxWidth >= 840.dp * (LocalDensity.current.fontScale - 0.3f).coerceIn(1f, 1.5f)
         val sheetShown = !twoPane && sheetDay != null && tab == Tab.CALENDAR
         // While the sheet is open, messages appear inside it.
         val messages: @Composable () -> Unit = { if (!sheetShown) SnackbarHost(snackbar) }
         // On wide screens the list beside the month has the add button.
-        val addDay = when {
-            tab == Tab.CALENDAR && !twoPane -> if (view == CalendarView.MONTH) today else anchor
-            tab == Tab.SCHEDULE -> today
-            else -> null
-        }
+        val addDay =
+            when {
+                tab == Tab.CALENDAR && !twoPane -> if (view == CalendarView.MONTH) today else anchor
+                tab == Tab.SCHEDULE -> today
+                else -> null
+            }
         val add: @Composable () -> Unit = {
             if (addDay != null) {
-                // The button stays in view behind the open sheet. The sheet has its own, which is the one announced.
+                // The button stays in view behind the open sheet, whose own button is the announced one.
                 AddButton(
                     onClick = { onAdd(addDay) },
                     modifier = if (sheetShown) Modifier.clearAndSetSemantics { } else Modifier,
@@ -346,34 +405,44 @@ private fun Home(
         val content: @Composable (Modifier) -> Unit = { modifier ->
             tabs.SaveableStateProvider(tab.name) {
                 when (tab) {
-                    Tab.CALENDAR -> Row(modifier) {
-                        CalendarScreen(
-                            data = data,
-                            today = today,
-                            anchor = anchor,
-                            selected = selected,
-                            view = view,
-                            onView = onView,
-                            onAnchor = onAnchor,
-                            onDay = onDay,
-                            onOpen = actions.open,
-                            onAddAt = onAddAt,
-                            addSpace = if (twoPane) 0.dp else AddButtonSpace,
-                            modifier = Modifier.weight(1.7f).fillMaxHeight(),
-                        )
-                        if (twoPane) {
-                            VerticalDivider()
-                            DayList(
-                                day = selected,
+                    Tab.CALENDAR -> {
+                        Row(modifier) {
+                            CalendarScreen(
                                 data = data,
                                 today = today,
-                                actions = actions,
-                                onAdd = { onAdd(selected) },
-                                modifier = Modifier.weight(1.1f).fillMaxHeight().padding(top = 8.dp),
+                                anchor = anchor,
+                                selected = selected,
+                                view = view,
+                                onView = onView,
+                                onAnchor = onAnchor,
+                                onDay = onDay,
+                                onOpen = actions.open,
+                                onAddAt = onAddAt,
+                                addSpace = if (twoPane) 0.dp else AddButtonSpace,
+                                modifier = Modifier.weight(1.7f).fillMaxHeight(),
                             )
+                            if (twoPane) {
+                                VerticalDivider()
+                                DayList(
+                                    day = selected,
+                                    data = data,
+                                    today = today,
+                                    actions = actions,
+                                    onAdd = { onAdd(selected) },
+                                    modifier =
+                                        Modifier
+                                            .weight(1.1f)
+                                            .fillMaxHeight()
+                                            .padding(top = 8.dp),
+                                )
+                            }
                         }
                     }
-                    Tab.SCHEDULE -> ScheduleScreen(data, today, actions, modifier = modifier)
+
+                    Tab.SCHEDULE -> {
+                        ScheduleScreen(data, today, actions, modifier = modifier)
+                    }
+
                     Tab.SETTINGS -> {
                         val appearance by viewModel.appearance.collectAsStateWithLifecycle()
                         val formats by viewModel.formats.collectAsStateWithLifecycle()
@@ -427,7 +496,9 @@ private fun Home(
                             NavigationBarItem(
                                 selected = tab == it,
                                 onClick = { onTab(it) },
-                                icon = { Icon(painterResource(it.icon), contentDescription = null) },
+                                icon = {
+                                    Icon(painterResource(it.icon), contentDescription = null)
+                                },
                                 label = { Text(stringResource(it.label)) },
                                 colors = barColors(),
                                 modifier = Modifier.testTag("tab-${it.name}"),

@@ -13,17 +13,20 @@ val DEFAULT_ALERT_TIME: LocalTime = LocalTime.NOON
 /** Repeats of four weeks or longer count from the completion date unless changed. */
 fun defaultRule(repeat: Repeat?): NextDateRule {
     if (repeat == null) return NextDateRule.FIXED
-    val days = when (repeat.unit) {
-        RepeatUnit.DAY -> 1
-        RepeatUnit.WEEK -> 7
-        RepeatUnit.MONTH -> 30
-        RepeatUnit.YEAR -> 365
-    } * repeat.interval
+    val days =
+        when (repeat.unit) {
+            RepeatUnit.DAY -> 1
+            RepeatUnit.WEEK -> 7
+            RepeatUnit.MONTH -> 30
+            RepeatUnit.YEAR -> 365
+        } * repeat.interval
     return if (days >= 28) NextDateRule.FROM_COMPLETION else NextDateRule.FIXED
 }
 
 /** Why a draft cannot be saved. [message] is the English text sent by the server. */
-enum class DraftError(val message: String) {
+enum class DraftError(
+    val message: String,
+) {
     TITLE_REQUIRED("Title required"),
     TITLE_TOO_LONG("Title too long"),
     NOTES_TOO_LONG("Notes too long"),
@@ -50,17 +53,32 @@ fun validate(draft: EntryDraft): DraftError? {
     }
 }
 
-private fun normalize(draft: EntryDraft): EntryDraft = draft.copy(
-    title = draft.title.trim(),
-    notes = draft.notes.trim(),
-    endTime = draft.endTime.takeIf { draft.startTime != null },
-    rule = if (draft.type == EntryType.TASK && draft.repeat != null) draft.rule else NextDateRule.FIXED,
-)
+private fun normalize(draft: EntryDraft): EntryDraft =
+    draft.copy(
+        title = draft.title.trim(),
+        notes = draft.notes.trim(),
+        endTime = draft.endTime.takeIf { draft.startTime != null },
+        rule =
+            if (draft.type == EntryType.TASK &&
+                draft.repeat != null
+            ) {
+                draft.rule
+            } else {
+                NextDateRule.FIXED
+            },
+    )
 
 /** A timestamp newer than the version being replaced, even if this device's clock is behind. */
-private fun after(previous: Long, now: Long): Long = maxOf(now, previous + 1)
+private fun after(
+    previous: Long,
+    now: Long,
+): Long = maxOf(now, previous + 1)
 
-fun createEntry(id: String, draft: EntryDraft, now: Long): Entry {
+fun createEntry(
+    id: String,
+    draft: EntryDraft,
+    now: Long,
+): Entry {
     validate(draft)?.let { throw IllegalArgumentException(it.message) }
     val d = normalize(draft)
     return Entry(
@@ -80,9 +98,17 @@ fun createEntry(id: String, draft: EntryDraft, now: Long): Entry {
 }
 
 /** The date an editing form shows: the next due date for a task, otherwise the entry date. */
-fun shownDate(entry: Entry, records: List<Record>): LocalDate = pendingDue(entry, records) ?: entry.date
+fun shownDate(
+    entry: Entry,
+    records: List<Record>,
+): LocalDate = pendingDue(entry, records) ?: entry.date
 
-fun updateEntry(old: Entry, draft: EntryDraft, records: List<Record>, now: Long): Entry {
+fun updateEntry(
+    old: Entry,
+    draft: EntryDraft,
+    records: List<Record>,
+    now: Long,
+): Entry {
     validate(draft)?.let { throw IllegalArgumentException(it.message) }
     val d = normalize(draft)
     // A date that already has history was not typed as a new next date. It is what the form
@@ -101,12 +127,20 @@ fun updateEntry(old: Entry, draft: EntryDraft, records: List<Record>, now: Long)
         rule = d.rule,
         alertTime = d.alertTime,
         notes = d.notes,
-        scheduleFrom = if (reschedule) maxOf(after(old.scheduleFrom, now), lastActed + 1) else old.scheduleFrom,
+        scheduleFrom =
+            if (reschedule) {
+                maxOf(after(old.scheduleFrom, now), lastActed + 1)
+            } else {
+                old.scheduleFrom
+            },
         updatedAt = after(old.updatedAt, now),
     )
 }
 
-fun deleteEntry(old: Entry, now: Long): Entry = old.copy(deleted = true, updatedAt = after(old.updatedAt, now))
+fun deleteEntry(
+    old: Entry,
+    now: Long,
+): Entry = old.copy(deleted = true, updatedAt = after(old.updatedAt, now))
 
 /**
  * Marks an occurrence done or skipped, or edits an existing history record.
@@ -146,4 +180,7 @@ fun recordResult(
 }
 
 /** Removes a history record. The occurrence becomes due again if nothing later was handled. */
-fun undo(record: Record, now: Long): Record = record.copy(deleted = true, updatedAt = after(record.updatedAt, now))
+fun undo(
+    record: Record,
+    now: Long,
+): Record = record.copy(deleted = true, updatedAt = after(record.updatedAt, now))

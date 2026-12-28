@@ -1,7 +1,9 @@
 package app.taskcalendar.data
 
 /** Whether the app follows the system setting or stays light or dark. */
-enum class ThemeMode(val code: String) {
+enum class ThemeMode(
+    val code: String,
+) {
     SYSTEM("system"),
     LIGHT("light"),
     DARK("dark"),
@@ -13,7 +15,9 @@ enum class ThemeMode(val code: String) {
 }
 
 /** The colours of the app. Dynamic takes them from the wallpaper. */
-enum class Palette(val code: String) {
+enum class Palette(
+    val code: String,
+) {
     NAVY("navy"),
     INDIGO("indigo"),
     FOREST("forest"),

@@ -11,15 +11,17 @@ import app.taskcalendar.server.ExchangeResult
 import app.taskcalendar.server.ServerFeature
 import app.taskcalendar.server.serverFeature
 import app.taskcalendar.ui.Display
-import java.time.LocalDate
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.SupervisorJob
+import java.time.LocalDate
 
 /** The objects shared by screens, receivers, background work and the widget. */
-class AppContainer(context: Context) {
+class AppContainer(
+    context: Context,
+) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Current date, refreshed whenever the schedule is replanned. */
@@ -28,10 +30,11 @@ class AppContainer(context: Context) {
     val database = AppDatabase.open(context)
     val settings = Settings(context)
     val server: ServerFeature = serverFeature(context, database)
-    val repository: Repository = Repository(database, onChanged = {
-        scheduler.refresh()
-        server.changed()
-    })
+    val repository: Repository =
+        Repository(database, onChanged = {
+            scheduler.refresh()
+            server.changed()
+        })
     val scheduler = Scheduler(context, database, repository, settings, today)
 
     /** Exchanges changes with the server, then replans notifications and the widget. */

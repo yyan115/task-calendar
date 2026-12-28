@@ -24,13 +24,23 @@ import app.taskcalendar.R
 
 /** What the app asks for, shown once before the calendar. Nothing here is required to go on. */
 @Composable
-fun FirstRunScreen(onContinue: () -> Unit, modifier: Modifier = Modifier) {
+fun FirstRunScreen(
+    onContinue: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     Column(
-        modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).testTag("first-run"),
+        modifier
+            .fillMaxSize()
+            .safeDrawingPadding()
+            .verticalScroll(rememberScrollState())
+            .testTag("first-run"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(
-            Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 24.dp),
+            Modifier
+                .widthIn(max = 560.dp)
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(

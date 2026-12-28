@@ -16,16 +16,24 @@ import app.taskcalendar.ui.components.RowGroup
 
 @Composable
 fun LicensesPage() {
-    val entries = listOf(
-        R.string.license_app to R.string.license_app_text,
-        R.string.license_androidx to R.string.license_androidx_text,
-        R.string.license_kotlin to R.string.license_kotlin_text,
-    )
+    val entries =
+        listOf(
+            R.string.license_app to R.string.license_app_text,
+            R.string.license_androidx to R.string.license_androidx_text,
+            R.string.license_kotlin to R.string.license_kotlin_text,
+        )
     RowGroup {
         entries.forEachIndexed { index, (name, license) ->
-            Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
                 Text(stringResource(name), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(license), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(
+                    stringResource(license),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
             }
             if (index < entries.lastIndex) RowDivider()
         }

@@ -26,18 +26,23 @@ object Display {
     var locale: Locale by mutableStateOf(Locale.getDefault())
         private set
 
-    fun update(context: Context, formats: Formats) {
+    fun update(
+        context: Context,
+        formats: Formats,
+    ) {
         locale = Locale.getDefault()
-        use24Hours = when (formats.time) {
-            TimeFormat.SYSTEM -> DateFormat.is24HourFormat(context)
-            TimeFormat.H12 -> false
-            TimeFormat.H24 -> true
-        }
-        firstDay = when (formats.weekStart) {
-            WeekStart.SYSTEM -> WeekFields.of(locale).firstDayOfWeek
-            WeekStart.MONDAY -> DayOfWeek.MONDAY
-            WeekStart.SUNDAY -> DayOfWeek.SUNDAY
-            WeekStart.SATURDAY -> DayOfWeek.SATURDAY
-        }
+        use24Hours =
+            when (formats.time) {
+                TimeFormat.SYSTEM -> DateFormat.is24HourFormat(context)
+                TimeFormat.H12 -> false
+                TimeFormat.H24 -> true
+            }
+        firstDay =
+            when (formats.weekStart) {
+                WeekStart.SYSTEM -> WeekFields.of(locale).firstDayOfWeek
+                WeekStart.MONDAY -> DayOfWeek.MONDAY
+                WeekStart.SUNDAY -> DayOfWeek.SUNDAY
+                WeekStart.SATURDAY -> DayOfWeek.SATURDAY
+            }
     }
 }

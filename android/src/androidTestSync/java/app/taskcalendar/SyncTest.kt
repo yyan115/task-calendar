@@ -13,10 +13,6 @@ import app.taskcalendar.sync.SyncClient
 import app.taskcalendar.sync.SyncResult
 import app.taskcalendar.sync.SyncSettings
 import app.taskcalendar.sync.SyncWorker
-import java.net.HttpURLConnection
-import java.net.URL
-import java.time.LocalDate
-import java.util.UUID
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -25,6 +21,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.net.HttpURLConnection
+import java.net.URL
+import java.time.LocalDate
+import java.util.UUID
 
 /** Runs against a real server started on the machine that hosts the emulator. */
 @RunWith(AndroidJUnit4::class)
@@ -54,11 +54,12 @@ class SyncTest {
 
     private val phones = mutableListOf<Phone>()
 
-    private fun phone(): Phone = Phone().also {
-        phones += it
-        assertEquals(null, runBlocking { it.client.signIn(url!!, password) })
-        assertEquals(SyncResult.Done, it.sync())
-    }
+    private fun phone(): Phone =
+        Phone().also {
+            phones += it
+            assertEquals(null, runBlocking { it.client.signIn(url!!, password) })
+            assertEquals(SyncResult.Done, it.sync())
+        }
 
     @Before
     fun clean() {
@@ -83,13 +84,14 @@ class SyncTest {
         if (on) waitFor("the test server", 60_000) { Unit.takeIf { serverAnswers() } }
     }
 
-    private fun serverAnswers(): Boolean = runCatching {
-        val connection = URL("$url/api/session").openConnection() as HttpURLConnection
-        connection.connectTimeout = 2_000
-        connection.readTimeout = 2_000
-        connection.responseCode
-        connection.disconnect()
-    }.isSuccess
+    private fun serverAnswers(): Boolean =
+        runCatching {
+            val connection = URL("$url/api/session").openConnection() as HttpURLConnection
+            connection.connectTimeout = 2_000
+            connection.readTimeout = 2_000
+            connection.responseCode
+            connection.disconnect()
+        }.isSuccess
 
     @Test
     fun offlineTicksOnTwoPhonesBecomeOneRecord() {
@@ -107,7 +109,14 @@ class SyncTest {
             assertTrue(second.repository.record(id, today, Action.SKIPPED, today, "second"))
         }
         assertTrue(first.sync() is SyncResult.Failed)
-        assertEquals("first", first.data().recordsFor(id).single().remark)
+        assertEquals(
+            "first",
+            first
+                .data()
+                .recordsFor(id)
+                .single()
+                .remark,
+        )
 
         network(true)
         assertEquals(SyncResult.Done, first.sync())
@@ -140,8 +149,12 @@ class SyncTest {
 
     @Test
     fun theBackgroundSyncIsScheduledOnlyWhileSignedIn() {
-        fun scheduled() = WorkManager.getInstance(context).getWorkInfosForUniqueWork(SyncWorker.PERIODIC).get()
-            .any { !it.state.isFinished }
+        fun scheduled() =
+            WorkManager
+                .getInstance(context)
+                .getWorkInfosForUniqueWork(SyncWorker.PERIODIC)
+                .get()
+                .any { !it.state.isFinished }
 
         waitFor("no periodic sync while signed out") { Unit.takeIf { !scheduled() } }
         assertEquals(null, runBlocking { syncFeature.client.signIn(url!!, password) })

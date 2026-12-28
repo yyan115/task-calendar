@@ -13,9 +13,9 @@ import app.taskcalendar.core.Repeat
 import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.data.Formats
+import kotlinx.coroutines.runBlocking
 import java.time.LocalDate
 import java.time.LocalDateTime
-import kotlinx.coroutines.runBlocking
 
 val context: Context get() = ApplicationProvider.getApplicationContext()
 
@@ -31,7 +31,11 @@ fun draft(
 ) = EntryDraft(title = title, type = type, date = date, repeat = repeat)
 
 /** A draft whose notification is due a few seconds from now. */
-fun dueSoon(title: String, type: EntryType, seconds: Long = 6): EntryDraft {
+fun dueSoon(
+    title: String,
+    type: EntryType,
+    seconds: Long = 6,
+): EntryDraft {
     val at = LocalDateTime.now().plusSeconds(seconds).withNano(0)
     return draft(title, type, at.toLocalDate()).copy(alertTime = at.toLocalTime())
 }
@@ -40,21 +44,27 @@ fun dueSoon(title: String, type: EntryType, seconds: Long = 6): EntryDraft {
  * Removes all data, notifications and the server connection left by an earlier test. The page that asks
  * for permissions counts as dealt with unless [onboarded] is false.
  */
-fun reset(onboarded: Boolean = true) = runBlocking {
-    container.settings.markPermissionsShown(onboarded)
-    container.settings.setFormats(Formats())
-    container.settings.calendarView = CalendarView.MONTH
-    container.server.signOut()
-    container.database.clearAllTables()
-    context.getSystemService(NotificationManager::class.java).cancelAll()
-}
+fun reset(onboarded: Boolean = true) =
+    runBlocking {
+        container.settings.markPermissionsShown(onboarded)
+        container.settings.setFormats(Formats())
+        container.settings.calendarView = CalendarView.MONTH
+        container.server.signOut()
+        container.database.clearAllTables()
+        context.getSystemService(NotificationManager::class.java).cancelAll()
+    }
 
 fun shell(command: String): String {
-    val output = InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
+    val output =
+        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
     return ParcelFileDescriptor.AutoCloseInputStream(output).bufferedReader().use { it.readText() }
 }
 
-fun <T : Any> waitFor(what: String, timeoutMs: Long = 45_000, probe: () -> T?): T {
+fun <T : Any> waitFor(
+    what: String,
+    timeoutMs: Long = 45_000,
+    probe: () -> T?,
+): T {
     val end = SystemClock.elapsedRealtime() + timeoutMs
     while (true) {
         probe()?.let { return it }
@@ -64,5 +74,7 @@ fun <T : Any> waitFor(what: String, timeoutMs: Long = 45_000, probe: () -> T?): 
 }
 
 fun notification(title: String): StatusBarNotification? =
-    context.getSystemService(NotificationManager::class.java).activeNotifications
+    context
+        .getSystemService(NotificationManager::class.java)
+        .activeNotifications
         .find { it.notification.extras.getString("android.title") == title }

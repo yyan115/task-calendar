@@ -14,7 +14,8 @@ import androidx.compose.ui.unit.sp
  * the label style, a narrow cell shows more of a name.
  */
 @Composable
-internal fun cellTextStyle(): TextStyle = MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)
+internal fun cellTextStyle(): TextStyle =
+    MaterialTheme.typography.labelSmall.copy(letterSpacing = 0.sp)
 
 /**
  * The height of one line of text in [style], measured. With large text the system scales a line
@@ -25,5 +26,12 @@ internal fun cellTextStyle(): TextStyle = MaterialTheme.typography.labelSmall.co
 internal fun lineHeightOf(style: TextStyle): Dp {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
-    return remember(measurer, style) { with(density) { measurer.measure("0", style).size.height.toDp() } }
+    return remember(measurer, style) {
+        with(density) {
+            measurer
+                .measure("0", style)
+                .size.height
+                .toDp()
+        }
+    }
 }

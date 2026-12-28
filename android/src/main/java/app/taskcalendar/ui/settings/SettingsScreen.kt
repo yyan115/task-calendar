@@ -35,11 +35,11 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.taskcalendar.BuildConfig
+import app.taskcalendar.R
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.ExportedFile
 import app.taskcalendar.data.Formats
 import app.taskcalendar.data.ImportOutcome
-import app.taskcalendar.R
 import app.taskcalendar.server.ServerSettings
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
@@ -47,7 +47,11 @@ import app.taskcalendar.ui.components.RowGroup
 import app.taskcalendar.ui.permissions.Permissions
 
 /** The pages that open from the list of settings. */
-private enum class Page(@StringRes val title: Int, val icon: Int, val parent: Page? = null) {
+private enum class Page(
+    @StringRes val title: Int,
+    val icon: Int,
+    val parent: Page? = null,
+) {
     APPEARANCE(R.string.appearance, R.drawable.ic_palette),
     DATE_TIME(R.string.date_time, R.drawable.ic_today),
     PERMISSIONS(R.string.permissions, R.drawable.ic_lock),
@@ -90,36 +94,78 @@ fun SettingsScreen(
         Column(Modifier.widthIn(max = 640.dp).fillMaxSize()) {
             Header(page, onBack = { page = page?.parent })
             Column(
-                Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 when (page) {
-                    null -> Home(
-                        subtitles = buildMap {
-                            put(Page.APPEARANCE, appearanceSummary(appearance))
-                            put(Page.DATE_TIME, dateTimeSummary(formats))
-                            put(Page.PERMISSIONS, stringResource(if (allowed) R.string.permissions_all else R.string.permissions_some))
-                            if (server != null) put(Page.SERVER, server.summary())
-                            put(Page.DATA, stringResource(R.string.data_summary))
-                            put(Page.ABOUT, stringResource(R.string.version, BuildConfig.VERSION_NAME))
-                        },
-                        onOpen = { page = it },
-                    )
-                    Page.APPEARANCE -> AppearancePage(appearance, onAppearance)
-                    Page.DATE_TIME -> DateTimePage(formats, onFormats)
-                    Page.PERMISSIONS -> PermissionsPage()
-                    Page.DATA -> DataPage(onExport, onImport)
-                    Page.SERVER -> Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = MaterialTheme.shapes.large,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            server?.Content()
+                    null -> {
+                        Home(
+                            subtitles =
+                                buildMap {
+                                    put(Page.APPEARANCE, appearanceSummary(appearance))
+                                    put(Page.DATE_TIME, dateTimeSummary(formats))
+                                    put(
+                                        Page.PERMISSIONS,
+                                        stringResource(
+                                            if (allowed) {
+                                                R.string.permissions_all
+                                            } else {
+                                                R.string.permissions_some
+                                            },
+                                        ),
+                                    )
+                                    if (server != null) put(Page.SERVER, server.summary())
+                                    put(Page.DATA, stringResource(R.string.data_summary))
+                                    put(
+                                        Page.ABOUT,
+                                        stringResource(R.string.version, BuildConfig.VERSION_NAME),
+                                    )
+                                },
+                            onOpen = { page = it },
+                        )
+                    }
+
+                    Page.APPEARANCE -> {
+                        AppearancePage(appearance, onAppearance)
+                    }
+
+                    Page.DATE_TIME -> {
+                        DateTimePage(formats, onFormats)
+                    }
+
+                    Page.PERMISSIONS -> {
+                        PermissionsPage()
+                    }
+
+                    Page.DATA -> {
+                        DataPage(onExport, onImport)
+                    }
+
+                    Page.SERVER -> {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = MaterialTheme.shapes.large,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Column(
+                                Modifier.padding(16.dp),
+                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                            ) {
+                                server?.Content()
+                            }
                         }
                     }
-                    Page.ABOUT -> AboutPage(onLicenses = { page = Page.LICENSES })
-                    Page.LICENSES -> LicensesPage()
+
+                    Page.ABOUT -> {
+                        AboutPage(onLicenses = { page = Page.LICENSES })
+                    }
+
+                    Page.LICENSES -> {
+                        LicensesPage()
+                    }
                 }
             }
         }
@@ -128,9 +174,14 @@ fun SettingsScreen(
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Header(page: Page?, onBack: () -> Unit) {
+private fun Header(
+    page: Page?,
+    onBack: () -> Unit,
+) {
     TopAppBar(
-        title = { Text(stringResource(page?.title ?: R.string.settings), Modifier.semantics { heading() }) },
+        title = {
+            Text(stringResource(page?.title ?: R.string.settings), Modifier.semantics { heading() })
+        },
         navigationIcon = {
             if (page != null) {
                 IconButton(onClick = onBack) {
@@ -142,7 +193,10 @@ private fun Header(page: Page?, onBack: () -> Unit) {
 }
 
 @Composable
-private fun Home(subtitles: Map<Page, String>, onOpen: (Page) -> Unit) {
+private fun Home(
+    subtitles: Map<Page, String>,
+    onOpen: (Page) -> Unit,
+) {
     // A version without server support has no summary for the server, and no entry.
     val listed = Page.entries.filter { it.listed && it in subtitles }
     RowGroup {

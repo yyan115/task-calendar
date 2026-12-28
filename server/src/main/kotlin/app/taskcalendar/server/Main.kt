@@ -31,12 +31,18 @@ fun Application.taskCalendar(
     install(Authentication) {
         bearer {
             authHeader(::sessionHeader)
-            authenticate { credential -> if (auth.verify(credential.token)) UserIdPrincipal("user") else null }
+            authenticate { credential ->
+                if (auth.verify(credential.token)) UserIdPrincipal("user") else null
+            }
         }
     }
     install(StatusPages) {
         exception<IllegalArgumentException> { call, cause ->
-            call.respond(HttpStatusCode.BadRequest, ErrorResponse(cause.message ?: "Invalid request"))
+            call
+                .respond(
+                    HttpStatusCode.BadRequest,
+                    ErrorResponse(cause.message ?: "Invalid request"),
+                )
         }
         exception<BadRequestException> { call, _ ->
             call.respond(HttpStatusCode.BadRequest, ErrorResponse("Invalid request"))
@@ -58,13 +64,16 @@ fun Application.taskCalendar(
 }
 
 fun main() {
-    val password = System.getenv("APP_PASSWORD")?.takeIf { it.isNotBlank() }
-        ?: error("APP_PASSWORD must be set")
+    val password =
+        System.getenv("APP_PASSWORD")?.takeIf { it.isNotBlank() }
+            ?: error("APP_PASSWORD must be set")
     val port = System.getenv("PORT")?.toInt() ?: 8080
     val dataDir = File(System.getenv("DATA_DIR") ?: "data").apply { mkdirs() }
     val webDir = System.getenv("WEB_DIR")?.let(::File)
     val store = Store(File(dataDir, "task-calendar.db").path)
     Runtime.getRuntime().addShutdownHook(Thread { store.close() })
     val auth = Auth(password, store.secret())
-    embeddedServer(CIO, port = port, host = "0.0.0.0") { taskCalendar(store, auth, webDir) }.start(wait = true)
+    embeddedServer(CIO, port = port, host = "0.0.0.0") {
+        taskCalendar(store, auth, webDir)
+    }.start(wait = true)
 }

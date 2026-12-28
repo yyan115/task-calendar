@@ -27,19 +27,19 @@ import app.taskcalendar.data.Formats
 import app.taskcalendar.data.Settings
 import app.taskcalendar.data.TimeFormat
 import app.taskcalendar.data.WeekStart
-import app.taskcalendar.ui.calendar.startOfWeek
 import app.taskcalendar.ui.Display
-import java.time.DayOfWeek
-import java.time.LocalDate
-import java.time.LocalTime
-import java.time.YearMonth
+import app.taskcalendar.ui.calendar.startOfWeek
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.runner.RunWith
 import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalTime
+import java.time.YearMonth
 
 /** Opens a view of the calendar from the menu in the top bar. */
 private fun App.openView(name: String) {
@@ -48,7 +48,12 @@ private fun App.openView(name: String) {
     awaitTag(if (name == "month") "month-title" else "$name-view")
 }
 
-private fun timed(title: String, from: LocalTime, to: LocalTime?, date: LocalDate = LocalDate.now()) = runBlocking {
+private fun timed(
+    title: String,
+    from: LocalTime,
+    to: LocalTime?,
+    date: LocalDate = LocalDate.now(),
+) = runBlocking {
     container.repository.create(
         draft(title, EntryType.EVENT, date, null).copy(startTime = from, endTime = to),
     )
@@ -65,13 +70,27 @@ class CalendarViewsTest {
 
     @Test
     fun theWeekViewStartsOnTheChosenDay() {
-        for ((start, first) in listOf(WeekStart.MONDAY to DayOfWeek.MONDAY, WeekStart.SUNDAY to DayOfWeek.SUNDAY, WeekStart.SATURDAY to DayOfWeek.SATURDAY)) {
+        for ((start, first) in listOf(
+            WeekStart.MONDAY to DayOfWeek.MONDAY,
+            WeekStart.SUNDAY to DayOfWeek.SUNDAY,
+            WeekStart.SATURDAY to DayOfWeek.SATURDAY,
+        )) {
             container.settings.setFormats(Formats(weekStart = start))
             if (start == WeekStart.MONDAY) app.openView("week")
             val week = startOfWeek(today, first)
             app.await(hasTestTag("header-$week"))
-            val positions = (0L until 7L).map { app.onNodeWithTag("header-${week.plusDays(it)}").fetchSemanticsNode().positionInRoot.x }
-            assertEquals("the days run from left to right from $first", positions.sorted(), positions)
+            val positions =
+                (0L until 7L).map {
+                    app
+                        .onNodeWithTag("header-${week.plusDays(it)}")
+                        .fetchSemanticsNode()
+                        .positionInRoot.x
+                }
+            assertEquals(
+                "the days run from left to right from $first",
+                positions.sorted(),
+                positions,
+            )
             assertEquals(7, positions.toSet().size)
         }
     }
@@ -81,13 +100,25 @@ class CalendarViewsTest {
         container.settings.setFormats(Formats(weekStart = WeekStart.SATURDAY))
         val first = startOfWeek(YearMonth.from(today).atDay(1), DayOfWeek.SATURDAY)
         app.await(hasTestTag("day-$first"))
-        val column = app.onNodeWithTag("day-$first").fetchSemanticsNode().positionInRoot.x
-        val next = app.onNodeWithTag("day-${first.plusDays(1)}").fetchSemanticsNode().positionInRoot.x
+        val column =
+            app
+                .onNodeWithTag("day-$first")
+                .fetchSemanticsNode()
+                .positionInRoot.x
+        val next =
+            app
+                .onNodeWithTag("day-${first.plusDays(1)}")
+                .fetchSemanticsNode()
+                .positionInRoot.x
         assertTrue("the first day is the leftmost", column < next)
         container.settings.setFormats(Formats(weekStart = WeekStart.MONDAY))
         val monday = startOfWeek(YearMonth.from(today).atDay(1), DayOfWeek.MONDAY)
         app.await(hasTestTag("day-$monday"))
-        val x = app.onNodeWithTag("day-$monday").fetchSemanticsNode().positionInRoot.x
+        val x =
+            app
+                .onNodeWithTag("day-$monday")
+                .fetchSemanticsNode()
+                .positionInRoot.x
         assertEquals("the leftmost column", column, x, 2f)
     }
 
@@ -106,9 +137,22 @@ class CalendarViewsTest {
         val gap = 2 * context.resources.displayMetrics.density
         assertEquals("two columns", slot.size.width / 2f - gap, alpha.size.width.toFloat(), 2f)
         assertEquals("two columns", slot.size.width / 2f - gap, beta.size.width.toFloat(), 2f)
-        assertTrue("side by side", beta.positionInRoot.x >= alpha.positionInRoot.x + alpha.size.width)
-        assertEquals("alone, so the whole width", slot.size.width - gap, gamma.size.width.toFloat(), 2f)
-        assertEquals("starts at the same place as the day", slot.positionInRoot.x + gap / 2, gamma.positionInRoot.x, 2f)
+        assertTrue(
+            "side by side",
+            beta.positionInRoot.x >= alpha.positionInRoot.x + alpha.size.width,
+        )
+        assertEquals(
+            "alone, so the whole width",
+            slot.size.width - gap,
+            gamma.size.width.toFloat(),
+            2f,
+        )
+        assertEquals(
+            "starts at the same place as the day",
+            slot.positionInRoot.x + gap / 2,
+            gamma.positionInRoot.x,
+            2f,
+        )
     }
 
     @Test
@@ -210,7 +254,9 @@ class CalendarViewsTest {
         app.await(hasContentDescription("Today"))
         app.onNodeWithContentDescription("Today").assert(hasText(today.dayOfMonth.toString()))
         app.clickDescription("Today")
-        app.waitUntil(10_000) { app.onAllNodesWithContentDescription("Today").fetchSemanticsNodes().isEmpty() }
+        app.waitUntil(10_000) {
+            app.onAllNodesWithContentDescription("Today").fetchSemanticsNodes().isEmpty()
+        }
         app.assertTitle(YearMonth.from(today))
 
         app.openView("week")
@@ -228,7 +274,9 @@ class CalendarViewsTest {
         app.clickDescription("Next year")
         app.onNodeWithTag("picker-year").assertTextContains((today.year + 1).toString())
         app.clickTag("month-3")
-        app.waitUntil(10_000) { app.onAllNodesWithTag("month-picker").fetchSemanticsNodes().isEmpty() }
+        app.waitUntil(10_000) {
+            app.onAllNodesWithTag("month-picker").fetchSemanticsNodes().isEmpty()
+        }
         app.assertTitle(YearMonth.of(today.year + 1, 3))
         app.awaitTag("day-${YearMonth.of(today.year + 1, 3).atDay(15)}")
     }
@@ -260,7 +308,9 @@ class CalendarViewsTest {
         container.settings.setFormats(Formats(time = TimeFormat.H12))
         app.openTab("SCHEDULE")
         app.awaitTag("row-Lunch")
-        app.onNodeWithTag("row-Lunch").assert(hasText("2:30", substring = true) and hasText("PM", substring = true))
+        app
+            .onNodeWithTag("row-Lunch")
+            .assert(hasText("2:30", substring = true) and hasText("PM", substring = true))
         assertFalse(Display.use24Hours)
         container.settings.setFormats(Formats(time = TimeFormat.H24))
         app.waitUntil(10_000) { Display.use24Hours }
@@ -273,7 +323,9 @@ class CalendarViewsTest {
         app.clickTag("settings-date_time")
         app.clickTag("time-12")
         app.clickTag("week-sunday")
-        app.waitUntil(10_000) { container.settings.formats.value == Formats(TimeFormat.H12, WeekStart.SUNDAY) }
+        app.waitUntil(10_000) {
+            container.settings.formats.value == Formats(TimeFormat.H12, WeekStart.SUNDAY)
+        }
         assertFalse(Display.use24Hours)
         assertEquals(DayOfWeek.SUNDAY, Display.firstDay)
         assertEquals(Formats(TimeFormat.H12, WeekStart.SUNDAY), Settings(context).formats.value)

@@ -13,14 +13,14 @@ import app.taskcalendar.core.EntryType
 import app.taskcalendar.data.Appearance
 import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
-import java.time.LocalDate
-import java.time.YearMonth
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
-import org.junit.runner.RunWith
 import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.YearMonth
 
 /** Going back, rotating and recreating the screen keep the place and what was typed. */
 @RunWith(AndroidJUnit4::class)
@@ -90,7 +90,12 @@ class StateTest {
         runBlocking {
             repeat(40) {
                 container.repository.create(
-                    draft("Event $it", EntryType.EVENT, date = today.plusDays(it.toLong()), repeat = null),
+                    draft(
+                        "Event $it",
+                        EntryType.EVENT,
+                        date = today.plusDays(it.toLong()),
+                        repeat = null,
+                    ),
                 )
             }
         }
@@ -113,7 +118,8 @@ class StateTest {
     fun theHistoryScrollPositionSurvivesRecreation() {
         val weeks = 40L
         runBlocking {
-            val id = container.repository.create(draft("Long history", date = today.minusWeeks(weeks)))
+            val id =
+                container.repository.create(draft("Long history", date = today.minusWeeks(weeks)))
             for (week in weeks downTo 1) {
                 val date = today.minusWeeks(week)
                 container.repository.record(id, date, Action.DONE, date, "")
@@ -171,10 +177,16 @@ class StateTest {
             app.clickTag("settings-appearance")
             app.clickTag("palette-forest")
             app.clickTag("pure-black")
-            waitFor("the choice") { container.settings.appearance.value.takeIf { it.palette == Palette.FOREST && it.pureBlack } }
+            waitFor("the choice") {
+                container.settings.appearance.value
+                    .takeIf { it.palette == Palette.FOREST && it.pureBlack }
+            }
             recreate()
             app.awaitTag("palette-forest")
-            assertEquals(Appearance(ThemeMode.SYSTEM, Palette.FOREST, true), container.settings.appearance.value)
+            assertEquals(
+                Appearance(ThemeMode.SYSTEM, Palette.FOREST, true),
+                container.settings.appearance.value,
+            )
         } finally {
             container.settings.setAppearance(Appearance())
         }

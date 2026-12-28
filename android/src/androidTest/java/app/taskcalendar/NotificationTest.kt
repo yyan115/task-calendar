@@ -6,15 +6,15 @@ import androidx.test.uiautomator.UiDevice
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.pendingDue
-import java.time.LocalDate
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Before
 import org.junit.Rule
-import org.junit.rules.TestRule
 import org.junit.Test
+import org.junit.rules.TestRule
 import org.junit.runner.RunWith
+import java.time.LocalDate
 
 @RunWith(AndroidJUnit4::class)
 class NotificationTest {
@@ -29,7 +29,10 @@ class NotificationTest {
 
     private fun data() = runBlocking { container.repository.snapshot() }
 
-    private fun tapAndAwaitRecord(title: String, label: String): Pair<String, app.taskcalendar.core.Record> {
+    private fun tapAndAwaitRecord(
+        title: String,
+        label: String,
+    ): Pair<String, app.taskcalendar.core.Record> {
         val id = runBlocking { container.repository.create(dueSoon(title, EntryType.TASK)) }
         // The alarm shows the notification. Nothing else asks for it.
         val shown = waitFor("notification") { notification(title) }
@@ -46,7 +49,10 @@ class NotificationTest {
         val (id, record) = tapAndAwaitRecord("Done from shade", "Done")
         assertEquals(Action.DONE, record.action)
         val snapshot = data()
-        assertEquals(LocalDate.now().plusWeeks(1), pendingDue(snapshot.entry(id)!!, snapshot.recordsFor(id)))
+        assertEquals(
+            LocalDate.now().plusWeeks(1),
+            pendingDue(snapshot.entry(id)!!, snapshot.recordsFor(id)),
+        )
         val device = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())
         assertNotEquals(context.packageName, device.currentPackageName)
     }
@@ -66,9 +72,12 @@ class NotificationTest {
 
     @Test
     fun tickingInTheAppRemovesTheNotification() {
-        val id = runBlocking { container.repository.create(dueSoon("Ticked in app", EntryType.TASK)) }
+        val id =
+            runBlocking { container.repository.create(dueSoon("Ticked in app", EntryType.TASK)) }
         waitFor("notification") { notification("Ticked in app") }
-        runBlocking { container.repository.record(id, LocalDate.now(), Action.DONE, LocalDate.now(), "") }
+        runBlocking {
+            container.repository.record(id, LocalDate.now(), Action.DONE, LocalDate.now(), "")
+        }
         waitFor("notification removed") { Unit.takeIf { notification("Ticked in app") == null } }
     }
 

@@ -43,7 +43,10 @@ import androidx.compose.ui.window.DialogProperties
 /** True when the window is too low for spacious dialogs, as with a phone on its side. */
 @Composable
 fun shortWindow(): Boolean =
-    with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    with(LocalDensity.current) {
+        LocalWindowInfo.current.containerSize.height
+            .toDp()
+    } < 480.dp
 
 /**
  * A dialog with a text field. Its window covers the screen, so that it is told where the keyboard
@@ -67,10 +70,15 @@ fun TypingDialog(
     val outside by rememberUpdatedState { if (dismissOnClickOutside) onDismiss() }
     Dialog(
         onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+        properties =
+            DialogProperties(
+                usePlatformDefaultWidth = false,
+                decorFitsSystemWindows = false,
+            ),
     ) {
         Box(
-            Modifier.fillMaxSize()
+            Modifier
+                .fillMaxSize()
                 .pointerInput(Unit) { detectTapGestures { outside() } }
                 .safeDrawingPadding()
                 .padding(horizontal = 24.dp, vertical = if (short) 4.dp else 8.dp),
@@ -78,12 +86,16 @@ fun TypingDialog(
         ) {
             Surface(
                 // Taps on the card do not reach the area around it.
-                modifier = Modifier.widthIn(min = 280.dp, max = 560.dp).pointerInput(Unit) { detectTapGestures { } },
+                modifier =
+                    Modifier.widthIn(min = 280.dp, max = 560.dp).pointerInput(Unit) {
+                        detectTapGestures { }
+                    },
                 shape = AlertDialogDefaults.shape,
                 color = AlertDialogDefaults.containerColor,
                 tonalElevation = AlertDialogDefaults.TonalElevation,
             ) {
-                Column(Modifier.padding(horizontal = 24.dp, vertical = if (short) 4.dp else 24.dp)) {
+                val edge = if (short) 4.dp else 24.dp
+                Column(Modifier.padding(horizontal = 24.dp, vertical = edge)) {
                     val heading: @Composable () -> Unit = {
                         if (title != null) {
                             Text(
@@ -95,7 +107,9 @@ fun TypingDialog(
                     }
                     if (!short) heading()
                     // Takes what the buttons leave.
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+                    Column(
+                        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+                    ) {
                         if (short) heading()
                         text()
                     }

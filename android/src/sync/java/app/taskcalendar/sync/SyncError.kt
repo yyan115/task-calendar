@@ -28,7 +28,9 @@ sealed interface SyncError {
         override val code = "TOO_MANY_ATTEMPTS"
     }
 
-    data class Server(val status: Int) : SyncError {
+    data class Server(
+        val status: Int,
+    ) : SyncError {
         override val code get() = "$SERVER_PREFIX$status"
     }
 
@@ -48,17 +50,51 @@ sealed interface SyncError {
         private const val SERVER_PREFIX = "SERVER:"
 
         /** Null for text stored by an earlier version. */
-        fun fromCode(code: String): SyncError? = when (code) {
-            AddressRequired.code -> AddressRequired
-            Unreachable.code -> Unreachable
-            InvalidAddress.code -> InvalidAddress
-            WrongServer.code -> WrongServer
-            WrongPassword.code -> WrongPassword
-            TooManyAttempts.code -> TooManyAttempts
-            InvalidResponse.code -> InvalidResponse
-            Failed.code -> Failed
-            SignInRequired.code -> SignInRequired
-            else -> code.removePrefix(SERVER_PREFIX).takeIf { it != code }?.toIntOrNull()?.let(::Server)
-        }
+        fun fromCode(code: String): SyncError? =
+            when (code) {
+                AddressRequired.code -> {
+                    AddressRequired
+                }
+
+                Unreachable.code -> {
+                    Unreachable
+                }
+
+                InvalidAddress.code -> {
+                    InvalidAddress
+                }
+
+                WrongServer.code -> {
+                    WrongServer
+                }
+
+                WrongPassword.code -> {
+                    WrongPassword
+                }
+
+                TooManyAttempts.code -> {
+                    TooManyAttempts
+                }
+
+                InvalidResponse.code -> {
+                    InvalidResponse
+                }
+
+                Failed.code -> {
+                    Failed
+                }
+
+                SignInRequired.code -> {
+                    SignInRequired
+                }
+
+                else -> {
+                    code
+                        .removePrefix(SERVER_PREFIX)
+                        .takeIf { it != code }
+                        ?.toIntOrNull()
+                        ?.let(::Server)
+                }
+            }
     }
 }

@@ -13,20 +13,23 @@ import app.taskcalendar.data.CalendarData
 import app.taskcalendar.data.CalendarView
 import app.taskcalendar.data.Formats
 import app.taskcalendar.data.ImportOutcome
-import java.time.LocalDate
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.time.LocalDate
 
-class AppViewModel(application: Application) : AndroidViewModel(application) {
+class AppViewModel(
+    application: Application,
+) : AndroidViewModel(application) {
     private val container = application.app
 
     /** Null until the database has been read, so screens do not flash an empty state. */
-    val data: StateFlow<CalendarData?> = container.repository.data
-        .map<CalendarData, CalendarData?> { it }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    val data: StateFlow<CalendarData?> =
+        container.repository.data
+            .map<CalendarData, CalendarData?> { it }
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     val today = container.today
     val server = container.server.page
     val appearance = container.settings.appearance
@@ -50,16 +53,20 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
 
     suspend fun exportBackup() = container.repository.exportBackup()
 
-    suspend fun importBackup(text: String): ImportOutcome = try {
-        val plan = container.repository.importBackup(readBackup(text))
-        ImportOutcome.Done(plan.entries.size, plan.records.size)
-    } catch (e: BackupException) {
-        ImportOutcome.Failed(e.problem)
-    }
+    suspend fun importBackup(text: String): ImportOutcome =
+        try {
+            val plan = container.repository.importBackup(readBackup(text))
+            ImportOutcome.Done(plan.entries.size, plan.records.size)
+        } catch (e: BackupException) {
+            ImportOutcome.Failed(e.problem)
+        }
 
     fun create(draft: EntryDraft) = launch { container.repository.create(draft) }
 
-    fun update(id: String, draft: EntryDraft) = launch { container.repository.update(id, draft) }
+    fun update(
+        id: String,
+        draft: EntryDraft,
+    ) = launch { container.repository.update(id, draft) }
 
     fun delete(id: String) = launch { container.repository.delete(id) }
 
@@ -72,13 +79,17 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         done: (Boolean) -> Unit = {},
     ) = launch { done(container.repository.record(id, dueDate, action, actedDate, remark)) }
 
-    fun undo(id: String, dueDate: LocalDate) = launch { container.repository.undo(id, dueDate) }
+    fun undo(
+        id: String,
+        dueDate: LocalDate,
+    ) = launch { container.repository.undo(id, dueDate) }
 
     /** Replans notifications and fetches changes made elsewhere. */
-    fun refresh() = launch {
-        container.scheduler.refresh()
-        container.sync()
-    }
+    fun refresh() =
+        launch {
+            container.scheduler.refresh()
+            container.sync()
+        }
 
     private fun launch(block: suspend () -> Unit) {
         viewModelScope.launch { block() }

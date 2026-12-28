@@ -32,6 +32,8 @@ class SyncTest {
     @Test
     fun `malformed rows are rejected`() {
         val bad = entry("2027-01-02").copy(id = "a:b")
-        assertThrows(IllegalArgumentException::class.java) { checkSyncRequest(SyncRequest(entries = listOf(bad))) }
+        assertThrows(IllegalArgumentException::class.java) {
+            checkSyncRequest(SyncRequest(entries = listOf(bad)))
+        }
     }
 }

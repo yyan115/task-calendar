@@ -19,7 +19,10 @@ class Auth(
     private val secret: ByteArray,
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    private data class Failures(val count: Int, val since: Long)
+    private data class Failures(
+        val count: Int,
+        val since: Long,
+    )
 
     private val failures = ConcurrentHashMap<String, Failures>()
 
@@ -32,7 +35,10 @@ class Auth(
         return entry.count >= MAX_FAILURES
     }
 
-    fun checkPassword(candidate: String, client: String): Boolean {
+    fun checkPassword(
+        candidate: String,
+        client: String,
+    ): Boolean {
         val matches = MessageDigest.isEqual(digest(candidate), digest(password))
         if (matches) {
             failures.remove(client)
@@ -52,14 +58,19 @@ class Auth(
         val parts = token.split('.', limit = 2)
         if (parts.size != 2) return false
         val expiry = parts[0].toLongOrNull() ?: return false
-        return expiry > clock() && MessageDigest.isEqual(parts[1].toByteArray(), sign(parts[0]).toByteArray())
+        return expiry > clock() &&
+            MessageDigest.isEqual(parts[1].toByteArray(), sign(parts[0]).toByteArray())
     }
 
     private fun sign(data: String): String {
         val mac = Mac.getInstance("HmacSHA256")
         mac.init(SecretKeySpec(secret + digest(password), "HmacSHA256"))
-        return Base64.getUrlEncoder().withoutPadding().encodeToString(mac.doFinal(data.toByteArray()))
+        return Base64
+            .getUrlEncoder()
+            .withoutPadding()
+            .encodeToString(mac.doFinal(data.toByteArray()))
     }
 
-    private fun digest(value: String): ByteArray = MessageDigest.getInstance("SHA-256").digest(value.toByteArray())
+    private fun digest(value: String): ByteArray =
+        MessageDigest.getInstance("SHA-256").digest(value.toByteArray())
 }

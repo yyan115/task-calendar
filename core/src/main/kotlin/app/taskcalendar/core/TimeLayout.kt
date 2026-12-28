@@ -11,13 +11,25 @@ const val MIN_MINUTES = 20
 const val DAY_MINUTES = 24 * 60
 
 /** The part of a day that an item takes, in minutes from midnight. */
-data class Span(val id: String, val start: Int, val end: Int)
+data class Span(
+    val id: String,
+    val start: Int,
+    val end: Int,
+)
 
 /** Where a block goes: [column] of [columns] side by side. */
-data class Slot(val id: String, val column: Int, val columns: Int)
+data class Slot(
+    val id: String,
+    val column: Int,
+    val columns: Int,
+)
 
 /** The span of an item with a start time. A block never ends after midnight or gets shorter than [MIN_MINUTES]. */
-fun spanOf(id: String, start: LocalTime, end: LocalTime?): Span {
+fun spanOf(
+    id: String,
+    start: LocalTime,
+    end: LocalTime?,
+): Span {
     val from = start.hour * 60 + start.minute
     val to = if (end == null) from + DEFAULT_MINUTES else end.hour * 60 + end.minute
     val last = minOf(DAY_MINUTES, maxOf(to, from + MIN_MINUTES))
@@ -41,10 +53,19 @@ fun layoutSpans(spans: List<Span>): List<Slot> {
             val span = group[index]
             val free = columnEnds.indexOfFirst { it <= span.start }
             val column = if (free >= 0) free else columnEnds.size
-            if (column == columnEnds.size) columnEnds.add(span.end) else columnEnds[column] = span.end
+            if (column ==
+                columnEnds.size
+            ) {
+                columnEnds.add(span.end)
+            } else {
+                columnEnds[column] = span.end
+            }
             columns[index] = column
         }
-        for (index in group.indices) result.add(Slot(group[index].id, columns[index], columnEnds.size))
+        for (index in group.indices) {
+            result
+                .add(Slot(group[index].id, columns[index], columnEnds.size))
+        }
         group = ArrayList()
     }
 
