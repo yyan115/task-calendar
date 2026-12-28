@@ -161,6 +161,18 @@
    "version": "4.0.1",
    "link": "https://istqb.org/wp-content/uploads/2024/11/ISTQB_CTFL_Syllabus_v4.0.1.pdf",
    "rules": 12
+  },
+  "nist": {
+   "name": "NIST combinatorial testing",
+   "version": "csrc.nist.gov project page, 2026",
+   "link": "https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software",
+   "rules": 2
+  },
+  "sqlite": {
+   "name": "How SQLite is tested",
+   "version": "2026-04-21",
+   "link": "https://www.sqlite.org/testing.html",
+   "rules": 24
   }
  },
  "rules": [
@@ -7028,6 +7040,210 @@
    "state": "enforced",
    "check": "Standards: check-requirements (each scenario names a test that exists)",
    "fault": "checks/faults/requirements/missing-test.md"
+  },
+  {
+   "standard": "nist",
+   "rule": "t-way",
+   "text": "Combinations of settings and inputs are covered, since failures come from the interaction of one to six of them.",
+   "state": "enforced",
+   "check": "Rules and server: six way combinations of the settings",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/CombinationsTest.kt#everySixSettingsCombine"
+  },
+  {
+   "standard": "nist",
+   "rule": "coverage",
+   "text": "The combinatorial coverage of the tests is measured.",
+   "state": "enforced",
+   "check": "Rules and server: the covering array is checked for completeness",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/CombinationsTest.kt#theArrayIsComplete"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "3.1",
+   "text": "Running out of memory is handled.",
+   "state": "enforced",
+   "check": "Server: container test with a small memory limit",
+   "fault": "test:scripts/container-test.sh#memory"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "3.2",
+   "text": "Failed reads and writes are injected and handled without corrupting data.",
+   "state": "enforced",
+   "check": "Rules and server: server fault tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFailedWriteLeavesTheDataWhole"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "3.3",
+   "text": "A crash or power loss in the middle of a write leaves the data whole.",
+   "state": "enforced",
+   "check": "Server: container test kills the server during writes",
+   "fault": "test:scripts/container-test.sh#crash"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "3.4",
+   "text": "Stacked failures are tested.",
+   "state": "enforced",
+   "check": "Rules and server: server fault tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/FaultTest.kt#aFailureDuringRecoveryIsHandled"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "4",
+   "text": "Random and malformed input is fed to everything that parses.",
+   "state": "enforced",
+   "check": "Rules and server: fuzz tests of the server routes and the backup reader",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/BackupFuzzTest.kt#random"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "4.2",
+   "text": "Malformed files are reported, not obeyed.",
+   "state": "enforced",
+   "check": "Rules and server: damaged backup and database files",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/BackupFuzzTest.kt#damaged"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "4.3",
+   "text": "Values at and beyond each limit are tested.",
+   "state": "enforced",
+   "check": "Rules and server: limit tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#limit"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "5",
+   "text": "A fault is not fixed until a test reproduces it.",
+   "state": "enforced",
+   "check": "Standards: check-tests (a fix brings a test that fails without it)",
+   "fault": "checks/faults/changes/fix-without-test.patch"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "6",
+   "text": "Tests detect leaked resources.",
+   "state": "enforced",
+   "check": "Android API 36: StrictMode leak detection",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/StrictModeTest.kt#noViolations"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "7.1",
+   "text": "Every branch is executed by the tests.",
+   "state": "enforced",
+   "check": "Standards: check-coverage",
+   "fault": "checks/faults/tests/uncovered-branch.kt"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "7.2",
+   "text": "Defensive conditions are written as assertions that the tests check.",
+   "state": "enforced",
+   "check": "Standards: check-assertions",
+   "fault": "checks/faults/tests/silent-default.kt"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "7.3",
+   "text": "Both sides of each boundary are exercised.",
+   "state": "enforced",
+   "check": "Rules and server: limit tests",
+   "fault": "test:core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#limit"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "7.4",
+   "text": "Each condition of a decision is shown to matter.",
+   "state": "enforced",
+   "check": "Rules and server: mutation testing of the rules",
+   "fault": "checks/faults/tests/assertion-free.kt"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "7.5",
+   "text": "The build that is measured and the build that is delivered give the same results.",
+   "state": "enforced",
+   "check": "Android: device tests against the release build",
+   "fault": "test:scripts/release-smoke.sh#release"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "7.6",
+   "text": "Mutation testing shows that the tests notice each change to a branch.",
+   "state": "enforced",
+   "check": "Rules and server: mutation testing",
+   "fault": "checks/faults/tests/assertion-free.kt"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "8.1",
+   "text": "Preconditions, postconditions and invariants are asserted.",
+   "state": "enforced",
+   "check": "Standards: check-assertions",
+   "fault": "checks/faults/tests/silent-default.kt"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "8.2",
+   "text": "Memory faults are found by dynamic analysis.",
+   "state": "not applicable",
+   "reason": "The runtimes manage memory. Leaks of resources have their own rule."
+  },
+  {
+   "standard": "sqlite",
+   "rule": "8.3",
+   "text": "Allocation is checked at run time.",
+   "state": "not applicable",
+   "reason": "The code allocates no memory by hand."
+  },
+  {
+   "standard": "sqlite",
+   "rule": "8.4",
+   "text": "Locks and thread rules are asserted.",
+   "state": "enforced",
+   "check": "Rules and server: concurrency tests",
+   "fault": "test:server/src/test/kotlin/app/taskcalendar/server/SecurityTest.kt#two requests at once keep the data right"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "8.5",
+   "text": "The journal protocol of the database is verified.",
+   "state": "not applicable",
+   "reason": "The project uses SQLite and does not implement it."
+  },
+  {
+   "standard": "sqlite",
+   "rule": "8.6",
+   "text": "Tests look for undefined behaviour on several platforms.",
+   "state": "not applicable",
+   "reason": "Kotlin and TypeScript have no undefined behaviour."
+  },
+  {
+   "standard": "sqlite",
+   "rule": "9",
+   "text": "Results are the same with optimizations off.",
+   "state": "enforced",
+   "check": "Android: device tests against the minified build",
+   "fault": "test:scripts/release-smoke.sh#release"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "10",
+   "text": "A release checklist is run before each release.",
+   "state": "enforced",
+   "check": "Release workflow gate",
+   "fault": "checks/faults/ci/release-without-checks.yml"
+  },
+  {
+   "standard": "sqlite",
+   "rule": "11",
+   "text": "Code compiles without warnings and passes static analysis.",
+   "state": "enforced",
+   "check": "Lint and wording: warnings are errors",
+   "fault": "checks/faults/kotlin/unused-variable.kt"
   }
  ]
 }
