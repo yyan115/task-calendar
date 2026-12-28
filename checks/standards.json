@@ -29,6 +29,48 @@
    "version": "2026",
    "link": "https://isocpp.github.io/CppCoreGuidelines/CppCoreGuidelines#Res-magic",
    "rules": 1
+  },
+  "semver": {
+   "name": "Semantic Versioning",
+   "version": "2.0.0",
+   "link": "https://semver.org/",
+   "rules": 11
+  },
+  "dora": {
+   "name": "DORA capability: trunk-based development",
+   "version": "2026",
+   "link": "https://dora.dev/capabilities/trunk-based-development/",
+   "rules": 6
+  },
+  "react": {
+   "name": "Rules of React",
+   "version": "react.dev 2026",
+   "link": "https://react.dev/reference/rules",
+   "rules": 8
+  },
+  "tdd": {
+   "name": "Canon TDD, Kent Beck",
+   "version": "2023-12-11",
+   "link": "https://newsletter.kentbeck.com/p/canon-tdd",
+   "rules": 7
+  },
+  "bdd": {
+   "name": "Introducing BDD, Dan North",
+   "version": "2006-09-20",
+   "link": "https://dannorth.net/blog/introducing-bdd/",
+   "rules": 4
+  },
+  "repro": {
+   "name": "Reproducible Builds definition",
+   "version": "2026",
+   "link": "https://reproducible-builds.org/docs/definition/",
+   "rules": 1
+  },
+  "slsa": {
+   "name": "SLSA build requirements",
+   "version": "1.2",
+   "link": "https://slsa.dev/spec/v1.2/build-requirements",
+   "rules": 8
   }
  },
  "rules": [
@@ -212,6 +254,357 @@
    "state": "enforced",
    "check": "Lint and wording: detekt MagicNumber, ESLint no-magic-numbers, ruff PLR2004",
    "fault": "checks/faults/detekt/MagicNumber.kt"
+  },
+  {
+   "standard": "semver",
+   "rule": "1",
+   "text": "The software declares a public API, in the code or in documentation.",
+   "state": "enforced",
+   "check": "Standards: check-version (README states the server API and the export format)",
+   "fault": "checks/faults/version/README.md"
+  },
+  {
+   "standard": "semver",
+   "rule": "2",
+   "text": "A normal version number has the form X.Y.Z of non-negative integers without leading zeroes, each increasing numerically.",
+   "state": "enforced",
+   "check": "Standards: check-version",
+   "fault": "checks/faults/version/VERSION"
+  },
+  {
+   "standard": "semver",
+   "rule": "3",
+   "text": "The contents of a released version are never modified. Any change is a new version.",
+   "state": "enforced",
+   "check": "Standards: release workflow refuses an existing tag, immutable releases",
+   "fault": "checks/faults/version/existing-tag/VERSION"
+  },
+  {
+   "standard": "semver",
+   "rule": "4",
+   "text": "Major version zero is for initial development. Anything may change.",
+   "state": "not applicable",
+   "reason": "A permission, not a requirement. The project is in major version zero."
+  },
+  {
+   "standard": "semver",
+   "rule": "5",
+   "text": "Version 1.0.0 defines the public API.",
+   "state": "waiting",
+   "subject": "checks/version-1"
+  },
+  {
+   "standard": "semver",
+   "rule": "6",
+   "text": "The patch version is increased for backward compatible bug fixes only.",
+   "state": "not checkable",
+   "reason": "Whether a change is a fix or a feature is a judgement about behaviour."
+  },
+  {
+   "standard": "semver",
+   "rule": "7",
+   "text": "The minor version is increased for new backward compatible functionality and deprecations, and resets the patch version.",
+   "state": "enforced",
+   "check": "Standards: check-version (patch is zero when the minor increases)",
+   "fault": "checks/faults/version/minor-reset/VERSION"
+  },
+  {
+   "standard": "semver",
+   "rule": "8",
+   "text": "The major version is increased for incompatible changes to the public API, and resets minor and patch.",
+   "state": "enforced",
+   "check": "Standards: check-version (minor and patch are zero when the major increases)",
+   "fault": "checks/faults/version/major-reset/VERSION"
+  },
+  {
+   "standard": "semver",
+   "rule": "9",
+   "text": "A pre-release version appends a hyphen and dot separated identifiers without empty or zero led numbers.",
+   "state": "not applicable",
+   "reason": "The project releases no pre-release versions. check-version refuses any suffix."
+  },
+  {
+   "standard": "semver",
+   "rule": "10",
+   "text": "Build metadata appends a plus sign and identifiers, and is ignored for precedence.",
+   "state": "not applicable",
+   "reason": "The project uses no build metadata. check-version refuses any suffix."
+  },
+  {
+   "standard": "semver",
+   "rule": "11",
+   "text": "Precedence compares major, minor and patch numerically, then pre-release identifiers.",
+   "state": "enforced",
+   "check": "Standards: check-version compares numerically",
+   "fault": "checks/faults/version/order/VERSION"
+  },
+  {
+   "standard": "dora",
+   "rule": "1",
+   "text": "Work is divided into small batches.",
+   "state": "enforced",
+   "check": "Standards: check-change-size",
+   "fault": "checks/faults/change/large.diff"
+  },
+  {
+   "standard": "dora",
+   "rule": "2",
+   "text": "Branches are merged into the main branch at least once a day.",
+   "state": "enforced",
+   "check": "Standards: check-branch-age",
+   "fault": "checks/faults/change/old-branch.txt"
+  },
+  {
+   "standard": "dora",
+   "rule": "3",
+   "text": "There are three or fewer active branches.",
+   "state": "enforced",
+   "check": "Standards: check-branches",
+   "fault": "checks/faults/change/branches.txt"
+  },
+  {
+   "standard": "dora",
+   "rule": "4",
+   "text": "There are no code freezes and no integration phases.",
+   "state": "not checkable",
+   "reason": "A way of working, with nothing in the repository to inspect."
+  },
+  {
+   "standard": "dora",
+   "rule": "5",
+   "text": "Automated tests run before code enters the main branch.",
+   "state": "enforced",
+   "check": "Standards: ruleset requires every check",
+   "fault": "checks/faults/ruleset/missing-check.json"
+  },
+  {
+   "standard": "dora",
+   "rule": "6",
+   "text": "The build and test process runs in a few minutes.",
+   "state": "enforced",
+   "check": "Standards: job timeouts",
+   "fault": "checks/faults/ci/no-timeout.yml"
+  },
+  {
+   "standard": "react",
+   "rule": "1",
+   "text": "Components are idempotent: the same inputs give the same output.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (purity)",
+   "fault": "checks/faults/eslint/purity.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "2",
+   "text": "Side effects run outside of render.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (set-state-in-render, globals)",
+   "fault": "checks/faults/eslint/set-state-in-render.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "3",
+   "text": "Props and state are never mutated.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (immutability)",
+   "fault": "checks/faults/eslint/immutability.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "4",
+   "text": "Values passed to a Hook or to JSX are not mutated afterwards.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (immutability)",
+   "fault": "checks/faults/eslint/immutability.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "5",
+   "text": "Component functions are never called directly and are used in JSX.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (component-hook-factories, static-components)",
+   "fault": "checks/faults/eslint/static-components.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "6",
+   "text": "Hooks are never passed around as regular values.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (rules-of-hooks)",
+   "fault": "checks/faults/eslint/rules-of-hooks.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "7",
+   "text": "Hooks are only called at the top level.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (rules-of-hooks)",
+   "fault": "checks/faults/eslint/rules-of-hooks.tsx"
+  },
+  {
+   "standard": "react",
+   "rule": "8",
+   "text": "Hooks are only called from React functions.",
+   "state": "enforced",
+   "check": "Web page: eslint-plugin-react-hooks recommended (rules-of-hooks)",
+   "fault": "checks/faults/eslint/rules-of-hooks.tsx"
+  },
+  {
+   "standard": "tdd",
+   "rule": "1",
+   "text": "Write a list of the test scenarios you want to cover.",
+   "state": "enforced",
+   "check": "Standards: check-requirements",
+   "fault": "checks/faults/requirements/no-scenario"
+  },
+  {
+   "standard": "tdd",
+   "rule": "2",
+   "text": "Turn exactly one item of the list into a test at a time.",
+   "state": "not checkable",
+   "reason": "The order in which code and tests were written is not recorded in a change."
+  },
+  {
+   "standard": "tdd",
+   "rule": "3",
+   "text": "Change the code to make the test and all previous tests pass.",
+   "state": "enforced",
+   "check": "Standards: ruleset requires every test job",
+   "fault": "checks/faults/ruleset/missing-check.json"
+  },
+  {
+   "standard": "tdd",
+   "rule": "4",
+   "text": "No test without assertions.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/NoAssertion.kt"
+  },
+  {
+   "standard": "tdd",
+   "rule": "5",
+   "text": "No deleted assertions to make a test pass.",
+   "state": "enforced",
+   "check": "Standards: check-tests (assertion count does not fall)",
+   "fault": "checks/faults/tests/fewer-assertions.diff"
+  },
+  {
+   "standard": "tdd",
+   "rule": "6",
+   "text": "No computed values copied into expected values.",
+   "state": "not checkable",
+   "reason": "A copied value cannot be told from a value worked out by hand."
+  },
+  {
+   "standard": "tdd",
+   "rule": "7",
+   "text": "Refactor after the test passes, not while making it pass.",
+   "state": "not checkable",
+   "reason": "The order of edits inside a change is not recorded."
+  },
+  {
+   "standard": "bdd",
+   "rule": "1",
+   "text": "Test method names are sentences that describe behaviour.",
+   "state": "enforced",
+   "check": "Standards: check-tests (sentence names)",
+   "fault": "checks/faults/tests/NotASentence.kt"
+  },
+  {
+   "standard": "bdd",
+   "rule": "2",
+   "text": "Each feature is a story with a stated benefit.",
+   "state": "enforced",
+   "check": "Standards: check-requirements",
+   "fault": "checks/faults/requirements/no-story"
+  },
+  {
+   "standard": "bdd",
+   "rule": "3",
+   "text": "Acceptance criteria are scenarios of Given, When and Then.",
+   "state": "enforced",
+   "check": "Standards: check-requirements",
+   "fault": "checks/faults/requirements/no-scenario"
+  },
+  {
+   "standard": "bdd",
+   "rule": "4",
+   "text": "Acceptance criteria are executable.",
+   "state": "enforced",
+   "check": "Standards: check-requirements (each scenario names a test that runs)",
+   "fault": "checks/faults/requirements/missing-test"
+  },
+  {
+   "standard": "repro",
+   "rule": "1",
+   "text": "The same source, build environment and instructions give bit for bit identical artifacts, verified by cryptographic hash.",
+   "state": "enforced",
+   "check": "Standards: check-reproducible (two builds, same hashes)",
+   "fault": "checks/faults/reproducible/differ.txt"
+  },
+  {
+   "standard": "slsa",
+   "rule": "1",
+   "text": "Choose a build platform capable of the desired level.",
+   "state": "enforced",
+   "check": "Standards: release runs only on GitHub-hosted runners",
+   "fault": "checks/faults/ci/self-hosted.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "2",
+   "text": "Follow a consistent build process.",
+   "state": "enforced",
+   "check": "Standards: release is a workflow in the repository",
+   "fault": "checks/faults/ci/self-hosted.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "3",
+   "text": "Distribute provenance to consumers.",
+   "state": "enforced",
+   "check": "Standards: release attests the artifacts",
+   "fault": "checks/faults/ci/no-attestation.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "4",
+   "text": "Provenance exists and identifies each artifact by digest and how it was built.",
+   "state": "enforced",
+   "check": "Standards: release attests the artifacts",
+   "fault": "checks/faults/ci/no-attestation.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "5",
+   "text": "Provenance is authentic: consumers can verify its signature.",
+   "state": "enforced",
+   "check": "Standards: release verifies the attestation",
+   "fault": "checks/faults/ci/no-attestation.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "6",
+   "text": "Provenance is unforgeable by the build.",
+   "state": "enforced",
+   "check": "Standards: attestation signed by GitHub, outside the build steps",
+   "fault": "checks/faults/ci/no-attestation.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "7",
+   "text": "Builds run on a hosted platform.",
+   "state": "enforced",
+   "check": "Standards: release runs only on GitHub-hosted runners",
+   "fault": "checks/faults/ci/self-hosted.yml"
+  },
+  {
+   "standard": "slsa",
+   "rule": "8",
+   "text": "Builds are isolated: no access to signing secrets of the platform, no influence between builds, no cache poisoning.",
+   "state": "enforced",
+   "check": "Standards: release uses no cache and no self-hosted runner",
+   "fault": "checks/faults/ci/cached-release.yml"
   }
  ]
 }
