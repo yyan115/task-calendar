@@ -226,7 +226,7 @@
    "text": "Give all loops a fixed upper bound that a tool can prove. A loop meant to run for ever must provably not end.",
    "state": "enforced",
    "check": "Lint and wording: check-constructs and ESLint no-restricted-syntax",
-   "fault": "checks/faults/constructs/core/src/Loop.kt"
+   "fault": "checks/faults/constructs/loop"
   },
   {
    "standard": "p10",
@@ -295,7 +295,7 @@
    "text": "Gather together the things that change for the same reasons. Separate things that change for different reasons.",
    "state": "enforced",
    "check": "Lint and wording: check-size, detekt LongMethod and TooManyFunctions, check-layers",
-   "fault": "checks/faults/size/web/src/long.ts"
+   "fault": "checks/faults/size/long"
   },
   {
    "standard": "solid",
@@ -327,7 +327,7 @@
    "text": "Depend in the direction of abstraction. High level modules do not depend on low level details.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "clean",
@@ -335,7 +335,7 @@
    "text": "Source code dependencies only point inwards. Nothing in an inner circle names anything of an outer one.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/data/Outward.kt"
+   "fault": "checks/faults/layers/data"
   },
   {
    "standard": "clean",
@@ -343,7 +343,7 @@
    "text": "The business rules are independent of frameworks.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "clean",
@@ -359,7 +359,7 @@
    "text": "The business rules are independent of the user interface.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "clean",
@@ -367,7 +367,7 @@
    "text": "The business rules are independent of the database.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "clean",
@@ -375,7 +375,7 @@
    "text": "Data crossing a boundary is simple data in the form most convenient for the inner circle.",
    "state": "enforced",
    "check": "Lint and wording: check-layers, core and server take no Android or database types",
-   "fault": "checks/faults/layers/server/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/server"
   },
   {
    "standard": "yagni",
@@ -970,7 +970,7 @@
    "text": "The system is split into segments with separation of concerns.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "msfund",
@@ -1143,7 +1143,7 @@
    "text": "Closely related declarations share a file of at most a few hundred lines.",
    "state": "enforced",
    "check": "Lint and wording: check-size",
-   "fault": "checks/faults/size/web/src/long.ts"
+   "fault": "checks/faults/size/long"
   },
   {
    "standard": "kotlin",
@@ -1166,7 +1166,7 @@
    "text": "Overloads are next to each other.",
    "state": "enforced",
    "check": "Lint and wording: check-constructs",
-   "fault": "checks/faults/constructs/overloads/src/Overloads.kt"
+   "fault": "checks/faults/constructs/overloads"
   },
   {
    "standard": "kotlin",
@@ -1441,7 +1441,7 @@
    "text": "Lambdas avoid multiple labelled returns, and the last statement has none.",
    "state": "enforced",
    "check": "Lint and wording: check-constructs",
-   "fault": "checks/faults/constructs/returns/src/Returns.kt"
+   "fault": "checks/faults/constructs/returns"
   },
   {
    "standard": "kotlin",
@@ -1501,7 +1501,7 @@
    "text": "Templates are preferred to concatenation.",
    "state": "enforced",
    "check": "Lint and wording: check-constructs",
-   "fault": "checks/faults/constructs/concatenation/src/Concatenation.kt"
+   "fault": "checks/faults/constructs/concatenation"
   },
   {
    "standard": "kotlin",
@@ -2033,7 +2033,7 @@
    "text": "Split the build into modules.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "gradle",
@@ -2317,7 +2317,7 @@
    "text": "A clearly defined data layer exposes application data.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/data/Outward.kt"
+   "fault": "checks/faults/layers/data"
   },
   {
    "standard": "androidarch",
@@ -2325,7 +2325,7 @@
    "text": "A clearly defined UI layer displays data and takes interaction.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/data/Outward.kt"
+   "fault": "checks/faults/layers/data"
   },
   {
    "standard": "androidarch",
@@ -2333,7 +2333,7 @@
    "text": "Composables and view models do not use data sources directly.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+   "fault": "checks/faults/layers/ui"
   },
   {
    "standard": "androidarch",
@@ -2349,7 +2349,7 @@
    "text": "A domain layer holds business logic reused across view models.",
    "state": "enforced",
    "check": "Lint and wording: check-layers (core module)",
-   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+   "fault": "checks/faults/layers/core"
   },
   {
    "standard": "androidarch",
@@ -2461,7 +2461,7 @@
    "text": "Dependencies are injected, by constructor where possible.",
    "state": "enforced",
    "check": "Lint and wording: check-layers (entry points only reach the container)",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+   "fault": "checks/faults/layers/ui"
   },
   {
    "standard": "androidarch",
@@ -2469,7 +2469,7 @@
    "text": "Shared mutable or costly objects are scoped to a container.",
    "state": "enforced",
    "check": "Lint and wording: check-layers",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+   "fault": "checks/faults/layers/ui"
   },
   {
    "standard": "androidarch",
@@ -2477,7 +2477,7 @@
    "text": "Hilt or manual dependency injection in simple apps.",
    "state": "enforced",
    "check": "Lint and wording: check-layers (manual injection through AppContainer)",
-   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+   "fault": "checks/faults/layers/ui"
   },
   {
    "standard": "androidarch",
@@ -6033,8 +6033,8 @@
    "rule": "Visual_Contrast",
    "text": "App text and foreground content maintain the following contrast ratios with the app background: - 3:1 for large text and graphics - 4.5:1 for small text (less than 18 pt or less than 14 pt if text is bold) Learn more about color and contrast.",
    "state": "enforced",
-   "check": "Standards: check-colours",
-   "fault": "checks/faults/colours/low-contrast.kt"
+   "check": "Android API 36: the colour contrast test",
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/ThemeTest.kt#aPaleSchemeIsReported"
   },
   {
    "standard": "quality",
