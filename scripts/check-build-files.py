@@ -1,12 +1,15 @@
 #!/usr/bin/env python3
-"""Fails when the properties, the wrapper, the version catalog or the repositories of the build
-leave the practices of Gradle's guide."""
+"""Fails when the files of the build leave the practices of Gradle's guide.
+
+These are the properties, the wrapper, the version catalog and the repositories.
+"""
 
 import argparse
 import re
 import sys
 import tomllib
 from collections.abc import Iterator
+from itertools import pairwise
 from pathlib import Path
 
 from kotlin_source import blank
@@ -17,7 +20,9 @@ PROPERTIES = (
     ("org.gradle.configuration-cache", "true", "use the configuration cache"),
     ("org.gradle.jvmargs", "-Dfile.encoding=UTF-8", "set the encoding of the build to UTF-8"),
 )
-REPOSITORY = re.compile(r"^\s*(google|mavenCentral|gradlePluginPortal|mavenLocal|maven)\b", re.MULTILINE)
+REPOSITORY = re.compile(
+    r"^\s*(google|mavenCentral|gradlePluginPortal|mavenLocal|maven)\b", re.MULTILINE
+)
 ALIAS = re.compile(r"[a-z][a-zA-Z0-9]*(-[a-zA-Z0-9]+)*")
 #: Words that say nothing as the whole name of an entry.
 GENERIC = {"core", "java", "gradle", "module", "sdk", "common", "library"}
@@ -57,7 +62,7 @@ def wrapper_faults(root: Path) -> Iterator[str]:
 def alias_faults(alias: str, module: str) -> Iterator[str]:
     """Check the name of one library or plugin."""
     segments = alias.split("-")
-    repeats = any(first == second for first, second in zip(segments, segments[1:], strict=False))
+    repeats = any(first == second for first, second in pairwise(segments))
     if not ALIAS.fullmatch(alias) or repeats or alias in GENERIC:
         yield f"name the catalog entry as the guide shows: {alias}"
     if module.endswith("-gradle-plugin") and not alias.endswith("-plugin"):

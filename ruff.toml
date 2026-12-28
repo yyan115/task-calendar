@@ -18,3 +18,4 @@ ignore = [
 [lint.per-file-ignores]
 # A module that the check scripts import from their own folder, which is not an installed package.
 "scripts/kotlin_source.py" = ["INP001"]
+"scripts/github.py" = ["INP001"]

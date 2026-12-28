@@ -11,6 +11,7 @@ export const text = {
   loading: 'Loading',
   serverUnreachable: 'Server unreachable',
   requestFailed: 'Request failed',
+  unsupportedBrowser: 'This browser is out of date. Update it to use Task Calendar.',
 
   today: 'Today',
   previousMonth: 'Previous month',

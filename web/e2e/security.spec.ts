@@ -47,6 +47,15 @@ test('the password field accepts paste', async ({ page }) => {
   expect(refused).toBe(false)
 })
 
+test('an out of date browser is told so', async ({ page }) => {
+  await page.addInitScript(() => {
+    HTMLScriptElement.supports = () => false
+  })
+  await page.goto('/')
+  await expect(page.getByRole('alert')).toContainText('out of date')
+  await expect(page.getByLabel('Password')).toHaveCount(0)
+})
+
 test('only supported browser technology is used', async ({ page }) => {
   await signIn(page)
   await expect(page.locator('applet, embed, object, frame, iframe')).toHaveCount(0)

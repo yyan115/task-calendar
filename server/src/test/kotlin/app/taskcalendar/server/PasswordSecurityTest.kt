@@ -57,6 +57,14 @@ class PasswordSecurityTest {
     }
 
     @Test
+    fun `a password made of the words of the application is refused`() {
+        for (guessable in listOf("TaskCalendar", "yyan115-task", "calendar1234")) {
+            assertTrue(runCatching { requirePassword(guessable) }.isFailure, guessable)
+        }
+        assertTrue(runCatching { requirePassword("task and a long phrase") }.isSuccess)
+    }
+
+    @Test
     fun `any characters are accepted in a password`() {
         assertTrue(accepts("  ~!@#$%^&*() é世😀  "))
     }

@@ -1,0 +1,131 @@
+name: Nightly
+
+# What changes by itself: the settings of the repository, reports, branches, vulnerabilities,
+# flaky tests and input that no test thought of. A failed run blocks every merge but its repair.
+
+on:
+  schedule:
+    - cron: "43 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  repository:
+    name: Repository settings and reports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read # Reads the reports that wait for a reply.
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check-repository-settings.py
+      - run: python3 scripts/check-reports.py
+      - run: git fetch --quiet origin "+refs/heads/*:refs/remotes/origin/*"
+      - run: python3 scripts/check-branches.py
+
+  vulnerabilities:
+    name: Vulnerabilities
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: python3 scripts/sbom.py sbom.spdx.json
+      - run: python3 scripts/check-vulnerabilities.py
+      - run: python3 scripts/check-faults.py vulnerabilities
+
+  stability:
+    name: Repeated tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      APP_PASSWORD: test-password
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Unit and server tests, five times
+        run: |
+          for run in 1 2 3 4 5; do
+            ./gradlew -PskipAndroid :core:test --rerun :server:test --rerun --continue || true
+            mkdir -p "flaky/run$run"
+            cp -r core/build/test-results/test server/build/test-results/test "flaky/run$run/"
+          done
+          python3 scripts/check-flaky.py --root flaky
+      - run: ./gradlew -PskipAndroid :server:installDist
+      - run: npm ci
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: web
+      - run: scripts/start-test-server.sh "$PWD/web/dist"
+      - name: Browser tests, three times each
+        run: npm run e2e -- --repeat-each=3
+        working-directory: web
+
+  app-stability:
+    name: Repeated app tests and random input
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :server:installDist :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - run: scripts/start-test-server.sh
+      - name: App tests, three times
+        run: |
+          for _ in 1 2 3; do
+            scripts/run-app-tests.sh gestural
+          done
+      - name: Random input
+        run: |
+          scripts/install-apps.sh
+          scripts/monkey.sh
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nightly-reports
+          path: |
+            android/build/reports
+            android/build/outputs/androidTest-results
+            monkey.log
+            emulator.log

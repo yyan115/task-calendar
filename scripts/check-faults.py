@@ -14,8 +14,10 @@ import re
 import shutil
 import subprocess
 import sys
+import tempfile
 import xml.etree.ElementTree as ET
 from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -141,12 +143,27 @@ GROUPS = {
 TREES = {
     "scripts": {
         "docker": ("check-dockerfile", "hadolint"),
+        "secrets": ("gitleaks",),
         "workflows": ("check-workflows", "zizmor"),
     },
+    "vulnerabilities": {"vulnerabilities": ("check-vulnerabilities",)},
     "trees": {
         "constructs": ("check-constructs",),
+        "android": ("check-manifest", "check-resources"),
         "benchmark": ("check-benchmarks",),
+        "change": ("check-change-size",),
+        "branches": ("check-branches",),
+        "commits": ("check-commits",),
+        "flaky": ("check-flaky",),
+        "nightly": ("check-nightly",),
+        "reports": ("check-reports",),
+        "settings": ("check-repository-settings",),
+        "repo": ("check-repository",),
+        "security": ("check-crypto",),
+        "version": ("check-version",),
         "gradle": ("check-build", "check-build-files", "check-android-build"),
+        "readme": ("check-readme",),
+        "security-docs": ("check-security-docs",),
         "layers": ("check-layers",),
         "size": ("check-size",),
     },
@@ -175,6 +192,8 @@ def missed(folders: tuple[str, ...], found: Found) -> Iterator[str]:
 
 def command_of(check: str, tree: Path) -> list[str]:
     """Return how a check is run on a tree."""
+    if check == "gitleaks":
+        return ["gitleaks", "dir", "--no-banner", "--redact", str(tree)]
     if check == "hadolint":
         return ["hadolint", str(tree / "Dockerfile")]
     if check == "zizmor":
@@ -182,17 +201,35 @@ def command_of(check: str, tree: Path) -> list[str]:
     return [sys.executable, str(ROOT / "scripts" / f"{check}.py"), "--root", str(tree)]
 
 
+@contextmanager
+def planted(tree: Path) -> Iterator[Path]:
+    """Give a tree as the check is to see it.
+
+    README.md is the only Markdown file of the repository, so a fault keeps its Markdown under a
+    name that ends in .md.txt. Such a tree is copied, and the files get their names there.
+    """
+    if not any(tree.rglob("*.md.txt")):
+        yield tree
+        return
+    with tempfile.TemporaryDirectory() as folder:
+        copy = Path(shutil.copytree(tree, Path(folder) / tree.name))
+        for path in list(copy.rglob("*.md.txt")):
+            path.rename(path.with_suffix(""))
+        yield copy
+
+
 def missed_trees(folder: str, checks: tuple[str, ...]) -> Iterator[str]:
     """Report the trees whose fault none of the checks of their folder found."""
     for tree in sorted((FAULTS / folder).iterdir()):
         wanted = (tree / "expect").read_text().strip()
         output, failed = "", False
-        for check in checks:
-            done = subprocess.run(
-                command_of(check, tree), capture_output=True, text=True, check=False
-            )
-            output += done.stdout + done.stderr
-            failed = failed or done.returncode != 0
+        with planted(tree) as seen:
+            for check in checks:
+                done = subprocess.run(
+                    command_of(check, seen), capture_output=True, text=True, check=False
+                )
+                output += done.stdout + done.stderr
+                failed = failed or done.returncode != 0
         if not failed or wanted not in output:
             yield f"{tree.relative_to(ROOT)}: not reported: {wanted}"
 

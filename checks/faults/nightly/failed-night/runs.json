@@ -1,0 +1,8 @@
+{
+  "workflow_runs": [
+    {
+      "conclusion": "failure",
+      "html_url": "https://example.invalid/run"
+    }
+  ]
+}
