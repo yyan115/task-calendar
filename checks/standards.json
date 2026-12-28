@@ -131,6 +131,12 @@
    "version": "2.1.0",
    "link": "https://mas.owasp.org/MASVS/",
    "rules": 24
+  },
+  "compose": {
+   "name": "Jetpack Compose API guidelines",
+   "version": "2021-03-10",
+   "link": "https://github.com/androidx/androidx/blob/androidx-main/compose/docs/compose-api-guidelines.md",
+   "rules": 18
   }
  },
  "rules": [
@@ -5683,6 +5689,146 @@
    "text": "Signaling: Verify that the signaling server is able to continue processing legitimate signaling messages when encountering malformed signaling message that could cause a denial of service condition. This could include implementing input validation, safely handling integer overflows, preventing buffer overflows, and employing other robust error-handling techniques.",
    "state": "not applicable",
    "reason": "There is no WebRTC."
+  },
+  {
+   "standard": "compose",
+   "rule": "kotlin-style",
+   "text": "Compose code follows the Kotlin style guidelines.",
+   "state": "enforced",
+   "check": "Lint and wording: ktlint",
+   "fault": "checks/faults/ktlint/indent.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "constants",
+   "text": "Singletons, constants, sealed class and enum values are named in upper camel case.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api ",
+   "fault": "checks/faults/compose/constant-name.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "entity-names",
+   "text": "Composable functions that return Unit are named as nouns in PascalCase.",
+   "state": "enforced",
+   "check": "Lint and wording: Android lint ComposableNaming",
+   "fault": "checks/faults/compose/lower-unit.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "value-names",
+   "text": "Composable functions that return values are named in camelCase.",
+   "state": "enforced",
+   "check": "Lint and wording: Android lint ComposableNaming",
+   "fault": "checks/faults/compose/upper-value.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "remember-names",
+   "text": "Composable functions that remember what they return are prefixed with remember.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api ",
+   "fault": "checks/faults/compose/remember-prefix.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "local-names",
+   "text": "CompositionLocals are named with the Local prefix and describe their value.",
+   "state": "enforced",
+   "check": "Lint and wording: Android lint CompositionLocalNaming",
+   "fault": "checks/faults/compose/local-name.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "stable",
+   "text": "Types of state are stable and marked so where the compiler cannot tell.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api (compiler stability report)",
+   "fault": "checks/faults/compose/unstable.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "emit-or-return",
+   "text": "A composable either emits content or returns a value, not both.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api ",
+   "fault": "checks/faults/compose/emit-and-return.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "elements-unit",
+   "text": "UI elements return Unit.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api ",
+   "fault": "checks/faults/compose/element-returns.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "modifier",
+   "text": "Elements accept a Modifier parameter and apply it to their root.",
+   "state": "enforced",
+   "check": "Lint and wording: Android lint ModifierParameter",
+   "fault": "checks/faults/compose/no-modifier.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "layouts",
+   "text": "Layouts take a trailing composable content parameter.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api ",
+   "fault": "checks/faults/compose/content-not-last.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "modifier-factory",
+   "text": "Modifier factories are extension functions that return Modifier and use composed only when needed.",
+   "state": "enforced",
+   "check": "Lint and wording: Android lint ModifierFactoryExtensionFunction, ModifierFactoryReturnType",
+   "fault": "checks/faults/compose/modifier-factory.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "parent-data",
+   "text": "Parent data modifiers are scoped to the layout that reads them.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api ",
+   "fault": "checks/faults/compose/unscoped-parent-data.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "stateless",
+   "text": "Composables are stateless and controlled where possible.",
+   "state": "not checkable",
+   "reason": "Where state can be hoisted is a judgement of the design."
+  },
+  {
+   "standard": "compose",
+   "rule": "state-events",
+   "text": "State is separate from events.",
+   "state": "enforced",
+   "check": "Lint and wording: check-compose-api (no mutable state parameters)",
+   "fault": "checks/faults/compose/mutable-state-parameter.kt"
+  },
+  {
+   "standard": "compose",
+   "rule": "state-holders",
+   "text": "Related state is hoisted into a state type.",
+   "state": "not checkable",
+   "reason": "When values belong together is a judgement."
+  },
+  {
+   "standard": "compose",
+   "rule": "default-policies",
+   "text": "Default policies come from hoisted state objects with defaults.",
+   "state": "not checkable",
+   "reason": "When a default belongs in a state object is a judgement."
+  },
+  {
+   "standard": "compose",
+   "rule": "extensibility",
+   "text": "Hoisted state types are extensible by interface.",
+   "state": "not applicable",
+   "reason": "The app is not a library that others extend."
   }
  ]
 }
