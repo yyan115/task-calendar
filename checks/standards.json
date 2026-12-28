@@ -107,6 +107,12 @@
    "version": "Gradle 9 user guide 2026",
    "link": "https://docs.gradle.org/current/userguide/best_practices_index.html",
    "rules": 47
+  },
+  "androidarch": {
+   "name": "Android architecture recommendations",
+   "version": "2026-12-23",
+   "link": "https://developer.android.com/topic/architecture/recommendations",
+   "rules": 32
   }
  },
  "rules": [
@@ -2209,6 +2215,259 @@
    "state": "enforced",
    "check": "Standards: release workflow with attestation",
    "fault": "checks/faults/ci/no-attestation.yml"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "data-layer",
+   "text": "A clearly defined data layer exposes application data.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/data/Outward.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "ui-layer",
+   "text": "A clearly defined UI layer displays data and takes interaction.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/data/Outward.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "repository",
+   "text": "Composables and view models do not use data sources directly.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "coroutines",
+   "text": "Layers communicate with coroutines and flows.",
+   "state": "enforced",
+   "check": "Lint and wording: detekt, no callbacks from view models",
+   "fault": "checks/faults/detekt/Callback.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "domain-layer",
+   "text": "A domain layer holds business logic reused across view models.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers (core module)",
+   "fault": "checks/faults/layers/core/src/main/kotlin/Outward.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "udf",
+   "text": "State flows down and actions go up through method calls.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers, check-viewmodels",
+   "fault": "checks/faults/architecture/CallbackViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "viewmodels",
+   "text": "View models handle business logic and expose UI state.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/LogicInComposable.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "lifecycle-collect",
+   "text": "UI state is collected with collectAsStateWithLifecycle.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/CollectAsState.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "no-events",
+   "text": "The view model sends no events to the UI, it updates state.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/CallbackViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "single-activity",
+   "text": "A single activity with Navigation 3 navigates between screens.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels, one Activity in the manifest",
+   "fault": "checks/faults/architecture/SecondActivity.xml"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "compose",
+   "text": "The interface is built with Jetpack Compose.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels, no View layouts",
+   "fault": "checks/faults/architecture/layout.xml"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "vm-lifecycle",
+   "text": "View models hold no lifecycle types, Context or Resources.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/ContextViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "vm-coroutines",
+   "text": "View models use flows and suspend functions in viewModelScope.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/GlobalScopeViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "vm-screen",
+   "text": "View models are used at screen level only.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/ComponentViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "state-holders",
+   "text": "Reusable components use plain state holder classes.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/ComponentViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "no-androidviewmodel",
+   "text": "ViewModel is used, not AndroidViewModel.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/ContextViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "uistate",
+   "text": "View models expose a StateFlow called uiState, created with stateIn and WhileSubscribed(5000).",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/NoUiState.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "lifecycle-effects",
+   "text": "Lifecycle effects replace overridden Activity callbacks for UI work.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/OnResume.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "di",
+   "text": "Dependencies are injected, by constructor where possible.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers (entry points only reach the container)",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "scoped",
+   "text": "Shared mutable or costly objects are scoped to a container.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "hilt",
+   "text": "Hilt or manual dependency injection in simple apps.",
+   "state": "enforced",
+   "check": "Lint and wording: check-layers (manual injection through AppContainer)",
+   "fault": "checks/faults/layers/android/src/main/java/app/taskcalendar/ui/Source.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "what-to-test",
+   "text": "View models, repositories and navigation have tests.",
+   "state": "enforced",
+   "check": "Standards: check-tests (each has a test)",
+   "fault": "checks/faults/tests/UntestedViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "fakes",
+   "text": "Fakes are preferred to mocks.",
+   "state": "enforced",
+   "check": "Standards: check-tests (no mocking libraries)",
+   "fault": "checks/faults/tests/Mockito.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "stateflow-tests",
+   "text": "StateFlows are tested by asserting on value.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/UntestedViewModel.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "r8",
+   "text": "R8 in full mode shrinks and optimizes release builds.",
+   "state": "enforced",
+   "check": "Standards: check-build (release is minified)",
+   "fault": "checks/faults/gradle/unminified.gradle.kts"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "baseline-profiles",
+   "text": "Baseline and startup profiles precompile critical paths.",
+   "state": "enforced",
+   "check": "Standards: check-build (the release APK holds a baseline profile)",
+   "fault": "checks/faults/gradle/no-profile.gradle.kts"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "macrobenchmark",
+   "text": "Macrobenchmark tests startup and rendering.",
+   "state": "enforced",
+   "check": "Benchmark: startup and frame timing limits",
+   "fault": "checks/faults/benchmark/slow-limit.json"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "model-per-layer",
+   "text": "Complex apps have a model per layer.",
+   "state": "not applicable",
+   "reason": "A small app. The rows of the database already map to the shared model of the core module."
+  },
+  {
+   "standard": "androidarch",
+   "rule": "method-names",
+   "text": "Methods are named with verb phrases.",
+   "state": "not checkable",
+   "reason": "Grammar of names is a judgement."
+  },
+  {
+   "standard": "androidarch",
+   "rule": "property-names",
+   "text": "Properties are named with noun phrases.",
+   "state": "not checkable",
+   "reason": "Grammar of names is a judgement."
+  },
+  {
+   "standard": "androidarch",
+   "rule": "stream-names",
+   "text": "A function returning a flow is named get{model}Stream.",
+   "state": "enforced",
+   "check": "Lint and wording: check-viewmodels",
+   "fault": "checks/faults/architecture/StreamName.kt"
+  },
+  {
+   "standard": "androidarch",
+   "rule": "implementation-names",
+   "text": "Implementations have meaningful names, fakes a Fake prefix.",
+   "state": "enforced",
+   "check": "Standards: check-tests",
+   "fault": "checks/faults/tests/UnprefixedFake.kt"
   }
  ]
 }
