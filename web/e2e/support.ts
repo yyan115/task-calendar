@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 import { toIso } from '../src/format/dates'
+import { accessibilityFaults } from './checks'
 import { checkLayout } from './layout-rules'
 
 export { checkLayout }
@@ -11,6 +11,15 @@ export function iso(offset = 0) {
   const date = new Date()
   date.setDate(date.getDate() + offset)
   return toIso(date)
+}
+
+const MORNING_HOUR = 10
+
+/** Ten in the morning of today. With the clock held there, no screen depends on the time of day. */
+export function morning() {
+  const time = new Date()
+  time.setHours(MORNING_HOUR, 0, 0, 0)
+  return time
 }
 
 /** Today as the page writes it, in the language of the browser. */
@@ -48,6 +57,7 @@ const events = [
 const laterTitles = ['🎂 Birthday', 'عيد ميلاد', 'Bins', 'Rent', 'Bank', 'Averyveryverylongwordwithoutanyspacesatallinit']
 
 export async function seed(page: Page) {
+  await page.clock.setFixedTime(morning())
   const request = page.context().request
   await clearData(request)
   await seedHistory(request)
@@ -85,6 +95,7 @@ export async function create(request: APIRequestContext, entry: Record<string, u
 export async function signIn(page: Page, path = '/') {
   // Drops any session used to prepare data, so the page signs in as a user would.
   await page.context().clearCookies()
+  await page.clock.setFixedTime(morning())
   await page.goto(path)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()
@@ -135,15 +146,7 @@ export async function chooseView(page: Page, name: 'Month' | 'Week' | 'Day') {
   await expect(page.locator(name === 'Month' ? '.month' : '.timegrid')).toBeVisible()
 }
 
-/** The number of faulty elements named in a finding. */
-const TARGETS_NAMED = 4
-
 /** No automatically detectable accessibility fault. */
 export async function checkAccessibility(page: Page, screen: string) {
-  const result = await new AxeBuilder({ page }).analyze()
-  const faults = result.violations.map((violation) => {
-    const targets = violation.nodes.map((node) => node.target.join(' ')).slice(0, TARGETS_NAMED)
-    return `${violation.id}: ${targets.join(', ')}`
-  })
-  expect(faults, `accessibility of ${screen}`).toEqual([])
+  expect(await accessibilityFaults(page), `accessibility of ${screen}`).toEqual([])
 }
