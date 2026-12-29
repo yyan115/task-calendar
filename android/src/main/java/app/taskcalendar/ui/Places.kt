@@ -8,8 +8,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.rememberNavBackStack
 import app.taskcalendar.R
 import app.taskcalendar.data.CalendarView
+import kotlinx.serialization.Serializable
 import java.time.LocalDate
 import java.time.LocalTime
 
@@ -44,10 +48,24 @@ internal fun newDate(target: String): LocalDate =
 internal fun newTime(target: String): LocalTime? =
     target.substringAfter(AT, "").takeIf { it.isNotEmpty() }?.let(LocalTime::parse)
 
-/** The states behind [Places]: the screen on top of the tabs, if any. */
+/** The screens of the app, as they lie on the back stack. The tabs are always at the bottom. */
+internal sealed interface Screen : NavKey {
+    @Serializable
+    data object Tabs : Screen
+
+    @Serializable
+    data class Detail(
+        val id: String,
+    ) : Screen
+
+    @Serializable
+    data class Editor(
+        val target: String,
+    ) : Screen
+}
+
+/** The states behind [Places]: the dialog and the tab that are open. */
 internal class OpenStates(
-    val detail: MutableState<String?>,
-    val editor: MutableState<String?>,
     val result: MutableState<String?>,
     val tab: MutableState<Tab>,
 )
@@ -62,14 +80,24 @@ internal class CalendarStates(
 
 /** Where the user is. Every value survives the screen being created again. */
 internal class Places(
+    val screens: NavBackStack<NavKey>,
     open: OpenStates,
     private val calendar: CalendarStates,
     private val keepView: (CalendarView) -> Unit,
 ) {
-    var detail by open.detail
-    var editor by open.editor
     var result by open.result
     var tab by open.tab
+
+    /** The entry that is shown, which stays under an open editor. */
+    var detail: String?
+        get() = screens.filterIsInstance<Screen.Detail>().lastOrNull()?.id
+        set(value) {
+            screens.removeAll { it is Screen.Detail }
+            if (value != null) {
+                val editorAt = screens.indexOfFirst { it is Screen.Editor }
+                screens.add(if (editorAt < 0) screens.size else editorAt, Screen.Detail(value))
+            }
+        }
 
     var sheetDay: LocalDate?
         get() = calendar.sheetDay.value?.let(LocalDate::parse)
@@ -95,6 +123,16 @@ internal class Places(
             calendar.view.value = value
             keepView(value)
         }
+
+    /** Opens the editor over whatever is shown. */
+    fun edit(target: String) {
+        closeEditor()
+        screens.add(Screen.Editor(target))
+    }
+
+    fun closeEditor() {
+        val _ = screens.removeAll { it is Screen.Editor }
+    }
 }
 
 @Composable
@@ -103,10 +141,9 @@ internal fun rememberPlaces(
     view: CalendarView,
     keepView: (CalendarView) -> Unit,
 ): Places {
+    val screens = rememberNavBackStack(Screen.Tabs)
     val open =
         OpenStates(
-            detail = rememberSaveable { mutableStateOf(null) },
-            editor = rememberSaveable { mutableStateOf(null) },
             result = rememberSaveable { mutableStateOf(null) },
             tab = rememberSaveable { mutableStateOf(Tab.CALENDAR) },
         )
@@ -117,5 +154,5 @@ internal fun rememberPlaces(
             anchor = rememberSaveable { mutableStateOf(today.toString()) },
             view = rememberSaveable { mutableStateOf(view) },
         )
-    return Places(open, calendar, keepView)
+    return Places(screens, open, calendar, keepView)
 }
