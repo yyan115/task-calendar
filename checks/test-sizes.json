@@ -11,7 +11,8 @@
       "android/src/sharedTestSync",
       "android/src/sharedTestStandalone",
       "core/src/test/kotlin/app/taskcalendar/core/SyncCallTest.kt",
-      "core/src/test/kotlin/app/taskcalendar/core/SyncCallTimeoutTest.kt"
+      "core/src/test/kotlin/app/taskcalendar/core/SyncCallTimeoutTest.kt",
+      "core/src/test/kotlin/app/taskcalendar/core/SyncCallWireTest.kt"
     ],
     "large": [
       "android/src/androidTest",
