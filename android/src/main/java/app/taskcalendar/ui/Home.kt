@@ -137,7 +137,7 @@ private fun CalendarTab(
                     places.sheetDay = it
                 },
                 onOpen = actions.open,
-                onAddAt = { date, time -> places.editor = newTarget(date, time) },
+                onAddAt = { date, time -> places.edit(newTarget(date, time)) },
             ),
             addSpace = if (twoPane) 0.dp else AddButtonSpace,
             modifier = Modifier.weight(CALENDAR_WEIGHT).fillMaxHeight(),
@@ -147,7 +147,7 @@ private fun CalendarTab(
             DayList(
                 ShownDay(places.selected, session.data, session.today),
                 actions = actions,
-                onAdd = { places.editor = newTarget(places.selected) },
+                onAdd = { places.edit(newTarget(places.selected)) },
                 modifier = Modifier.weight(DAY_WEIGHT).fillMaxHeight().padding(top = 8.dp),
             )
         }
@@ -159,14 +159,13 @@ private fun SettingsTab(
     viewModel: SettingsViewModel,
     modifier: Modifier,
 ) {
-    val appearance by viewModel.appearance.collectAsStateWithLifecycle()
-    val formats by viewModel.formats.collectAsStateWithLifecycle()
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
     val model =
         SettingsModel(
             server = viewModel.server,
-            appearance = appearance,
+            appearance = state.appearance,
             onAppearance = { viewModel.setAppearance(it) },
-            formats = formats,
+            formats = state.formats,
             onFormats = { viewModel.setFormats(it) },
             onExport = { viewModel.exportBackup() },
             onImport = { viewModel.importBackup(it) },
@@ -189,7 +188,7 @@ private fun DaySheet(
             DayList(
                 ShownDay(day, session.data, session.today),
                 actions = actions,
-                onAdd = { session.places.editor = newTarget(day) },
+                onAdd = { session.places.edit(newTarget(day)) },
                 modifier = Modifier.weight(1f, fill = false),
             )
             SnackbarHost(snackbar)

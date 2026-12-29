@@ -1,6 +1,5 @@
 package app.taskcalendar.ui.settings
 
-import androidx.activity.compose.BackHandler
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,7 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,6 +33,10 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.navigation3.runtime.NavKey
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.runtime.rememberNavBackStack
+import androidx.navigation3.ui.NavDisplay
 import app.taskcalendar.BuildConfig
 import app.taskcalendar.R
 import app.taskcalendar.data.Appearance
@@ -45,13 +48,22 @@ import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
 import app.taskcalendar.ui.components.RowText
+import app.taskcalendar.ui.instantly
 import app.taskcalendar.ui.permissions.Permissions
+import kotlinx.serialization.Serializable
+
+/** A screen of the Settings tab: the list, when [page] is null, or one of its pages. */
+@Serializable
+internal data class SettingsRoute(
+    val page: Page?,
+) : NavKey
 
 /** The pages that open from the list of settings. */
-private enum class Page(
+internal enum class Page(
     @StringRes val title: Int,
     val icon: Int,
-    val parent: Page? = null,
+    /** Pages that open from the list. The others open from another page. */
+    val listed: Boolean = true,
 ) {
     APPEARANCE(R.string.appearance, R.drawable.ic_palette),
     DATE_TIME(R.string.date_time, R.drawable.ic_today),
@@ -59,11 +71,7 @@ private enum class Page(
     SERVER(R.string.server, R.drawable.ic_cloud),
     DATA(R.string.data, R.drawable.ic_storage),
     ABOUT(R.string.about, R.drawable.ic_info),
-    LICENSES(R.string.licenses, R.drawable.ic_info, parent = ABOUT),
-    ;
-
-    /** Pages that open from the list. The others open from another page. */
-    val listed get() = parent == null
+    LICENSES(R.string.licenses, R.drawable.ic_info, listed = false),
 }
 
 /** The values that the pages show, and the ways to change them. */
@@ -88,31 +96,59 @@ fun SettingsScreen(
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
-    var page by rememberSaveable { mutableStateOf<Page?>(null) }
+    val routes = rememberNavBackStack(SettingsRoute(null))
     var allowed by remember { mutableStateOf(Permissions.all(context)) }
     // The permissions may have changed in the system settings.
     LifecycleResumeEffect(Unit) {
         allowed = Permissions.all(context)
         onPauseOrDispose { }
     }
-    BackHandler(enabled = page != null) { page = page?.parent }
+    // The pages of the stack show the latest values, however long ago they were opened.
+    val current by rememberUpdatedState(model)
+
+    fun back() {
+        val _ = routes.removeLastOrNull()
+    }
 
     Column(
         modifier.fillMaxSize().imePadding().testTag("settings"),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Column(Modifier.widthIn(max = ReadableWidth).fillMaxSize()) {
-            Header(page, onBack = { page = page?.parent })
-            Column(
-                Modifier
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PageContent(page, model, allowed) { page = it }
-            }
+            Header((routes.last() as SettingsRoute).page, onBack = ::back)
+            NavDisplay(
+                backStack = routes,
+                modifier = Modifier.weight(1f),
+                onBack = ::back,
+                transitionSpec = { instantly() },
+                popTransitionSpec = { instantly() },
+                predictivePopTransitionSpec = { instantly() },
+                entryProvider =
+                    entryProvider {
+                        entry<SettingsRoute> { route ->
+                            Scrolled {
+                                PageContent(route.page, current, allowed) {
+                                    routes.add(SettingsRoute(it))
+                                }
+                            }
+                        }
+                    },
+            )
         }
+    }
+}
+
+/** A page that scrolls, and keeps its place while another is open. */
+@Composable
+private fun Scrolled(content: @Composable () -> Unit) {
+    Column(
+        Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        content()
     }
 }
 

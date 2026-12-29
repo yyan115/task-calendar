@@ -1,0 +1,6 @@
+<manifest>
+    <application>
+        <activity android:name=".One" />
+        <activity android:name=".Two" />
+    </application>
+</manifest>

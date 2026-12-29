@@ -68,7 +68,8 @@ class Repository(
     private val entries = database.entryDao()
     private val records = database.recordDao()
 
-    val data: Flow<CalendarData> = combine(entries.flow(), records.flow(), ::calendarData)
+    val data: Flow<CalendarData> =
+        combine(entries.getEntriesStream(), records.getRecordsStream(), ::calendarData)
 
     suspend fun snapshot(): CalendarData =
         database.withTransaction { calendarData(entries.all(), records.all()) }
