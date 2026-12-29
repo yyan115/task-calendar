@@ -121,6 +121,7 @@ TREES = {
         "tests": ("check-tests",),
         "changes": ("check-change-tests",),
         "fix": ("check-fix",),
+        "reproducible": ("check-reproducible",),
         "android": ("check-manifest", "check-resources"),
         "benchmark": ("check-benchmarks",),
         "change": ("check-change-size",),
