@@ -39,6 +39,15 @@ updates:
     groups:
       actions:
         patterns: ["*"]
+  - package-ecosystem: pip
+    directory: /scripts
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 3
+    groups:
+      python:
+        patterns: ["*"]
   - package-ecosystem: docker
     directory: /
     schedule:

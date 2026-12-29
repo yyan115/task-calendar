@@ -41,6 +41,9 @@ private const val IDLE_SECONDS = 20
 /** The least that a requirement on passwords accepts. */
 private const val SHORTEST_PASSWORD = 8
 
+/** Words that anyone who knows the application would try first. They do not count. */
+private val CONTEXT_WORDS = listOf("task", "calendar", "yyan115")
+
 /** A sync sends every item at most, which is far below this. Other requests carry one item. */
 private const val SYNC_BYTES = 20L * 1024 * 1024
 private const val REQUEST_BYTES = 64L * 1024
@@ -122,8 +125,10 @@ fun Application.taskCalendar(
 /** The password from the environment. There is no default, and a short one is refused. */
 fun requirePassword(value: String?): PasswordDigest {
     val password = requireNotNull(value?.takeIf { it.isNotBlank() }) { "APP_PASSWORD must be set" }
-    require(password.length >= SHORTEST_PASSWORD) {
-        "APP_PASSWORD must have at least $SHORTEST_PASSWORD characters"
+    val own = CONTEXT_WORDS.fold(password.lowercase()) { rest, word -> rest.replace(word, "") }
+    require(own.length >= SHORTEST_PASSWORD) {
+        val words = CONTEXT_WORDS.joinToString()
+        "APP_PASSWORD needs $SHORTEST_PASSWORD characters or more besides the words $words"
     }
     return PasswordDigest.of(password)
 }

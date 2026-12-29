@@ -1,0 +1,6 @@
+# The planted faults hold a made-up secret that the scanner must find.
+[extend]
+useDefault = true
+
+[[allowlists]]
+paths = ['''^checks/faults/''']

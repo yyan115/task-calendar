@@ -26,6 +26,7 @@ private class NoServer(
     override suspend fun signOut() = Unit
 }
 
+// Both versions of the app take the same arguments, and this one has no server to give them to.
 @Suppress("UNUSED_PARAMETER")
 fun serverFeature(
     context: Context,

@@ -1,0 +1,13 @@
+{
+  "packages": [
+    {
+      "name": "org.apache.logging.log4j/log4j-core",
+      "externalRefs": [
+        {
+          "referenceType": "purl",
+          "referenceLocator": "pkg:maven/org.apache.logging.log4j/log4j-core@2.14.1"
+        }
+      ]
+    }
+  ]
+}

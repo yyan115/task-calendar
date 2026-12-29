@@ -21,8 +21,30 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The secret scanner reads every commit.
+          fetch-depth: 0
           persist-credentials: false
       - run: scripts/check-scripts.sh
+
+  change:
+    name: Change description
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      actions: read # Reads the result of the last nightly run.
+      contents: read
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_TITLE: ${{ github.event.pull_request.title }}
+      PR_BODY: ${{ github.event.pull_request.body }}
+      PR_LABELS: ${{ join(github.event.pull_request.labels.*.name, ',') }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - run: python3 scripts/check-commits.py
+      - run: python3 scripts/check-nightly.py
 
   server:
     name: Rules and server
@@ -293,6 +315,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          # The version check reads the tags of the releases.
+          fetch-depth: 0
           persist-credentials: false
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
@@ -308,6 +332,13 @@ jobs:
       - run: python3 scripts/check-build.py
       - run: python3 scripts/check-build-files.py
       - run: python3 scripts/check-android-build.py
+      - run: python3 scripts/check-readme.py
+      - run: python3 scripts/check-security-docs.py
+      - run: python3 scripts/check-repository.py
+      - run: python3 scripts/check-version.py
+      - run: python3 scripts/check-manifest.py
+      - run: python3 scripts/check-resources.py
+      - run: python3 scripts/check-crypto.py
       - run: >-
           ./gradlew ktlintCheck
           :core:detektMain :core:detektTest :core:detektTestFixtures
