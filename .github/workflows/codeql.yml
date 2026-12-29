@@ -10,8 +10,9 @@ on:
 permissions:
   contents: read
 
+# A newer push replaces the run of a pull request. Every commit of the main branch has its own run.
 concurrency:
-  group: codeql-${{ github.ref }}
+  group: codeql-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: true
 
 jobs:
