@@ -2,7 +2,6 @@ package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -16,6 +15,7 @@ import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import kotlin.system.measureTimeMillis
+import kotlin.test.assertTrue
 
 private const val WAIT_MILLIS = 5_000L
 private const val SHORT_MILLIS = 300
@@ -96,8 +96,8 @@ class SyncCallWireTest {
                         val _ = postJson(address, null, "{}", limits)
                     }
                 }
-            assertTrue("$elapsed ms", elapsed < EARLY_MILLIS)
-            waiting.forEach(Socket::close)
+            assertTrue(elapsed < EARLY_MILLIS, "$elapsed ms")
+            close(waiting)
         }
     }
 
@@ -109,6 +109,8 @@ class SyncCallWireTest {
                 val _ = runCatching { socket.connect(queued, SHORT_MILLIS) }
             }
         }
+
+    private fun close(sockets: List<Socket>) = sockets.forEach(Socket::close)
 
     @Test
     fun `a call that runs out of time drops its connection`() {
