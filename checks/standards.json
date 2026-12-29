@@ -249,8 +249,8 @@
    "text": "The assertion density averages at least two assertions per function, without assertions that can never fail.",
    "state": "enforced",
    "check": "Lint and wording: check-assertions",
-   "fault": "checks/faults/assertions/core/src/main/kotlin/Unchecked.kt",
-   "reason": "Counted over the rules and the server, where values can be wrong. A function that only lays out an interface has no condition that could fail, and the rule forbids assertions that cannot."
+   "fault": "checks/faults/assertions/unchecked",
+   "reason": "The rules and the server hold 7 assertions for 100 functions and the target is 200. The share may not fall."
   },
   {
    "standard": "p10",
@@ -6901,8 +6901,8 @@
    "rule": "14-diff",
    "text": "Differences between versions are reviewed for unintended change.",
    "state": "enforced",
-   "check": "Screenshots are compared with the main branch: Screenshots are compared with the main branch",
-   "fault": "checks/faults/screenshots/changed.png"
+   "check": "Screens compared with main: Screenshots are compared with the main branch",
+   "fault": "checks/faults/screens/changed"
   },
   {
    "standard": "swe",
@@ -7177,9 +7177,10 @@
    "standard": "sqlite",
    "rule": "7.2",
    "text": "Defensive conditions are written as assertions that the tests check.",
-   "state": "enforced",
-   "check": "Lint and wording: check-assertions",
-   "fault": "checks/faults/tests/silent-default.kt"
+   "state": "not checkable",
+   "check": "",
+   "fault": "",
+   "reason": "No tool can tell which condition a function has to assert. Inputs are refused by require and validate, each refusal has a test, and the share of assertions may not fall."
   },
   {
    "standard": "sqlite",
@@ -7217,9 +7218,10 @@
    "standard": "sqlite",
    "rule": "8.1",
    "text": "Preconditions, postconditions and invariants are asserted.",
-   "state": "enforced",
-   "check": "Lint and wording: check-assertions",
-   "fault": "checks/faults/tests/silent-default.kt"
+   "state": "not checkable",
+   "check": "",
+   "fault": "",
+   "reason": "No tool can tell which condition a function has to assert. Inputs are refused by require and validate, each refusal has a test, and the share of assertions may not fall."
   },
   {
    "standard": "sqlite",
@@ -7957,8 +7959,8 @@
    "rule": "dynamic_analysis_enable_assertions",
    "text": "It is SUGGESTED that the project use a configuration for at least some dynamic analysis (such as testing or fuzzing) which enables many assertions. In many cases these assertions should not be enabled in production builds.",
    "state": "enforced",
-   "check": "Lint and wording: check-assertions",
-   "fault": "checks/faults/tests/silent-default.kt"
+   "check": "Lint and wording: check-build",
+   "fault": "checks/faults/gradle/no-assertions"
   },
   {
    "standard": "badge",
