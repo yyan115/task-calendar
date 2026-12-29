@@ -79,7 +79,8 @@ class SyncCallWireTest {
             val _ = head(peer)
             answer(peer, "HTTP/1.1 302 Found", "Location: http://127.0.0.1:1/", "Content-Length: 0")
         }.use { server ->
-            assertEquals(HttpURLConnection.HTTP_MOVED_TEMP, postJson(server.address, null, "{}").code)
+            val status = postJson(server.address, null, "{}").code
+            assertEquals(HttpURLConnection.HTTP_MOVED_TEMP, status)
         }
     }
 
