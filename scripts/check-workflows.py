@@ -19,6 +19,8 @@ TEST_COMMANDS = re.compile(
     r":test\b|npm run e2e|run-app-tests|layout-matrix|theme-matrix|check-compose|upgrade\.sh"
 )
 KEEPS_REPORTS = re.compile(r"if: (failure|always)\(\)\s*\n\s*uses: actions/upload-artifact@")
+#: A permission with which a workflow could approve or change a pull request.
+CHANGES_PULL_REQUESTS = re.compile(r"^\s+pull-requests:\s*write\b", re.MULTILINE)
 #: A variable that takes a value decoded from a secret.
 DECODED = re.compile(
     r"\b(\w+)=\$\([^)]*(SECRET|TOKEN|PASSWORD|KEY|BASE64)[^)]*(base64 (-d|--decode)|jq )[^)]*\)"
@@ -57,6 +59,8 @@ def jobs(source: str) -> Iterator[tuple[str, str]]:
 
 def any_faults(name: str, source: str) -> Iterator[str]:
     """Practices of every workflow."""
+    if CHANGES_PULL_REQUESTS.search(source):
+        yield f"{name}: a workflow may approve or change pull requests"
     for job, text in jobs(source):
         if "timeout-minutes:" not in text:
             yield f"{name}: the job {job} has no time limit"
