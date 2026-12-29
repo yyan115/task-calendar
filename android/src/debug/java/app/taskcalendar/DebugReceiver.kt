@@ -31,8 +31,9 @@ class DebugReceiver : BroadcastReceiver() {
                                 .now()
                                 .plusSeconds(intent.getIntExtra("delay", 60).toLong())
                                 .withNano(0)
-                        val title = intent.getStringExtra("title") ?: return@launch
-                        val type = intent.getStringExtra("type") ?: return@launch
+                        val title = intent.getStringExtra("title")
+                        val type = intent.getStringExtra("type")
+                        if (title == null || type == null) return@launch
                         val id =
                             container.repository.create(
                                 EntryDraft(
