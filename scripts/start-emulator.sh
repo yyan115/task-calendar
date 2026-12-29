@@ -34,3 +34,4 @@ for scale in window_animation_scale transition_animation_scale animator_duration
 done
 retry adb shell input keyevent KEYCODE_WAKEUP
 retry adb shell wm dismiss-keyguard
+wait_for_keyboard
