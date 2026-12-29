@@ -3,6 +3,7 @@ package app.taskcalendar.core
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Test
+import java.time.LocalTime
 
 /** Times of an export and of edits made before and after it. */
 private const val EXPORTED = 5L
@@ -75,6 +76,14 @@ class BackupTest {
                     """"entries":[],"records":[]}""",
             ),
         )
+    }
+
+    @Test
+    fun `a date or a time that is not one is refused as no export`() {
+        val timed = entry("2027-01-02").copy(startTime = LocalTime.NOON)
+        val text = writeBackup(listOf(timed), emptyList(), EXPORTED)
+        assertEquals(BackupProblem.NOT_AN_EXPORT, problem(text.replace("2027-01-02", "2027-13-02")))
+        assertEquals(BackupProblem.NOT_AN_EXPORT, problem(text.replace("12:00", "25:00")))
     }
 
     @Test
