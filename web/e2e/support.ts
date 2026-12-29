@@ -1,6 +1,6 @@
-import AxeBuilder from '@axe-core/playwright'
 import { expect, type APIRequestContext, type Page } from '@playwright/test'
 import { toIso } from '../src/format/dates'
+import { accessibilityFaults } from './checks'
 import { checkLayout } from './layout-rules'
 
 export { checkLayout }
@@ -135,15 +135,7 @@ export async function chooseView(page: Page, name: 'Month' | 'Week' | 'Day') {
   await expect(page.locator(name === 'Month' ? '.month' : '.timegrid')).toBeVisible()
 }
 
-/** The number of faulty elements named in a finding. */
-const TARGETS_NAMED = 4
-
 /** No automatically detectable accessibility fault. */
 export async function checkAccessibility(page: Page, screen: string) {
-  const result = await new AxeBuilder({ page }).analyze()
-  const faults = result.violations.map((violation) => {
-    const targets = violation.nodes.map((node) => node.target.join(' ')).slice(0, TARGETS_NAMED)
-    return `${violation.id}: ${targets.join(', ')}`
-  })
-  expect(faults, `accessibility of ${screen}`).toEqual([])
+  expect(await accessibilityFaults(page), `accessibility of ${screen}`).toEqual([])
 }

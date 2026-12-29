@@ -12,7 +12,8 @@
       "android/src/sharedTestStandalone",
       "core/src/test/kotlin/app/taskcalendar/core/SyncCallTest.kt",
       "core/src/test/kotlin/app/taskcalendar/core/SyncCallTimeoutTest.kt",
-      "core/src/test/kotlin/app/taskcalendar/core/SyncCallWireTest.kt"
+      "core/src/test/kotlin/app/taskcalendar/core/SyncCallWireTest.kt",
+      "web/e2e/faults.spec.ts"
     ],
     "large": [
       "android/src/androidTest",
