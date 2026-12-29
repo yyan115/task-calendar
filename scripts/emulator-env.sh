@@ -39,6 +39,20 @@ wait_until_stable() {
   return 1
 }
 
+# The keyboard registers its layouts a while after the first boot, and each registration starts the
+# open activity again. Waits until none has come for a quarter of a minute, or none comes at all.
+wait_for_keyboard() {
+  local attempt first second
+  for attempt in $(seq 20); do
+    first=$(adb logcat -d -b all -s InputReader:I | grep KEYBOARD_LAYOUTS | tail -1 || true)
+    sleep 15
+    second=$(adb logcat -d -b all -s InputReader:I | grep KEYBOARD_LAYOUTS | tail -1 || true)
+    [[ "${first}" == "${second}" ]] && [[ -n "${first}" || "${attempt}" -ge 8 ]] && return 0
+  done
+  echo "The keyboard did not settle" >&2
+  return 1
+}
+
 # Usage: switch_navigation <gestural|threebutton>
 switch_navigation() {
   adb shell cmd overlay enable-exclusive --category "com.android.internal.systemui.navbar.$1"
