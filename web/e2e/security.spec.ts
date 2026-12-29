@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
+import { pasteRefused } from './checks'
 import { applySettings, clearData, create, openCalendar, openSchedule, password, signIn } from './support'
 
 test.beforeEach(async ({ page }) => {
@@ -41,10 +42,7 @@ test('the password field is masked', async ({ page }) => {
 
 test('the password field accepts paste', async ({ page }) => {
   await page.goto('/')
-  const refused = await page
-    .getByLabel('Password')
-    .evaluate((field) => !field.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true })))
-  expect(refused).toBe(false)
+  expect(await pasteRefused(page.getByLabel('Password'))).toBe(false)
 })
 
 test('an out of date browser is told so', async ({ page }) => {
