@@ -18,16 +18,18 @@ import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.KSerializer
 import kotlinx.serialization.json.Json
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.URI
 import java.sql.SQLException
+import kotlin.test.assertTrue
 
+private val LeanJson = Json { encodeDefaults = false }
 private const val HEALTHY = """{"status":"ok"}"""
 private const val OUTSIDE_ADDRESS = "203.0.113.7"
 
@@ -132,51 +134,66 @@ class ServerSetupTest {
     }
 
     @Test
-    fun `messages survive with every optional field set or left out`() {
-        val detail =
-            EntryDetail(
-                Entry("e1", "A", EntryType.TASK, saturday, scheduleFrom = 1, updatedAt = 1),
-                null,
-                saturday,
-                emptyList(),
-            )
-        val text = AppJson.encodeToString(EntryDetail.serializer(), detail)
-        assertEquals(detail, AppJson.decodeFromString(EntryDetail.serializer(), text))
-        val request =
-            AppJson.decodeFromString(
-                ResultRequest.serializer(),
-                """{"dueDate":"2027-01-02","action":"DONE","actedDate":"2027-01-02"}""",
-            )
-        assertEquals("", request.remark)
-        val lean = Json { encodeDefaults = false }
-        for (json in listOf(AppJson, lean)) {
-            for (value in listOf(request, request.copy(remark = "kept"))) {
-                val written = json.encodeToString(ResultRequest.serializer(), value)
-                assertEquals(value, json.decodeFromString(ResultRequest.serializer(), written))
-            }
-        }
-        val error = ErrorResponse("no")
-        val refusal = AppJson.encodeToString(ErrorResponse.serializer(), error)
-        assertEquals(error, AppJson.decodeFromString(ErrorResponse.serializer(), refusal))
+    fun `an entry without a record or history survives as JSON`() {
+        val entry = Entry("e1", "A", EntryType.TASK, saturday, scheduleFrom = 1, updatedAt = 1)
+        assertSurvives(EntryDetail.serializer(), EntryDetail(entry, null, saturday, emptyList()))
+    }
+
+    @Test
+    fun `a result without a remark is read with an empty one`() {
+        assertEquals("", requestWithoutRemark().remark)
+    }
+
+    @Test
+    fun `a result survives with its empty remark written or left out`() {
+        assertSurvives(ResultRequest.serializer(), requestWithoutRemark())
+        assertSurvives(ResultRequest.serializer(), requestWithoutRemark(), LeanJson)
+    }
+
+    @Test
+    fun `a result survives with a remark`() {
+        val kept = requestWithoutRemark().copy(remark = "kept")
+        assertSurvives(ResultRequest.serializer(), kept)
+        assertSurvives(ResultRequest.serializer(), kept, LeanJson)
+    }
+
+    @Test
+    fun `an error and a session survive as JSON`() {
+        assertSurvives(ErrorResponse.serializer(), ErrorResponse("no"))
         val session = SessionInfo("s", "c", Device.APP, 1, 2, current = false)
-        val sessions = AppJson.encodeToString(SessionInfo.serializer(), session)
-        assertEquals(session, AppJson.decodeFromString(SessionInfo.serializer(), sessions))
-        for (serializer in listOf(LoginRequest.serializer(), LoginResponse.serializer())) {
-            assertThrows(IllegalArgumentException::class.java) {
-                val _ = AppJson.decodeFromString(serializer, "{}")
-            }
-        }
+        assertSurvives(SessionInfo.serializer(), session)
+    }
+
+    @Test
+    fun `a message without its required fields is refused`() {
+        refusesEmpty(LoginRequest.serializer())
+        refusesEmpty(LoginResponse.serializer())
+        refusesEmpty(ErrorResponse.serializer())
+        refusesEmpty(ResultRequest.serializer())
+        refusesEmpty(EntryDetail.serializer())
+        refusesEmpty(SessionInfo.serializer())
+    }
+
+    private fun requestWithoutRemark(): ResultRequest =
+        AppJson.decodeFromString(
+            ResultRequest.serializer(),
+            """{"dueDate":"2027-01-02","action":"DONE","actedDate":"2027-01-02"}""",
+        )
+
+    private fun <T> assertSurvives(
+        serializer: KSerializer<T>,
+        value: T,
+        json: Json = AppJson,
+    ) {
+        assertEquals(
+            value,
+            json.decodeFromString(serializer, json.encodeToString(serializer, value)),
+        )
+    }
+
+    private fun refusesEmpty(serializer: KSerializer<*>) {
         assertThrows(IllegalArgumentException::class.java) {
-            val _ = AppJson.decodeFromString(ErrorResponse.serializer(), "{}")
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            val _ = AppJson.decodeFromString(ResultRequest.serializer(), "{}")
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            val _ = AppJson.decodeFromString(EntryDetail.serializer(), "{}")
-        }
-        assertThrows(IllegalArgumentException::class.java) {
-            val _ = AppJson.decodeFromString(SessionInfo.serializer(), "{}")
+            val _ = AppJson.decodeFromString(serializer, "{}")
         }
     }
 
@@ -241,13 +258,23 @@ class ServerSetupTest {
     @Test
     fun `without settings for them the port and the data folder have defaults`() {
         val data = File("data")
-        val existed = data.exists()
-        try {
+        leavingNoTrace(data) {
             val _ = configuredServer(mapOf("APP_PASSWORD" to PASSWORD))
             assertTrue(data.isDirectory)
+        }
+    }
+
+    /** Removes what [block] creates at [folder], and nothing that was there before. */
+    private fun leavingNoTrace(
+        folder: File,
+        block: () -> Unit,
+    ) {
+        val existed = folder.exists()
+        try {
+            block()
         } finally {
             if (!existed) {
-                val _ = data.deleteRecursively()
+                val _ = folder.deleteRecursively()
             }
         }
     }

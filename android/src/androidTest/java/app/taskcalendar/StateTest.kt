@@ -15,12 +15,12 @@ import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
 import java.time.YearMonth
+import kotlin.test.assertTrue
 
 /** Going back, rotating and recreating the screen keep the place and what was typed. */
 @RunWith(AndroidJUnit4::class)
@@ -90,19 +90,7 @@ class StateTest {
     fun theScheduleScrollPositionSurvives() {
         val events = 40
         val last = "row-Event ${events - 1}"
-        runBlocking {
-            repeat(events) {
-                val _ =
-                    container.repository.create(
-                        draft(
-                            "Event $it",
-                            EntryType.EVENT,
-                            date = today.plusDays(it.toLong()),
-                            repeat = null,
-                        ),
-                    )
-            }
-        }
+        createDailyEvents(events)
         app.openTab("SCHEDULE")
         app.awaitTag("schedule-list")
         app.onNodeWithTag("schedule-list").performScrollToNode(hasTestTag(last))
@@ -121,14 +109,7 @@ class StateTest {
     @Test
     fun theHistoryScrollPositionSurvivesRecreation() {
         val weeks = 40L
-        runBlocking {
-            val id =
-                container.repository.create(draft("Long history", date = today.minusWeeks(weeks)))
-            for (week in weeks downTo 1) {
-                val date = today.minusWeeks(week)
-                val _ = container.repository.record(id, date, Action.DONE, date, "")
-            }
-        }
+        recordWeekly("Long history", weeks)
         val oldest = "history-${today.minusWeeks(weeks)}"
         app.openTab("SCHEDULE")
         app.clickTag("row-Long history")
@@ -156,9 +137,9 @@ class StateTest {
         val title = app.onNodeWithText("New event").fetchSemanticsNode()
         val screen = app.onNodeWithTag("title").fetchSemanticsNode()
         assertTrue(
+            title.boundsInRoot.height > 0 && title.positionInRoot.y >= 0,
             "title at ${title.positionInRoot} size ${title.size}, visible ${title.boundsInRoot}, " +
                 "field at ${screen.positionInRoot}",
-            title.boundsInRoot.height > 0 && title.positionInRoot.y >= 0,
         )
     }
 
@@ -194,6 +175,31 @@ class StateTest {
             )
         } finally {
             container.settings.setAppearance(Appearance())
+        }
+    }
+
+    private fun createDailyEvents(count: Int) {
+        runBlocking {
+            repeat(count) {
+                val date = today.plusDays(it.toLong())
+                val _ =
+                    container.repository
+                        .create(draft("Event $it", EntryType.EVENT, date = date, repeat = null))
+            }
+        }
+    }
+
+    /** A weekly task that was done in each of the past [weeks]. */
+    private fun recordWeekly(
+        title: String,
+        weeks: Long,
+    ) {
+        runBlocking {
+            val id = container.repository.create(draft(title, date = today.minusWeeks(weeks)))
+            for (week in weeks downTo 1) {
+                val date = today.minusWeeks(week)
+                val _ = container.repository.record(id, date, Action.DONE, date, "")
+            }
         }
     }
 }

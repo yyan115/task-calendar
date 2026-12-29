@@ -1,10 +1,10 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 private const val SENT_CURSOR = 5L
 private const val ANSWERED_CURSOR = 9L
@@ -71,10 +71,13 @@ class SyncTest {
             }
         assertEquals("Title required", rejected.message)
         checkSyncRequest(SyncRequest(records = listOf(record(remark = "a".repeat(MAX_REMARK)))))
-        for (bad in listOf(record(remark = "a".repeat(MAX_REMARK + 1)), record(entryId = "a:b"))) {
-            assertThrows(IllegalArgumentException::class.java) {
-                checkSyncRequest(SyncRequest(records = listOf(bad)))
-            }
+        assertRefused(record(remark = "a".repeat(MAX_REMARK + 1)))
+        assertRefused(record(entryId = "a:b"))
+    }
+
+    private fun assertRefused(bad: Record) {
+        assertThrows(IllegalArgumentException::class.java) {
+            checkSyncRequest(SyncRequest(records = listOf(bad)))
         }
     }
 
@@ -94,18 +97,25 @@ class SyncTest {
         assertEquals(entries, readRequest.entries)
         assertEquals(records, readRequest.records)
 
-        for (reset in listOf(true, false)) {
-            val response = SyncResponse("server", ANSWERED_CURSOR, reset, entries, records)
-            val read =
-                AppJson.decodeFromString(
-                    SyncResponse.serializer(),
-                    AppJson.encodeToString(SyncResponse.serializer(), response),
-                )
-            assertEquals("server", read.serverId)
-            assertEquals(ANSWERED_CURSOR, read.cursor)
-            assertEquals(reset, read.reset)
-            assertEquals(entries, read.entries)
-            assertEquals(records, read.records)
-        }
+        assertResponseSurvives(true, entries, records)
+        assertResponseSurvives(false, entries, records)
+    }
+
+    private fun assertResponseSurvives(
+        reset: Boolean,
+        entries: List<Entry>,
+        records: List<Record>,
+    ) {
+        val response = SyncResponse("server", ANSWERED_CURSOR, reset, entries, records)
+        val read =
+            AppJson.decodeFromString(
+                SyncResponse.serializer(),
+                AppJson.encodeToString(SyncResponse.serializer(), response),
+            )
+        assertEquals("server", read.serverId)
+        assertEquals(ANSWERED_CURSOR, read.cursor)
+        assertEquals(reset, read.reset)
+        assertEquals(entries, read.entries)
+        assertEquals(records, read.records)
     }
 }

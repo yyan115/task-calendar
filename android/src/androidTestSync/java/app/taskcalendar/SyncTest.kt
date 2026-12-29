@@ -17,7 +17,6 @@ import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -26,6 +25,7 @@ import java.net.HttpURLConnection
 import java.net.URL
 import java.time.LocalDate
 import java.util.UUID
+import kotlin.test.assertTrue
 
 /** A network takes this long at most to come or go. */
 private const val NETWORK_MILLIS = 60_000L
@@ -88,6 +88,15 @@ class SyncTest {
         phones.forEach { it.close() }
     }
 
+    private fun assertHoldsTheLaterTick(
+        device: Phone,
+        id: String,
+    ) {
+        val record = device.data().recordsFor(id).single()
+        assertEquals("second", record.remark)
+        assertEquals(Action.SKIPPED, record.action)
+    }
+
     private fun network(on: Boolean) {
         val state = if (on) "enable" else "disable"
         val _ = shell("svc wifi $state")
@@ -142,11 +151,9 @@ class SyncTest {
         assertEquals(SyncResult.Done, first.sync())
 
         // The later tick wins everywhere, and there is one record.
-        for (device in listOf(first, second, phone())) {
-            val record = device.data().recordsFor(id).single()
-            assertEquals("second", record.remark)
-            assertEquals(Action.SKIPPED, record.action)
-        }
+        assertHoldsTheLaterTick(first, id)
+        assertHoldsTheLaterTick(second, id)
+        assertHoldsTheLaterTick(phone(), id)
     }
 
     @Test

@@ -1,11 +1,11 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
 import kotlin.random.Random
+import kotlin.test.assertTrue
 
 /** The random data is the same on every run. */
 private const val ANCHOR_SEED = 1
@@ -77,7 +77,11 @@ class GeneratedScheduleTest {
 
     @Test
     fun `every sequence of ticks keeps the rules`() {
-        val random = Random(TICK_SEED)
+        walkEverySequence(Random(TICK_SEED))
+        assertTrue(sequences > FEWEST_SEQUENCES, "only $sequences sequences ran")
+    }
+
+    private fun walkEverySequence(random: Random) {
         for (anchor in anchors) {
             for (repeat in generatedRepeats) {
                 for (rule in NextDateRule.entries) {
@@ -92,7 +96,6 @@ class GeneratedScheduleTest {
                 }
             }
         }
-        assertTrue("only $sequences sequences ran", sequences > FEWEST_SEQUENCES)
     }
 
     private fun walk(
@@ -110,11 +113,11 @@ class GeneratedScheduleTest {
                 it.dueDate to it.actedDate
             }}"
             val due = checkNotNull(pendingDue(task, records)) { where }
-            assertTrue("a ticked date came back: $where", records.none { it.dueDate == due })
+            assertTrue(records.none { it.dueDate == due }, "a ticked date came back: $where")
             if (task.rule == NextDateRule.FIXED) {
                 assertTrue(
-                    "$due is not in the series: $where",
                     task.seriesBetween(due, due) == listOf(due),
+                    "$due is not in the series: $where",
                 )
             }
             if (records.isEmpty()) assertEquals(where, task.date, due)
@@ -128,21 +131,21 @@ class GeneratedScheduleTest {
             lastActed = acted
 
             val next = checkNotNull(pendingDue(task, records)) { where }
-            assertTrue("$next was already ticked: $where", records.none { it.dueDate == next })
+            assertTrue(records.none { it.dueDate == next }, "$next was already ticked: $where")
             if (task.rule == NextDateRule.FIXED) {
                 val floor = records.maxOf { maxOf(it.dueDate, it.actedDate) }
-                assertTrue("$next is not after $floor: $where", next > floor)
+                assertTrue(next > floor, "$next is not after $floor: $where")
                 // No date of the series between the floor and the next date is passed over.
                 assertTrue(
-                    "a date was passed over: $where",
                     task.seriesBetween(floor.plusDays(1), next.minusDays(1)).isEmpty(),
+                    "a date was passed over: $where",
                 )
             } else {
                 val expected = repeat.addTo(records.maxOf { it.actedDate }, 1)
-                assertTrue("$next is before $expected: $where", next >= expected)
+                assertTrue(next >= expected, "$next is before $expected: $where")
                 for (offset in 0L until ChronoUnit.DAYS.between(expected, next)) {
                     val between = expected.plusDays(offset)
-                    assertTrue("$between was free: $where", records.any { it.dueDate == between })
+                    assertTrue(records.any { it.dueDate == between }, "$between was free: $where")
                 }
             }
             assertEquals("undo: $where", due, pendingDue(task, before + undo(record, now)))

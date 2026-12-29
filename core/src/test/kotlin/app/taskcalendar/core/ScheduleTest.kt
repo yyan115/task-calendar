@@ -2,8 +2,8 @@ package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
+import kotlin.test.assertTrue
 
 class ScheduleTest {
     // 2027-01-02 is a Saturday.
@@ -102,10 +102,9 @@ class ScheduleTest {
         val fixed = entry("2024-02-29", yearly)
         var history = tickPending(fixed, emptyList(), "2024-02-29")
         assertEquals(day("2025-02-28"), pendingDue(fixed, history))
-        for (date in listOf("2025-02-28", "2026-02-28", "2027-02-28")) {
-            history =
-                tickPending(fixed, history, date)
-        }
+        history = tickPending(fixed, history, "2025-02-28")
+        history = tickPending(fixed, history, "2026-02-28")
+        history = tickPending(fixed, history, "2027-02-28")
         assertEquals(day("2028-02-29"), pendingDue(fixed, history))
 
         val counted = entry("2024-02-29", yearly, NextDateRule.FROM_COMPLETION)

@@ -4,10 +4,10 @@ import app.taskcalendar.core.MAX_NOTES
 import app.taskcalendar.core.createEntry
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
+import kotlin.test.assertTrue
 
 /** Enough pages for the tables, and too few for many long notes. */
 private const val PAGES = 24

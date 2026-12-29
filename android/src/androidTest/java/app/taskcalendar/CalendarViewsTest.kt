@@ -18,7 +18,6 @@ import app.taskcalendar.ui.calendar.DAYS_IN_WEEK
 import app.taskcalendar.ui.calendar.startOfWeek
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -26,6 +25,7 @@ import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.YearMonth
+import kotlin.test.assertTrue
 
 /** Opens a view of the calendar from the menu in the top bar. */
 internal fun App.openView(name: String) {
@@ -56,29 +56,31 @@ class CalendarViewsTest {
 
     @Test
     fun theWeekViewStartsOnTheChosenDay() {
-        for ((start, first) in listOf(
-            WeekStart.MONDAY to DayOfWeek.MONDAY,
-            WeekStart.SUNDAY to DayOfWeek.SUNDAY,
-            WeekStart.SATURDAY to DayOfWeek.SATURDAY,
-        )) {
-            container.settings.setFormats(Formats(weekStart = start))
-            if (start == WeekStart.MONDAY) app.openView("week")
-            val week = startOfWeek(today, first)
-            app.await(hasTestTag("header-$week"))
-            val positions =
-                (0L until DAYS_IN_WEEK).map {
-                    app
-                        .onNodeWithTag("header-${week.plusDays(it)}")
-                        .fetchSemanticsNode()
-                        .positionInRoot.x
-                }
-            assertEquals(
-                "the days run from left to right from $first",
-                positions.sorted(),
-                positions,
-            )
-            assertEquals(DAYS_IN_WEEK, positions.toSet().size)
-        }
+        container.settings.setFormats(Formats(weekStart = WeekStart.MONDAY))
+        app.openView("week")
+        assertWeekRunsFrom(DayOfWeek.MONDAY)
+        container.settings.setFormats(Formats(weekStart = WeekStart.SUNDAY))
+        assertWeekRunsFrom(DayOfWeek.SUNDAY)
+        container.settings.setFormats(Formats(weekStart = WeekStart.SATURDAY))
+        assertWeekRunsFrom(DayOfWeek.SATURDAY)
+    }
+
+    private fun assertWeekRunsFrom(first: DayOfWeek) {
+        val week = startOfWeek(today, first)
+        app.await(hasTestTag("header-$week"))
+        val positions =
+            (0L until DAYS_IN_WEEK).map {
+                app
+                    .onNodeWithTag("header-${week.plusDays(it)}")
+                    .fetchSemanticsNode()
+                    .positionInRoot.x
+            }
+        assertEquals(
+            "the days run from left to right from $first",
+            positions.sorted(),
+            positions,
+        )
+        assertEquals(DAYS_IN_WEEK, positions.toSet().size)
     }
 
     @Test
@@ -96,7 +98,7 @@ class CalendarViewsTest {
                 .onNodeWithTag("day-${first.plusDays(1)}")
                 .fetchSemanticsNode()
                 .positionInRoot.x
-        assertTrue("the first day is the leftmost", column < next)
+        assertTrue(column < next, "the first day is the leftmost")
         container.settings.setFormats(Formats(weekStart = WeekStart.MONDAY))
         val monday = startOfWeek(YearMonth.from(today).atDay(1), DayOfWeek.MONDAY)
         app.await(hasTestTag("day-$monday"))
@@ -136,8 +138,8 @@ class CalendarViewsTest {
             ROUNDING_PX,
         )
         assertTrue(
-            "side by side",
             beta.positionInRoot.x >= alpha.positionInRoot.x + alpha.size.width,
+            "side by side",
         )
         assertEquals(
             "alone, so the whole width",

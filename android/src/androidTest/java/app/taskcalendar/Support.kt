@@ -3,7 +3,6 @@ package app.taskcalendar
 import android.app.NotificationManager
 import android.content.Context
 import android.os.ParcelFileDescriptor
-import android.os.SystemClock
 import android.service.notification.StatusBarNotification
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.platform.app.InstrumentationRegistry
@@ -62,30 +61,6 @@ fun shell(command: String): String {
 
 /** Pictures are kept without loss. */
 internal const val PNG_QUALITY = 100
-
-private const val WAIT_MILLIS = 45_000L
-private const val POLL_MILLIS = 100L
-
-/** Asks until there is an answer, or null when the time is up. */
-fun <T : Any> poll(
-    timeoutMillis: Long = WAIT_MILLIS,
-    probe: () -> T?,
-): T? {
-    val end = SystemClock.elapsedRealtime() + timeoutMillis
-    var answer = probe()
-    for (_ in 0 until timeoutMillis / POLL_MILLIS) {
-        if (answer != null || SystemClock.elapsedRealtime() >= end) break
-        SystemClock.sleep(POLL_MILLIS)
-        answer = probe()
-    }
-    return answer
-}
-
-fun <T : Any> waitFor(
-    what: String,
-    timeoutMillis: Long = WAIT_MILLIS,
-    probe: () -> T?,
-): T = checkNotNull(poll(timeoutMillis, probe)) { "Timed out waiting for $what" }
 
 fun notification(title: String): StatusBarNotification? =
     context

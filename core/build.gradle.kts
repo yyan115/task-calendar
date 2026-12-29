@@ -17,7 +17,9 @@ kover.currentProject.sources.excludedSourceSets
 dependencies {
     api(libs.kotlinx.serialization.json)
     testFixturesImplementation(libs.junit4)
+    testFixturesImplementation(libs.kotlin.test)
     testImplementation(libs.junit4)
+    testImplementation(libs.kotlin.test)
     mutation(libs.pitest)
 }
 

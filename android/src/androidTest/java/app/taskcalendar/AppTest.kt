@@ -7,7 +7,6 @@ import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithContentDescription
-import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
@@ -123,10 +122,7 @@ class AppTest {
         app.until { data().records.singleOrNull()?.action == Action.SKIPPED }
 
         app.openTab("CALENDAR")
-        // The grid starts on a Monday, so on a Monday the 1st yesterday is on the previous page.
-        if (app.onAllNodesWithTag("day-$yesterday").fetchSemanticsNodes().isEmpty()) {
-            app.clickDescription("Previous month")
-        }
+        app.showMonthOf(yesterday)
         app.openDay(yesterday)
         app.onNodeWithTag("day-list").assert(hasAnyDescendant(hasText(longDate(yesterday))))
         app.onNodeWithTag("row-Clean filter").assert(hasText("Skipped", substring = true))
@@ -146,32 +142,50 @@ class AppTest {
     }
 
     @Test
-    fun everyTypeOneOffOrRepeatingCanBeAddedEditedAndDeleted() {
-        val types = listOf("Task" to EntryType.TASK, "Event" to EntryType.EVENT)
-        val repeats = listOf(null to null, "Every month" to RepeatUnit.MONTH)
-        for ((type, saved) in types) {
-            for ((repeat, unit) in repeats) {
-                val title = "$type ${repeat ?: "once"}"
-                app.openTab("SCHEDULE")
-                app.add(title, type, repeat)
-                val entry = data().entries.single()
-                assertEquals(saved, entry.type)
-                assertEquals(unit, entry.repeat?.unit)
+    fun aOneOffTaskCanBeAddedEditedAndDeleted() {
+        addEditAndDelete("Task", EntryType.TASK, null, null)
+    }
 
-                app.awaitTag("row-$title")
-                app.clickTag("row-$title")
-                app.clickDescription("Edit")
-                app.onNodeWithTag("title").performTextReplacement("$title edited")
-                app.click("Save")
-                app.until { data().entries.single().title == "$title edited" }
+    @Test
+    fun aRepeatingTaskCanBeAddedEditedAndDeleted() {
+        addEditAndDelete("Task", EntryType.TASK, "Every month", RepeatUnit.MONTH)
+    }
 
-                app.awaitText("$title edited")
-                app.clickDescription("Delete")
-                app.click("Delete")
-                app.until { data().entries.isEmpty() }
-                app.awaitText("Nothing scheduled")
-            }
-        }
+    @Test
+    fun aOneOffEventCanBeAddedEditedAndDeleted() {
+        addEditAndDelete("Event", EntryType.EVENT, null, null)
+    }
+
+    @Test
+    fun aRepeatingEventCanBeAddedEditedAndDeleted() {
+        addEditAndDelete("Event", EntryType.EVENT, "Every month", RepeatUnit.MONTH)
+    }
+
+    private fun addEditAndDelete(
+        type: String,
+        saved: EntryType,
+        repeat: String?,
+        unit: RepeatUnit?,
+    ) {
+        val title = "$type ${repeat ?: "once"}"
+        app.openTab("SCHEDULE")
+        app.add(title, type, repeat)
+        val entry = data().entries.single()
+        assertEquals(saved, entry.type)
+        assertEquals(unit, entry.repeat?.unit)
+
+        app.awaitTag("row-$title")
+        app.clickTag("row-$title")
+        app.clickDescription("Edit")
+        app.onNodeWithTag("title").performTextReplacement("$title edited")
+        app.click("Save")
+        app.until { data().entries.single().title == "$title edited" }
+
+        app.awaitText("$title edited")
+        app.clickDescription("Delete")
+        app.click("Delete")
+        app.until { data().entries.isEmpty() }
+        app.awaitText("Nothing scheduled")
     }
 
     @Test
@@ -230,11 +244,14 @@ class AppTest {
 
     @Test
     fun aDayWithManyItemsCountsTheHiddenOnes() {
-        val crowd = 12
-        runBlocking {
-            repeat(crowd) { val _ = container.repository.create(draft("Item $it", repeat = null)) }
-        }
+        createItems(count = 12)
         app.openDay(today)
         app.awaitTag("row-Item 0")
+    }
+
+    private fun createItems(count: Int) {
+        runBlocking {
+            repeat(count) { val _ = container.repository.create(draft("Item $it", repeat = null)) }
+        }
     }
 }

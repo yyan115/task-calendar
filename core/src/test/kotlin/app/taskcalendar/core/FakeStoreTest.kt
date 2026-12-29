@@ -1,7 +1,7 @@
 package app.taskcalendar.core
 
 /** A store held in memory, as the reference for the contract. */
-internal class MemoryStore : SyncStore {
+internal class FakeStore : SyncStore {
     override val serverId = "memory"
     private var written = 0L
     private val entries = mutableMapOf<String, Pair<Long, Entry>>()
@@ -28,6 +28,6 @@ internal class MemoryStore : SyncStore {
         records.values.filter { it.first > cursor }.map { it.second }
 }
 
-class MemoryStoreTest : SyncStoreContract() {
-    override fun emptyStore(): SyncStore = MemoryStore()
+class FakeStoreTest : SyncStoreContract() {
+    override fun emptyStore(): SyncStore = FakeStore()
 }

@@ -20,11 +20,13 @@ import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import java.util.UUID
+import kotlin.test.assertTrue
 
 private const val ENTRIES = "/api/entries"
 private const val DUE = "/api/due?today=2027-01-02"
@@ -44,6 +46,17 @@ class RequestSecurityTest {
         bearerAuth(token)
         contentType(ContentType.Application.Json)
         setBody(body)
+    }
+
+    private suspend fun Running.read(vararg paths: String) {
+        for (path in paths) client.get(path) { bearerAuth(token) }
+    }
+
+    private suspend fun Running.load(
+        path: String,
+        times: Int,
+    ) {
+        repeat(times) { client.get(path) }
     }
 
     private suspend fun Running.titles(): List<String> =
@@ -86,15 +99,14 @@ class RequestSecurityTest {
             assertEquals(HttpStatusCode.BadRequest, over.status)
         }
 
-    @Test
-    fun `numbers out of range are refused`() =
+    @ParameterizedTest
+    @ValueSource(strings = ["0", "-1", "100000", "99999999999999999999"])
+    fun `numbers out of range are refused`(interval: String) =
         serve(dir) {
-            for (interval in listOf("0", "-1", "100000", "99999999999999999999")) {
-                val body =
-                    """{"title":"a","type":"TASK","date":"2027-01-02",""" +
-                        """"repeat":{"unit":"DAY","interval":$interval}}"""
-                assertEquals(HttpStatusCode.BadRequest, raw(body).status, interval)
-            }
+            val body =
+                """{"title":"a","type":"TASK","date":"2027-01-02",""" +
+                    """"repeat":{"unit":"DAY","interval":$interval}}"""
+            assertEquals(HttpStatusCode.BadRequest, raw(body).status, interval)
         }
 
     @Test
@@ -115,12 +127,16 @@ class RequestSecurityTest {
             assertEquals(HttpStatusCode.BadRequest, raw(body).status)
         }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["{title:'a'}", "title=a", "<a/>", "[1,2]"])
+    fun `one parser reads every request`(body: String) =
+        serve(dir) { assertEquals(HttpStatusCode.BadRequest, raw(body).status, body) }
+
     @Test
-    fun `one parser reads every request`() =
+    fun `a date that is not one is refused as invalid input`() =
         serve(dir) {
-            for (body in listOf("{title:'a'}", "title=a", "<a/>", "[1,2]")) {
-                assertEquals(HttpStatusCode.BadRequest, raw(body).status, body)
-            }
+            val body = """{"title":"a","type":"TASK","date":"2027-13-02"}"""
+            assertEquals(HttpStatusCode.BadRequest, raw(body).status)
         }
 
     @Test
@@ -186,13 +202,12 @@ class RequestSecurityTest {
             assertEquals(HttpStatusCode.PayloadTooLarge, raw(body).status)
         }
 
-    @Test
-    fun `unused methods are refused`() =
+    @ParameterizedTest
+    @ValueSource(strings = ["TRACE", "PATCH", "OPTIONS", "CONNECT", "PROPFIND"])
+    fun `unused methods are refused`(name: String) =
         serve(dir) {
-            for (name in listOf("TRACE", "PATCH", "OPTIONS", "CONNECT", "PROPFIND")) {
-                val answer = client.request(DUE) { method = HttpMethod(name) }
-                assertEquals(HttpStatusCode.MethodNotAllowed, answer.status, name)
-            }
+            val answer = client.request(DUE) { method = HttpMethod(name) }
+            assertEquals(HttpStatusCode.MethodNotAllowed, answer.status, name)
         }
 
     @Test
@@ -213,9 +228,7 @@ class RequestSecurityTest {
         serve(dir) {
             val _ = send(ENTRIES, draft())
             val before = store.cursor()
-            for (path in listOf(DUE, "/api/session", "/api/sessions", "/api/health")) {
-                client.get(path) { bearerAuth(token) }
-            }
+            read(DUE, "/api/session", "/api/sessions", "/api/health")
             assertEquals(before, store.cursor())
         }
 
@@ -272,7 +285,7 @@ class RequestSecurityTest {
     @Test
     fun `health is answered under load`() =
         serve(dir) {
-            repeat(MANY_REQUESTS) { client.get("/api/session") }
+            load("/api/session", MANY_REQUESTS)
             assertEquals(HttpStatusCode.OK, client.get("/api/health").status)
         }
 

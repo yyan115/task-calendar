@@ -47,6 +47,12 @@ test('fits more names into taller days', async () => {
   }
 })
 
+const focused = () => found(document.querySelector<HTMLElement>(':focus'))
+
+const pressDown = (times: number) => {
+  for (let step = 0; step < times; step += 1) fireEvent.keyDown(focused(), { key: 'ArrowDown' })
+}
+
 test('moves between days with the arrow keys, into the next month', async () => {
   const { container } = await openPage()
   const start = cell(container, today)
@@ -54,14 +60,8 @@ test('moves between days with the arrow keys, into the next month', async () => 
   fireEvent.keyDown(start, { key: 'a' })
   fireEvent.keyDown(start, { key: 'ArrowRight' })
   expect(document.activeElement).toBe(cell(container, addDays(today, 1)))
-  const far = shiftMonths(today, 2)
-  let current = found(document.querySelector<HTMLElement>(':focus'))
-  for (let step = 0; step < WEEKS_DOWN; step += 1) {
-    fireEvent.keyDown(current, { key: 'ArrowDown' })
-    current = found(document.querySelector<HTMLElement>(':focus'))
-  }
-  await waitFor(() => expect(monthOf(current.dataset['date'] ?? '')).not.toBe(monthOf(today)))
-  expect(far > today).toBe(true)
+  pressDown(WEEKS_DOWN)
+  await waitFor(() => expect(monthOf(focused().dataset['date'] ?? '')).not.toBe(monthOf(today)))
 })
 
 test('goes to other months by arrows, the picker and a date, and back to today', async () => {

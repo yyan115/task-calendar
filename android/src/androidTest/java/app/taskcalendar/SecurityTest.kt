@@ -16,13 +16,13 @@ import app.taskcalendar.core.MAX_TITLE
 import app.taskcalendar.core.readBackup
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Holds the empty activity that Compose tests start in, which only debug builds have. */
 private const val TEST_HOST = "androidx.activity.ComponentActivity"
@@ -111,26 +111,30 @@ class SecurityTest {
     @Test
     fun importedFilesAreValidated() {
         val tooLong = "a".repeat(MAX_TITLE + 1)
-        val refused =
-            listOf(
-                "not an export",
-                """{"format":"other","version":1,"exportedAt":0,"entries":[],"records":[]}""",
-                """{"format":"task-calendar","version":99,"exportedAt":0,
-                |"entries":[],"records":[]}
-                """.trimMargin(),
-                """{"format":"task-calendar","version":1,"exportedAt":0,"records":[],"entries":[
-                |{"id":"a","title":"$tooLong","type":"TASK","date":"2027-01-02",
-                |"scheduleFrom":0,"updatedAt":0}]}
-                """.trimMargin(),
-                """{"format":"task-calendar","version":1,"exportedAt":0,"records":[],"entries":[
-                |{"id":"../a","title":"A","type":"TASK","date":"2027-01-02",
-                |"scheduleFrom":0,"updatedAt":0}]}
-                """.trimMargin(),
-            )
-        for (file in refused) {
-            assertThrows(file.take(MAX_TITLE), BackupException::class.java) {
-                val _ = readBackup(file)
-            }
+        assertRefused("not an export")
+        assertRefused("""{"format":"other","version":1,"exportedAt":0,"entries":[],"records":[]}""")
+        assertRefused(
+            """{"format":"task-calendar","version":99,"exportedAt":0,
+            |"entries":[],"records":[]}
+            """.trimMargin(),
+        )
+        assertRefused(
+            """{"format":"task-calendar","version":1,"exportedAt":0,"records":[],"entries":[
+            |{"id":"a","title":"$tooLong","type":"TASK","date":"2027-01-02",
+            |"scheduleFrom":0,"updatedAt":0}]}
+            """.trimMargin(),
+        )
+        assertRefused(
+            """{"format":"task-calendar","version":1,"exportedAt":0,"records":[],"entries":[
+            |{"id":"../a","title":"A","type":"TASK","date":"2027-01-02",
+            |"scheduleFrom":0,"updatedAt":0}]}
+            """.trimMargin(),
+        )
+    }
+
+    private fun assertRefused(file: String) {
+        assertThrows(file.take(MAX_TITLE), BackupException::class.java) {
+            val _ = readBackup(file)
         }
     }
 

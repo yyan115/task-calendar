@@ -17,6 +17,7 @@ kotlin {
 dependencies {
     compileOnly(libs.android.gradle.api)
     compileOnly(libs.kotlin.gradle.plugin)
+    compileOnly(libs.kotlin.power.assert.plugin)
     compileOnly(libs.detekt.gradle.plugin)
 }
 

@@ -1,12 +1,12 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneOffset
 import kotlin.random.Random
+import kotlin.test.assertTrue
 
 /** The random data is the same on every run. */
 private const val DATA_SEED = 3
@@ -34,7 +34,10 @@ private data class Sample(
 class GeneratedAgendaTest {
     @Test
     fun `calendar, agenda and notifications agree for random data`() {
-        val random = Random(DATA_SEED)
+        assertAgreement(Random(DATA_SEED))
+    }
+
+    private fun assertAgreement(random: Random) {
         repeat(ROUNDS) { round ->
             val sample = sample(round, random)
             checkCalendar(sample, random)
@@ -91,7 +94,7 @@ class GeneratedAgendaTest {
         val to = from.plusDays(random.nextLong(0, LONGEST_RANGE_DAYS))
         val where = "round ${sample.round}"
         val items = calendarItems(sample.entries, sample.records, from, to, sample.today)
-        assertTrue(where, items.all { it.date in from..to })
+        assertTrue(items.all { it.date in from..to }, where)
         val distinct = items.map { it.entryId to it.date }.distinct()
         assertEquals("duplicates, $where", items.size, distinct.size)
         assertEquals("order, $where", items.map { it.date }.sorted(), items.map { it.date })
@@ -100,7 +103,7 @@ class GeneratedAgendaTest {
             val pending = pendingDue(entry, sample.records)
             checkStates(own, pending, sample.today, where)
             if (pending != null && pending in from..to) {
-                assertTrue("pending missing, $where", own.any { it.date == pending })
+                assertTrue(own.any { it.date == pending }, "pending missing, $where")
             }
         }
     }
@@ -113,13 +116,13 @@ class GeneratedAgendaTest {
         where: String,
     ) {
         val waiting = own.filter { it.state == ItemState.DUE || it.state == ItemState.OVERDUE }
-        assertTrue(where, waiting.size <= 1)
-        assertTrue(where, waiting.all { it.date == pending })
-        assertTrue(where, waiting.all { (it.date < today) == (it.state == ItemState.OVERDUE) })
+        assertTrue(waiting.size <= 1, where)
+        assertTrue(waiting.all { it.date == pending }, where)
+        assertTrue(waiting.all { (it.date < today) == (it.state == ItemState.OVERDUE) }, where)
         val planned = own.filter { it.state == ItemState.PLANNED }
         assertTrue(
-            "planned too early, $where",
             planned.all { it.date > today && it.date > requireNotNull(pending) },
+            "planned too early, $where",
         )
     }
 
@@ -129,9 +132,9 @@ class GeneratedAgendaTest {
         val due = dueList(sample.entries, sample.records, today)
         val all = due.overdue + due.today + due.upcoming
         assertEquals(where, all.size, all.map { it.entryId }.distinct().size)
-        assertTrue(where, due.overdue.all { it.date < today && it.type == EntryType.TASK })
-        assertTrue(where, due.today.all { it.date == today })
-        assertTrue(where, due.upcoming.all { it.date > today })
+        assertTrue(due.overdue.all { it.date < today && it.type == EntryType.TASK }, where)
+        assertTrue(due.today.all { it.date == today }, where)
+        assertTrue(due.upcoming.all { it.date > today }, where)
     }
 
     private fun checkNotifications(
@@ -158,10 +161,10 @@ class GeneratedAgendaTest {
                 .distinct()
                 .size,
         )
-        assertTrue(where, first.post.all { it.date.atTime(it.time) in setUp..now })
-        assertTrue(where, first.next?.let { it > now } ?: true)
-        assertTrue(where, first.post.all { it.key in first.current })
+        assertTrue(first.post.all { it.date.atTime(it.time) in setUp..now }, where)
+        assertTrue(first.next?.let { it > now } ?: true, where)
+        assertTrue(first.post.all { it.key in first.current }, where)
         val again = plan(first.post.map { it.key }.toSet())
-        assertTrue("repeated, $where", again.post.isEmpty())
+        assertTrue(again.post.isEmpty(), "repeated, $where")
     }
 }

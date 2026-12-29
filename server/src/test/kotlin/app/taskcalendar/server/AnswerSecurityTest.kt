@@ -18,10 +18,12 @@ import io.ktor.server.routing.routing
 import io.ktor.server.testing.testApplication
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
+import kotlin.test.assertTrue
 
 private const val DUE = "/api/due?today=2027-01-02"
 private const val PAGE = "<!doctype html><title>Page</title>"
@@ -50,6 +52,21 @@ class AnswerSecurityTest {
 
     private suspend fun Running.data(): HttpResponse = client.get(DUE) { bearerAuth(token) }
 
+    private fun refusesFrames(answer: HttpResponse) {
+        val policy = answer.headers["Content-Security-Policy"].orEmpty()
+        assertTrue("frame-ancestors 'none'" in policy)
+    }
+
+    private fun namesItsType(answer: HttpResponse) {
+        assertTrue(answer.contentType() != null, answer.toString())
+    }
+
+    private suspend fun revealsNothing(answer: HttpResponse) {
+        assertNull(answer.headers[HttpHeaders.Server])
+        assertNull(answer.headers["X-Powered-By"])
+        assertTrue("ktor" !in answer.bodyAsText().lowercase())
+    }
+
     private fun header(
         name: String,
         onPage: String,
@@ -73,23 +90,19 @@ class AnswerSecurityTest {
     fun `resources are not shared across origins`() =
         header("Cross-Origin-Resource-Policy", "same-origin")
 
-    @Test
-    fun `content security policy is sent`() =
+    @ParameterizedTest
+    @ValueSource(strings = ["default-src 'self'", "object-src 'none'", "base-uri 'none'"])
+    fun `content security policy is sent`(part: String) =
         serve(dir, web()) {
             val policy = page("/").headers["Content-Security-Policy"].orEmpty()
-            for (part in listOf("default-src 'self'", "object-src 'none'", "base-uri 'none'")) {
-                assertTrue(part in policy, part)
-            }
+            assertTrue(part in policy, part)
         }
 
     @Test
-    fun `the page cannot be framed`() =
-        serve(dir, web()) {
-            for (answer in listOf(page("/"), data())) {
-                val policy = answer.headers["Content-Security-Policy"].orEmpty()
-                assertTrue("frame-ancestors 'none'" in policy)
-            }
-        }
+    fun `the page cannot be framed`() = serve(dir, web()) { refusesFrames(page("/")) }
+
+    @Test
+    fun `an answer with data cannot be framed`() = serve(dir) { refusesFrames(data()) }
 
     @Test
     fun `api answers cannot be rendered as pages`() =
@@ -135,10 +148,10 @@ class AnswerSecurityTest {
     @Test
     fun `every answer names its content type`() =
         serve(dir, web()) {
-            val answers = listOf(page("/"), page("/assets/app.js"), data(), signIn("x"))
-            for (answer in answers) {
-                assertTrue(answer.contentType() != null, answer.toString())
-            }
+            namesItsType(page("/"))
+            namesItsType(page("/assets/app.js"))
+            namesItsType(data())
+            namesItsType(signIn("x"))
         }
 
     @Test
@@ -153,11 +166,10 @@ class AnswerSecurityTest {
     @Test
     fun `no versions are revealed`() =
         serve(dir, web()) {
-            for (answer in listOf(page("/"), data(), page("/api/health"), page("/nothing"))) {
-                assertNull(answer.headers[HttpHeaders.Server])
-                assertNull(answer.headers["X-Powered-By"])
-                assertTrue("ktor" !in answer.bodyAsText().lowercase())
-            }
+            revealsNothing(page("/"))
+            revealsNothing(data())
+            revealsNothing(page("/api/health"))
+            revealsNothing(page("/nothing"))
         }
 
     @Test
@@ -178,22 +190,16 @@ class AnswerSecurityTest {
             assertTrue("default-src 'self'" in policy && "http" !in policy)
         }
 
-    @Test
-    fun `served files cannot leave the web folder`() =
-        serve(dir, web()) {
-            val ways =
-                listOf("/../secret.txt", "/%2e%2e/secret.txt", "/assets/..%2f..%2fsecret.txt")
-            for (way in ways) {
-                assertTrue(page(way).bodyAsText() != "secret", way)
-            }
-        }
+    @ParameterizedTest
+    @ValueSource(strings = ["/../secret.txt", "/%2e%2e/secret.txt", "/assets/..%2f..%2fsecret.txt"])
+    fun `served files cannot leave the web folder`(way: String) =
+        serve(dir, web()) { assertTrue(page(way).bodyAsText() != "secret", way) }
 
-    @Test
-    fun `no source control files are served`() =
+    @ParameterizedTest
+    @ValueSource(strings = ["/.git/config", "/.env"])
+    fun `no source control files are served`(path: String) =
         serve(dir, web()) {
-            for (path in listOf("/.git/config", "/.env")) {
-                assertTrue(page(path).status.value >= HttpStatusCode.BadRequest.value, path)
-            }
+            assertTrue(page(path).status.value >= HttpStatusCode.BadRequest.value, path)
         }
 
     @Test

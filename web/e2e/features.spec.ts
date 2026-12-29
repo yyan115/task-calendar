@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Locator, type Page } from '@playwright/test'
 import { clearData, create, dayCell, iso, isWide, openSchedule, openDay, password, shortToday, signIn, weekly } from './support'
 
 const UNAUTHORIZED = 401
@@ -81,49 +81,73 @@ test('completing with a remark saves both', async ({ page }) => {
   await expect(page.getByRole('region', { name: 'Upcoming' })).toContainText('Water plants')
 })
 
-for (const type of ['Task', 'Event'] as const) {
-  for (const repeat of ['NONE', 'MONTH']) {
-    const kind = `${repeat === 'NONE' ? 'one-off' : 'repeating'} ${type.toLowerCase()}`
-    test(`a ${kind} can be added, edited and deleted`, async ({ page }) => {
-      const title = `Entry ${kind}`
-      await signIn(page)
-      await page.getByRole('button', { name: 'New', exact: true }).click()
-      const form = page.getByRole('dialog', { name: 'New task' })
-      await form.getByLabel('Title').fill(title)
-      await form.getByRole('radio', { name: type }).check()
-      const named = page.getByRole('dialog', { name: `New ${type.toLowerCase()}` })
-      await named.getByLabel('Repeat').selectOption(repeat)
-      await named.getByRole('button', { name: 'Save' }).click()
-      await expect(named).toBeHidden()
-
-      await openSchedule(page)
-      await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
-      const panel = page.getByRole('region', { name: title })
-      await expect(panel.locator('.tag')).toHaveText(type)
-      if (repeat === 'NONE') {
-        await expect(panel.getByText('Repeat', { exact: true })).toHaveCount(0)
-        if (type === 'Task') await expect(panel.getByText('Due', { exact: true })).toBeVisible()
-      } else {
-        await expect(panel).toContainText('Every month')
-        if (type === 'Task') await expect(panel.getByText('Next due', { exact: true })).toBeVisible()
-      }
-      if (type === 'Event') await expect(panel.getByRole('button', { name: 'Done' })).toHaveCount(0)
-
-      await panel.getByRole('button', { name: 'Edit' }).click()
-      const edit = page.getByRole('dialog', { name: `Edit ${type.toLowerCase()}` })
-      await edit.getByLabel('Title').fill(`${title} edited`)
-      await edit.getByLabel('Notes').fill('A note')
-      await edit.getByRole('button', { name: 'Save' }).click()
-
-      const edited = page.getByRole('region', { name: `${title} edited` })
-      await expect(edited).toContainText('A note')
-      await edited.getByRole('button', { name: 'Delete' }).click()
-      await page.getByRole('dialog', { name: `Delete ${type.toLowerCase()}` }).getByRole('button', { name: 'Delete' }).click()
-      await expect(edited).toBeHidden()
-      await expect(page.getByText(title)).toHaveCount(0)
-    })
-  }
+interface Kind {
+  type: 'Task' | 'Event'
+  repeat: 'NONE' | 'MONTH'
 }
+
+/** Adds an entry of a kind, lets [shows] look at its page, then edits and deletes it. */
+async function addEditAndDelete(page: Page, { type, repeat }: Kind, shows: (panel: Locator) => Promise<void>) {
+  const title = `Entry ${type} ${repeat}`
+  await signIn(page)
+  await page.getByRole('button', { name: 'New', exact: true }).click()
+  const form = page.getByRole('dialog', { name: 'New task' })
+  await form.getByLabel('Title').fill(title)
+  await form.getByRole('radio', { name: type }).check()
+  const named = page.getByRole('dialog', { name: `New ${type.toLowerCase()}` })
+  await named.getByLabel('Repeat').selectOption(repeat)
+  await named.getByRole('button', { name: 'Save' }).click()
+  await expect(named).toBeHidden()
+
+  await openSchedule(page)
+  await page.getByRole('button', { name: new RegExp(`^${title}`) }).click()
+  const panel = page.getByRole('region', { name: title })
+  await expect(panel.locator('.tag')).toHaveText(type)
+  await shows(panel)
+
+  await panel.getByRole('button', { name: 'Edit' }).click()
+  const edit = page.getByRole('dialog', { name: `Edit ${type.toLowerCase()}` })
+  await edit.getByLabel('Title').fill(`${title} edited`)
+  await edit.getByLabel('Notes').fill('A note')
+  await edit.getByRole('button', { name: 'Save' }).click()
+
+  const edited = page.getByRole('region', { name: `${title} edited` })
+  await expect(edited).toContainText('A note')
+  await edited.getByRole('button', { name: 'Delete' }).click()
+  await page.getByRole('dialog', { name: `Delete ${type.toLowerCase()}` }).getByRole('button', { name: 'Delete' }).click()
+  await expect(edited).toBeHidden()
+  await expect(page.getByText(title)).toHaveCount(0)
+}
+
+const exactly = (panel: Locator, text: string) => panel.getByText(text, { exact: true })
+
+test('a one-off task shows its due date and can be edited and deleted', async ({ page }) => {
+  await addEditAndDelete(page, { type: 'Task', repeat: 'NONE' }, async (panel) => {
+    await expect(exactly(panel, 'Repeat')).toHaveCount(0)
+    await expect(exactly(panel, 'Due')).toBeVisible()
+  })
+})
+
+test('a repeating task shows its next date and can be edited and deleted', async ({ page }) => {
+  await addEditAndDelete(page, { type: 'Task', repeat: 'MONTH' }, async (panel) => {
+    await expect(panel).toContainText('Every month')
+    await expect(exactly(panel, 'Next due')).toBeVisible()
+  })
+})
+
+test('a one-off event has nothing to mark as done and can be edited and deleted', async ({ page }) => {
+  await addEditAndDelete(page, { type: 'Event', repeat: 'NONE' }, async (panel) => {
+    await expect(exactly(panel, 'Repeat')).toHaveCount(0)
+    await expect(panel.getByRole('button', { name: 'Done' })).toHaveCount(0)
+  })
+})
+
+test('a repeating event shows its repeat and can be edited and deleted', async ({ page }) => {
+  await addEditAndDelete(page, { type: 'Event', repeat: 'MONTH' }, async (panel) => {
+    await expect(panel).toContainText('Every month')
+    await expect(panel.getByRole('button', { name: 'Done' })).toHaveCount(0)
+  })
+})
 
 test('a custom repeat and times are saved', async ({ page }) => {
   await signIn(page)
@@ -158,6 +182,13 @@ test('leaving a changed form asks first', async ({ page }) => {
   await expect(form).toBeHidden()
 })
 
+/** A narrow screen shows the day over the month. A wide one has both side by side. */
+async function closeDayPanel(page: Page) {
+  if (isWide(page)) return
+  await page.locator('.day-panel').getByRole('button', { name: 'Close' }).click()
+  await expect(page.locator('.day-panel')).toBeHidden()
+}
+
 test('Back and reloading return to the same month and entry', async ({ page }) => {
   const later = new Date()
   later.setDate(MIDDLE_OF_MONTH)
@@ -182,11 +213,8 @@ test('Back and reloading return to the same month and entry', async ({ page }) =
   await expect(panel).toBeHidden()
   await expect(month).toBeVisible()
   await expect(dayCell(page, date)).toBeVisible()
-  if (!isWide(page)) {
-    await page.locator('.day-panel').getByRole('button', { name: 'Close' }).click()
-    await expect(page.locator('.day-panel')).toBeHidden()
-    await expect(month).toBeVisible()
-  }
+  await closeDayPanel(page)
+  await expect(month).toBeVisible()
 })
 
 test('the calendar works with the keyboard alone', async ({ page }) => {

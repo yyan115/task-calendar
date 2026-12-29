@@ -118,6 +118,10 @@ class SerializationTest {
                         )
                 },
             )
+        assertEveryCombinationSurvives(parts)
+    }
+
+    private fun assertEveryCombinationSurvives(parts: List<(SyncRequest) -> SyncRequest>) {
         for (chosen in 0 until (1 shl parts.size)) {
             val request =
                 parts.foldIndexed(SyncRequest()) { index, built, add ->

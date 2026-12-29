@@ -10,14 +10,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.sync.SyncError
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.net.InetSocketAddress
 import java.net.Socket
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** A server on the host of the emulator with a certificate that no authority signed. */
 private const val SELF_SIGNED_HOST = "10.0.2.2"

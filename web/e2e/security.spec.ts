@@ -56,8 +56,9 @@ test('an out of date browser is told so', async ({ page }) => {
   await expect(page.getByLabel('Password')).toHaveCount(0)
 })
 
-test('every request has a time limit', async ({ page }) => {
-  await page.addInitScript(() => {
+/** Notes, in the page, each request that is sent without a signal to end it. */
+const noteUnlimitedRequests = (page: Page) =>
+  page.addInitScript(() => {
     const send = window.fetch.bind(window)
     const unlimited: string[] = []
     Object.assign(window, { unlimited })
@@ -66,6 +67,9 @@ test('every request has a time limit', async ({ page }) => {
       return send(input, init)
     }
   })
+
+test('every request has a time limit', async ({ page }) => {
+  await noteUnlimitedRequests(page)
   await signIn(page)
   await openSchedule(page)
   expect(await flag(page, 'unlimited')).toEqual([])
@@ -108,11 +112,17 @@ test('no data is kept in browser storage', async ({ page }) => {
   expect(stored).not.toContain('session')
 })
 
-test('the page keeps to its content security policy', async ({ page }) => {
+/** What the console says that the policy of the page refused. */
+function refusedByPolicy(page: Page): string[] {
   const refused: string[] = []
   page.on('console', (message) => {
     if (message.text().includes('Content Security Policy')) refused.push(message.text())
   })
+  return refused
+}
+
+test('the page keeps to its content security policy', async ({ page }) => {
+  const refused = refusedByPolicy(page)
   await create(page.context().request, { title: 'Take out recycling' })
   await signIn(page)
   await openSchedule(page)

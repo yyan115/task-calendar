@@ -15,12 +15,14 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.ValueSource
 import java.io.File
 import java.security.MessageDigest
 import java.util.Base64
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.days
 
 private const val SESSION = "/api/session"
@@ -35,6 +37,17 @@ class SessionSecurityTest {
 
     private suspend fun Running.status(token: String): HttpStatusCode =
         client.get(SESSION) { bearerAuth(token) }.status
+
+    private suspend fun Running.useEvery(
+        step: Long,
+        times: Int,
+        used: String,
+    ) {
+        repeat(times) {
+            clock.now += step
+            assertEquals(HttpStatusCode.NoContent, status(used))
+        }
+    }
 
     @Test
     fun `a session needs a sign in`() =
@@ -74,10 +87,7 @@ class SessionSecurityTest {
         serve(dir) {
             val used = token
             val step = (IDLE_LIMIT - 1.days).inWholeMilliseconds
-            repeat((SESSION_LIFETIME / (IDLE_LIMIT - 1.days)).toInt()) {
-                clock.now += step
-                assertEquals(HttpStatusCode.NoContent, status(used))
-            }
+            useEvery(step, (SESSION_LIFETIME / (IDLE_LIMIT - 1.days)).toInt(), used)
             clock.now += step
             assertEquals(HttpStatusCode.Unauthorized, status(used))
         }
@@ -121,24 +131,23 @@ class SessionSecurityTest {
             assertEquals(HttpStatusCode.NotFound, end(PASSWORD).status)
         }
 
-    @Test
-    fun `every data route needs a session`() =
-        serve(dir) {
-            val routes =
-                listOf(
-                    "/api/session",
-                    "/api/sessions",
-                    "/api/due?today=2027-01-02",
-                    "/api/calendar?from=2027-01-01&to=2027-01-02&today=2027-01-02",
-                    "/api/entries/a",
-                )
-            for (route in routes) {
-                assertEquals(HttpStatusCode.Unauthorized, client.get(route).status, route)
-            }
-            for (route in listOf("/api/entries", "/api/sync", "/api/entries/a/records")) {
-                assertEquals(HttpStatusCode.Unauthorized, client.post(route).status, route)
-            }
-        }
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "/api/session",
+            "/api/sessions",
+            "/api/due?today=2027-01-02",
+            "/api/calendar?from=2027-01-01&to=2027-01-02&today=2027-01-02",
+            "/api/entries/a",
+        ],
+    )
+    fun `every route that reads data needs a session`(route: String) =
+        serve(dir) { assertEquals(HttpStatusCode.Unauthorized, client.get(route).status, route) }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["/api/entries", "/api/sync", "/api/entries/a/records"])
+    fun `every route that writes data needs a session`(route: String) =
+        serve(dir) { assertEquals(HttpStatusCode.Unauthorized, client.post(route).status, route) }
 
     @Test
     fun `secrets never travel in the address`() =
