@@ -4,7 +4,8 @@
 #
 # Not run here: branches, nightly, reports and repository-settings read GitHub; benchmarks reads the
 # results of a device; flaky reads repeated runs; fix runs on the branch of a fix; reproducible
-# compares two release builds (scripts/check-reproducible.sh); vulnerabilities needs the network.
+# compares two release builds (scripts/check-reproducible.sh); scorecard reads GitHub;
+# vulnerabilities needs the network.
 set -euo pipefail
 # A command that fails inside $( ) ends the script too.
 shopt -s inherit_errexit
