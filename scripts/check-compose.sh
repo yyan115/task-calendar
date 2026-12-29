@@ -5,6 +5,8 @@ set -euo pipefail
 shopt -s inherit_errexit
 
 export APP_PASSWORD=test-password
+# What the server logged is kept for the job to upload when a step fails.
+trap 'docker compose logs >compose.log 2>&1 || true' ERR
 base=http://localhost:8080
 
 wait_healthy() {

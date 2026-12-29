@@ -31,13 +31,20 @@ dependencies {
 
 fun ktlintTask(
     name: String,
-    vararg options: String,
+    vararg arguments: String,
 ) = tasks.register<JavaExec>(name) {
     group = "verification"
     classpath = ktlint
     mainClass.set("io.github.ktlint.core.Main")
-    args(*options, "**/*.kt", "**/*.kts", "!**/build/**")
+    args(*arguments)
 }
 
-ktlintTask("ktlintCheck")
-ktlintTask("ktlintFormat", "--format")
+val sources = arrayOf("**/*.kt", "**/*.kts", "!**/build/**", "!checks/faults/**")
+ktlintTask("ktlintCheck", *sources)
+ktlintTask("ktlintFormat", "--format", *sources)
+// The planted faults are checked on their own. The task fails when ktlint finds them.
+ktlintTask(
+    "ktlintFaults",
+    "--reporter=json,output=build/faults/ktlint.json",
+    "checks/faults/ktlint/*.kt",
+)

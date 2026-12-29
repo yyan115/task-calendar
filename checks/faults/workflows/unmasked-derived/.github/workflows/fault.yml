@@ -1,0 +1,23 @@
+name: Fault
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: fault
+  cancel-in-progress: true
+
+jobs:
+  fault:
+    name: Fault
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - run: |
+          token=$(echo "$TOKEN_BASE64" | base64 -d)
+          deploy "$token"
+        env:
+          TOKEN_BASE64: ${{ secrets.TOKEN_BASE64 }}

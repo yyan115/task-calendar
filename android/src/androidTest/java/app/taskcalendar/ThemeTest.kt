@@ -75,6 +75,15 @@ class ThemeTest {
             Triple("dark black", true, true),
         )
 
+    /** The planted fault: a scheme with text of the colour of its page. */
+    @Test
+    fun aPaleSchemeIsReported() {
+        val scheme = colorSchemeFor(Appearance(), false, context)
+        val pale = scheme.copy(onSurface = scheme.background)
+        val found = problems("pale", pale)
+        assertTrue(found.joinToString("\n"), found.any { it.startsWith("pale text") })
+    }
+
     @Test
     fun everyPaletteIsReadable() {
         val found =

@@ -1,0 +1,358 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  scripts:
+    name: Scripts and workflows
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-scripts.sh
+
+  server:
+    name: Rules and server
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      # --rerun runs the tests even when Gradle has a cached result.
+      - run: ./gradlew -PskipAndroid :core:test --rerun :server:test --rerun :server:installDist
+      - run: python3 scripts/summarize-tests.py core/build/test-results server/build/test-results
+      - name: Mutation testing of the rules
+        run: |
+          ./gradlew -PskipAndroid :core:mutationTest
+          python3 scripts/check-mutations.py
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutation-report
+          path: core/build/reports/pitest
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: server-test-reports
+          path: "*/build/reports/tests"
+
+  web:
+    name: Web page
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      APP_PASSWORD: test-password
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: ./gradlew -PskipAndroid :server:installDist
+      - run: npm ci
+        working-directory: web
+      - run: npm run lint
+        working-directory: web
+      - run: npm run build
+        working-directory: web
+      - run: npx playwright install --with-deps chromium firefox webkit
+        working-directory: web
+      - run: scripts/start-test-server.sh "$PWD/web/dist"
+      - run: npm run e2e
+        working-directory: web
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: web-test-report
+          path: |
+            web/playwright-report
+            web/test-results
+            server.log
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-web
+          path: web/screens
+          retention-days: 7
+
+  compose:
+    name: Docker Compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: scripts/check-compose.sh
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: compose-logs
+          path: compose.log
+          if-no-files-found: ignore
+
+  android:
+    name: Android API ${{ matrix.api }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        # Android 12, 12L, 13, 14, 15, 16 and 17.
+        api: ["31", "32", "33", "34", "35", "36", "37.0"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :server:installDist :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
+      - run: scripts/create-avd.sh "$API"
+        env:
+          API: ${{ matrix.api }}
+      - run: scripts/start-emulator.sh
+      - run: scripts/start-test-server.sh
+      - name: App tests, gesture navigation
+        run: scripts/run-app-tests.sh gestural
+      - name: Screen and app tests, three-button navigation
+        run: >-
+          scripts/run-app-tests.sh threebutton
+          app.taskcalendar.AppTest,app.taskcalendar.StateTest,app.taskcalendar.ScreenRulesTest
+      - name: Closed app, offline and restart checks
+        run: scripts/check-device.sh
+      - name: Permission, update, time zone, daylight saving and battery checks
+        run: scripts/check-notifications.sh
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-reports-${{ matrix.api }}
+          path: |
+            android/build/reports
+            android/build/outputs/androidTest-results
+            emulator.log
+            server.log
+
+  standalone:
+    name: Version without server
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :android:assembleStandaloneDebug :android:assembleStandaloneDebugAndroidTest
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - name: App and screen tests
+        run: >-
+          FLAVOR=standalone scripts/run-app-tests.sh gestural
+          app.taskcalendar.StandaloneTest,app.taskcalendar.AppTest,app.taskcalendar.StateTest,app.taskcalendar.ScreenRulesTest
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-reports-standalone
+          path: |
+            android/build/reports
+            android/build/outputs/androidTest-results
+            emulator.log
+
+  layout:
+    name: Layout ${{ matrix.size }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        size: [small, phone, large, fold-closed, fold-open, tablet]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - run: scripts/install-apps.sh
+      - run: scripts/layout-matrix.sh "$SIZE" screens
+        env:
+          SIZE: ${{ matrix.size }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-${{ matrix.size }}
+          path: screens
+          retention-days: 7
+
+  themes:
+    name: Themes
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: ./gradlew :android:assembleSyncDebug :android:assembleSyncDebugAndroidTest
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - run: scripts/install-apps.sh
+      - run: scripts/theme-matrix.sh screens
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-themes
+          path: screens
+          retention-days: 7
+
+  lint:
+    name: Lint and wording
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: python3 scripts/check-wording.py
+      - run: python3 scripts/check-colours.py
+      - run: python3 scripts/check-layers.py
+      - run: python3 scripts/check-size.py
+      - run: python3 scripts/check-constructs.py
+      - name: Planted faults of the project's checks
+        run: python3 scripts/check-faults.py trees
+      - run: >-
+          ./gradlew ktlintCheck
+          :core:detektMain :core:detektTest :core:detektTestFixtures
+          :server:detektMain :server:detektTest :checks:recursion:detektMain
+          :android:detektStandaloneDebug :android:detektSyncDebug
+          :android:detektStandaloneDebugAndroidTest :android:detektSyncDebugAndroidTest
+      - name: Planted faults of the analyzers
+        run: python3 scripts/check-faults.py kotlin
+      - name: Recursion in the compiled classes
+        run: >-
+          ./gradlew :core:testClasses :server:testClasses
+          :android:compileStandaloneDebugAndroidTestKotlin :android:compileSyncDebugAndroidTestKotlin
+          :checks:recursion:run
+          --args="core/build/classes server/build/classes android/build/intermediates/built_in_kotlinc"
+      - run: >-
+          ./gradlew :android:lintStandaloneDebug :android:lintSyncDebug
+          :android:lintStandaloneRelease :android:lintSyncRelease
+      - name: Permissions of both versions
+        run: |
+          ./gradlew :android:assembleRelease
+          scripts/check-permissions.sh android/build/outputs/apk/standalone/release/*.apk none
+          scripts/check-permissions.sh android/build/outputs/apk/sync/release/*.apk internet
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lint-report
+          path: android/build/reports/lint-results-*
+
+  upgrade:
+    name: Update from the previous release
+    # Forks have no signing key.
+    if: >-
+      github.actor != 'dependabot[bot]' &&
+      (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PREVIOUS: v0.4.0
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Server data
+        run: scripts/check-server-upgrade.sh "$PREVIOUS"
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - name: Build the signed app
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SIGNING_KEYSTORE: ${{ runner.temp }}/release.keystore
+          SIGNING_STORE_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_KEY_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_KEY_ALIAS: task-calendar
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$SIGNING_KEYSTORE"
+          ./gradlew :android:assembleRelease :server:installDist
+          rm "$SIGNING_KEYSTORE"
+          gh release download "$PREVIOUS" --pattern 'task-calendar-[0-9]*.apk' --dir previous
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - run: scripts/start-test-server.sh
+      - name: App data, updated to the version with server sync
+        run: scripts/check-app-upgrade.sh previous/*.apk android/build/outputs/apk/sync/release/android-sync-release.apk sync
+      - name: App data, updated to the version without server
+        run: >-
+          scripts/check-app-upgrade.sh previous/*.apk
+          android/build/outputs/apk/standalone/release/android-standalone-release.apk standalone
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: upgrade-logs
+          path: |
+            emulator.log
+            server.log
