@@ -5,7 +5,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import app.taskcalendar.R
 import app.taskcalendar.data.AppDatabase
 import app.taskcalendar.server.ExchangeResult
@@ -57,6 +56,5 @@ class SyncFeature(
     }
 
     @Composable
-    override fun Content(sync: suspend () -> Unit) =
-        ServerPage(viewModel { SyncViewModel(this@SyncFeature, sync) })
+    override fun Content(sync: suspend () -> Unit) = ServerPage(this, sync)
 }

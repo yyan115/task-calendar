@@ -32,7 +32,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import app.taskcalendar.R
+import app.taskcalendar.sync.SyncFeature
 import app.taskcalendar.sync.SyncStatus
 import app.taskcalendar.sync.SyncViewModel
 import app.taskcalendar.sync.rememberWithLocalNetwork
@@ -43,9 +45,14 @@ import java.time.Instant
 import java.time.ZoneId
 
 @Composable
-fun ServerPage(model: SyncViewModel) {
-    val status by model.status.collectAsStateWithLifecycle()
-    val attempt by model.signInState.collectAsStateWithLifecycle()
+fun ServerPage(
+    feature: SyncFeature,
+    sync: suspend () -> Unit,
+) {
+    val model = viewModel { SyncViewModel(feature, sync) }
+    val state by model.uiState.collectAsStateWithLifecycle()
+    val status = state.status
+    val attempt = state.attempt
     val resources = LocalResources.current
     val context = LocalContext.current
 

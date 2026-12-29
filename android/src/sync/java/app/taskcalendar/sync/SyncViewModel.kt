@@ -2,9 +2,12 @@ package app.taskcalendar.sync
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import app.taskcalendar.ui.SUBSCRIPTION_MILLIS
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 /** How the last attempt to sign in went. */
@@ -15,16 +18,28 @@ data class SignInState(
     val accepted: SavedPassword? = null,
 )
 
+/** What the server page shows. */
+data class ServerUiState(
+    val status: SyncStatus,
+    val attempt: SignInState,
+)
+
 /** The actions of the server page. */
 class SyncViewModel(
     private val feature: SyncFeature,
     private val sync: suspend () -> Unit,
 ) : ViewModel() {
-    val status = feature.settings.status
     val savedPasswords get() = feature.savedPasswords
 
     private val attempt = MutableStateFlow(SignInState())
-    val signInState: StateFlow<SignInState> = attempt.asStateFlow()
+
+    val uiState: StateFlow<ServerUiState> =
+        combine(feature.settings.status, attempt, ::ServerUiState)
+            .stateIn(
+                viewModelScope,
+                SharingStarted.WhileSubscribed(SUBSCRIPTION_MILLIS),
+                ServerUiState(feature.settings.status.value, attempt.value),
+            )
 
     fun signIn(
         address: String,

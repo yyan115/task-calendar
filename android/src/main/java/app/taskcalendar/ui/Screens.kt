@@ -1,6 +1,8 @@
 package app.taskcalendar.ui
 
-import androidx.activity.compose.BackHandler
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.togetherWith
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
@@ -8,9 +10,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation3.runtime.entryProvider
+import androidx.navigation3.ui.NavDisplay
 import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.Entry
@@ -18,8 +22,8 @@ import app.taskcalendar.data.CalendarData
 import kotlinx.coroutines.flow.MutableStateFlow
 
 /**
- * One screen at a time: the editor, an entry, or the tabs. Each keeps its own saved state, so
- * going back returns to the same month, scroll position and typed text.
+ * One screen at a time, from a back stack. Each keeps its own saved state, so going back returns to
+ * the same month, scroll position and typed text.
  */
 @Composable
 internal fun Screens(
@@ -31,9 +35,7 @@ internal fun Screens(
     val today by viewModel.today.collectAsStateWithLifecycle()
     val places = rememberPlaces(today, viewModel.calendarView) { viewModel.calendarView = it }
     val session = Session(viewModel, settings, data, today, places)
-    val holder = rememberSaveableStateHolder()
     val snackbar = remember { SnackbarHostState() }
-    val actions = itemActions(session)
     AnnounceTicks(viewModel, snackbar)
     OpenRequested(openEntry, places)
     val viewed = places.detail?.let { data.entry(it) }
@@ -41,32 +43,41 @@ internal fun Screens(
         if (places.detail != null && viewed == null) places.detail = null
     }
 
-    val editing = places.editor
-    when {
-        editing != null -> {
-            holder.SaveableStateProvider("editor:$editing") {
-                EditorRoute(session, editing) {
-                    places.editor = null
-                    holder.removeState("editor:$editing")
-                }
-            }
-        }
-
-        viewed != null -> {
-            holder.SaveableStateProvider("detail:${viewed.id}") {
-                DetailRoute(session, viewed) {
-                    places.detail = null
-                    holder.removeState("detail:${viewed.id}")
-                }
-            }
-        }
-
-        else -> {
-            holder.SaveableStateProvider("home") { Home(session, actions, snackbar) }
-        }
-    }
+    ScreenStack(session, snackbar)
 
     ResultRoute(session)
+}
+
+/** A screen replaces another at once, without a movement. */
+internal fun instantly() = EnterTransition.None togetherWith ExitTransition.None
+
+@Composable
+private fun ScreenStack(
+    session: Session,
+    snackbar: SnackbarHostState,
+) {
+    // The screens of the stack read the latest data, however long ago they were put on it.
+    val current by rememberUpdatedState(session)
+    NavDisplay(
+        backStack = session.places.screens,
+        onBack = { val _ = current.places.screens.removeLastOrNull() },
+        transitionSpec = { instantly() },
+        popTransitionSpec = { instantly() },
+        predictivePopTransitionSpec = { instantly() },
+        entryProvider =
+            entryProvider {
+                entry<Screen.Tabs> { Home(current, itemActions(current), snackbar) }
+                entry<Screen.Detail> { screen ->
+                    // Gone for a moment when another device has deleted it.
+                    current.data.entry(screen.id)?.let { entry ->
+                        DetailRoute(current, entry) { current.places.detail = null }
+                    }
+                }
+                entry<Screen.Editor> { screen ->
+                    EditorRoute(current, screen.target) { current.places.closeEditor() }
+                }
+            },
+    )
 }
 
 /** Shows the entry that a notification or the widget asks for. */
@@ -156,12 +167,11 @@ private fun DetailRoute(
     entry: Entry,
     close: () -> Unit,
 ) {
-    BackHandler { close() }
     DetailScreen(
         DetailContent(entry, session.data.recordsFor(entry.id), session.today),
         DetailActions(
             onBack = close,
-            onEdit = { session.places.editor = editTarget(entry.id) },
+            onEdit = { session.places.edit(editTarget(entry.id)) },
             onResult = { session.places.result = it.encode() },
             onDelete = {
                 close()

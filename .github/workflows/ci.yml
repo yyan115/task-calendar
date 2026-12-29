@@ -361,6 +361,7 @@ jobs:
       - run: python3 scripts/check-wording.py
       - run: python3 scripts/check-colours.py
       - run: python3 scripts/check-layers.py
+      - run: python3 scripts/check-viewmodels.py
       - run: python3 scripts/check-size.py
       - run: python3 scripts/check-constructs.py
       - run: python3 scripts/check-build.py

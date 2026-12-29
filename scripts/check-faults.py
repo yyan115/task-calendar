@@ -135,6 +135,7 @@ TREES = {
         "readme": ("check-readme",),
         "security-docs": ("check-security-docs",),
         "layers": ("check-layers",),
+        "viewmodels": ("check-viewmodels",),
         "size": ("check-size",),
     },
 }

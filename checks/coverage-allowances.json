@@ -10,5 +10,13 @@
   "app/taskcalendar/data/Documents.kt": {
     "branches": 1,
     "reason": "The loop over a file has a fixed bound that is never reached, because each read adds a byte and the size limit ends it first."
+  },
+  "app/taskcalendar/ui/Places.kt": {
+    "branches": 2,
+    "reason": "The serialization compiler writes a check for a missing field into each saved screen, which only damaged saved state would take."
+  },
+  "app/taskcalendar/ui/settings/SettingsScreen.kt": {
+    "branches": 1,
+    "reason": "The serialization compiler writes a check for a missing field into the saved settings screen, which only damaged saved state would take."
   }
 }
