@@ -1,6 +1,9 @@
 package app.taskcalendar.server
 
+import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.LoggerContext
+import ch.qos.logback.classic.joran.JoranConfigurator
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import io.ktor.client.request.bearerAuth
@@ -37,6 +40,15 @@ class LogSecurityTest {
             lines().any { line -> parts.all { it in line } },
             "no line with ${parts.toList()} in ${lines()}",
         )
+
+    @Test
+    fun `the log level comes from the environment`() {
+        val context = LoggerContext().apply { putProperty("LOG_LEVEL", "WARN") }
+        val configurator = JoranConfigurator()
+        configurator.context = context
+        configurator.doConfigure(checkNotNull(javaClass.getResource("/logback.xml")))
+        assertEquals(Level.WARN, context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).level)
+    }
 
     @Test
     fun `sign ins are logged`() =
