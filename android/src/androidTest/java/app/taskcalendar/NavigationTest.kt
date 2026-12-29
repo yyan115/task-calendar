@@ -51,7 +51,7 @@ class NavigationTest {
         app.awaitTag("schedule-list")
 
         // The gesture from the bottom edge goes to the home screen, and the app keeps its page.
-        val _ = device.swipe(width / 2, height - 1, width / 2, height / 2, SWIPE_STEPS)
+        flick(width / 2, height - 1, height / 2)
         val _ =
             waitFor("the home screen") {
                 true.takeIf { device.currentPackageName != context.packageName }
