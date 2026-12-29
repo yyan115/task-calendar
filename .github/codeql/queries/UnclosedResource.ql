@@ -9,9 +9,16 @@
 
 import java
 
-/** A type that has to be closed. */
+/** A type that has to be closed. Streams that hold only memory have nothing to give back. */
 class Resource extends RefType {
-  Resource() { this.getASourceSupertype*().hasQualifiedName("java.lang", "AutoCloseable") }
+  Resource() {
+    this.getASourceSupertype*().hasQualifiedName("java.lang", "AutoCloseable") and
+    not this.hasQualifiedName("java.io",
+      [
+        "ByteArrayInputStream", "ByteArrayOutputStream", "CharArrayReader", "CharArrayWriter",
+        "StringReader", "StringWriter"
+      ])
+  }
 }
 
 /** A method of the platform that opens a resource for its caller. */
@@ -37,7 +44,8 @@ predicate returnsOpened(Method method) {
   |
     opens(returned)
     or
-    exists(Variable variable, Expr value |
+    // A field is not opened by the function that reads it.
+    exists(LocalVariableDecl variable, Expr value |
       returned = variable.getAnAccess() and value = variable.getAnAssignedValue() and opens(value)
     )
   )
@@ -51,11 +59,7 @@ predicate released(Expr use) {
   or
   exists(ReturnStmt statement | use = statement.getExpr())
   or
-  exists(FieldWrite write, AssignExpr assignment |
-    assignment.getDest() = write and use = assignment.getSource()
-  )
-  or
-  exists(Field field | use = field.getInitializer())
+  exists(Field field | use = field.getAnAssignedValue())
   or
   // A resource that wraps another one closes it with itself.
   exists(ClassInstanceExpr wrapper |
