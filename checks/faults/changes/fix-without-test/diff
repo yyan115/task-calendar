@@ -1,0 +1,6 @@
+diff --git a/web/src/api.ts b/web/src/api.ts
+--- a/web/src/api.ts
++++ b/web/src/api.ts
+@@ -1 +1 @@
+-const wait = 1
++const wait = 2

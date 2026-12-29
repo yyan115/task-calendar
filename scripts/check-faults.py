@@ -118,6 +118,9 @@ TREES = {
     "vulnerabilities": {"vulnerabilities": ("check-vulnerabilities",)},
     "trees": {
         "constructs": ("check-constructs",),
+        "tests": ("check-tests",),
+        "changes": ("check-change-tests",),
+        "fix": ("check-fix",),
         "android": ("check-manifest", "check-resources"),
         "benchmark": ("check-benchmarks",),
         "change": ("check-change-size",),
