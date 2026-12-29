@@ -54,7 +54,7 @@ function repeatFields(entry: Entry | undefined) {
     choice: choiceOf(repeat),
     interval: repeat ? String(repeat.interval) : DEFAULT_INTERVAL,
     unit: repeat?.unit ?? 'MONTH',
-    rule: repeat ? (entry?.rule ?? null) : null,
+    rule: entry?.repeat ? entry.rule : null,
   }
 }
 

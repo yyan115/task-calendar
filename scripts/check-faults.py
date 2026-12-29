@@ -20,24 +20,11 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-FAULTS = ROOT / "checks" / "faults"
+from faults import FAULTS, ROOT, Found, add, run
+from web_faults import eslint_found, vitest_found
+
 HEADER_LINES = 3
 EXPECT = re.compile(r"expect: ([\w./:@-]+)")
-
-#: What one check reported, as the names of the findings in each file.
-Found = dict[str, set[str]]
-
-
-def run(command: list[str], cwd: Path = ROOT) -> str:
-    """Run a check and return everything it printed. Finding a fault makes a check fail."""
-    done = subprocess.run(command, cwd=cwd, capture_output=True, text=True, check=False)
-    return done.stdout + done.stderr
-
-
-def add(found: Found, file: str, finding: str) -> None:
-    """Record a finding under the name of its file."""
-    found.setdefault(Path(file).name, set()).add(finding)
 
 
 def gradle(*tasks: str) -> str:
@@ -109,24 +96,6 @@ def ruff_found() -> Found:
     return found
 
 
-def eslint_found() -> Found:
-    """Report what ESLint, with the types of the project, finds in its faults."""
-    web = ROOT / "web"
-    copies = web / "src" / "planted-faults"
-    shutil.rmtree(copies, ignore_errors=True)
-    shutil.copytree(FAULTS / "eslint", copies)
-    try:
-        command = ["npx", "eslint", "--format", "json", "src/planted-faults"]
-        listed = subprocess.run(command, cwd=web, capture_output=True, text=True, check=False)
-    finally:
-        shutil.rmtree(copies)
-    found: Found = {}
-    for file in json.loads(listed.stdout):
-        for message in file["messages"]:
-            add(found, file["filePath"], message["ruleId"] or message["message"])
-    return found
-
-
 #: The faults of each group, by folder, and the check that must find them.
 GROUPS = {
     "kotlin": {
@@ -136,7 +105,7 @@ GROUPS = {
         ("recursion",): recursion_found,
     },
     "scripts": {("python",): ruff_found},
-    "web": {("eslint",): eslint_found},
+    "web": {("eslint",): eslint_found, ("vitest",): vitest_found},
 }
 
 #: The checks that run on a tree holding one fault, by folder of the faults, and by group.

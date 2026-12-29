@@ -32,8 +32,11 @@ function usePlacement(open: boolean) {
 
   useLayoutEffect(() => {
     const menu = list.current
-    const button = anchor.current?.getBoundingClientRect()
-    if (!menu || !button) return
+    const holder = anchor.current
+    if (!menu) return
+    /* v8 ignore next -- The row that holds an open menu is always there. */
+    if (!holder) return
+    const button = holder.getBoundingClientRect()
     const below = button.bottom + menu.offsetHeight <= window.innerHeight
     menu.style.top = `${below ? button.bottom : Math.max(0, button.top - menu.offsetHeight)}px`
     menu.style.left = `${Math.max(EDGE_PIXELS, button.right - menu.offsetWidth)}px`

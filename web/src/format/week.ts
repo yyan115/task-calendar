@@ -37,7 +37,7 @@ function languageFirstDay(): number {
   const locale = new Intl.Locale(formatter({}).resolvedOptions().locale).maximize() as WeekLocale
   const info = locale.getWeekInfo?.() ?? locale.weekInfo
   // Intl numbers Sunday as 7.
-  return info ? info.firstDay % DAYS_PER_WEEK : regionFirstDay(locale.region ?? '')
+  return info ? info.firstDay % DAYS_PER_WEEK : regionFirstDay(String(locale.region))
 }
 
 /** The first day of the week as the number that Date uses: 0 is Sunday. */

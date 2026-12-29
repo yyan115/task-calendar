@@ -14,7 +14,9 @@ export function useScrollToHour(showsToday: boolean, now: number) {
   useEffect(() => {
     const element = scroller.current
     const hours = body.current
-    if (!element || !hours || placed.current) return
+    /* v8 ignore next -- React sets both refs before it runs the effect. */
+    if (!element || !hours) return
+    if (placed.current) return
     placed.current = true
     const hour = showsToday ? Math.max(0, Math.floor(now / MINUTES_PER_HOUR) - 1) : MORNING_HOUR
     element.scrollTop = Math.max(0, (hours.offsetHeight / HOURS_PER_DAY) * hour - ABOVE_PIXELS)

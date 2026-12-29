@@ -32,8 +32,10 @@
   "include": [
     "src",
     "e2e",
+    "test",
     "capture",
     "vite.config.ts",
+    "vitest.config.ts",
     "playwright.config.ts",
     "playwright.capture.config.ts"
   ]

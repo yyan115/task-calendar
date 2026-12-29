@@ -8,7 +8,9 @@ export function Dialog({ title, onClose, children }: { title: string; onClose: (
 
   useEffect(() => {
     const dialog = ref.current
-    if (!dialog || dialog.open) return
+    /* v8 ignore next -- React sets the ref before it runs the effect. */
+    if (!dialog) return
+    if (dialog.open) return
     dialog.showModal()
     // showModal focuses the first control, so move on to the one that asks for it.
     dialog.querySelector<HTMLElement>('[data-autofocus]')?.focus()

@@ -5,7 +5,7 @@ import type { Entry } from '../types'
 
 function ruleText(entry: Entry): string {
   const repeat = repeatSummary(entry.repeat)
-  if (entry.type !== 'TASK' || !entry.repeat) return repeat
+  if (entry.type !== 'TASK') return repeat
   return `${repeat} · ${entry.rule === 'FIXED' ? text.fixedSchedule : text.afterCompletion}`
 }
 

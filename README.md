@@ -300,6 +300,7 @@ Run the tests with:
 ./gradlew -PskipAndroid :core:mutationTest          # mutation tests of the rules
 ./gradlew :android:connectedSyncDebugAndroidTest    # app, on a connected device or emulator
 cd web && npm ci && npm run lint && npm run e2e     # web page
+cd web && npm ci && npm test                        # web page, unit tests with coverage
 scripts/check-scripts.sh                            # scripts, workflows and Dockerfile
 ```
 

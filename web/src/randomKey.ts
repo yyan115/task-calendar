@@ -15,9 +15,10 @@ const GROUPS = /^(.{8})(.{4})(.{4})(.{4})(.{12})$/
  * and the page is also used over plain HTTP on the local network.
  */
 export function randomKey(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(KEY_BYTES))
-  bytes[VERSION_AT] = ((bytes[VERSION_AT] ?? 0) % VERSION_VALUES) + VERSION_4
-  bytes[VARIANT_AT] = ((bytes[VARIANT_AT] ?? 0) % VARIANT_VALUES) + VARIANT_1
+  const bytes = crypto.getRandomValues(new Uint8Array(KEY_BYTES)).map((byte, index) => {
+    if (index === VERSION_AT) return (byte % VERSION_VALUES) + VERSION_4
+    return index === VARIANT_AT ? (byte % VARIANT_VALUES) + VARIANT_1 : byte
+  })
   const digits = Array.from(bytes, (byte) => byte.toString(HEX).padStart(2, '0')).join('')
   return digits.replace(GROUPS, '$1-$2-$3-$4-$5')
 }
