@@ -2,6 +2,13 @@ import { expect, test, type Page } from '@playwright/test'
 import { paletteNames } from '../src/themes'
 import { applySettings, checkAccessibility, checkLayout, chooseView, clearData, iso, openDay, openSchedule, seed, signIn } from './support'
 
+/** Ten in the morning of today, so that the line of the current time stands still in the pictures. */
+function morning() {
+  const time = new Date()
+  time.setHours(10, 0, 0, 0)
+  return time
+}
+
 async function check(page: Page, name: string, project: string) {
   await checkLayout(page, name)
   await checkAccessibility(page, name)
@@ -23,6 +30,7 @@ for (const scheme of ['light', 'dark'] as const) {
     test.setTimeout(LONG_TEST)
     const project = info.project.name
     await page.emulateMedia({ colorScheme: scheme })
+    await page.clock.setFixedTime(morning())
     await seed(page)
     await page.context().clearCookies()
     await page.goto('/')
@@ -79,6 +87,7 @@ for (const scheme of ['light', 'dark'] as const) {
 }
 
 test('an empty calendar and schedule', async ({ page }, info) => {
+  await page.clock.setFixedTime(morning())
   await clearData(page.context().request)
   await signIn(page)
   await check(page, 'empty-calendar', info.project.name)
