@@ -1,0 +1,36 @@
+name: Explore
+
+on:
+  push:
+    branches: [rotation-try]
+
+permissions:
+  contents: read
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          mkdir -p out
+          scripts/enable-kvm.sh
+          ./gradlew :server:installDist :android:assembleSyncDebug > out/build.log 2>&1
+          scripts/create-avd.sh 34 && scripts/start-emulator.sh && scripts/start-test-server.sh
+          bash -c 'source scripts/emulator-env.sh; adb shell bmgr 2>&1 | head -30 > out/bmgr.txt; for i in $(seq 12); do adb logcat -c; if scripts/check-backup.sh > out/run$i.txt 2>&1; then echo "run $i ok" >> out/status; else echo "run $i failed" >> out/status; adb logcat -d > out/log$i.txt; adb shell "run-as app.taskcalendar cat shared_prefs/*.xml" > out/prefs$i.txt 2>&1; fi; if [ $SECONDS -gt 1500 ]; then break; fi; done'
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: out
+          path: out

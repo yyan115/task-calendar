@@ -10,6 +10,10 @@ source "$(dirname "$0")/device-lib.sh"
 readonly TRANSPORT=com.android.localtransport/.LocalTransport
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 
+# Only the restore below brings data back. Android would also restore on its own at every install,
+# at a moment of its choosing, and remove data while the app is starting.
+adb shell bmgr autorestore false >/dev/null
+
 step "Add an entry and sign in to the server"
 fresh_install allowed
 level=$(api_level)
@@ -33,6 +37,8 @@ ui expect "Sign out"
 step "Back up, as the encrypted backup of a phone with a screen lock"
 adb shell bmgr enable true >/dev/null
 adb shell bmgr transport "${TRANSPORT}" >/dev/null
+# A backup of an earlier run would be restored by the installations before this one.
+adb shell bmgr wipe "${TRANSPORT}" "${pkg}" >/dev/null
 adb shell settings put secure backup_local_transport_parameters 'is_encrypted=true'
 result=$(adb shell bmgr backupnow "${pkg}")
 grep -q "Package ${pkg} with result: Success" <<<"${result}" || fail "no backup: ${result}"
