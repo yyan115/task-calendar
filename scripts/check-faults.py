@@ -138,6 +138,7 @@ TREES = {
         "constructs": ("check-constructs",),
         "compose": ("check-compose-api",),
         "requirements": ("check-requirements",),
+        "scorecard": ("check-scorecard",),
         "standards": ("check-standards",),
         "mutation": ("check-mutations",),
         "tests": ("check-tests",),
