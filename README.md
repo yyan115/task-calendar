@@ -91,6 +91,7 @@ Plain HTTP works only on the local network or a private VPN. Elsewhere, both the
 | `PORT` | `8080` | The port the server listens on |
 | `DATA_DIR` | `data` | The folder of the database |
 | `WEB_DIR` | None | The folder of the built web page to serve |
+| `LOG_LEVEL` | `INFO` | How much the server writes to its log: `DEBUG`, `INFO`, `WARN` or `ERROR` |
 
 ### Backup and restore
 
