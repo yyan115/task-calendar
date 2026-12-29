@@ -42,7 +42,9 @@ class SyncTest {
     val localNetwork = localNetworkPermission()
 
     private val arguments = InstrumentationRegistry.getArguments()
-    private val url = arguments.getString("serverUrl")
+    private val url by lazy {
+        requireNotNull(arguments.getString("serverUrl")) { "No serverUrl argument" }
+    }
     private val password = arguments.getString("serverPassword") ?: "test-password"
     private val today = LocalDate.now()
 
@@ -69,7 +71,7 @@ class SyncTest {
     private fun phone(): Phone =
         Phone().also {
             phones += it
-            assertEquals(null, runBlocking { it.client.signIn(url!!, password) })
+            assertEquals(null, runBlocking { it.client.signIn(url, password) })
             assertEquals(SyncResult.Done, it.sync())
         }
 
@@ -173,7 +175,7 @@ class SyncTest {
                 .any { !it.state.isFinished }
 
         waitFor("no periodic sync while signed out") { Unit.takeIf { !scheduled() } }
-        assertEquals(null, runBlocking { syncFeature.client.signIn(url!!, password) })
+        assertEquals(null, runBlocking { syncFeature.client.signIn(url, password) })
         waitFor("the periodic sync") { Unit.takeIf { scheduled() } }
         runBlocking { syncFeature.client.signOut() }
         waitFor("no periodic sync after signing out") { Unit.takeIf { !scheduled() } }
@@ -182,7 +184,7 @@ class SyncTest {
     @Test
     fun aChangeMadeOfflineIsSentWhenTheNetworkReturns() {
         // Uses the app's own repository, so the background worker does the sending.
-        assertEquals(null, runBlocking { syncFeature.client.signIn(url!!, password) })
+        assertEquals(null, runBlocking { syncFeature.client.signIn(url, password) })
         runBlocking { container.sync() }
         network(false)
         val title = "Offline ${UUID.randomUUID()}"

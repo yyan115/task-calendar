@@ -30,6 +30,7 @@ import app.taskcalendar.ui.components.GroupLabel
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
+import app.taskcalendar.ui.components.RowText
 
 private const val REPOSITORY = "https://github.com/yyan115/task-calendar"
 
@@ -104,8 +105,7 @@ private fun Links(onLicenses: () -> Unit) {
         RowDivider()
         NavigationRow(
             null,
-            stringResource(R.string.licenses),
-            null,
+            RowText(stringResource(R.string.licenses)),
             onLicenses,
             modifier = Modifier.testTag("licenses"),
         )
@@ -118,5 +118,5 @@ private fun Link(
     @StringRes title: Int,
     onClick: () -> Unit,
 ) {
-    NavigationRow(null, stringResource(title), null, onClick, trailing = R.drawable.ic_open)
+    NavigationRow(null, RowText(stringResource(title)), onClick, trailing = R.drawable.ic_open)
 }

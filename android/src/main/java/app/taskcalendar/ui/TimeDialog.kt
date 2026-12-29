@@ -28,10 +28,12 @@ import app.taskcalendar.R
 import java.time.LocalTime
 
 private const val HALF_DAY = 12
-private const val TWO_DIGITS = "%02d"
+private const val FIELD_DIGITS = 2
 private val dayHours = 0..23
 private val halfDayHours = 1..HALF_DAY
 private val minutes = 0..59
+
+private fun twoDigits(number: Int): String = number.toString().padStart(FIELD_DIGITS, '0')
 
 /** The hour as the field shows it. */
 private fun typedHour(
@@ -39,7 +41,7 @@ private fun typedHour(
     twentyFour: Boolean,
 ): String =
     if (twentyFour) {
-        TWO_DIGITS.format(hour)
+        twoDigits(hour)
     } else {
         ((hour % HALF_DAY).takeIf { it > 0 } ?: HALF_DAY).toString()
     }
@@ -91,7 +93,7 @@ internal fun TimeDialog(
         mutableStateOf(TextFieldValue(typedHour(time.hour, twentyFour)))
     }
     var minute by rememberSaveable(stateSaver = TextFieldValue.Saver) {
-        mutableStateOf(TextFieldValue(TWO_DIGITS.format(time.minute)))
+        mutableStateOf(TextFieldValue(twoDigits(time.minute)))
     }
     var afternoon by rememberSaveable { mutableStateOf(time.hour >= HALF_DAY) }
     var invalid by rememberSaveable { mutableStateOf(false) }
@@ -107,11 +109,14 @@ internal fun TimeDialog(
     TypingDialog(
         onDismiss = onDismiss,
         title = title,
-        confirmButton = { TextButton(onClick = ::pick) { Text(stringResource(R.string.ok)) } },
-        dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
-        },
-        text = { TimeInputs(typed, changes, twentyFour) },
+        buttons =
+            DialogButtons(
+                confirm = { TextButton(onClick = ::pick) { Text(stringResource(R.string.ok)) } },
+                dismiss = {
+                    TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+                },
+            ),
+        content = { TimeInputs(typed, changes, twentyFour) },
     )
 }
 

@@ -136,9 +136,7 @@ class ScheduleTest {
                 task,
                 listOf(removed),
                 day(saturday),
-                Action.SKIPPED,
-                day(saturday),
-                "",
+                Handling(Action.SKIPPED, day(saturday)),
                 millis(saturday),
             )
         assertEquals(first.id, again.id)
@@ -155,9 +153,7 @@ class ScheduleTest {
                 task,
                 listOf(record),
                 record.dueDate,
-                Action.SKIPPED,
-                record.actedDate,
-                "away",
+                Handling(Action.SKIPPED, record.actedDate, "away"),
                 0,
             )
         assertEquals(record.actedAt, edited.actedAt)
@@ -168,8 +164,8 @@ class ScheduleTest {
     @Test
     fun `a tick on a device with a slow clock still counts`() {
         val task = entry(saturday, weekly)
-        val record =
-            recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), "", now = 0)
+        val handling = Handling(Action.DONE, day(saturday))
+        val record = recordResult(task, emptyList(), day(saturday), handling, now = 0)
         assertEquals(day("2027-01-09"), pendingDue(task, listOf(record)))
     }
 
@@ -268,10 +264,11 @@ class ScheduleTest {
 
     @Test
     fun `due list groups the next occurrence of every entry`() {
-        val late = entry("2027-01-01", monthly, id = "a", title = "A")
-        val now = entry("2027-01-10", id = "b", title = "B")
-        val birthday = entry("2000-03-05", yearly, type = EntryType.EVENT, id = "c", title = "C")
-        val past = entry("2027-01-02", type = EntryType.EVENT, id = "d", title = "D")
+        val late = entry("2027-01-01", monthly).copy(id = "a", title = "A")
+        val now = entry("2027-01-10").copy(id = "b", title = "B")
+        val birthday =
+            entry("2000-03-05", yearly, type = EntryType.EVENT).copy(id = "c", title = "C")
+        val past = entry("2027-01-02", type = EntryType.EVENT).copy(id = "d", title = "D")
         val due = dueList(listOf(late, now, birthday, past), emptyList(), day("2027-01-10"))
         assertEquals(listOf("a"), due.overdue.map { it.entryId })
         assertEquals(listOf("b"), due.today.map { it.entryId })

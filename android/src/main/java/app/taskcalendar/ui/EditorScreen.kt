@@ -15,6 +15,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -46,17 +47,26 @@ private fun heading(
     }
 }
 
+/**
+ * What the form starts from: the item being edited with its history, or the date and time of a
+ * new one.
+ */
+@Immutable
+data class EditorStart(
+    val entry: Entry?,
+    val records: List<Record>,
+    val date: LocalDate,
+    val time: LocalTime? = null,
+)
+
 @Composable
 fun EditorScreen(
-    entry: Entry?,
-    records: List<Record>,
-    initialDate: LocalDate,
-    initialTime: LocalTime? = null,
+    start: EditorStart,
     onCancel: () -> Unit,
     onSave: (EntryDraft) -> Unit,
 ) {
-    val original =
-        rememberSaveable(saver = formSaver) { formOf(entry, records, initialDate, initialTime) }
+    val (entry, records, date, time) = start
+    val original = rememberSaveable(saver = formSaver) { formOf(entry, records, date, time) }
     var form by rememberSaveable(stateSaver = formSaver) { mutableStateOf(original) }
     var error by rememberSaveable { mutableStateOf<String?>(null) }
     var discarding by rememberSaveable { mutableStateOf(false) }

@@ -23,7 +23,7 @@ fun edgesOf(classes: Collection<ClassInfo>): Map<Method, Set<Method>> {
         val found = mutableListOf<Method>()
         val open = ArrayDeque(children[method.owner].orEmpty())
         // Each class is below another once, which bounds the walk.
-        for (step in 0..classes.size * classes.size) {
+        for (_ in 0..classes.size * classes.size) {
             val child = open.removeFirstOrNull() ?: break
             found += method.copy(owner = child.name)
             open.addAll(children[child.name].orEmpty())
@@ -65,7 +65,7 @@ private fun finishOrder(edges: Map<Method, Set<Method>>): List<Method> {
         if (!seen.add(start)) continue
         val open = ArrayDeque(listOf(start to edges.getValue(start).iterator()))
         // Every step takes an edge or leaves a method, which bounds the walk.
-        for (step in 0..edges.size + edges.values.sumOf { it.size }) {
+        for (_ in 0..edges.size + edges.values.sumOf { it.size }) {
             val (method, next) = open.lastOrNull() ?: break
             if (next.hasNext()) {
                 val target = next.next()
@@ -93,7 +93,7 @@ private fun groupOf(
     val group = mutableListOf(start)
     var next = 0
     // The group grows by methods that were not placed, at most once each.
-    for (step in 0..callers.size) {
+    for (_ in 0..callers.size) {
         if (next == group.size) break
         callers[group[next++]].orEmpty().forEach { if (placed.add(it)) group += it }
     }

@@ -73,7 +73,7 @@ fun <T : Any> poll(
 ): T? {
     val end = SystemClock.elapsedRealtime() + timeoutMillis
     var answer = probe()
-    for (attempt in 0 until timeoutMillis / POLL_MILLIS) {
+    for (_ in 0 until timeoutMillis / POLL_MILLIS) {
         if (answer != null || SystemClock.elapsedRealtime() >= end) break
         SystemClock.sleep(POLL_MILLIS)
         answer = probe()

@@ -10,20 +10,18 @@ fun recordResult(
     entry: Entry,
     records: List<Record>,
     dueDate: LocalDate,
-    action: Action,
-    actedDate: LocalDate,
-    remark: String,
+    handling: Handling,
     now: Long,
 ): Record {
     require(entry.type == EntryType.TASK && !entry.deleted) { "Not a task" }
-    require(remark.length <= MAX_REMARK) { "Remark too long" }
+    require(handling.remark.length <= MAX_REMARK) { "Remark too long" }
     val existing = records.find { it.entryId == entry.id && it.dueDate == dueDate }
     if (existing != null && !existing.deleted) {
         // Editing history keeps the original completion time, so scheduling order is unchanged.
         return existing.copy(
-            action = action,
-            actedDate = actedDate,
-            remark = remark.trim(),
+            action = handling.action,
+            actedDate = handling.actedDate,
+            remark = handling.remark.trim(),
             updatedAt = after(existing.updatedAt, now),
         )
     }
@@ -31,10 +29,10 @@ fun recordResult(
     return Record(
         entryId = entry.id,
         dueDate = dueDate,
-        action = action,
-        actedDate = actedDate,
+        action = handling.action,
+        actedDate = handling.actedDate,
         actedAt = maxOf(now, entry.scheduleFrom),
-        remark = remark.trim(),
+        remark = handling.remark.trim(),
         updatedAt = after(existing?.updatedAt ?: 0L, now),
     )
 }

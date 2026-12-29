@@ -32,7 +32,7 @@ private fun dayName(day: DayOfWeek) = day.getDisplayName(TextStyle.FULL_STANDALO
 
 /** The line under "Date and time" in the list of settings. */
 @Composable
-fun dateTimeSummary(formats: Formats): String {
+fun dateTimeSummary(): String {
     val time = stringResource(if (Display.use24Hours) R.string.format_24 else R.string.format_12)
     return stringResource(R.string.date_time_summary, time, dayName(Display.firstDay))
 }

@@ -33,6 +33,7 @@ import app.taskcalendar.data.ImportOutcome
 import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
+import app.taskcalendar.ui.components.RowText
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
@@ -135,8 +136,11 @@ fun DataPage(
         RowGroup {
             NavigationRow(
                 icon = R.drawable.ic_upload,
-                title = stringResource(R.string.export_data),
-                subtitle = stringResource(R.string.export_text),
+                text =
+                    RowText(
+                        stringResource(R.string.export_data),
+                        stringResource(R.string.export_text),
+                    ),
                 trailing = null,
                 onClick = export,
                 modifier = Modifier.testTag("export"),
@@ -144,8 +148,11 @@ fun DataPage(
             RowDivider()
             NavigationRow(
                 icon = R.drawable.ic_download,
-                title = stringResource(R.string.import_data),
-                subtitle = stringResource(R.string.import_text),
+                text =
+                    RowText(
+                        stringResource(R.string.import_data),
+                        stringResource(R.string.import_text),
+                    ),
                 trailing = null,
                 onClick = import,
                 modifier = Modifier.testTag("import"),

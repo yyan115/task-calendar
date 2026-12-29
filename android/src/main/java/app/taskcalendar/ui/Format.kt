@@ -75,7 +75,7 @@ fun periodName(afternoon: Boolean): String =
 fun timeRange(
     start: LocalTime?,
     end: LocalTime?,
-): String = if (start == null) "" else shortTime(start) + (end?.let { "–${shortTime(it)}" } ?: "")
+): String = if (start == null) "" else shortTime(start) + end?.let { "–${shortTime(it)}" }.orEmpty()
 
 // The title of the calendar names the month that is shown. The dates are in the grid below it.
 

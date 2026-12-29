@@ -18,6 +18,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -67,12 +68,18 @@ fun GroupLabel(
     )
 }
 
+/** The title of a row and the line under it. */
+@Immutable
+data class RowText(
+    val title: String,
+    val subtitle: String? = null,
+)
+
 /** A row that opens a page, or with another [trailing] icon something outside the app. */
 @Composable
 fun NavigationRow(
     icon: Int?,
-    title: String,
-    subtitle: String?,
+    text: RowText,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     trailing: Int? = R.drawable.ic_chevron_right,
@@ -98,10 +105,10 @@ fun NavigationRow(
             Modifier.weight(1f).padding(start = if (icon != null) 16.dp else 0.dp, end = 16.dp),
             verticalArrangement = Arrangement.spacedBy(2.dp),
         ) {
-            Text(title, style = MaterialTheme.typography.titleMedium)
-            if (subtitle != null) {
+            Text(text.title, style = MaterialTheme.typography.titleMedium)
+            text.subtitle?.let {
                 Text(
-                    subtitle,
+                    it,
                     style = MaterialTheme.typography.bodyMedium,
                     color = colors.onSurfaceVariant,
                 )

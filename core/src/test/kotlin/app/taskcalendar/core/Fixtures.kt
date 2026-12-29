@@ -14,26 +14,23 @@ fun draft(
     rule: NextDateRule = NextDateRule.FIXED,
     type: EntryType = EntryType.TASK,
     title: String = "Water plants",
-    alert: LocalTime? = LocalTime.NOON,
 ) = EntryDraft(
     title = title,
     type = type,
     date = day(date),
     repeat = repeat,
     rule = rule,
-    alertTime = alert,
+    alertTime = LocalTime.NOON,
 )
 
+/** An entry named e1 that was saved on [created]. Tests copy it to change its other fields. */
 fun entry(
     date: String,
     repeat: Repeat? = null,
     rule: NextDateRule = NextDateRule.FIXED,
     type: EntryType = EntryType.TASK,
-    id: String = "e1",
-    title: String = "Water plants",
-    alert: LocalTime? = LocalTime.NOON,
     created: String = date,
-) = createEntry(id, draft(date, repeat, rule, type, title, alert), millis(created))
+) = createEntry("e1", draft(date, repeat, rule, type), millis(created))
 
 val weekly = Repeat(RepeatUnit.WEEK, 1)
 val monthly = Repeat(RepeatUnit.MONTH, 1)
@@ -49,6 +46,7 @@ fun tickPending(
     remark: String = "",
 ): List<Record> {
     val due = checkNotNull(pendingDue(entry, records)) { "Nothing is due" }
-    val record = recordResult(entry, records, due, action, day(on), remark, millis(on) + 1)
+    val handling = Handling(action, day(on), remark)
+    val record = recordResult(entry, records, due, handling, millis(on) + 1)
     return records.filter { it.id != record.id } + record
 }

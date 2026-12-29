@@ -50,7 +50,7 @@ class DebugReceiver : BroadcastReceiver() {
                     "app.taskcalendar.DUMP" -> {
                         val data = container.repository.snapshot()
                         for (record in data.records) {
-                            val title = data.entry(record.entryId)?.title
+                            val title = data.entry(record.entryId)?.title.orEmpty()
                             Log.i(TAG, "record $title ${record.action} ${record.dueDate}")
                         }
                         Log.i(TAG, "dumped ${data.entries.size} entries")

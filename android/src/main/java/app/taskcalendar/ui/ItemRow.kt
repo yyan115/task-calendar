@@ -42,6 +42,7 @@ import app.taskcalendar.core.AgendaItem
 import app.taskcalendar.core.ItemState
 import app.taskcalendar.ui.components.AppMenuItem
 import app.taskcalendar.ui.components.CheckCircle
+import app.taskcalendar.ui.components.CircleColors
 import java.time.LocalDate
 
 /** One task or event, with a round button that marks a due task as done. */
@@ -146,8 +147,12 @@ private fun Leading(
             val overdue = item.state == ItemState.OVERDUE
             CheckCircle(
                 checked = tapped,
-                color = if (overdue) colors.error else colors.primary,
-                onColor = if (overdue) colors.onError else colors.onPrimary,
+                colors =
+                    if (overdue) {
+                        CircleColors(colors.error, colors.onError)
+                    } else {
+                        CircleColors(colors.primary, colors.onPrimary)
+                    },
                 description = stringResource(R.string.mark_done, item.title),
                 onClick = {
                     tapped = true
@@ -160,8 +165,7 @@ private fun Leading(
         ItemState.DONE -> {
             CheckCircle(
                 checked = true,
-                color = colors.primary,
-                onColor = colors.onPrimary,
+                colors = CircleColors(colors.primary, colors.onPrimary),
                 description = stringResource(R.string.edit_record_of, item.title),
                 onClick = { actions.edit(item, Action.DONE) },
             )

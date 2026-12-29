@@ -68,7 +68,7 @@ class WidgetTest {
             val open = mutableListOf(root)
             var next = 0
             // Each view is added once, by its only parent.
-            for (step in 0 until MOST_VIEWS) {
+            for (_ in 0 until MOST_VIEWS) {
                 if (next == open.size) break
                 val node = open[next++]
                 if (node is TextView) found += node.text.toString()
@@ -111,7 +111,7 @@ class WidgetTest {
         try {
             val _ = waitFor(what) { texts().also { last = it }.takeIf(condition) }
         } catch (error: IllegalStateException) {
-            throw AssertionError("${error.message}. Widget shows $last", error)
+            throw AssertionError("${error.message.orEmpty()}. Widget shows $last", error)
         }
     }
 

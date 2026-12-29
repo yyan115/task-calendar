@@ -2,6 +2,7 @@ package app.taskcalendar.server
 
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryDraft
+import app.taskcalendar.core.Handling
 import app.taskcalendar.core.Record
 import app.taskcalendar.core.createEntry
 import app.taskcalendar.core.deleteEntry
@@ -52,15 +53,8 @@ private fun Store.act(
 ): Record {
     val entry = activeEntry(id)
     val history = recordsFor(entry.id)
-    return recordResult(
-        entry,
-        history,
-        request.dueDate,
-        request.action,
-        request.actedDate,
-        request.remark,
-        now,
-    ).also { save(it) }
+    val handling = Handling(request.action, request.actedDate, request.remark)
+    return recordResult(entry, history, request.dueDate, handling, now).also { save(it) }
 }
 
 private fun Store.undoResult(

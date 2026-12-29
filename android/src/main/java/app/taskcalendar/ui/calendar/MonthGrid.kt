@@ -18,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import app.taskcalendar.core.calendarItems
-import app.taskcalendar.data.CalendarData
 import app.taskcalendar.ui.Display
 import java.time.LocalDate
 import java.time.YearMonth
@@ -28,12 +27,13 @@ private val WeekLine = 0.5.dp
 @Composable
 internal fun MonthGrid(
     month: YearMonth,
-    data: CalendarData,
-    today: LocalDate,
-    selected: LocalDate,
+    state: CalendarState,
     onDay: (LocalDate) -> Unit,
     addSpace: Dp,
 ) {
+    val data = state.data
+    val today = state.today
+    val selected = state.selected
     val days = remember(month, Display.firstDay) { gridDays(month) }
     val items =
         remember(data, month, today) {

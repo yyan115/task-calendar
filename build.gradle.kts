@@ -5,6 +5,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.kotlin.compose) apply false
     alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.detekt) apply false
 }
 
 /** A classpath for a tool that runs on the build's Java. */
@@ -23,11 +24,9 @@ fun toolClasspath(name: String): Configuration =
     }
 
 val ktlint = toolClasspath("ktlint")
-val detekt = toolClasspath("detekt")
 
 dependencies {
     ktlint(libs.ktlint.cli)
-    detekt(libs.detekt.cli)
 }
 
 fun ktlintTask(
@@ -38,16 +37,6 @@ fun ktlintTask(
     classpath = ktlint
     mainClass.set("io.github.ktlint.core.Main")
     args(*options, "**/*.kt", "**/*.kts", "!**/build/**")
-}
-
-tasks.register<JavaExec>("detekt") {
-    group = "verification"
-    classpath = detekt
-    mainClass.set("dev.detekt.cli.Main")
-    listOf("core/src", "server/src", "android/src", "checks/recursion/src").forEach {
-        args("--input", it)
-    }
-    args("--config", "checks/detekt.yml", "--build-upon-default-config")
 }
 
 ktlintTask("ktlintCheck")

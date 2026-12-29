@@ -12,6 +12,7 @@ import app.taskcalendar.server.ServerFeature
 import app.taskcalendar.server.serverFeature
 import app.taskcalendar.ui.AppServices
 import app.taskcalendar.ui.Display
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -22,8 +23,9 @@ import java.time.LocalDate
 /** The objects shared by screens, receivers, background work and the widget. */
 class AppContainer(
     context: Context,
+    dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) {
-    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val scope = CoroutineScope(SupervisorJob() + dispatcher)
 
     /** Current date, refreshed whenever the schedule is replanned. */
     val today = MutableStateFlow(LocalDate.now())

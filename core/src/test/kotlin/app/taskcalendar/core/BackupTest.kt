@@ -38,7 +38,7 @@ class BackupTest {
     @Test
     fun `an export reads back as it was written`() {
         val entries =
-            listOf(entry("2027-01-02", weekly), entry("2027-02-01", id = "e2", title = "Rent"))
+            listOf(entry("2027-01-02", weekly), entry("2027-02-01").copy(id = "e2", title = "Rent"))
         val records = listOf(record(), record("e2", "2027-02-01"))
         val backup = readBackup(writeBackup(entries, records, now = EXPORTED))
         assertEquals(entries, backup.entries)
@@ -50,7 +50,7 @@ class BackupTest {
 
     @Test
     fun `deleted entries and history are not exported`() {
-        val gone = entry("2027-01-02", id = "gone").copy(deleted = true)
+        val gone = entry("2027-01-02").copy(id = "gone", deleted = true)
         val backup =
             readBackup(
                 writeBackup(
@@ -183,11 +183,11 @@ class BackupTest {
 
     @Test
     fun `history is imported for an entry that is stored or imported`() {
-        val keep = entry("2027-01-02", id = "kept")
+        val keep = entry("2027-01-02").copy(id = "kept")
         val backup =
             Backup(
                 exportedAt = EXPORTED,
-                entries = listOf(entry("2027-02-01", id = "e2")),
+                entries = listOf(entry("2027-02-01").copy(id = "e2")),
                 records = listOf(record("kept"), record("e2", "2027-02-01"), record("nobody")),
             )
         val plan = planImport(backup, stored(keep), emptyMap())

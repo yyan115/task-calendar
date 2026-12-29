@@ -16,7 +16,6 @@ import app.taskcalendar.core.Action
 import app.taskcalendar.core.Entry
 import app.taskcalendar.data.CalendarData
 import kotlinx.coroutines.flow.MutableStateFlow
-import java.time.LocalDate
 
 /**
  * One screen at a time: the editor, an entry, or the tabs. Each keeps its own saved state, so
@@ -133,10 +132,12 @@ private fun EditorRoute(
         return
     }
     EditorScreen(
-        entry = entry,
-        records = entry?.let { session.data.recordsFor(it.id) }.orEmpty(),
-        initialDate = if (entry == null) newDate(target) else session.today,
-        initialTime = if (entry == null) newTime(target) else null,
+        EditorStart(
+            entry = entry,
+            records = entry?.let { session.data.recordsFor(it.id) }.orEmpty(),
+            date = if (entry == null) newDate(target) else session.today,
+            time = if (entry == null) newTime(target) else null,
+        ),
         onCancel = close,
         onSave = { draft ->
             if (entry == null) {
@@ -157,16 +158,16 @@ private fun DetailRoute(
 ) {
     BackHandler { close() }
     DetailScreen(
-        entry = entry,
-        records = session.data.recordsFor(entry.id),
-        today = session.today,
-        onBack = close,
-        onEdit = { session.places.editor = editTarget(entry.id) },
-        onResult = { session.places.result = it.encode() },
-        onDelete = {
-            close()
-            session.viewModel.delete(entry.id)
-        },
+        DetailContent(entry, session.data.recordsFor(entry.id), session.today),
+        DetailActions(
+            onBack = close,
+            onEdit = { session.places.editor = editTarget(entry.id) },
+            onResult = { session.places.result = it.encode() },
+            onDelete = {
+                close()
+                session.viewModel.delete(entry.id)
+            },
+        ),
     )
 }
 
@@ -176,11 +177,9 @@ private fun ResultRoute(session: Session) {
     val places = session.places
     val target = places.result?.let(ResultTarget::decode) ?: return
     val entry = session.data.entry(target.entryId) ?: return
+    val record = session.data.recordsFor(entry.id).find { it.dueDate == target.dueDate }
     ResultDialog(
-        title = entry.title,
-        target = target,
-        record = session.data.recordsFor(entry.id).find { it.dueDate == target.dueDate },
-        today = session.today,
+        ResultContent(entry.title, target, record, session.today),
         onDismiss = { places.result = null },
         onSave = { action, actedDate, remark ->
             session.viewModel.record(entry.id, target.dueDate, action, actedDate, remark)

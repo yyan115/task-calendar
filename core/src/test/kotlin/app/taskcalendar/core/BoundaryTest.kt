@@ -113,7 +113,13 @@ class BoundaryTest {
         val task = entry(saturday, weekly)
 
         fun tick(remark: String) =
-            recordResult(task, emptyList(), day(saturday), Action.DONE, day(saturday), remark, 1)
+            recordResult(
+                task,
+                emptyList(),
+                day(saturday),
+                Handling(Action.DONE, day(saturday), remark),
+                1,
+            )
         assertEquals(MAX_REMARK, tick("a".repeat(MAX_REMARK)).remark.length)
         assertThrows(IllegalArgumentException::class.java) {
             val _ = tick("a".repeat(MAX_REMARK + 1))
@@ -134,9 +140,7 @@ class BoundaryTest {
                 task,
                 emptyList(),
                 day(saturday),
-                Action.DONE,
-                day("2027-01-05"),
-                "",
+                Handling(Action.DONE, day("2027-01-05")),
                 now = 0,
             )
         assertEquals(task.scheduleFrom, late.actedAt)
@@ -209,9 +213,9 @@ class BoundaryTest {
     @Test
     fun `the due list leaves out what is deleted and counts today as due`() {
         val task = entry(saturday, weekly)
-        val gone = deleteEntry(entry(saturday, id = "gone"), 1)
+        val gone = deleteEntry(entry(saturday).copy(id = "gone"), 1)
         val undone = record(deleted = true)
-        val ticked = entry(saturday, weekly, id = "ticked")
+        val ticked = entry(saturday, weekly).copy(id = "ticked")
         val history = tickPending(ticked, emptyList(), saturday) + undone
         val due = dueList(listOf(task, gone, ticked), history, day(saturday))
         assertEquals(listOf("e1"), due.today.map { it.entryId })
@@ -233,8 +237,8 @@ class BoundaryTest {
                 millis("2027-01-01"),
             )
         val noon = LocalDateTime.parse("2027-01-02T12:00")
-        val plan =
-            planNotifications(listOf(event), emptyList(), emptySet(), noon, noon, ZoneOffset.UTC)
+        val moment = PlanningMoment(emptySet(), noon, noon, ZoneOffset.UTC)
+        val plan = planNotifications(listOf(event), emptyList(), moment)
         val alert = plan.post.single()
         assertEquals("Water plants", alert.title)
         assertEquals(LocalTime.parse("14:30"), alert.startTime)
