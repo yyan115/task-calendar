@@ -1,0 +1,6 @@
+{
+  "app/taskcalendar/core/Sync.kt": {
+    "branches": 1,
+    "reason": "The serialization compiler writes a check for missing required fields into SyncRequest, which has none, so no input takes it."
+  }
+}

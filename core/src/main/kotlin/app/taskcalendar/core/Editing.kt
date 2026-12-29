@@ -66,7 +66,10 @@ private fun nextScheduleStart(
     records: List<Record>,
     now: Long,
 ): Long {
-    val lastActed = records.filter { it.entryId == old.id }.maxOfOrNull { it.actedAt } ?: 0L
+    val lastActed =
+        records
+            .filter { it.entryId == old.id }
+            .fold(0L) { latest, record -> maxOf(latest, record.actedAt) }
     return maxOf(after(old.scheduleFrom, now), lastActed + 1)
 }
 

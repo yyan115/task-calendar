@@ -47,23 +47,17 @@ class SqlDatabase(
         if (inTransaction) return block()
         execute("BEGIN IMMEDIATE")
         inTransaction = true
-        var committed = false
-        try {
-            val result = block()
-            execute("COMMIT")
-            committed = true
-            return result
-        } finally {
-            inTransaction = false
-            if (!committed) rollback()
-        }
+        val result = runCatching { block().also { execute("COMMIT") } }
+        inTransaction = false
+        result.onFailure { rollback() }
+        return result.getOrThrow()
     }
 
     /** SQLite rolls back by itself after some failures, such as a full disk. */
     private fun rollback() {
         val failure = runCatching { execute("ROLLBACK") }.exceptionOrNull() ?: return
         // There is nothing left to roll back. The failure that caused this is on its way up.
-        if (NO_TRANSACTION !in failure.message.orEmpty()) throw failure
+        if (NO_TRANSACTION !in failure.toString()) throw failure
     }
 
     override fun close() = db.close()

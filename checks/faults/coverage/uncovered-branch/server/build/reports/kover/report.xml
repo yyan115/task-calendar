@@ -1,0 +1,1 @@
+<report name="x"><package name="app/example"><sourcefile name="Example.kt"><counter type="LINE" missed="0" covered="9"/><counter type="BRANCH" missed="2" covered="4"/></sourcefile></package></report>

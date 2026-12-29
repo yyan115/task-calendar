@@ -21,6 +21,7 @@ import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
 import io.ktor.server.routing.put
+import io.ktor.server.util.getOrFail
 import java.util.UUID
 
 private const val ENTRY = "/entries/{id}"
@@ -28,12 +29,12 @@ private const val ENTRY = "/entries/{id}"
 /** A client gives a new item a random key, so that sending it twice adds it once. */
 private const val IDEMPOTENCY_KEY = "Idempotency-Key"
 
-private fun ApplicationCall.entryId(): String? = parameters["id"]
+private fun ApplicationCall.entryId(): String = parameters.getOrFail("id")
 
-private fun Store.activeEntry(id: String?): Entry =
-    id?.let { entry(it) }?.takeIf { !it.deleted } ?: throw NotFoundException()
+private fun Store.activeEntry(id: String): Entry =
+    entry(id)?.takeIf { !it.deleted } ?: throw NotFoundException()
 
-private fun Store.detail(id: String?): EntryDetail {
+private fun Store.detail(id: String): EntryDetail {
     val entry = activeEntry(id)
     val records = recordsFor(entry.id).filter { !it.deleted }.sortedByDescending { it.dueDate }
     val pending = pendingDue(entry, records)
@@ -49,7 +50,7 @@ private fun Store.createOnce(
     draft: EntryDraft,
     now: Long,
 ): Entry {
-    val id = key?.let { UUID.fromString(it).toString() } ?: UUID.randomUUID().toString()
+    val id = if (key == null) UUID.randomUUID().toString() else UUID.fromString(key).toString()
     val existing = entry(id)
     if (existing != null) {
         if (existing.deleted) throw NotFoundException()
@@ -59,7 +60,7 @@ private fun Store.createOnce(
 }
 
 private fun Store.change(
-    id: String?,
+    id: String,
     draft: EntryDraft,
     now: Long,
 ): Entry {
@@ -70,7 +71,7 @@ private fun Store.change(
 private fun Record.handling() = Handling(action, actedDate, remark)
 
 private fun Store.act(
-    id: String?,
+    id: String,
     request: ResultRequest,
     now: Long,
 ): Record {
@@ -84,7 +85,7 @@ private fun Store.act(
 }
 
 private fun Store.undoResult(
-    id: String?,
+    id: String,
     dueDate: String?,
     now: Long,
 ) {

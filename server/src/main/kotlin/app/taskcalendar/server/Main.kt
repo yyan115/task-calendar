@@ -28,9 +28,7 @@ import io.ktor.server.response.respond
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import java.io.File
-import java.nio.file.FileSystems
 import java.nio.file.Files
-import java.nio.file.attribute.PosixFilePermissions
 import kotlin.time.Duration
 
 private const val DEFAULT_PORT = 8080
@@ -101,7 +99,10 @@ fun Application.taskCalendar(
             authenticate { credential ->
                 val session = auth.verify(credential.token)
                 if (session == null) SecurityLog.refused(this, "unknown or ended session")
-                session?.let { UserIdPrincipal("user") }
+                session?.let {
+                    attributes.put(SESSION_ID, it.id)
+                    UserIdPrincipal("user")
+                }
             }
         }
     }
@@ -136,10 +137,13 @@ fun requirePassword(value: String?): PasswordDigest {
 /** Makes the folder of the database, which only the user of the server may open. */
 fun privateFolder(folder: File): File {
     Files.createDirectories(folder.toPath())
-    if ("posix" in FileSystems.getDefault().supportedFileAttributeViews()) {
-        val ownerOnly = PosixFilePermissions.fromString("rwx------")
-        val _ = Files.setPosixFilePermissions(folder.toPath(), ownerOnly)
-    }
+    // Every right is taken from everyone and given back to the owner alone.
+    val _ = folder.setReadable(false, false)
+    val _ = folder.setReadable(true, true)
+    val _ = folder.setWritable(false, false)
+    val _ = folder.setWritable(true, true)
+    val _ = folder.setExecutable(false, false)
+    val _ = folder.setExecutable(true, true)
     return folder
 }
 
@@ -161,13 +165,20 @@ fun serverOf(
         module = module,
     )
 
-fun main() {
-    val password = requirePassword(System.getenv("APP_PASSWORD"))
-    val port = System.getenv("PORT")?.toInt() ?: DEFAULT_PORT
-    val dataDir = privateFolder(File(System.getenv("DATA_DIR") ?: "data"))
-    val webDir = System.getenv("WEB_DIR")?.let(::File)
+/** The server as the settings in [environment] describe it, not yet listening. */
+fun configuredServer(
+    environment: Map<String, String>,
+): EmbeddedServer<CIOApplicationEngine, CIOApplicationEngine.Configuration> {
+    val password = requirePassword(environment["APP_PASSWORD"])
+    val port = environment["PORT"]?.toInt() ?: DEFAULT_PORT
+    val dataDir = privateFolder(File(environment["DATA_DIR"] ?: "data"))
+    val webDir = environment["WEB_DIR"]?.let(::File)
     val store = Store(File(dataDir, "task-calendar.db").path)
     Runtime.getRuntime().addShutdownHook(Thread { store.close() })
     val auth = Auth(password, store.secret, store.sessions)
-    serverOf(port) { taskCalendar(store, auth, webDir) }.start(wait = true)
+    return serverOf(port) { taskCalendar(store, auth, webDir) }
+}
+
+fun main() {
+    val _ = configuredServer(System.getenv()).start(wait = true)
 }

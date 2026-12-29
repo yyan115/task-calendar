@@ -85,7 +85,8 @@ private fun Entry.nextFixed(
     counting: List<Record>,
     taken: Set<LocalDate>,
 ): LocalDate {
-    val from = counting.maxOfOrNull { maxOf(it.dueDate, it.actedDate) }?.plusDays(1) ?: date
+    val handled = counting.maxOfOrNull { maxOf(it.dueDate, it.actedDate) }
+    val from = if (handled == null) date else handled.plusDays(1)
     val first = repeat.firstIndexOnOrAfter(date, from)
     return (first..first + taken.size).map { repeat.addTo(date, it) }.first { it !in taken }
 }

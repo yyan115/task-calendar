@@ -9,11 +9,11 @@ private fun <T> SyncStore.merge(
 ): List<T> =
     incoming.mapNotNull { item ->
         val current = stored(item)
-        if (incomingWins(updatedAt(item), current?.let(updatedAt))) {
+        if (current == null || incomingWins(updatedAt(item), updatedAt(current))) {
             save(item)
             null
         } else {
-            current?.takeIf { it != item }
+            current.takeIf { it != item }
         }
     }
 

@@ -154,6 +154,7 @@ TREES = {
         "change": ("check-change-size",),
         "branches": ("check-branches",),
         "commits": ("check-commits",),
+        "coverage": ("check-coverage",),
         "flaky": ("check-flaky",),
         "nightly": ("check-nightly",),
         "reports": ("check-reports",),

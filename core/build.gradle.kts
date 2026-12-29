@@ -5,9 +5,14 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     `java-test-fixtures`
     id("taskcalendar.checks")
+    alias(libs.plugins.kover)
 }
 
 val mutation = toolClasspath("mutation")
+
+// The shared contract tests are test code, so their coverage says nothing.
+kover.currentProject.sources.excludedSourceSets
+    .add("testFixtures")
 
 dependencies {
     api(libs.kotlinx.serialization.json)
