@@ -27,6 +27,9 @@ class LifecycleTest {
         app.clickDescription("Add")
         app.awaitTag("title")
         app.onNodeWithTag("title").performTextInput(TYPED)
+        // The test draws a frame only when it looks. The title is on the screen before the device
+        // is touched, as it is for a person who types.
+        app.onNodeWithTag("title").assertTextContains(TYPED)
     }
 
     @After
@@ -37,11 +40,12 @@ class LifecycleTest {
         device.unfreezeRotation()
     }
 
+    /** The state of the activity, or null while it is on the way to another one. */
+    private fun state(): Lifecycle.State? =
+        runCatching { app.activityRule.scenario.state }.getOrNull()
+
     private fun stillTyped() {
-        val _ =
-            waitFor("the app in front") {
-                true.takeIf { app.activityRule.scenario.state == Lifecycle.State.RESUMED }
-            }
+        val _ = waitFor("the app in front") { true.takeIf { state() == Lifecycle.State.RESUMED } }
         app.awaitTag("title")
         app.onNodeWithTag("title").assertTextContains(TYPED)
     }
@@ -49,7 +53,7 @@ class LifecycleTest {
     private fun awaitAway() {
         val _ =
             waitFor("the app to leave the front") {
-                true.takeIf { app.activityRule.scenario.state != Lifecycle.State.RESUMED }
+                state()?.takeIf { it != Lifecycle.State.RESUMED }
             }
     }
 
