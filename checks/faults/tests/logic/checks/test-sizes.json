@@ -1,0 +1,13 @@
+{
+  "least small": 0,
+  "most large": 100,
+  "paths": {
+    "small": [
+      "core/src/test",
+      "web/test"
+    ],
+    "large": [
+      "android/src/androidTest"
+    ]
+  }
+}

@@ -46,6 +46,20 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check-commits.py
       - run: python3 scripts/check-nightly.py
+      - run: python3 scripts/check-change-tests.py
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        if: startsWith(github.event.pull_request.title, 'Fix')
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: The tests of a fix fail without it
+        if: startsWith(github.event.pull_request.title, 'Fix')
+        run: python3 scripts/check-fix.py
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
 
   server:
     name: Rules and server
@@ -363,6 +377,7 @@ jobs:
       - run: python3 scripts/check-colours.py
       - run: python3 scripts/check-layers.py
       - run: python3 scripts/check-viewmodels.py
+      - run: python3 scripts/check-tests.py
       - run: python3 scripts/check-size.py
       - run: python3 scripts/check-constructs.py
       - run: python3 scripts/check-build.py

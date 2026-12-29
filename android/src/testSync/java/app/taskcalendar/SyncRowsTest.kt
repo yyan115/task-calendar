@@ -133,20 +133,11 @@ class SyncRowsTest {
     fun aRowEditedWhileItWasSentStaysToBeSent() {
         val id =
             runBlocking { container.repository.create(draft("Before", date = LocalDate.now())) }
-        val server =
-            Answering { path ->
-                if (path == "/api/login") {
-                    HTTP_OK to TOKEN
-                } else {
-                    runBlocking { val _ = container.repository.update(id, draft("After")) }
-                    HTTP_OK to sent()
-                }
-            }
-        server.use {
-            assertEquals(null, signIn(it.url))
-            assertEquals(SyncResult.Done, sync())
+        val edit = {
+            runBlocking { val _ = container.repository.update(id, draft("After")) }
+            sent()
         }
-        val dirty = runBlocking { container.database.entryDao().dirty() }
-        assertEquals(1, dirty.size)
+        answeringInTurn(edit).use { assertEquals(SyncResult.Done, sync()) }
+        assertEquals(1, dirty())
     }
 }

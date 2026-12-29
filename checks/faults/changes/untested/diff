@@ -1,0 +1,6 @@
+diff --git a/core/src/main/kotlin/Rules.kt b/core/src/main/kotlin/Rules.kt
+--- a/core/src/main/kotlin/Rules.kt
++++ b/core/src/main/kotlin/Rules.kt
+@@ -1 +1 @@
+-val most = 1
++val most = 2
