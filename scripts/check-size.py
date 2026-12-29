@@ -14,9 +14,11 @@ SOURCES = (
     "core/src",
     "server/src",
     "scripts",
+    "web/capture",
     "web/e2e",
     "web/lint",
     "web/src",
+    "web/test",
 )
 SUFFIXES = {".css", ".js", ".kt", ".py", ".sh", ".ts", ".tsx"}
 

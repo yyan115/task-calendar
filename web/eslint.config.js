@@ -11,7 +11,7 @@ const MAX_DEPTH = 4
 const MAX_PARAMETERS = 5
 
 export default defineConfig(
-  globalIgnores(['dist', 'node_modules', 'screens', 'test-results', 'playwright-report']),
+  globalIgnores(['dist', 'node_modules', 'coverage', 'screens', 'test-results', 'playwright-report']),
   js.configs.recommended,
   tseslint.configs.strictTypeChecked,
   tseslint.configs.stylisticTypeChecked,

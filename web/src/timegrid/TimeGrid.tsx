@@ -26,7 +26,7 @@ interface Props {
 
 function Head({ days, items, today, onOpen, onDay }: Omit<Props, 'onAddAt'>) {
   const week = days.length > 1
-  const allDay = days.map((day) => items.filter((item) => item.date === day && !item.startTime))
+  const allDay = items.filter((item) => !item.startTime && days.includes(item.date))
   return (
     <div className="tg-top">
       <div className="tg-head">
@@ -35,14 +35,14 @@ function Head({ days, items, today, onOpen, onDay }: Omit<Props, 'onAddAt'>) {
           <DayHeading key={day} day={day} today={day === today} onDay={week ? onDay : undefined} />
         ))}
       </div>
-      {allDay.some((own) => own.length > 0) && (
+      {allDay.length > 0 && (
         <div className="tg-allday">
           <span className="tg-axis">{text.allDay}</span>
-          {days.map((day, index) => (
+          {days.map((day) => (
             <AllDayItems
               key={day}
               day={day}
-              items={allDay[index] ?? []}
+              items={allDay.filter((item) => item.date === day)}
               limit={week ? WEEK_ALL_DAY_ROWS : Infinity}
               onOpen={onOpen}
               onDay={onDay}

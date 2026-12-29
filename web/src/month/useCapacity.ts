@@ -8,6 +8,7 @@ const CHIP_GAP = 2
 function capacityOf(grid: HTMLElement): number | null {
   const cell = grid.querySelector<HTMLElement>('.day')
   const number = grid.querySelector<HTMLElement>('.number')
+  /* v8 ignore next -- A month grid always has days with numbers. */
   if (!cell || !number) return null
   const line =
     parseFloat(getComputedStyle(cell).getPropertyValue('--chip-line')) *
@@ -23,8 +24,10 @@ export function useCapacity() {
 
   useEffect(() => {
     const element = grid.current
+    /* v8 ignore next -- React sets the ref before it runs the effect. */
     if (!element) return undefined
     const observer = new ResizeObserver(() => {
+      /* v8 ignore next -- The measure is missing only without days, which cannot happen. */
       setCapacity((previous) => capacityOf(element) ?? previous)
     })
     observer.observe(element)

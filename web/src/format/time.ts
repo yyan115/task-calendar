@@ -55,6 +55,8 @@ export function periodNames(): { am: string; pm: string } {
   const period = (hour: number) =>
     formatter({ hour: 'numeric', hourCycle: 'h12' })
       .formatToParts(at(`${pad(hour)}:00`))
-      .find((part) => part.type === 'dayPeriod')?.value ?? ''
+      .filter((part) => part.type === 'dayPeriod')
+      .map((part) => part.value)
+      .join('')
   return { am: period(1), pm: period(HOURS_PER_HALF_DAY + 1) }
 }

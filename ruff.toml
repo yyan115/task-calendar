@@ -19,3 +19,5 @@ ignore = [
 # A module that the check scripts import from their own folder, which is not an installed package.
 "scripts/kotlin_source.py" = ["INP001"]
 "scripts/github.py" = ["INP001"]
+"scripts/faults.py" = ["INP001"]
+"scripts/web_faults.py" = ["INP001"]

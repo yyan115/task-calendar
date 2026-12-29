@@ -106,7 +106,10 @@ jobs:
         working-directory: web
       - run: npm run lint
         working-directory: web
-      - name: Planted faults of the linter
+      - name: Every statement and branch of the page is run by a test
+        run: npm test
+        working-directory: web
+      - name: Planted faults of the linter and the coverage
         run: python3 scripts/check-faults.py web
       - run: npm run build
         working-directory: web

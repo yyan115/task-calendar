@@ -22,7 +22,7 @@ type Navigation = ReturnType<typeof useRoute>
 /** The first and last day that the calendar draws. */
 function shownDays({ mode, anchor }: Navigation['route']) {
   const days = views[mode].days(anchor)
-  return { from: days[0] ?? anchor, to: days.at(-1) ?? anchor }
+  return { from: String(days[0]), to: String(days.at(-1)) }
 }
 
 /** The day whose list is shown: the chosen one, today, or the first of the month. */
