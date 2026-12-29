@@ -55,6 +55,7 @@ class ServerPageTest {
                 Manifest.permission.ACCESS_LOCAL_NETWORK,
                 asked.requestedPermissions.single(),
             )
+            // Deprecated for apps, and the way a test answers a permission question.
             @Suppress("DEPRECATION")
             activity.onRequestPermissionsResult(
                 asked.requestCode,

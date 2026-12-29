@@ -100,27 +100,28 @@ ksp {
 val robolectricAndroid = toolClasspath("robolectricAndroid")
 val robolectricAndroidOldest = toolClasspath("robolectricAndroidOldest")
 val robolectricAndroidNewest = toolClasspath("robolectricAndroidNewest")
-val robolectricDirectory = layout.buildDirectory.dir("robolectric")
 val copyRobolectricAndroid =
     tasks.register<Sync>("copyRobolectricAndroid") {
+        group = "verification"
         description = "Puts the Android of the unit tests where Robolectric reads it."
         from(robolectricAndroid)
         from(robolectricAndroidOldest)
         from(robolectricAndroidNewest)
-        into(robolectricDirectory)
+        into(layout.buildDirectory.dir("robolectric"))
     }
 
 tasks.withType<Test>().configureEach {
-    dependsOn(copyRobolectricAndroid)
-    val directory = robolectricDirectory
-    jvmArgumentProviders.add {
-        listOf(
-            "-Drobolectric.offline=true",
-            "-Drobolectric.dependency.dir=${directory.get().asFile}",
-            // Tests run beside the main thread, as they do on a device.
-            "-Drobolectric.looperMode=INSTRUMENTATION_TEST",
-        )
-    }
+    inputs
+        .files(copyRobolectricAndroid)
+        .withPropertyName("robolectric")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    jvmArgs(
+        "-Drobolectric.offline=true",
+        // The tests run in the folder of the module, where the task above writes.
+        "-Drobolectric.dependency.dir=build/robolectric",
+        // Tests run beside the main thread, as they do on a device.
+        "-Drobolectric.looperMode=INSTRUMENTATION_TEST",
+    )
     testLogging { events("passed", "failed", "skipped") }
 }
 
@@ -176,7 +177,6 @@ dependencies {
     robolectricAndroid(libs.robolectric.android)
     robolectricAndroidOldest(libs.robolectric.android.oldest)
     robolectricAndroidNewest(libs.robolectric.android.newest)
-    testImplementation(platform(libs.compose.bom))
     testImplementation(libs.compose.ui.test.junit4)
     testImplementation(libs.compose.ui.test.accessibility)
     testImplementation(libs.test.runner)

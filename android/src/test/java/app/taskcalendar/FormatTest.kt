@@ -46,6 +46,7 @@ object UnknownLetters {
     @Implementation
     @JvmStatic
     fun getBestDateTimePattern(
+        // A shadow takes the parameters of the method that it replaces.
         @Suppress("UNUSED_PARAMETER") locale: Locale,
         skeleton: String,
     ): String = "J".repeat(skeleton.length)
