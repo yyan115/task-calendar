@@ -1,0 +1,20 @@
+{
+ "standards": {
+  "p": {
+   "name": "P",
+   "version": "1",
+   "link": "https://example.com",
+   "rules": 1
+  }
+ },
+ "rules": [
+  {
+   "standard": "p",
+   "rule": "1",
+   "text": "A rule.",
+   "state": "enforced",
+   "check": "Lint and wording: check-nothing",
+   "fault": "expect"
+  }
+ ]
+}
