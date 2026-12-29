@@ -13,6 +13,13 @@ export function iso(offset = 0) {
   return toIso(date)
 }
 
+/** Ten in the morning of today. With the clock held there, no screen depends on the time of day. */
+export function morning() {
+  const time = new Date()
+  time.setHours(10, 0, 0, 0)
+  return time
+}
+
 /** Today as the page writes it, in the language of the browser. */
 export const shortToday = (page: Page) =>
   page.evaluate(() => new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' }))
@@ -48,6 +55,7 @@ const events = [
 const laterTitles = ['🎂 Birthday', 'عيد ميلاد', 'Bins', 'Rent', 'Bank', 'Averyveryverylongwordwithoutanyspacesatallinit']
 
 export async function seed(page: Page) {
+  await page.clock.setFixedTime(morning())
   const request = page.context().request
   await clearData(request)
   await seedHistory(request)
@@ -85,6 +93,7 @@ export async function create(request: APIRequestContext, entry: Record<string, u
 export async function signIn(page: Page, path = '/') {
   // Drops any session used to prepare data, so the page signs in as a user would.
   await page.context().clearCookies()
+  await page.clock.setFixedTime(morning())
   await page.goto(path)
   await page.getByLabel('Password').fill(password)
   await page.getByRole('button', { name: 'Sign in' }).click()

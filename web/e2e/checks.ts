@@ -14,7 +14,9 @@ const EXTRA_PRESSES = 5
 export async function accessibilityFaults(page: Page): Promise<string[]> {
   const rules = Object.fromEntries(ALSO_ASKED.map((rule) => [rule, { enabled: true }]))
   const result = await new AxeBuilder({ page }).options({ rules }).analyze()
-  return result.violations.map((violation) => {
+  // axe leaves a page without a way past its top for a person to judge. No screen here may be one.
+  const found = [...result.violations, ...result.incomplete.filter((check) => check.id === 'bypass')]
+  return found.map((violation) => {
     const targets = violation.nodes.map((node) => node.target.join(' ')).slice(0, TARGETS_NAMED)
     return `${violation.id}: ${targets.join(', ')}`
   })

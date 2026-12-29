@@ -2,6 +2,7 @@
 build/
 # The reports that the coverage check is tested against.
 !checks/faults/coverage/*/*/build/
+!checks/faults/mutation/*/*/build/
 bench/
 .gradle/
 .kotlin/

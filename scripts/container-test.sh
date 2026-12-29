@@ -94,7 +94,9 @@ memory() {
   done
   count=$(titles | wc -l)
   [[ "${count}" -eq "${BIG_ENTRIES}" ]]
-  docker inspect -f '{{.State.OOMKilled}} {{.RestartCount}}' "${NAME}" | grep -qx 'false 0'
+  local state
+  state=$(docker inspect -f '{{.State.OOMKilled}} {{.RestartCount}}' "${NAME}")
+  [[ "${state}" == 'false 0' ]]
 }
 
 # A crash during writes: every write that was answered is there afterwards.
@@ -109,9 +111,10 @@ crash() {
       echo "Write ${index}" >>"${work}/answered"
     done
   ) &
-  local writer=$!
+  local writer=$! answered
   for _ in $(seq 600); do
-    [[ $(wc -l <"${work}/answered") -ge "${WRITES_BEFORE_CRASH}" ]] && break
+    answered=$(wc -l <"${work}/answered")
+    [[ "${answered}" -ge "${WRITES_BEFORE_CRASH}" ]] && break
     sleep 0.1
   done
   docker kill --signal KILL "${NAME}" >/dev/null
