@@ -99,10 +99,8 @@ class SyncCallWireTest {
     private fun fill(server: ServerSocket): List<Socket> =
         List(FILLERS) {
             Socket().also { socket ->
-                val _ =
-                    runCatching {
-                        socket.connect(InetSocketAddress(server.inetAddress, server.localPort), SHORT_MILLIS)
-                    }
+                val queued = InetSocketAddress(server.inetAddress, server.localPort)
+                val _ = runCatching { socket.connect(queued, SHORT_MILLIS) }
             }
         }
 
