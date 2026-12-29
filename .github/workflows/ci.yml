@@ -401,7 +401,7 @@ jobs:
           :android:detektStandaloneDebug :android:detektSyncDebug
           :android:detektStandaloneDebugAndroidTest :android:detektSyncDebugAndroidTest
       - name: Planted faults of the analyzers
-        run: python3 scripts/check-faults.py kotlin
+        run: python3 scripts/check-faults.py kotlin lint
       # The classes are compiled first. In one run of Gradle the check could start before them.
       - name: Recursion in the compiled classes
         run: |
