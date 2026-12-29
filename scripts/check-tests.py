@@ -169,6 +169,15 @@ def project_faults(root: Path) -> Iterator[str]:
     yield from mock_faults(root, tests)
 
 
+def order_faults(root: Path) -> Iterator[str]:
+    """Faults of the order in which the server tests run."""
+    settings = root / "server/src/test/resources/junit-platform.properties"
+    if (root / "server/src/test").is_dir() and (
+        not settings.is_file() or "MethodOrderer$Random" not in settings.read_text()
+    ):
+        yield "the server tests run in a fixed order"
+
+
 def mock_faults(root: Path, tests: list[str]) -> Iterator[str]:
     """Faults of mocking: a mocking library in a build, or a mock in a test."""
     for build in ("gradle/libs.versions.toml", "web/package.json"):
@@ -203,7 +212,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parent.parent)
     root = parser.parse_args().root
-    faults = [*test_faults(root), *source_faults(root), *project_faults(root), *share_faults(root)]
+    faults = [
+        *test_faults(root),
+        *source_faults(root),
+        *project_faults(root),
+        *order_faults(root),
+        *share_faults(root),
+    ]
     for fault in faults:
         print(fault)
     print(f"{len(faults)} test problems")

@@ -5948,7 +5948,7 @@
    "text": "App fills the app window in both orientations and is not letterboxed because of configuration changes, including device folding and unfolding. Minor letterboxing to compensate for small variations in screen geometry is acceptable.",
    "state": "enforced",
    "check": "Android API 36: device tests",
-   "fault": "test:android/src/androidTest/java/app/taskcalendar/LayoutTest.kt#fillsTheWindow"
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/ScreenRulesFaultsTest.kt#fillsTheWindow"
   },
   {
    "standard": "quality",
@@ -5972,7 +5972,7 @@
    "text": "App ensures readability of text and text blocks by limiting line length to 45-75 characters (including spaces) for each of the app's supported languages.",
    "state": "enforced",
    "check": "Android API 36: device tests",
-   "fault": "test:android/src/androidTest/java/app/taskcalendar/LayoutTest.kt#textLinesStayReadable"
+   "fault": "test:android/src/androidTest/java/app/taskcalendar/ScreenRulesFaultsTest.kt#textLinesStayReadable"
   },
   {
    "standard": "quality",
@@ -6667,7 +6667,7 @@
    "text": "Tests set up and clear their own environment and do not depend on their order.",
    "state": "enforced",
    "check": "Rules and server: tests in random order",
-   "fault": "checks/faults/tests/order-dependent.kt"
+   "fault": "checks/faults/tests/fixed-order"
   },
   {
    "standard": "swe",
