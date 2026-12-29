@@ -489,7 +489,7 @@
    "rule": "2",
    "text": "Branches are merged into the main branch at least once a day.",
    "state": "enforced",
-   "check": "Change description: check-branch-age",
+   "check": "Change description: the nightly run has passed, check-branches",
    "fault": "checks/faults/branches/old-branch"
   },
   {
@@ -765,7 +765,7 @@
    "rule": "3",
    "text": "Perform security design review and threat modeling.",
    "state": "enforced",
-   "check": "Lint and wording: check-threats (each threat has a mitigation and a test)",
+   "check": "Lint and wording: check-requirements (each threat has a mitigation and a test)",
    "fault": "checks/faults/requirements/threat-without-test"
   },
   {
@@ -1072,7 +1072,7 @@
    "rule": "devex-2",
    "text": "Developers can run all automated tests.",
    "state": "enforced",
-   "check": "Lint and wording: check-all runs every check locally",
+   "check": "Lint and wording: check-repository (one script runs every check locally)",
    "fault": "checks/faults/repo/unrun-check"
   },
   {
@@ -6939,7 +6939,7 @@
    "rule": "20-false-positives",
    "text": "Only analyses with few false positives run, and a suppressed finding has a reason.",
    "state": "enforced",
-   "check": "Lint and wording: check-suppressions",
+   "check": "Lint and wording: check-repository",
    "fault": "checks/faults/repo/bare-suppression"
   },
   {
@@ -6971,7 +6971,7 @@
    "rule": "20-cleanup",
    "text": "A new check is turned on only once the whole codebase passes it.",
    "state": "enforced",
-   "check": "Lint and wording: check-suppressions (no baseline files)",
+   "check": "Lint and wording: check-repository (no baseline files)",
    "fault": "checks/faults/repo/lint-baseline"
   },
   {
@@ -8273,7 +8273,8 @@
    "text": "Analysis follows calls across functions to find null accesses and resource leaks.",
    "state": "enforced",
    "check": "Analyze java-kotlin: CodeQL",
-   "fault": "checks/faults/security/leak.kt"
+   "fault": "checks/faults/codeql/leak",
+   "reason": "The compiler follows null safety across functions. The queries of CodeQL report no leak in Kotlin, so a query in .github/codeql/queries does."
   },
   {
    "standard": "meta",
