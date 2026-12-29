@@ -33,7 +33,9 @@ def problems() -> Iterator[str]:
     """Colours written outside the palettes in the Android app."""
     for path in sorted((ROOT / "android/src").rglob("*")):
         relative = str(path.relative_to(ROOT))
-        if relative.startswith(("android/src/androidTest", "android/src/sharedTest", "android/src/test")):
+        if relative.startswith(
+            ("android/src/androidTest", "android/src/sharedTest", "android/src/test")
+        ):
             continue
         if relative in ALLOWED or relative.startswith(THEME) or path.suffix not in {".kt", ".xml"}:
             continue
