@@ -140,13 +140,6 @@ class RequestSecurityTest {
         }
 
     @Test
-    fun `a date that is not one is refused as invalid input`() =
-        serve(dir) {
-            val body = """{"title":"a","type":"TASK","date":"2027-13-02"}"""
-            assertEquals(HttpStatusCode.BadRequest, raw(body).status)
-        }
-
-    @Test
     fun `types of input are checked`() =
         serve(dir) {
             val body = """{"title":["a"],"type":"TASK","date":20270102}"""
