@@ -258,7 +258,8 @@ class DialogCasesTest {
     ) {
         val minutes = LocalTime.parse(time).toSecondOfDay() / MINUTES_PER_HOUR
         val hour = HOUR_DP * context.resources.displayMetrics.density
-        val slot = app.onNodeWithTag("slot-${today.plusDays(1)}")
+        // The view is new after each screen that closes over it, so it has to come to rest again.
+        val slot = app.awaitStill(app.onNodeWithTag("slot-${today.plusDays(1)}"))
         // A touch is placed from the top of the visible part, so the hours above it are taken off.
         val node = slot.fetchSemanticsNode()
         val above = node.boundsInRoot.top - node.positionInRoot.y
@@ -283,7 +284,6 @@ class DialogCasesTest {
         app.openView("day")
         app.clickDescription("Next day")
         app.awaitTag("slot-$tomorrow")
-        val _ = app.awaitStill(app.onNodeWithTag("slot-$tomorrow"))
         tap("10:05", right = false)
         closeWhatOpened("detail")
         tap("10:40", right = true)
@@ -292,7 +292,8 @@ class DialogCasesTest {
         closeWhatOpened("editor")
         tap("10:40", right = false)
         closeWhatOpened("editor")
-        tap("09:00", right = false)
+        // Well inside the view. The hour at the top edge of it is the first to be hidden.
+        tap("12:00", right = false)
         closeWhatOpened("editor")
         assertEquals(2, data().entries.size)
     }
