@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.printToString
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.taskcalendar.core.Action
@@ -262,6 +263,7 @@ class DialogCasesTest {
         // A touch is placed from the top of the visible part, so the hours above it are taken off.
         val node = slot.fetchSemanticsNode()
         val above = node.boundsInRoot.top - node.positionInRoot.y
+        println("DIAG tap $time $right now=${java.time.LocalTime.now()} above=$above bounds=${node.boundsInRoot} position=${node.positionInRoot}")
         slot.performTouchInput {
             val across = if (right) width * 3f / 4f else width / 4f
             click(Offset(across, minutes / MINUTES_PER_HOUR * hour - above))
@@ -270,7 +272,14 @@ class DialogCasesTest {
     }
 
     private fun closeWhatOpened(tag: String) {
-        app.awaitTag(tag)
+        try {
+            app.awaitTag(tag)
+        } catch (late: androidx.compose.ui.test.ComposeTimeoutException) {
+            println("DIAG tree " + app.onAllNodes(androidx.compose.ui.test.isRoot()).printToString(Int.MAX_VALUE))
+            val after = app.onNodeWithTag("slot-${today.plusDays(1)}").fetchSemanticsNode()
+            println("DIAG after bounds=${after.boundsInRoot} position=${after.positionInRoot}")
+            throw late
+        }
         app.back()
         app.awaitTag("day-view")
     }
