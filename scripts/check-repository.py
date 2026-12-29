@@ -99,6 +99,18 @@ def suppressions(root: Path, files: list[str]) -> Iterator[str]:
                 yield f"{name}:{number + 1}: give the reason for the suppression"
 
 
+def unrun_checks(root: Path) -> Iterator[str]:
+    """Check that one command runs every check, or says why it cannot."""
+    everything = root / "scripts" / "check-all.sh"
+    if not everything.is_file():
+        return
+    run = everything.read_text()
+    words = set(re.findall(r"[\w-]+", run))
+    for check in sorted((root / "scripts").glob("check-*.py")):
+        if not words.intersection((check.stem, check.stem.removeprefix("check-"))):
+            yield f"scripts/{check.name} is not run by scripts/check-all.sh"
+
+
 def history(root: Path) -> Iterator[str]:
     """Check that the changes and their authors are kept."""
     command = ["git", "-C", str(root), "rev-list", "--count", "HEAD"]
@@ -114,6 +126,7 @@ def faults(root: Path) -> Iterator[str]:
     yield from forbidden_files(root, files)
     yield from suppressions(root, files)
     yield from history(root)
+    yield from unrun_checks(root)
 
 
 def main() -> None:
