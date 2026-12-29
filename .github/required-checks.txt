@@ -1,6 +1,7 @@
 Analyze actions
 Analyze java-kotlin
 Analyze javascript-typescript
+Analyze planted leaks
 Android API 31
 Android API 32
 Android API 33

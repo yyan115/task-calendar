@@ -8273,7 +8273,8 @@
    "text": "Analysis follows calls across functions to find null accesses and resource leaks.",
    "state": "enforced",
    "check": "Analyze java-kotlin: CodeQL",
-   "fault": "checks/faults/security/leak.kt"
+   "fault": "checks/faults/codeql/leak",
+   "reason": "The compiler follows null safety across functions. The queries of CodeQL report no leak in Kotlin, so a query in .github/codeql/queries does."
   },
   {
    "standard": "meta",
