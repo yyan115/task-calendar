@@ -1,0 +1,1 @@
+<mutations><mutation status="SURVIVED"><sourceFile>Sum.kt</sourceFile><mutatedClass>app.taskcalendar.core.SumKt</mutatedClass><mutatedMethod>sum</mutatedMethod><mutator>org.pitest.mutationtest.engine.gregor.mutators.MathMutator</mutator><description>Replaced integer addition with subtraction</description><lineNumber>3</lineNumber></mutation></mutations>

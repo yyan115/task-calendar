@@ -1,0 +1,27 @@
+Analyze actions
+Analyze java-kotlin
+Analyze javascript-typescript
+Android API 31
+Android API 32
+Android API 33
+Android API 34
+Android API 35
+Android API 36
+Android API 37.0
+Android unit tests
+Change description
+Docker Compose
+Layout fold-closed
+Layout fold-open
+Layout large
+Layout phone
+Layout small
+Layout tablet
+Lint and wording
+Performance
+Rules and server
+Scripts and workflows
+Themes
+Update from the previous release
+Version without server
+Web page
