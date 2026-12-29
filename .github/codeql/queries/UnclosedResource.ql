@@ -67,12 +67,17 @@ predicate released(Expr use) {
   )
 }
 
+/** The expression itself, or a conversion of it that Kotlin adds around it. */
+Expr converted(Expr inner) {
+  result = inner or result.(CastingExpr).getExpr() = converted(inner)
+}
+
 from Expr opened
 where
   opens(opened) and
   opened.getCompilationUnit().fromSource() and
-  not released(opened) and
+  not released(converted(opened)) and
   not exists(Variable variable |
-    opened = variable.getAnAssignedValue() and released(variable.getAnAccess())
+    converted(opened) = variable.getAnAssignedValue() and released(variable.getAnAccess())
   )
 select opened, "This resource is never closed."
