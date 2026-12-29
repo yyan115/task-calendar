@@ -1,0 +1,1 @@
+{"checks": [{"name": "Dangerous-Workflow", "score": 10}, {"name": "Pinned-Dependencies", "score": 7, "reason": "an action is not pinned"}, {"name": "Token-Permissions", "score": 10}]}

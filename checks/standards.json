@@ -1909,7 +1909,7 @@
    "text": "OpenSSF Scorecard checks the workflow dependencies.",
    "state": "enforced",
    "check": "Lint and wording: scorecard",
-   "fault": "checks/faults/scorecard/low.json"
+   "fault": "checks/faults/scorecard/unpinned"
   },
   {
    "standard": "actions",
