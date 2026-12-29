@@ -32,7 +32,8 @@ const unreadable = {
   label: markup('<input type="text">'),
   'button-name': markup('<button></button>'),
   'aria-allowed-attr': markup('<div role="status" aria-checked="true">Saved</div>'),
-  bypass: '<!doctype html><html lang="en"><head><title>Page</title></head><body><div><a href="#x">x</a></div></body></html>',
+  // Links, but no heading, no landmark and no link to skip with: nothing to move past the top of the page.
+  bypass: '<!doctype html><html lang="en"><head><title>Page</title></head><body><div><a href="elsewhere">Text</a></div></body></html>',
   'document-title': markup('<p>Text</p>', ''),
   'html-has-lang': markup('<p>Text</p>', '<title>Page</title>', ''),
 }
