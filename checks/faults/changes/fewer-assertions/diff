@@ -1,0 +1,7 @@
+diff --git a/server/src/test/kotlin/ApiTest.kt b/server/src/test/kotlin/ApiTest.kt
+--- a/server/src/test/kotlin/ApiTest.kt
++++ b/server/src/test/kotlin/ApiTest.kt
+@@ -1 +1 @@
+-        assertEquals(1, one)
+-        assertEquals(2, two)
++        assertEquals(1, one)

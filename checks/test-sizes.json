@@ -1,0 +1,23 @@
+{
+  "least small": 31,
+  "most large": 14,
+  "paths": {
+    "small": ["core/src/test", "core/src/testFixtures", "web/test"],
+    "medium": [
+      "server/src/test",
+      "android/src/test",
+      "android/src/testSync",
+      "android/src/sharedTest",
+      "android/src/sharedTestSync",
+      "android/src/sharedTestStandalone",
+      "core/src/test/kotlin/app/taskcalendar/core/SyncCallTest.kt",
+      "core/src/test/kotlin/app/taskcalendar/core/SyncCallTimeoutTest.kt"
+    ],
+    "large": [
+      "android/src/androidTest",
+      "android/src/androidTestStandalone",
+      "android/src/androidTestSync",
+      "web/e2e"
+    ]
+  }
+}

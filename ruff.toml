@@ -21,3 +21,4 @@ ignore = [
 "scripts/github.py" = ["INP001"]
 "scripts/faults.py" = ["INP001"]
 "scripts/web_faults.py" = ["INP001"]
+"scripts/test_source.py" = ["INP001"]
