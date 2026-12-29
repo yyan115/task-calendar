@@ -20,6 +20,7 @@ Layout tablet
 Lint and wording
 Performance
 Rules and server
+Screens compared with main
 Scripts and workflows
 Themes
 Update from the previous release
