@@ -5,10 +5,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.data.Appearance
+import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
 import app.taskcalendar.ui.theme.colorSchemeFor
 import app.taskcalendar.ui.theme.contrast
-import app.taskcalendar.ui.theme.fixedPalettes
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
@@ -87,13 +87,15 @@ class ThemeTest {
     @Test
     fun everyPaletteIsReadable() {
         val found =
-            fixedPalettes().flatMap { palette ->
-                modes.flatMap { (tone, dark, black) ->
-                    val appearance = Appearance(ThemeMode.SYSTEM, palette, black)
-                    val scheme = colorSchemeFor(appearance, dark, context)
-                    problems("${palette.code} $tone", scheme)
+            Palette.entries
+                .filter { it != Palette.DYNAMIC }
+                .flatMap { palette ->
+                    modes.flatMap { (tone, dark, black) ->
+                        val appearance = Appearance(ThemeMode.SYSTEM, palette, black)
+                        val scheme = colorSchemeFor(appearance, dark, context)
+                        problems("${palette.code} $tone", scheme)
+                    }
                 }
-            }
         assertTrue(found.isEmpty(), found.joinToString("\n"))
     }
 }

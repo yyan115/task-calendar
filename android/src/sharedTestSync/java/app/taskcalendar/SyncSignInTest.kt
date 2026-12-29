@@ -8,7 +8,6 @@ import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.sync.SavedPassword
 import app.taskcalendar.sync.SavedPasswords
 import app.taskcalendar.sync.SystemPasswords
@@ -45,10 +44,7 @@ class SyncSignInTest {
     @get:Rule
     val rules = appRules(app)
 
-    private val arguments = InstrumentationRegistry.getArguments()
-    private val url = requireNotNull(arguments.getString("serverUrl")) { "No serverUrl argument" }
-    private val password = arguments.getString("serverPassword") ?: "test-password"
-    private val passwords = FakeSavedPasswords(SavedPassword(url, password))
+    private val passwords = FakeSavedPasswords(SavedPassword(testServerUrl, testServerPassword))
 
     @Before
     fun openTheServerPage() {
@@ -75,9 +71,9 @@ class SyncSignInTest {
     @Test
     fun signInOffersSavedPasswords() {
         app.click("Use saved password")
-        app.awaitText(url)
-        app.onNodeWithTag("address").assertTextContains(url)
+        app.awaitText(testServerUrl)
+        app.onNodeWithTag("address").assertTextContains(testServerUrl)
         app.click("Sign in")
-        app.until { passwords.kept == listOf(SavedPassword(url, password)) }
+        app.until { passwords.kept == listOf(SavedPassword(testServerUrl, testServerPassword)) }
     }
 }

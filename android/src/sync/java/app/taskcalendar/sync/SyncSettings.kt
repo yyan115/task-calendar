@@ -37,7 +37,7 @@ class SyncSettings(
     val status: StateFlow<SyncStatus> = state
 
     var serverUrl: String
-        get() = preferences.getString(SERVER_URL, "").orEmpty()
+        get() = preferences.getString(SERVER_URL, null).orEmpty()
         set(value) = write { putString(SERVER_URL, value) }
 
     var token: String?
@@ -76,7 +76,7 @@ class SyncSettings(
 
     private fun read() =
         SyncStatus(
-            serverUrl = preferences.getString(SERVER_URL, "").orEmpty(),
+            serverUrl = serverUrl,
             signedIn = preferences.getString(TOKEN, null) != null,
             lastSync = preferences.getLong(LAST_SYNC, 0),
             error = preferences.getString(ERROR, null)?.let(SyncError::fromCode),

@@ -8,6 +8,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.net.HttpURLConnection
 import kotlin.test.assertTrue
 
 /** Every error can be stored, read back and shown. */
@@ -27,6 +28,17 @@ class SyncErrorTest {
             SyncError.Failed,
             SyncError.SignInRequired,
         )
+
+    @Test
+    fun onlyAnUnansweredOrServerFaultIsTriedAgain() {
+        assertEquals(null, SyncError.statusFor(SyncError.Unreachable))
+        val unavailable = HttpURLConnection.HTTP_UNAVAILABLE
+        assertEquals(unavailable, SyncError.statusFor(SyncError.Server(unavailable)))
+        val refused = errors.filter { it != SyncError.Unreachable && it !is SyncError.Server }
+        val statuses = (refused + null).map { SyncError.statusFor(it) }.toSet()
+        assertEquals(setOf(HttpURLConnection.HTTP_BAD_REQUEST), statuses)
+        assertEquals(null, SyncError.fromCode("SERVER:soon"))
+    }
 
     @Test
     fun errorsSurviveStorage() {

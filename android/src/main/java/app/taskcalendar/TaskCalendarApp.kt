@@ -55,13 +55,16 @@ class AppContainer(
     }
 }
 
-class TaskCalendarApp : Application() {
-    lateinit var container: AppContainer
-        private set
+/** Open for the unit tests, which set up background work before the app starts. */
+open class TaskCalendarApp : Application() {
+    private lateinit var built: AppContainer
+
+    /** The objects of the running app, built when it starts. */
+    val container: AppContainer get() = built
 
     override fun onCreate() {
         super.onCreate()
-        container = AppContainer(this)
+        built = AppContainer(this)
         Display.update(this, container.settings.formats.value)
         Notifications.createChannel(this)
         container.server.start(container.scope)

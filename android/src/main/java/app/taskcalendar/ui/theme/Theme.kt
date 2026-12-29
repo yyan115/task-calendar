@@ -78,7 +78,8 @@ fun AppTheme(
     // setting.
     val view = LocalView.current
     SideEffect {
-        val window = (view.context as? Activity)?.window ?: return@SideEffect
+        // The theme is set by the activity, whose window it styles.
+        val window = (view.context as Activity).window
         window.setBackgroundDrawable(scheme.background.toArgb().toDrawable())
         WindowCompat.getInsetsController(window, view).apply {
             isAppearanceLightStatusBars = !dark

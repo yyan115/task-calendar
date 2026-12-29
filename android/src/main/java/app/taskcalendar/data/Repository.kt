@@ -159,8 +159,9 @@ class Repository(
         dueDate: LocalDate,
     ) = change(id) {
         val record =
-            records.find(recordId(id, dueDate))?.decode()?.takeIf { stored -> !stored.deleted }
-                ?: return@change false
+            records.find(recordId(id, dueDate))?.let { row ->
+                row.decode().takeIf { !it.deleted }
+            } ?: return@change false
         records.put(RecordRow.of(undoRecord(record, clock()), dirty = true))
         true
     }
@@ -173,7 +174,7 @@ class Repository(
     ): Boolean {
         val changed =
             database.withTransaction {
-                val entry = entries.find(id)?.decode()?.takeIf { !it.deleted }
+                val entry = entries.find(id)?.let { row -> row.decode().takeIf { !it.deleted } }
                 entry != null && block(entry)
             }
         // Replan even after a refused change, so an out-of-date notification is removed.

@@ -45,9 +45,11 @@ internal fun AllDayColumn(
             .pointerInput(items, shown, height) {
                 detectTapGestures { tap ->
                     val row = (tap.y / (height + RowGap).toPx()).toInt()
-                    when {
-                        row < shown.size -> current.open(shown[row].entryId)
-                        items.size > shown.size -> current.openDay(date)
+                    // Under the named items is the count of the rest.
+                    if (row < shown.size) {
+                        current.open(shown[row].entryId)
+                    } else {
+                        current.openDay(date)
                     }
                 }
             }.testTag("all-day-$date")

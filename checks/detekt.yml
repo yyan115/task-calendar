@@ -27,7 +27,7 @@ complexity:
   StringLiteralDuplication:
     active: true
     # The literal values of a test are its data. Numbers in tests still need names.
-    excludes: ['**/test/**', '**/androidTest*/**']
+    excludes: ['**/test*/**', '**/androidTest*/**', '**/sharedTest*/**']
 
 naming:
   FunctionNaming:

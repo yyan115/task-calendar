@@ -40,8 +40,11 @@ internal data class EditorForm(
     val nextDateRule: NextDateRule get() = rule ?: defaultRule(repeat)
     val alertTime: LocalTime
         get() =
-            alert?.let(LocalTime::parse)
-                ?: if (allDay) DEFAULT_ALERT_TIME else LocalTime.parse(start)
+            when {
+                alert != null -> LocalTime.parse(alert)
+                allDay -> DEFAULT_ALERT_TIME
+                else -> LocalTime.parse(start)
+            }
 
     fun draft() =
         EntryDraft(
@@ -108,4 +111,4 @@ internal fun formOf(
     records: List<Record>,
     initialDate: LocalDate,
     initialTime: LocalTime?,
-): EditorForm = entry?.let { formFor(it, records) } ?: emptyForm(initialDate, initialTime)
+): EditorForm = if (entry == null) emptyForm(initialDate, initialTime) else formFor(entry, records)

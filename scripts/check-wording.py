@@ -33,7 +33,7 @@ LITERAL = re.compile(
 def literals() -> Iterator[str]:
     """Text written in the Kotlin code instead of the string resources."""
     for path in sorted(SOURCES.glob("*/java/**/*.kt")):
-        if path.relative_to(SOURCES).parts[0].startswith("androidTest"):
+        if path.relative_to(SOURCES).parts[0].startswith(("androidTest", "sharedTest", "test")):
             continue
         source = path.read_text()
         for match in LITERAL.finditer(source):

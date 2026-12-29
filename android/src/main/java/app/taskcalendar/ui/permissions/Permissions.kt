@@ -17,7 +17,7 @@ object Permissions {
             .isIgnoringBatteryOptimizations(context.packageName)
 
     /** Android 12 lets a person take back the permission to set alarms at exact times. */
-    fun alarmsApply() = Build.VERSION.SDK_INT in Build.VERSION_CODES.S..Build.VERSION_CODES.S_V2
+    fun alarmsApply() = Build.VERSION.SDK_INT <= Build.VERSION_CODES.S_V2
 
     fun alarms(context: Context) =
         !alarmsApply() ||

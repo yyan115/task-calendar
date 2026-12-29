@@ -24,28 +24,28 @@ private fun formatter(skeleton: String): DateTimeFormatter {
         try {
             DateTimeFormatter.ofPattern(pattern, locale)
         } catch (_: IllegalArgumentException) {
-            DateTimeFormatter.ofPattern(plainPattern(skeleton), locale)
+            DateTimeFormatter.ofPattern(plainPatterns.getValue(skeleton), locale)
         }
     }
 }
 
-private fun plainPattern(skeleton: String) =
-    when (skeleton) {
-        "Hm" -> "HH:mm"
-        "hm" -> "h:mm a"
-        "ha" -> "h a"
-        "dMMMHm" -> "d MMM HH:mm"
-        "dMMMhm" -> "d MMM h:mm a"
-        "EEEdMMM" -> "EEE d MMM"
-        "EEEdMMMy" -> "EEE d MMM y"
-        "EEEEdMMMM" -> "EEEE d MMMM"
-        "EEEEdMMMMy" -> "EEEE d MMMM y"
-        "MMMy" -> "MMM y"
-        "LLLL" -> "LLLL"
-        "LLL" -> "LLL"
-        "MMMMy" -> "MMMM y"
-        else -> "d MMM y"
-    }
+/** Plain patterns for a language whose own pattern java.time cannot read, one for each skeleton. */
+private val plainPatterns =
+    mapOf(
+        "Hm" to "HH:mm",
+        "hm" to "h:mm a",
+        "ha" to "h a",
+        "dMMMHm" to "d MMM HH:mm",
+        "dMMMhm" to "d MMM h:mm a",
+        "EEEdMMM" to "EEE d MMM",
+        "EEEdMMMy" to "EEE d MMM y",
+        "EEEEdMMMM" to "EEEE d MMMM",
+        "EEEEdMMMMy" to "EEEE d MMMM y",
+        "MMMy" to "MMM y",
+        "LLLL" to "LLLL",
+        "LLL" to "LLL",
+        "MMMMy" to "MMMM y",
+    )
 
 /** "Sat 5 Dec", with the year only when it is not the current one. */
 fun shortDate(

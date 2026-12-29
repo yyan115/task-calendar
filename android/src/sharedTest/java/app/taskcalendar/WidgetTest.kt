@@ -1,19 +1,15 @@
 package app.taskcalendar
 
-import android.appwidget.AppWidgetHost
-import android.appwidget.AppWidgetHostView
-import android.appwidget.AppWidgetManager
-import android.content.ComponentName
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import android.view.ViewGroup
+import android.widget.AdapterView
 import android.widget.TextView
 import androidx.core.graphics.createBitmap
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import app.taskcalendar.core.Action
-import app.taskcalendar.widget.DueWidgetReceiver
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Before
@@ -21,7 +17,6 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
-import kotlin.test.assertTrue
 
 /** The size of a widget three cells wide and two high, and of one with room for every entry. */
 private const val WIDTH_PX = 900
@@ -31,34 +26,21 @@ private const val TALL_PX = 1200
 /** Far more views than the widget holds. */
 private const val MOST_VIEWS = 1_000
 
-/** Places the real widget in a host, as a launcher does, and reads what it displays. */
+/** Reads what the widget displays, and follows a change of the data. */
 @RunWith(AndroidJUnit4::class)
 class WidgetTest {
     private val instrumentation = InstrumentationRegistry.getInstrumentation()
-    private lateinit var host: AppWidgetHost
-    private lateinit var view: AppWidgetHostView
+    private lateinit var widget: PlacedWidget
 
     @Before
     fun place() {
         reset()
-        val _ = shell("appwidget grantbind --package ${context.packageName} --user 0")
-        instrumentation.runOnMainSync {
-            host = AppWidgetHost(context, 1)
-            host.startListening()
-            val manager = AppWidgetManager.getInstance(context)
-            val id = host.allocateAppWidgetId()
-            val provider = ComponentName(context, DueWidgetReceiver::class.java)
-            assertTrue(manager.bindAppWidgetIdIfAllowed(id, provider), "Widget could not be bound")
-            view = host.createView(context, id, manager.getAppWidgetInfo(id))
-        }
+        widget = PlacedWidget()
     }
 
     @After
     fun remove() {
-        instrumentation.runOnMainSync {
-            host.stopListening()
-            host.deleteHost()
-        }
+        widget.remove()
     }
 
     private fun texts(): List<String> {
@@ -72,9 +54,17 @@ class WidgetTest {
                 if (next == open.size) break
                 val node = open[next++]
                 if (node is TextView) found += node.text.toString()
-                if (node is ViewGroup) open.addAll((0 until node.childCount).map(node::getChildAt))
+                // The rows of a list are asked of its adapter, which has them before the layout.
+                if (node is AdapterView<*>) {
+                    node.adapter?.let { rows ->
+                        open.addAll((0 until rows.count).map { rows.getView(it, null, node) })
+                    }
+                } else if (node is ViewGroup) {
+                    open.addAll((0 until node.childCount).map(node::getChildAt))
+                }
             }
         }
+        val view = widget.view()
         instrumentation.runOnMainSync {
             view.measure(
                 View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
@@ -94,6 +84,7 @@ class WidgetTest {
     /** For the README: the widget as the host draws it. */
     private fun save() {
         val bitmap = createBitmap(WIDTH_PX, HEIGHT_PX)
+        val view = widget.view()
         instrumentation.runOnMainSync {
             view.measure(
                 View.MeasureSpec.makeMeasureSpec(WIDTH_PX, View.MeasureSpec.EXACTLY),
@@ -121,6 +112,11 @@ class WidgetTest {
     }
 
     @Test
+    fun saysThatNothingIsScheduled() {
+        awaitTexts("an empty widget") { context.getString(R.string.nothing_scheduled) in it }
+    }
+
+    @Test
     fun showsOverdueAndUpcomingAndFollowsATick() {
         val today = LocalDate.now()
         val late =
@@ -129,12 +125,13 @@ class WidgetTest {
                     .create(draft("Replace air filter", date = today.minusDays(1), repeat = null))
             }
         runBlocking { container.repository.create(draft("Recycling", date = today.plusDays(1))) }
+        runBlocking { val _ = container.repository.create(draft("Bins", date = today)) }
         val nextWeek = today.plusDays(6)
         runBlocking { container.repository.create(draft("Back up laptop", date = nextWeek)) }
 
         awaitTexts("all entries") {
             "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it &&
-                "Overdue" in it
+                "Overdue" in it && "Today" in it
         }
         saveIfAsked()
 

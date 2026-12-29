@@ -33,25 +33,23 @@ class AlarmReceiver : BroadcastReceiver() {
     ) = runInBackground(context) { scheduler.refresh() }
 }
 
+/** The events in the manifest, all of which only the system can send. */
+private val SYSTEM_EVENTS =
+    setOf(
+        Intent.ACTION_BOOT_COMPLETED,
+        Intent.ACTION_MY_PACKAGE_REPLACED,
+        Intent.ACTION_TIME_CHANGED,
+        Intent.ACTION_TIMEZONE_CHANGED,
+        AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
+    )
+
 /** Restores the alarm after a restart, an update or a clock change, and shows what was missed. */
 class SystemEventReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
-        if (intent.action in EVENTS) runInBackground(context) { scheduler.refresh() }
-    }
-
-    private companion object {
-        /** The events in the manifest, all of which only the system can send. */
-        val EVENTS =
-            setOf(
-                Intent.ACTION_BOOT_COMPLETED,
-                Intent.ACTION_MY_PACKAGE_REPLACED,
-                Intent.ACTION_TIME_CHANGED,
-                Intent.ACTION_TIMEZONE_CHANGED,
-                AlarmManager.ACTION_SCHEDULE_EXACT_ALARM_PERMISSION_STATE_CHANGED,
-            )
+        if (intent.action in SYSTEM_EVENTS) runInBackground(context) { scheduler.refresh() }
     }
 }
 
@@ -62,8 +60,8 @@ class ActionReceiver : BroadcastReceiver() {
         intent: Intent,
     ) {
         val entryId = intent.getStringExtra(EXTRA_ENTRY) ?: return
-        val date = intent.getStringExtra(EXTRA_DATE)?.let(LocalDate::parse) ?: return
-        val action = intent.getStringExtra(EXTRA_ACTION)?.let(Action::valueOf) ?: return
+        val date = LocalDate.parse(intent.getStringExtra(EXTRA_DATE) ?: return)
+        val action = Action.valueOf(intent.getStringExtra(EXTRA_ACTION) ?: return)
         val key = intent.getStringExtra(EXTRA_KEY) ?: return
         runInBackground(context) {
             // An occurrence handled elsewhere is no longer due, and its notification goes too.
