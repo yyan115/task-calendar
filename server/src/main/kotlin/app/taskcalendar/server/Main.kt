@@ -84,6 +84,9 @@ fun Application.taskCalendar(
     clock: () -> Long = System::currentTimeMillis,
     deadline: Duration = REQUEST_DEADLINE,
 ) {
+    intercept(io.ktor.server.application.ApplicationCallPipeline.Setup) {
+        println("REQ ${java.time.Instant.now()} ${context.request.local.remotePort} ${context.request.local.uri}")
+    }
     install(RequestDeadline) { limit = deadline }
     install(SecurityHeaders)
     install(SecureTransport)
