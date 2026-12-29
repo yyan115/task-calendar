@@ -5,6 +5,7 @@ import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.ServerSocket
@@ -22,6 +23,10 @@ private const val LONG_MILLIS = 5_000
 private const val EARLY_MILLIS = 3_000L
 private const val FILLERS = 4
 private const val CRLF = "\r\n"
+
+/** The seed leaves 419 of the quarter of the first wait that a phone may add. */
+private const val SEED = 7_919L
+private const val FIRST_SPREAD_WAIT_MILLIS = 15_419L
 
 /** A server on this machine that serves its one connection with [serve]. */
 private class OneCall(
@@ -74,7 +79,7 @@ class SyncCallWireTest {
             val _ = head(peer)
             answer(peer, "HTTP/1.1 302 Found", "Location: http://127.0.0.1:1/", "Content-Length: 0")
         }.use { server ->
-            assertEquals(302, postJson(server.address, null, "{}").code)
+            assertEquals(HttpURLConnection.HTTP_MOVED_TEMP, postJson(server.address, null, "{}").code)
         }
     }
 
@@ -135,7 +140,6 @@ class SyncCallWireTest {
 
     @Test
     fun `a retry waits longer by the share of its seed`() {
-        // The seed leaves 419 of the quarter of the first wait that a phone may add.
-        assertEquals(15_419L, retryDelayMillis(1, null, 7_919))
+        assertEquals(FIRST_SPREAD_WAIT_MILLIS, retryDelayMillis(1, null, SEED))
     }
 }
