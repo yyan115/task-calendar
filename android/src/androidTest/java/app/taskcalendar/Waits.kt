@@ -87,7 +87,8 @@ private fun App.tapOnScreen(target: SemanticsNodeInteraction) {
     // The view knows where its window is now. Compose can hold an older place of a dialog that
     // moved, and every tap would miss the field.
     val corner = IntArray(2)
-    (node.root as ViewRootForTest).view.getLocationOnScreen(corner)
+    val window = checkNotNull(node.root) { "The field is in no window" }
+    (window as ViewRootForTest).view.getLocationOnScreen(corner)
     val middle = node.boundsInRoot.center
     val _ = device.click((corner[0] + middle.x).toInt(), (corner[1] + middle.y).toInt())
 }
