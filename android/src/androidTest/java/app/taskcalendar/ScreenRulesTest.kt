@@ -31,7 +31,8 @@ import android.provider.Settings as AndroidSettings
 /** What the layout matrix asks the system for, and how Android stores the navigation type. */
 private const val GESTURE_NAVIGATION = 2
 private const val BUTTON_NAVIGATION = 0
-private val navigationModes = mapOf("gestural" to GESTURE_NAVIGATION, "threebutton" to BUTTON_NAVIGATION)
+private val navigationModes =
+    mapOf("gestural" to GESTURE_NAVIGATION, "threebutton" to BUTTON_NAVIGATION)
 private const val SCALE_ROUNDING = 0.01f
 
 /** Draws every screen and dialog, full and empty, and applies [ScreenRules] to each. */
