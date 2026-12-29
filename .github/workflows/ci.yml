@@ -46,6 +46,10 @@ jobs:
           persist-credentials: false
       - run: python3 scripts/check-commits.py
       - run: python3 scripts/check-nightly.py
+      - name: A change is small enough to review
+        run: python3 scripts/check-change-size.py --base "${BASE_SHA:-origin/main}"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
       - run: python3 scripts/check-change-tests.py
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
