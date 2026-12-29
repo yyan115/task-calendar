@@ -1,5 +1,7 @@
 package app.taskcalendar.sync
 
+import java.net.HttpURLConnection
+
 /** Why a sign in or sync failed. The screen turns it into text, and [code] is what is stored. */
 sealed interface SyncError {
     val code: String
@@ -68,6 +70,32 @@ sealed interface SyncError {
                 SignInRequired,
             )
         }
+
+        /** The status that decides whether trying again can help, or null without an answer. */
+        fun statusFor(error: SyncError?): Int? =
+            when (error) {
+                Unreachable -> {
+                    null
+                }
+
+                is Server -> {
+                    error.status
+                }
+
+                null,
+                AddressRequired,
+                InvalidAddress,
+                WrongServer,
+                InsecureAddress,
+                WrongPassword,
+                TooManyAttempts,
+                InvalidResponse,
+                Failed,
+                SignInRequired,
+                -> {
+                    HttpURLConnection.HTTP_BAD_REQUEST
+                }
+            }
 
         /** Null for text stored by an earlier version. */
         fun fromCode(code: String): SyncError? = fixed.find { it.code == code } ?: serverError(code)
