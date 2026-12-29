@@ -16,6 +16,39 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  planted:
+    name: Analyze planted leaks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read # CodeQL reads the workflow run.
+      contents: read
+      security-events: write # Required by the CodeQL action, though nothing is uploaded.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          languages: java-kotlin
+          build-mode: manual
+          source-root: checks/faults/codeql/leak
+          config: |
+            disable-default-queries: true
+            queries:
+              - uses: ./.github/codeql/queries
+      - run: kotlinc Leak.kt -d "$RUNNER_TEMP/leak.jar"
+        working-directory: checks/faults/codeql/leak
+      - uses: github/codeql-action/analyze@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+        with:
+          upload: never
+          output: sarif
+      - name: Every planted leak is reported
+        run: |
+          found=$(jq '[.runs[].results[]?] | length' sarif/*.sarif)
+          echo "$found of 5 planted leaks reported"
+          [ "$found" -eq 5 ]
+
   analyze:
     name: Analyze ${{ matrix.language }}
     runs-on: ubuntu-24.04
@@ -30,6 +63,8 @@ jobs:
         include:
           - language: java-kotlin
             build-mode: manual
+            # The queries of CodeQL report no unclosed resource in Kotlin, so one of our own does.
+            queries: ./.github/codeql/queries
           - language: javascript-typescript
             build-mode: none
           - language: actions
@@ -48,6 +83,7 @@ jobs:
         with:
           languages: ${{ matrix.language }}
           build-mode: ${{ matrix.build-mode }}
+          queries: ${{ matrix.queries }}
           # The planted faults break rules on purpose.
           config: |
             paths-ignore:
