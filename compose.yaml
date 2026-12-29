@@ -15,6 +15,7 @@ services:
     environment:
       APP_PASSWORD: ${APP_PASSWORD:?Set APP_PASSWORD}
       TZ: ${TZ:-UTC}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
     volumes:
       # The database. Back up this volume to keep your data.
       - data:/data
