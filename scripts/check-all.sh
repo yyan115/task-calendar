@@ -4,14 +4,14 @@
 #
 # Not run here: branches, nightly, reports and repository-settings read GitHub; benchmarks reads the
 # results of a device; flaky reads repeated runs; fix runs on the branch of a fix; reproducible
-# compares two release builds (scripts/check-reproducible.sh); scorecard reads GitHub;
-# vulnerabilities needs the network.
+# compares two release builds (scripts/check-reproducible.sh); scorecard reads GitHub; screens
+# compares pictures with the main branch (scripts/take-screens.sh); vulnerabilities needs the network.
 set -euo pipefail
 # A command that fails inside $( ) ends the script too.
 shopt -s inherit_errexit
 cd "$(dirname "$0")/.."
 
-for check in android-build build build-files colours compose-api constructs crypto layers manifest \
+for check in android-build assertions build build-files colours compose-api constructs crypto layers manifest \
   readme repository requirements resources security-docs size standards tests version viewmodels \
   wording workflows commits change-size change-tests; do
   python3 "scripts/check-${check}.py"
