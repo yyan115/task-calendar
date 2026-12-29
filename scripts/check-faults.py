@@ -4,8 +4,8 @@
 Under checks/faults, an analyzer fault is a file that breaks one rule, and names the finding that
 must be reported in its first lines, as "expect: <name>". A fault for one of the project's own
 checks is a small tree of its own, with the text that the check must print in a file named expect.
-Run with the groups to check: kotlin, scripts, trees, web. The scripts group needs Ruff, hadolint
-and zizmor on the PATH.
+Run with the groups to check: kotlin, lint, scripts, trees, web. The scripts group needs Ruff,
+hadolint and zizmor on the PATH.
 """
 
 import argparse
@@ -96,6 +96,23 @@ def ruff_found() -> Found:
     return found
 
 
+def lint_found() -> Found:
+    """Report what Android lint, with the settings of the app, finds in its faults."""
+    planted_in = ROOT / "android" / "src" / "debug" / "java" / "app" / "taskcalendar" / "faults"
+    report = ROOT / "android" / "build" / "reports" / "lint-results-standaloneDebug.xml"
+    report.unlink(missing_ok=True)
+    shutil.copytree(FAULTS / "lint", planted_in)
+    try:
+        print(run(["./gradlew", ":android:lintStandaloneDebug", "--rerun-tasks"]))
+    finally:
+        shutil.rmtree(planted_in)
+    found: Found = {}
+    for issue in ET.parse(report).getroot().iter("issue"):
+        for location in issue.iter("location"):
+            add(found, location.attrib["file"], issue.attrib["id"])
+    return found
+
+
 #: The faults of each group, by folder, and the check that must find them.
 GROUPS = {
     "kotlin": {
@@ -106,6 +123,7 @@ GROUPS = {
     },
     "scripts": {("python",): ruff_found},
     "web": {("eslint",): eslint_found, ("vitest",): vitest_found},
+    "lint": {("lint",): lint_found},
 }
 
 #: The checks that run on a tree holding one fault, by folder of the faults, and by group.
