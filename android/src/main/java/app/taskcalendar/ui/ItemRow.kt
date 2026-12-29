@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.Icon
@@ -43,6 +44,7 @@ import app.taskcalendar.core.ItemState
 import app.taskcalendar.ui.components.AppMenuItem
 import app.taskcalendar.ui.components.CheckCircle
 import app.taskcalendar.ui.components.CircleColors
+import app.taskcalendar.ui.components.readingWidth
 import java.time.LocalDate
 
 /** One task or event, with a round button that marks a due task as done. */
@@ -92,9 +94,11 @@ private fun RowText(
         Text(details, style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
     }
     if (item.remark.isNotEmpty()) {
+        val style = MaterialTheme.typography.bodyMedium
         Text(
             item.remark,
-            style = MaterialTheme.typography.bodyMedium,
+            Modifier.widthIn(max = readingWidth(style)),
+            style = style,
             color = colors.onSurfaceVariant,
         )
     }

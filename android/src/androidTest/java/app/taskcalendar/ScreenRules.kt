@@ -27,6 +27,7 @@ class ScreenRules(
         val bars = systemBars()
         val roots = app.onAllNodes(isRoot(), useUnmergedTree = true)
         val count = roots.fetchSemanticsNodes().size
+        report(screen, listOfNotNull(fillFault()))
         for (index in 0 until count) {
             roots[index].fetchSemanticsNode().walk { node -> report(screen, textFaults(node)) }
             val merged = app.onAllNodes(isRoot())[index].fetchSemanticsNode()
@@ -70,6 +71,19 @@ class ScreenRules(
             bars = Bars(insets.left, insets.top, insets.right, insets.bottom)
         }
         return bars
+    }
+
+    /** The app draws over its whole window, and is not boxed in after a turn of the screen. */
+    private fun fillFault(): String? {
+        var fault: String? = null
+        app.activityRule.scenario.onActivity { activity ->
+            val window = activity.windowManager.currentWindowMetrics.bounds
+            val drawn = activity.window.decorView
+            if (drawn.width != window.width() || drawn.height != window.height()) {
+                fault = "drawn ${drawn.width}x${drawn.height} in a window of $window"
+            }
+        }
+        return fault
     }
 
     private fun save(screen: String) {

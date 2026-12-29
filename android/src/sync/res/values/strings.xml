@@ -5,6 +5,7 @@
     <string name="password">Password</string>
     <string name="sign_in">Sign in</string>
     <string name="sign_out">Sign out</string>
+    <string name="use_saved_password">Use saved password</string>
     <string name="sync_now">Sync now</string>
     <string name="last_sync">Last sync: %1$s</string>
     <string name="sync_address_required">Server address required</string>

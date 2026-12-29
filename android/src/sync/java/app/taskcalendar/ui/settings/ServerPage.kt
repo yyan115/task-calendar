@@ -6,21 +6,29 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.rememberTextFieldState
+import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedSecureTextField
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.autofill.ContentType
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentType
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -30,6 +38,7 @@ import app.taskcalendar.sync.SyncViewModel
 import app.taskcalendar.sync.rememberWithLocalNetwork
 import app.taskcalendar.ui.dateTime
 import app.taskcalendar.ui.syncErrorText
+import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.ZoneId
 
@@ -38,7 +47,14 @@ fun ServerPage(model: SyncViewModel) {
     val status by model.status.collectAsStateWithLifecycle()
     val attempt by model.signInState.collectAsStateWithLifecycle()
     val resources = LocalResources.current
+    val context = LocalContext.current
 
+    attempt.accepted?.let { accepted ->
+        LaunchedEffect(accepted) {
+            model.savedPasswords.save(context, accepted)
+            model.offeredToPasswordManager()
+        }
+    }
     if (status.signedIn) {
         SignedIn(status, model)
     } else {
@@ -85,6 +101,9 @@ private fun SignInForm(
 ) {
     var address by rememberSaveable { mutableStateOf(serverUrl) }
     val password = rememberTextFieldState()
+    val context = LocalContext.current
+
+    val scope = rememberCoroutineScope()
 
     OutlinedTextField(
         value = address,
@@ -93,16 +112,37 @@ private fun SignInForm(
         placeholder = { Text(stringResource(R.string.address_example)) },
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-        modifier = Modifier.fillMaxWidth().testTag("address"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("address")
+                .semantics { contentType = ContentType.Username },
     )
     OutlinedSecureTextField(
         state = password,
         label = { Text(stringResource(R.string.password)) },
-        modifier = Modifier.fillMaxWidth().testTag("password"),
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .testTag("password")
+                .semantics { contentType = ContentType.Password },
     )
     // The form, and the password with it, goes once the phone is signed in.
     val signIn = rememberWithLocalNetwork { model.signIn(address, password.text.toString()) }
     Button(enabled = !busy && password.text.isNotEmpty(), onClick = signIn) {
         Text(stringResource(R.string.sign_in))
+    }
+    // Asked for, so that no sheet of a password manager covers the form by itself.
+    TextButton(
+        onClick = {
+            scope.launch {
+                model.savedPasswords.offer(context)?.let {
+                    address = it.address
+                    password.setTextAndPlaceCursorAtEnd(it.password)
+                }
+            }
+        },
+    ) {
+        Text(stringResource(R.string.use_saved_password))
     }
 }

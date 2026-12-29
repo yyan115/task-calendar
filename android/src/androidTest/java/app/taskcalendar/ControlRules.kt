@@ -58,6 +58,16 @@ private fun Window.sizeFault(control: SemanticsNode): String? {
     return "too small to touch: ${control.label()} ${width}x$height dp"
 }
 
+/** A control that a screen reader cannot name. */
+private fun labelFault(control: SemanticsNode): String? {
+    val config = control.config
+    val named =
+        config.contains(SemanticsProperties.Text) ||
+            config.contains(SemanticsProperties.ContentDescription) ||
+            config.contains(SemanticsProperties.EditableText)
+    return "no label: ${control.label()} ${control.boundsInRoot}".takeUnless { named }
+}
+
 private fun Window.barFault(control: SemanticsNode): String? {
     val insets = bars ?: return null
     if (control.scrolls() || control.config.contains(SemanticsProperties.EditableText)) return null
@@ -81,11 +91,13 @@ private fun Window.overlapFault(
         "and ${second.label()} ${second.boundsInRoot}"
 }
 
-/** Controls that are too small, under the system bars or on top of each other. */
+/** Controls that are too small, unnamed, under the system bars or on top of each other. */
 internal fun controlFaults(window: Window): List<String> {
     val visible = window.controls()
     val single =
-        visible.flatMap { listOfNotNull(window.sizeFault(it), window.barFault(it)) }
+        visible.flatMap {
+            listOfNotNull(window.sizeFault(it), window.barFault(it), labelFault(it))
+        }
     val paired =
         visible.flatMapIndexed { index, first ->
             visible.drop(index + 1).mapNotNull { window.overlapFault(first, it) }

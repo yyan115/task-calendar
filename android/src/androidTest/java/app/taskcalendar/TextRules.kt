@@ -9,6 +9,9 @@ import androidx.compose.ui.text.TextLayoutResult
 /** A word of this many letters or fewer is of ordinary length. */
 private const val ORDINARY_WORD = 15
 
+/** A line of more characters than this is hard to follow. */
+private const val LONGEST_LINE = 75
+
 private fun SemanticsNode.textLayout(): TextLayoutResult? {
     val results = mutableListOf<TextLayoutResult>()
     val _ = config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(results)
@@ -46,6 +49,11 @@ private fun wordSplit(layout: TextLayoutResult): Boolean {
     return (0 until layout.lineCount - 1).any { splitsWord(text, layout.getLineEnd(it)) }
 }
 
+private fun tooLong(layout: TextLayoutResult): Boolean =
+    (0 until layout.lineCount).any {
+        layout.getLineEnd(it, visibleEnd = true) - layout.getLineStart(it) > LONGEST_LINE
+    }
+
 /** What is wrong with the text of a node. */
 internal fun textFaults(node: SemanticsNode): List<String> {
     val text = node.config.getOrNull(SemanticsProperties.Text)?.joinToString()
@@ -58,5 +66,8 @@ internal fun textFaults(node: SemanticsNode): List<String> {
         "text cut off: \"$text\"".takeIf { layout != null && cutOff(layout, node) },
         "word split over two lines: \"$text\"".takeIf { layout != null && wordSplit(layout) },
         "text partly hidden: \"$text\"".takeIf { hidden },
+        "line longer than $LONGEST_LINE characters: \"$text\"".takeIf {
+            layout != null && tooLong(layout)
+        },
     )
 }

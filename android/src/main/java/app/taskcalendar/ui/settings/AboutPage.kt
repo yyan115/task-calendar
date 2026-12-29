@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import app.taskcalendar.ui.components.NavigationRow
 import app.taskcalendar.ui.components.RowDivider
 import app.taskcalendar.ui.components.RowGroup
 import app.taskcalendar.ui.components.RowText
+import app.taskcalendar.ui.components.readingWidth
 
 private const val REPOSITORY = "https://github.com/yyan115/task-calendar"
 
@@ -55,7 +57,10 @@ fun AboutPage(onLicenses: () -> Unit) {
             stringResource(R.string.privacy_text),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(horizontal = 8.dp),
+            modifier =
+                Modifier
+                    .padding(horizontal = 8.dp)
+                    .widthIn(max = readingWidth(MaterialTheme.typography.bodyMedium)),
         )
     }
 }
@@ -88,7 +93,10 @@ private fun AppIdentity() {
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 8.dp, start = 16.dp, end = 16.dp),
+            modifier =
+                Modifier
+                    .padding(top = 8.dp, start = 16.dp, end = 16.dp)
+                    .widthIn(max = readingWidth(MaterialTheme.typography.bodyLarge)),
         )
     }
 }
