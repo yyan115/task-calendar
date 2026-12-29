@@ -6,6 +6,7 @@
     "medium": [
       "server/src/test",
       "android/src/test",
+      "android/src/androidTest/java/app/taskcalendar/ScreenRulesFaultsTest.kt",
       "android/src/testSync",
       "android/src/sharedTest",
       "android/src/sharedTestSync",
