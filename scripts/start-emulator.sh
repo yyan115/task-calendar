@@ -11,7 +11,8 @@ emulator_pid=$!
 
 booted() {
   local completed
-  completed=$(adb shell getprop sys.boot_completed 2>/dev/null || true)
+  # A device that is half gone can leave adb waiting without end.
+  completed=$(timeout 30 adb shell getprop sys.boot_completed 2>/dev/null || true)
   [[ "${completed//$'\r'/}" == 1 ]]
 }
 

@@ -62,15 +62,19 @@ missed=$(seed MissedTask TASK 40)
 seeded_at=$(date +%s)
 sleep 3
 adb shell sync
-adb shell reboot -p || true
+# A device that switches off can leave adb waiting without end, so each call has a limit.
+timeout 30 adb shell reboot -p || true
 for _ in $(seq 90); do
   pgrep -f 'qemu-system.*-avd test' >/dev/null || break
   sleep 2
 done
 if pgrep -f 'qemu-system.*-avd test' >/dev/null; then
-  adb emu kill || true
+  timeout 30 adb emu kill || true
   sleep 10
 fi
+pkill -KILL -f 'qemu-system.*-avd test' || true
+timeout 30 adb kill-server || true
+step "Switch on again"
 # Stay off until the missed notification's time has passed.
 now=$(date +%s)
 while [[ $((now - seeded_at)) -lt 75 ]]; do
