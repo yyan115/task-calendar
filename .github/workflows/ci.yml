@@ -166,6 +166,35 @@ jobs:
             emulator.log
             server.log
 
+  performance:
+    name: Performance
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    env:
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - name: Enable hardware acceleration
+        run: scripts/enable-kvm.sh
+      - run: scripts/create-avd.sh 36
+      - run: scripts/start-emulator.sh
+      - name: Start time and frames, against the base commit
+        run: scripts/benchmark.sh "${BASE:-HEAD^}"
+      - run: python3 scripts/check-benchmarks.py
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: benchmarks
+          path: bench
+
   standalone:
     name: Version without server
     runs-on: ubuntu-latest
@@ -276,10 +305,14 @@ jobs:
       - run: python3 scripts/check-layers.py
       - run: python3 scripts/check-size.py
       - run: python3 scripts/check-constructs.py
+      - run: python3 scripts/check-build.py
+      - run: python3 scripts/check-build-files.py
+      - run: python3 scripts/check-android-build.py
       - run: >-
           ./gradlew ktlintCheck
           :core:detektMain :core:detektTest :core:detektTestFixtures
-          :server:detektMain :server:detektTest :checks:recursion:detektMain
+          :server:detektMain :server:detektTest :recursion:detektMain
+          :build-logic:convention:detektMain
           :android:detektStandaloneDebug :android:detektSyncDebug
           :android:detektStandaloneDebugAndroidTest :android:detektSyncDebugAndroidTest
       - name: Planted faults of the analyzers
@@ -289,8 +322,8 @@ jobs:
         run: |
           ./gradlew :core:testClasses :server:testClasses \
             :android:compileStandaloneDebugAndroidTestKotlin :android:compileSyncDebugAndroidTestKotlin
-          ./gradlew :checks:recursion:run \
-            --args="core/build/classes server/build/classes android/build/intermediates/built_in_kotlinc"
+          ./gradlew :recursion:run \
+            --args="core/build/classes server/build/classes android/build/intermediates/built_in_kotlinc benchmark/build/intermediates/built_in_kotlinc build-logic/convention/build/classes"
       - run: >-
           ./gradlew :android:lintStandaloneDebug :android:lintSyncDebug
           :android:lintStandaloneRelease :android:lintSyncRelease

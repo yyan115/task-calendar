@@ -11,6 +11,7 @@ FROM eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle ./gradle
+COPY build-logic ./build-logic
 COPY core/build.gradle.kts ./core/
 COPY server/build.gradle.kts ./server/
 # The dependencies are fetched before the sources are copied, so that a change of code keeps them.

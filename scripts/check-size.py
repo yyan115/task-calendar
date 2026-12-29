@@ -7,7 +7,17 @@ from collections.abc import Iterator
 from pathlib import Path
 
 MAX_LINES = 300
-SOURCES = ("android/src", "core/src", "server/src", "web/src", "web/e2e", "web/lint", "scripts")
+SOURCES = (
+    "android/src",
+    "benchmark/src",
+    "build-logic/convention/src",
+    "core/src",
+    "server/src",
+    "scripts",
+    "web/e2e",
+    "web/lint",
+    "web/src",
+)
 SUFFIXES = {".css", ".js", ".kt", ".py", ".sh", ".ts", ".tsx"}
 
 

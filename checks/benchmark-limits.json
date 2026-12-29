@@ -1,0 +1,8 @@
+{
+  "coldStart": { "metric": "timeToInitialDisplayMs", "statistic": "median", "most": 2000 },
+  "slowerThanMain": 1.3,
+  "compared": [
+    { "benchmark": "coldStart", "metric": "timeToInitialDisplayMs", "statistic": "median" },
+    { "benchmark": "turningPages", "metric": "frameDurationCpuMs", "statistic": "P50" }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "benchmarks": [
+    {
+      "name": "coldStart",
+      "metrics": {
+        "timeToInitialDisplayMs": {
+          "median": 900
+        }
+      }
+    },
+    {
+      "name": "turningPages",
+      "sampledMetrics": {
+        "frameDurationCpuMs": {
+          "P50": 40
+        }
+      }
+    }
+  ]
+}
