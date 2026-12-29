@@ -4,10 +4,10 @@ import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.test.assertTrue
 
 /** The first start asks for permissions and for nothing else. */
 @RunWith(AndroidJUnit4::class)
@@ -23,11 +23,8 @@ class FirstRunTest {
         app.awaitTag("permission-notifications")
         app.awaitTag("permission-battery")
         // Each permission says why the app asks for it.
-        val reasons =
-            listOf(R.string.permission_notifications_text, R.string.permission_battery_text)
-        for (reason in reasons) {
-            val _ = app.onNodeWithText(context.getString(reason)).assertExists()
-        }
+        assertShown(R.string.permission_notifications_text)
+        assertShown(R.string.permission_battery_text)
         // The server is an addition that is set up in Settings, so the first page does not
         // mention it.
         app.onAllNodes(hasText("server", substring = true, ignoreCase = true)).assertCountEquals(0)
@@ -41,6 +38,10 @@ class FirstRunTest {
         app.awaitTag("first-run")
         val screen = ScreenRules(app)
         screen.check("first-run")
-        assertTrue(screen.violations.joinToString("\n"), screen.violations.isEmpty())
+        assertTrue(screen.violations.isEmpty(), screen.violations.joinToString("\n"))
+    }
+
+    private fun assertShown(text: Int) {
+        val _ = app.onNodeWithText(context.getString(text)).assertExists()
     }
 }

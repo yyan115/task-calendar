@@ -5,10 +5,13 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
+import org.junit.jupiter.params.provider.ValueSource
+import org.junit.jupiter.params.provider.NullSource
+import org.junit.jupiter.params.ParameterizedTest
 import java.io.File
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 private const val SHA256_BYTES = 32
@@ -19,6 +22,14 @@ private const val LONG_PASSWORD = 1000
 class PasswordSecurityTest {
     @TempDir
     lateinit var dir: File
+
+    private suspend fun Running.refuses(password: String) {
+        assertEquals(HttpStatusCode.Unauthorized, signIn(password).status, password)
+    }
+
+    private suspend fun Running.failToSignIn(times: Int) {
+        repeat(times) { refuses("x") }
+    }
 
     private fun accepts(password: String): Boolean =
         Store(File(dir, "passwords.db").path).use { store ->
@@ -42,12 +53,12 @@ class PasswordSecurityTest {
             assertNull(answer.headers[HttpHeaders.WWWAuthenticate])
         }
 
-    @Test
-    fun `there is no default password`() {
-        for (missing in listOf(null, "", "   ")) {
-            val refused = runCatching { requirePassword(missing) }
-            assertTrue(refused.isFailure, "accepted '${missing.orEmpty()}'")
-        }
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = ["", "   "])
+    fun `there is no default password`(missing: String?) {
+        val refused = runCatching { requirePassword(missing) }
+        assertTrue(refused.isFailure, "accepted '${missing.orEmpty()}'")
     }
 
     @Test
@@ -56,11 +67,14 @@ class PasswordSecurityTest {
         assertTrue(runCatching { requirePassword("eight888") }.isSuccess)
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = ["TaskCalendar", "yyan115-task", "calendar1234"])
+    fun `a password made of the words of the application is refused`(guessable: String) {
+        assertTrue(runCatching { requirePassword(guessable) }.isFailure, guessable)
+    }
+
     @Test
-    fun `a password made of the words of the application is refused`() {
-        for (guessable in listOf("TaskCalendar", "yyan115-task", "calendar1234")) {
-            assertTrue(runCatching { requirePassword(guessable) }.isFailure, guessable)
-        }
+    fun `a long phrase that holds a word of the application is accepted`() {
         assertTrue(runCatching { requirePassword("task and a long phrase") }.isSuccess)
     }
 
@@ -77,9 +91,9 @@ class PasswordSecurityTest {
     @Test
     fun `the password is compared exactly`() =
         serve(dir) {
-            for (close in listOf(" $PASSWORD", "$PASSWORD ", PASSWORD.uppercase())) {
-                assertEquals(HttpStatusCode.Unauthorized, signIn(close).status, close)
-            }
+            refuses(" $PASSWORD")
+            refuses("$PASSWORD ")
+            refuses(PASSWORD.uppercase())
         }
 
     @Test
@@ -92,7 +106,7 @@ class PasswordSecurityTest {
     @Test
     fun `repeated wrong passwords are blocked`() =
         serve(dir) {
-            repeat(MAX_FAILURES) { assertEquals(HttpStatusCode.Unauthorized, signIn("x").status) }
+            failToSignIn(MAX_FAILURES)
             assertEquals(HttpStatusCode.TooManyRequests, signIn().status)
             clock.now += (FAILURE_WINDOW + 1.seconds).inWholeMilliseconds
             assertEquals(HttpStatusCode.OK, signIn().status)

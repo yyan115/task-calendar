@@ -40,7 +40,7 @@ async function boxOf(element: Locator) {
 /** The height of an hour on the page. */
 const hourHeight = async (page: Page) => (await boxOf(page.locator('.tg-column').first())).height / HOURS_PER_DAY
 
-const near = (value: number, expected: number) => expect(Math.abs(value - expected)).toBeLessThan(TOLERANCE)
+const expectNear = (value: number, expected: number) => expect(Math.abs(value - expected)).toBeLessThan(TOLERANCE)
 
 interface Timed {
   name: string
@@ -63,7 +63,7 @@ for (const [setting, first] of Object.entries(weekday)) {
     expect(days).toHaveLength(DAYS_PER_WEEK)
     expect(weekdayOf(start)).toBe(first)
     expect(days).toContain(iso())
-    days.forEach((day, index) => expect(daysBetween(start, day)).toBe(index))
+    expect(days.map((day) => daysBetween(start, day))).toEqual(Array.from(days.keys()))
 
     await openCalendar(page, 'month')
     const cells = await attributes(page.locator('.grid .day'), 'data-date')
@@ -81,19 +81,19 @@ test('items that overlap stand side by side and a lone item has the whole width'
   await openCalendar(page, 'day')
   const column = await boxOf(page.locator('.tg-column'))
   const [alpha, beta, gamma] = [await block(page, 'Alpha'), await block(page, 'Beta'), await block(page, 'Gamma')]
-  near(alpha.width, column.width / 2)
-  near(beta.width, column.width / 2)
+  expectNear(alpha.width, column.width / 2)
+  expectNear(beta.width, column.width / 2)
   expect(beta.x).toBeGreaterThanOrEqual(alpha.x + alpha.width - TOLERANCE)
-  near(gamma.width, column.width)
-  near(gamma.x, column.x)
-  near(alpha.height, await hourHeight(page))
+  expectNear(gamma.width, column.width)
+  expectNear(gamma.x, column.x)
+  expectNear(alpha.height, await hourHeight(page))
 })
 
 test('an item without an end time takes half an hour', async ({ page }) => {
   await event(page.context().request, { name: 'Short', startTime: '09:00' })
   await signIn(page)
   await openCalendar(page, 'day')
-  near((await block(page, 'Short')).height, (await hourHeight(page)) / 2)
+  expectNear((await block(page, 'Short')).height, (await hourHeight(page)) / 2)
 })
 
 test('items without a time are above the hours', async ({ page }) => {

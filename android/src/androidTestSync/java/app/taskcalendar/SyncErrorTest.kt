@@ -6,9 +6,9 @@ import app.taskcalendar.sync.SyncSettings
 import app.taskcalendar.ui.syncErrorText
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import kotlin.test.assertTrue
 
 /** Every error can be stored, read back and shown. */
 @RunWith(AndroidJUnit4::class)
@@ -31,12 +31,16 @@ class SyncErrorTest {
     @Test
     fun errorsSurviveStorage() {
         val settings = SyncSettings(context, "sync-error-test")
+        assertAllSurvive(settings)
+        context.deleteSharedPreferences("sync-error-test")
+    }
+
+    private fun assertAllSurvive(settings: SyncSettings) {
         for (error in errors) {
             settings.recordError(error)
             assertEquals(error, SyncSettings(context, "sync-error-test").status.value.error)
             assertTrue(syncErrorText(context.resources, error).isNotBlank())
         }
-        context.deleteSharedPreferences("sync-error-test")
     }
 
     @Test

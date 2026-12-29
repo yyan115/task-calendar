@@ -2,13 +2,13 @@ package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.net.HttpURLConnection
 import java.net.InetAddress
 import java.net.ServerSocket
 import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.concurrent.thread
+import kotlin.test.assertTrue
 
 private const val CRLF = "\r\n"
 
@@ -81,7 +81,7 @@ class SyncCallTest {
     @Test
     fun `plain HTTP is not sent outside the local network`() {
         assertThrows(InsecureAddressException::class.java) {
-            val _ = postJson("http://8.8.8.8/api/sync", null, "{}")
+            val _ = postJson("http://203.0.113.7/api/sync", null, "{}")
         }
     }
 

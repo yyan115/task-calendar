@@ -1,10 +1,10 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 import java.time.ZoneOffset
+import kotlin.test.assertTrue
 
 class NotificationsTest {
     private val setUp = LocalDateTime.parse("2027-01-01T00:00")
@@ -53,25 +53,32 @@ class NotificationsTest {
     }
 
     @Test
-    fun `a notification that was still to come is announced after the phone moves past it`() {
-        val east = ZoneOffset.ofHours(14)
-        for (type in EntryType.entries) {
-            // Saved at 00:00 UTC on 2 January for 12:00, which is 14:00 in the eastern zone.
-            val saved = entry("2027-01-02", weekly, type = type)
-            val before = plan(listOf(saved), "2027-01-02T09:00")
-            assertEquals(LocalDateTime.parse("2027-01-02T12:00"), before.next)
+    fun `a task still to come is announced after the phone moves past it`() {
+        assertAnnouncedAfterMoving(EntryType.TASK)
+    }
 
-            val now = LocalDateTime.parse("2027-01-02T23:00")
-            val moment = PlanningMoment(emptySet(), now, setUp, east)
-            val unexpected = planNotifications(listOf(saved), emptyList(), moment)
-            assertEquals(emptyList<Alert>(), unexpected.post)
-            val expecting = moment.copy(expected = before.ahead)
-            val moved = planNotifications(listOf(saved), emptyList(), expecting)
-            assertEquals(listOf(day("2027-01-02")), moved.post.map { it.date })
-            val seen = expecting.copy(shown = moved.post.map { it.key }.toSet())
-            val again = planNotifications(listOf(saved), emptyList(), seen)
-            assertEquals(emptyList<Alert>(), again.post)
-        }
+    @Test
+    fun `an event still to come is announced after the phone moves past it`() {
+        assertAnnouncedAfterMoving(EntryType.EVENT)
+    }
+
+    private fun assertAnnouncedAfterMoving(type: EntryType) {
+        val east = ZoneOffset.ofHours(14)
+        // Saved at 00:00 UTC on 2 January for 12:00, which is 14:00 in the eastern zone.
+        val saved = entry("2027-01-02", weekly, type = type)
+        val before = plan(listOf(saved), "2027-01-02T09:00")
+        assertEquals(LocalDateTime.parse("2027-01-02T12:00"), before.next)
+
+        val now = LocalDateTime.parse("2027-01-02T23:00")
+        val moment = PlanningMoment(emptySet(), now, setUp, east)
+        val unexpected = planNotifications(listOf(saved), emptyList(), moment)
+        assertEquals(emptyList<Alert>(), unexpected.post)
+        val expecting = moment.copy(expected = before.ahead)
+        val moved = planNotifications(listOf(saved), emptyList(), expecting)
+        assertEquals(listOf(day("2027-01-02")), moved.post.map { it.date })
+        val seen = expecting.copy(shown = moved.post.map { it.key }.toSet())
+        val again = planNotifications(listOf(saved), emptyList(), seen)
+        assertEquals(emptyList<Alert>(), again.post)
     }
 
     @Test

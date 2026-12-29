@@ -20,12 +20,12 @@ import app.taskcalendar.data.Palette
 import app.taskcalendar.data.ThemeMode
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.LocalDate
+import kotlin.test.assertTrue
 import android.provider.Settings as AndroidSettings
 
 /** What the layout matrix asks the system for, and how Android stores the navigation type. */
@@ -85,9 +85,7 @@ class ScreenRulesTest {
                 Configuration.UI_MODE_NIGHT_YES
         assertEquals("dark theme", arguments.getString("night") == "yes", night)
         val mode = AndroidSettings.Secure.getInt(context.contentResolver, "navigation_mode")
-        val gestural = arguments.getString("nav") == "gestural"
-        val expected = if (gestural) GESTURE_NAVIGATION else BUTTON_NAVIGATION
-        assertEquals("navigation type", expected, mode)
+        assertEquals("navigation type", navigationMode(arguments.getString("nav")), mode)
         app.activityRule.scenario.onActivity { activity ->
             val window = activity.windowManager.currentWindowMetrics.bounds
             assertEquals(
@@ -97,6 +95,8 @@ class ScreenRulesTest {
             )
         }
     }
+
+    private fun navigationMode(name: String?): Int = if (name == "gestural") GESTURE_NAVIGATION else BUTTON_NAVIGATION
 
     @Test
     fun everyScreenWithData() {
@@ -108,7 +108,7 @@ class ScreenRulesTest {
         taskScreens(rules)
         eventScreens(rules)
         settingsScreens(rules)
-        assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
+        assertTrue(rules.violations.isEmpty(), rules.violations.joinToString("\n"))
     }
 
     private fun calendarScreens(rules: ScreenRules) {
@@ -277,6 +277,6 @@ class ScreenRulesTest {
         app.awaitTag("editor")
         rules.check("new-task")
         app.back()
-        assertTrue(rules.violations.joinToString("\n"), rules.violations.isEmpty())
+        assertTrue(rules.violations.isEmpty(), rules.violations.joinToString("\n"))
     }
 }

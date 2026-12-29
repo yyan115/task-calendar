@@ -11,6 +11,9 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.unit.IntSize
 import androidx.test.platform.app.InstrumentationRegistry
 
+private const val WAIT_MILLIS = 45_000L
+private const val POLL_MILLIS = 100L
+
 /** How long a screen or the data may take to show a change. */
 private const val TIMEOUT_MILLIS = 10_000L
 
@@ -88,3 +91,24 @@ private fun App.tapOnScreen(target: SemanticsNodeInteraction) {
     val y = corner.y + node.size.height / 2
     val _ = device.click(x.toInt(), y.toInt())
 }
+
+/** Asks until there is an answer, or null when the time is up. */
+fun <T : Any> poll(
+    timeoutMillis: Long = WAIT_MILLIS,
+    probe: () -> T?,
+): T? {
+    val end = SystemClock.elapsedRealtime() + timeoutMillis
+    var answer = probe()
+    for (_ in 0 until timeoutMillis / POLL_MILLIS) {
+        if (answer != null || SystemClock.elapsedRealtime() >= end) break
+        SystemClock.sleep(POLL_MILLIS)
+        answer = probe()
+    }
+    return answer
+}
+
+fun <T : Any> waitFor(
+    what: String,
+    timeoutMillis: Long = WAIT_MILLIS,
+    probe: () -> T?,
+): T = checkNotNull(poll(timeoutMillis, probe)) { "Timed out waiting for $what" }

@@ -53,6 +53,14 @@ fun App.assertTitle(
 
 fun App.assertTitle(month: YearMonth) = assertTitle(month.atDay(1), month.atEndOfMonth())
 
+/** The grid starts on a Monday, so a day before the first of the month can be a page back. */
+fun App.showMonthOf(date: LocalDate) {
+    awaitTag("month-title")
+    if (onAllNodesWithTag("day-$date").fetchSemanticsNodes().isEmpty()) {
+        clickDescription("Previous month")
+    }
+}
+
 /** Opens the list of a day from the month view, changing month when needed. */
 fun App.openDay(date: LocalDate) {
     awaitTag("month-title")

@@ -1,12 +1,12 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneId
+import kotlin.test.assertTrue
 
 /** Notification times that do not exist, or happen twice, when the clocks change. */
 private val IntoTheChange = Duration.ofMinutes(30)
@@ -48,6 +48,11 @@ class DaylightSavingTest {
 
     @Test
     fun `each clock change shows the notification once`() {
+        assertTrue(checkedClockChanges() >= FEWEST_CHANGES)
+    }
+
+    /** Checks the clock changes of every zone, and returns how many there were. */
+    private fun checkedClockChanges(): Int {
         var changes = 0
         for (zone in zones) {
             var change = zone.rules.nextTransition(day("2027-01-01").atStartOfDay(zone).toInstant())
@@ -60,6 +65,6 @@ class DaylightSavingTest {
                 change = zone.rules.nextTransition(change.instant)
             }
         }
-        assertTrue(changes >= FEWEST_CHANGES)
+        return changes
     }
 }

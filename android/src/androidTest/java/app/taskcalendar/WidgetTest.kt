@@ -16,12 +16,12 @@ import app.taskcalendar.core.Action
 import app.taskcalendar.widget.DueWidgetReceiver
 import kotlinx.coroutines.runBlocking
 import org.junit.After
-import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.time.LocalDate
+import kotlin.test.assertTrue
 
 /** The size of a widget three cells wide and two high, and of one with room for every entry. */
 private const val WIDTH_PX = 900
@@ -48,7 +48,7 @@ class WidgetTest {
             val manager = AppWidgetManager.getInstance(context)
             val id = host.allocateAppWidgetId()
             val provider = ComponentName(context, DueWidgetReceiver::class.java)
-            assertTrue("Widget could not be bound", manager.bindAppWidgetIdIfAllowed(id, provider))
+            assertTrue(manager.bindAppWidgetIdIfAllowed(id, provider), "Widget could not be bound")
             view = host.createView(context, id, manager.getAppWidgetInfo(id))
         }
     }
@@ -84,6 +84,11 @@ class WidgetTest {
             collect(view)
         }
         return found
+    }
+
+    /** Keeps a picture of the widget for the runs that collect them. */
+    private fun saveIfAsked() {
+        if (InstrumentationRegistry.getArguments().getString("screenshots") == "true") save()
     }
 
     /** For the README: the widget as the host draws it. */
@@ -131,7 +136,7 @@ class WidgetTest {
             "Replace air filter" in it && "Recycling" in it && "Back up laptop" in it &&
                 "Overdue" in it
         }
-        if (InstrumentationRegistry.getArguments().getString("screenshots") == "true") save()
+        saveIfAsked()
 
         runBlocking {
             container.repository.record(late, today.minusDays(1), Action.DONE, today, "")

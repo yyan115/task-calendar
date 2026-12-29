@@ -8,23 +8,28 @@ import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.HasConfigurableKotlinCompilerOptions
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
+import org.jetbrains.kotlin.powerassert.gradle.PowerAssertGradleExtension
 
 /** The compiler and analysis settings that every module shares. */
 class ChecksPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         analysis(target)
         target.pluginManager.withPlugin("com.android.application") {
+            explainedAssertions(target)
             warnings(target)
             android(target, ApplicationExtension::class.java)
         }
         target.pluginManager.withPlugin("com.android.test") {
+            explainedAssertions(target)
             warnings(target)
             android(target, TestExtension::class.java)
         }
         target.pluginManager.withPlugin("org.jetbrains.kotlin.jvm") {
+            explainedAssertions(target)
             warnings(target)
             javaVersion(target)
         }
@@ -38,6 +43,15 @@ class ChecksPlugin : Plugin<Project> {
                     .file("checks/detekt.yml"),
             )
             buildUponDefaultConfig.set(true)
+        }
+    }
+
+    /** A failed assertion shows the values of its expression. */
+    @OptIn(ExperimentalKotlinGradlePluginApi::class)
+    private fun explainedAssertions(project: Project) {
+        project.pluginManager.apply("org.jetbrains.kotlin.plugin.power-assert")
+        project.extensions.configure(PowerAssertGradleExtension::class.java) {
+            functions.set(listOf("kotlin.assert", "kotlin.test.assertTrue", "kotlin.test.assertFalse"))
         }
     }
 

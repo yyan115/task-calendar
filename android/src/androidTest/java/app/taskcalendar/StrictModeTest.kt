@@ -60,7 +60,7 @@ class StrictModeTest {
     }
 
     @Test
-    fun noViolations() {
+    fun theScreensAreUsedWithoutViolations() {
         watch()
         try {
             app.add("Water plants", repeat = "Every week")

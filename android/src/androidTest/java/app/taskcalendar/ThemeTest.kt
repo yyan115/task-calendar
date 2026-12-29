@@ -9,10 +9,10 @@ import app.taskcalendar.data.ThemeMode
 import app.taskcalendar.ui.theme.colorSchemeFor
 import app.taskcalendar.ui.theme.contrast
 import app.taskcalendar.ui.theme.fixedPalettes
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.util.Locale
+import kotlin.test.assertTrue
 
 /** The contrast that WCAG 2.2 asks of text, and of large text and graphics. */
 private const val TEXT_CONTRAST = 4.5f
@@ -81,7 +81,7 @@ class ThemeTest {
         val scheme = colorSchemeFor(Appearance(), false, context)
         val pale = scheme.copy(onSurface = scheme.background)
         val found = problems("pale", pale)
-        assertTrue(found.joinToString("\n"), found.any { it.startsWith("pale text") })
+        assertTrue(found.any { it.startsWith("pale text") }, found.joinToString("\n"))
     }
 
     @Test
@@ -94,6 +94,6 @@ class ThemeTest {
                     problems("${palette.code} $tone", scheme)
                 }
             }
-        assertTrue(found.joinToString("\n"), found.isEmpty())
+        assertTrue(found.isEmpty(), found.joinToString("\n"))
     }
 }

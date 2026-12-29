@@ -1,14 +1,14 @@
 package app.taskcalendar.core
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
-import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDateTime
 import java.time.LocalTime
 import java.time.ZoneOffset
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 /** Values on both sides of every range in the rules, and the details carried with them. */
 class BoundaryTest {

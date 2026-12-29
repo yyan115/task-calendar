@@ -62,11 +62,11 @@ test('every palette is readable in light, dark and black', () => {
   expect(problems.join('\n')).toBe('')
 })
 
-test('black keeps the order of the surfaces', () => {
-  for (const palette of paletteNames) {
+for (const palette of paletteNames) {
+  test(`black keeps the order of the surfaces of ${palette}`, () => {
     const values = variables({ mode: 'dark', palette, pureBlack: true }, true)
     expect(values['--bg']).toBe('#000000')
     expect(luminance(values['--panel'])).toBeGreaterThanOrEqual(luminance(values['--bg']))
     expect(luminance(values['--raised'])).toBeGreaterThanOrEqual(luminance(values['--panel']))
-  }
-})
+  })
+}

@@ -25,7 +25,6 @@ import app.taskcalendar.ui.Display
 import app.taskcalendar.ui.calendar.DAYS_IN_WEEK
 import app.taskcalendar.ui.calendar.startOfWeek
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -34,6 +33,7 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.Month
 import java.time.YearMonth
+import kotlin.test.assertFalse
 
 /** Moving through the calendar, and the settings that change how it reads. */
 @RunWith(AndroidJUnit4::class)

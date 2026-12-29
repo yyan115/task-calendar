@@ -92,28 +92,30 @@ test('an empty calendar and schedule', async ({ page }, info) => {
   await check(page, 'empty-schedule', info.project.name)
 })
 
-test('every width from a small phone to a large monitor', async ({ page }, info) => {
-  // The phone and tablet projects have a fixed size of their own.
-  test.skip(!['chromium', 'firefox', 'webkit'].includes(info.project.name), 'desktop browsers only')
-  test.setTimeout(LONG_TEST)
-  await seed(page)
-  await signIn(page)
-  for (const size of SIZES) {
+for (const size of SIZES) {
+  test(`every view fits a window of ${size}`, async ({ page }, info) => {
+    // The phone and tablet projects have a fixed size of their own.
+    test.skip(!['chromium', 'firefox', 'webkit'].includes(info.project.name), 'desktop browsers only')
+    await seed(page)
+    await signIn(page)
     const [width = 0, height = 0] = size.split('x').map(Number)
     await page.setViewportSize({ width, height })
     await page.goto(`/#/calendar/${iso().slice(0, 'YYYY-MM'.length)}`)
     await expect(page.locator('.chip, .more').first()).toBeVisible()
-    await checkLayout(page, `calendar at ${width}x${height}`)
-    for (const mode of ['week', 'day'] as const) {
-      await page.goto(`/#/calendar/${mode}/${iso()}`)
-      await expect(page.locator('.timegrid')).toBeVisible()
-      await checkLayout(page, `${mode} at ${width}x${height}`)
-    }
+    await checkLayout(page, `calendar at ${size}`)
+    await checkTimeGrid(page, 'week', size)
+    await checkTimeGrid(page, 'day', size)
     await page.goto('/#/schedule')
     await expect(page.locator('.schedule')).toBeVisible()
-    await checkLayout(page, `schedule at ${width}x${height}`)
-  }
-})
+    await checkLayout(page, `schedule at ${size}`)
+  })
+}
+
+async function checkTimeGrid(page: Page, mode: 'week' | 'day', size: string) {
+  await page.goto(`/#/calendar/${mode}/${iso()}`)
+  await expect(page.locator('.timegrid')).toBeVisible()
+  await checkLayout(page, `${mode} at ${size}`)
+}
 
 test('large browser text keeps everything readable', async ({ page }) => {
   await seed(page)
@@ -136,6 +138,10 @@ test('every palette is readable and complete in light, dark and black', async ({
   test.setTimeout(EVERY_PALETTE_TEST)
   await seed(page)
   await signIn(page)
+  await expectEveryPaletteReadable(page)
+})
+
+async function expectEveryPaletteReadable(page: Page) {
   for (const palette of paletteNames) {
     for (const [mode, pureBlack] of [['light', false], ['dark', false], ['dark', true]] as const) {
       const name = `${palette} ${mode}${pureBlack ? ' black' : ''}`
@@ -151,4 +157,4 @@ test('every palette is readable and complete in light, dark and black', async ({
       await page.getByRole('dialog', { name: 'Settings' }).getByRole('button', { name: 'Close' }).click()
     }
   }
-})
+}

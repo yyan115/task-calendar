@@ -42,30 +42,30 @@ test('writes times on either clock', () => {
   expect(hhmm('09:00:00')).toBe('09:00')
 })
 
-test('starts the week as the language or the setting says', () => {
+test.each([
+  ['US', 0],
+  ['EG', SATURDAY],
+  ['DE', 1],
+])('starts the week of a browser in %s as that region does', (region, day) => {
   const Locale = Intl.Locale
-  const regions = new Map([
-    ['US', 0],
-    ['EG', SATURDAY],
-    ['DE', 1],
-  ])
-  for (const [region, day] of regions) {
-    // A browser that knows nothing of weeks but the region.
-    const Stub = class extends Locale {
-      constructor() {
-        super(`en-${region}`)
-      }
-
-      override maximize() {
-        return this
-      }
+  // A browser that knows nothing of weeks but the region.
+  const Stub = class extends Locale {
+    constructor() {
+      super(`en-${region}`)
     }
-    Object.defineProperty(Intl, 'Locale', { configurable: true, value: Stub })
-    Object.defineProperty(Intl.Locale.prototype, 'getWeekInfo', { configurable: true, value: undefined })
-    Object.defineProperty(Intl.Locale.prototype, 'weekInfo', { configurable: true, value: undefined })
-    expect(firstDay()).toBe(day)
+
+    override maximize() {
+      return this
+    }
   }
+  Object.defineProperty(Intl, 'Locale', { configurable: true, value: Stub })
+  Object.defineProperty(Intl.Locale.prototype, 'getWeekInfo', { configurable: true, value: undefined })
+  Object.defineProperty(Intl.Locale.prototype, 'weekInfo', { configurable: true, value: undefined })
+  expect(firstDay()).toBe(day)
   Object.defineProperty(Intl, 'Locale', { configurable: true, value: Locale })
+})
+
+test('starts the week on the day that is chosen', () => {
   updateSettings({ weekStart: 'monday' })
   expect(startOfWeek('2027-01-03')).toBe('2026-12-28')
   updateSettings({ weekStart: 'system' })

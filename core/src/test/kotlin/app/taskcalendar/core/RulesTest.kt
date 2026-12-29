@@ -46,13 +46,18 @@ class RulesTest {
     @Test
     fun `only the pending occurrence of a task can be marked`() {
         val done = Handling(Action.DONE, day("2027-01-02"))
-        for (other in listOf(task.copy(type = EntryType.EVENT), task.copy(deleted = true))) {
-            assertThrows(IllegalArgumentException::class.java) {
-                val _ = recordResult(other, emptyList(), day("2027-01-02"), done, 1)
-            }
-        }
+        assertRefused(task.copy(type = EntryType.EVENT), "2027-01-02", done)
+        assertRefused(task.copy(deleted = true), "2027-01-02", done)
+        assertRefused(task, "2027-01-09", done)
+    }
+
+    private fun assertRefused(
+        entry: Entry,
+        date: String,
+        handling: Handling,
+    ) {
         assertThrows(IllegalArgumentException::class.java) {
-            val _ = recordResult(task, emptyList(), day("2027-01-09"), done, 1)
+            val _ = recordResult(entry, emptyList(), day(date), handling, 1)
         }
     }
 
@@ -105,7 +110,7 @@ class RulesTest {
 
     @Test
     fun `a copy that lost and is the same as the stored one is not sent back`() {
-        val store = MemoryStore()
+        val store = FakeStore()
         store.save(task)
         val answer = store.exchange(SyncRequest(store.serverId, store.cursor(), listOf(task)))
         assertEquals(emptyList<Entry>(), answer.entries)

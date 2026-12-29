@@ -1,9 +1,9 @@
 package app.taskcalendar.server
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertFalse
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 private const val OUTSIDE = "203.0.113.7"
 private const val PROXY = "192.168.1.2"

@@ -2,13 +2,13 @@ package app.taskcalendar.server
 
 import kotlinx.coroutines.runBlocking
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
 import java.net.Socket
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
+import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
 
 private const val IDLE_SECONDS = 1
