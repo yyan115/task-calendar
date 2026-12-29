@@ -32,7 +32,8 @@ fun AppRoot(
     val loaded by viewModel.uiState.collectAsStateWithLifecycle()
     val sized = systemBarsKnown()
     val context = LocalContext.current
-    val asked by settings.permissionsShown.collectAsStateWithLifecycle()
+    val preferences by settings.uiState.collectAsStateWithLifecycle()
+    val asked = preferences.permissionsShown
     // Nothing to ask for when everything is allowed already.
     val askNow = !asked && !Permissions.all(context)
     LaunchedEffect(asked, askNow) {
