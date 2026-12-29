@@ -32,13 +32,13 @@ predicate opens(Expr expression) {
 
 /** Whether the function returns a resource that it has opened. */
 predicate returnsOpened(Method method) {
-  exists(ReturnStmt statement, Expr result |
-    statement.getEnclosingCallable() = method and result = statement.getResult()
+  exists(ReturnStmt statement, Expr returned |
+    statement.getEnclosingCallable() = method and returned = statement.getExpr()
   |
-    opens(result)
+    opens(returned)
     or
     exists(Variable variable, Expr value |
-      result = variable.getAnAccess() and value = variable.getAnAssignedValue() and opens(value)
+      returned = variable.getAnAccess() and value = variable.getAnAssignedValue() and opens(value)
     )
   )
 }
@@ -49,7 +49,7 @@ predicate released(Expr use) {
   or
   exists(MethodCall call | call.getMethod().hasName("close") and use = call.getQualifier())
   or
-  exists(ReturnStmt statement | use = statement.getResult())
+  exists(ReturnStmt statement | use = statement.getExpr())
   or
   exists(FieldWrite write, AssignExpr assignment |
     assignment.getDest() = write and use = assignment.getSource()
