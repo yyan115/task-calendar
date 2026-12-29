@@ -62,6 +62,10 @@ jobs:
       # --rerun runs the tests even when Gradle has a cached result.
       - run: ./gradlew -PskipAndroid :core:test --rerun :server:test --rerun :server:installDist
       - run: python3 scripts/summarize-tests.py core/build/test-results server/build/test-results
+      - name: Every statement and branch is run by a test
+        run: |
+          ./gradlew -PskipAndroid :core:koverXmlReport :server:koverXmlReport
+          python3 scripts/check-coverage.py
       - name: Mutation testing of the rules
         run: |
           ./gradlew -PskipAndroid :core:mutationTest

@@ -1,7 +1,7 @@
 package app.taskcalendar.core
 
 /** A store held in memory, as the reference for the contract. */
-private class MemoryStore : SyncStore {
+internal class MemoryStore : SyncStore {
     override val serverId = "memory"
     private var written = 0L
     private val entries = mutableMapOf<String, Pair<Long, Entry>>()

@@ -13,7 +13,12 @@ import io.ktor.server.routing.Route
 import io.ktor.server.routing.delete
 import io.ktor.server.routing.get
 import io.ktor.server.routing.post
+import io.ktor.server.util.getOrFail
+import io.ktor.util.AttributeKey
 import kotlinx.serialization.Serializable
+
+/** The session that signed a request in. */
+internal val SESSION_ID = AttributeKey<String>("sessionId")
 
 private const val SESSION_COOKIE = "session"
 
@@ -46,7 +51,7 @@ private fun sessionCookie(
 
 /** The app of the phone sends the name of Android's HTTP library. Anything else is a browser. */
 private fun ApplicationCall.device(): Device {
-    val agent = request.headers[HttpHeaders.UserAgent].orEmpty()
+    val agent = "${request.headers[HttpHeaders.UserAgent]}"
     return if (agent.startsWith("Dalvik/")) Device.APP else Device.BROWSER
 }
 
@@ -98,7 +103,7 @@ data class SessionInfo(
 )
 
 private suspend fun ApplicationCall.endSession(auth: Auth) {
-    val id = requireNotNull(parameters["id"])
+    val id = parameters.getOrFail("id")
     // Ending the session of another device asks for the password again.
     if (!auth.checkPassword(receive<LoginRequest>().password, peer.client)) {
         SecurityLog.refused(this, "wrong password")
@@ -118,7 +123,7 @@ fun Route.sessionRoutes(auth: Auth) {
     get("/session") { call.respond(HttpStatusCode.NoContent) }
 
     get("/sessions") {
-        val current = call.token()?.let(auth::verify)?.id
+        val current = call.attributes[SESSION_ID]
         val list =
             auth.active().map {
                 SessionInfo(

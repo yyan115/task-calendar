@@ -1,5 +1,7 @@
 # Build output
 build/
+# The reports that the coverage check is tested against.
+!checks/faults/coverage/*/*/build/
 bench/
 .gradle/
 .kotlin/

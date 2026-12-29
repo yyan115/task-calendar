@@ -3,6 +3,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     application
     id("taskcalendar.checks")
+    alias(libs.plugins.kover)
 }
 
 application {
@@ -36,5 +37,7 @@ dependencies {
 
 tasks.test {
     useJUnitPlatform()
+    // A test starts the server without a password, which must not be there.
+    environment.remove("APP_PASSWORD")
     testLogging { events("passed", "failed", "skipped") }
 }

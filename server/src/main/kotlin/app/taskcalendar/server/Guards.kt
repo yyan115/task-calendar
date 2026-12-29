@@ -29,7 +29,8 @@ private fun ApplicationCall.isFromElsewhere(): Boolean {
     if (site != null) return site != "same-origin" && site != "none"
     val origin = request.headers[HttpHeaders.Origin] ?: return false
     val host = request.headers[HttpHeaders.Host]
-    return runCatching { URI(origin).rawAuthority }.getOrNull() != host
+    val authority = runCatching { URI(origin).rawAuthority }.getOrNull()
+    return authority == null || authority != host
 }
 
 private fun ApplicationCall.problem(): Pair<HttpStatusCode, String>? {
@@ -64,6 +65,7 @@ val Guards =
 class RateLimitConfig {
     var burst = DEFAULT_BURST
     var perSecond = DEFAULT_PER_SECOND
+    var mostClients = MOST_CLIENTS
     var clock: () -> Long = System::currentTimeMillis
 
     private companion object {
@@ -89,7 +91,7 @@ val RateLimit =
             if (call.request.path() == "/api/health") return@onCall
             val now = config.clock()
             // Forgetting every client is better than keeping an unlimited number of them.
-            if (allowances.size > MOST_CLIENTS) allowances.clear()
+            if (allowances.size > config.mostClients) allowances.clear()
             val allowed =
                 allowances
                     .getOrPut(call.peer.client) { Allowance(config.burst.toDouble(), now) }

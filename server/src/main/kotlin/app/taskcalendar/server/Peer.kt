@@ -23,7 +23,14 @@ data class Peer(
 
     /** The client that the request is counted and logged under. */
     val client: String
-        get() = forwardedFor?.substringAfterLast(',')?.trim()?.takeIf { viaProxy } ?: address
+        get() {
+            val reported = forwardedFor
+            return if (viaProxy && reported != null) {
+                reported.substringAfterLast(',').trim()
+            } else {
+                address
+            }
+        }
 
     val isSecure: Boolean get() = scheme == "https" || (viaProxy && forwardedProto == "https")
 

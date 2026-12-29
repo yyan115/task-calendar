@@ -3,6 +3,7 @@ package app.taskcalendar
 import android.os.SystemClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.positionOnScreen
+import androidx.compose.ui.platform.ViewRootForTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -83,8 +84,11 @@ fun App.openKeyboard(field: SemanticsNodeInteraction) {
  */
 private fun App.tapOnScreen(target: SemanticsNodeInteraction) {
     val node = awaitStill(target).fetchSemanticsNode()
-    val corner = node.layoutInfo.coordinates.positionOnScreen()
-    val x = corner.x + node.size.width / 2
-    val y = corner.y + node.size.height / 2
-    val _ = device.click(x.toInt(), y.toInt())
+    // The view knows where its window is now. Compose can hold an older place of a dialog that
+    // moved, and every tap would miss the field.
+    val corner = IntArray(2)
+    val window = checkNotNull(node.root) { "The field is in no window" }
+    (window as ViewRootForTest).view.getLocationOnScreen(corner)
+    val middle = node.boundsInRoot.center
+    val _ = device.click((corner[0] + middle.x).toInt(), (corner[1] + middle.y).toInt())
 }
