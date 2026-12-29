@@ -50,6 +50,10 @@ FORBIDDEN = (
     (r"\bSystem\.setProperty\b|\bstartParameter\b", "set build flags in gradle.properties"),
     (r"\bafterEvaluate\b", "avoid afterEvaluate"),
     (
+        r"""\benableAssertions\s*=\s*false\b|["'](-da|-disableassertions)["']""",
+        "run the tests with assertions on",
+    ),
+    (
         r"""["'][\w.-]+:[\w.-]+:[\w.-]+["']|\bversion\s*\(?\s*["']""",
         "take versions from the version catalog",
     ),
