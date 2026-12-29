@@ -1,0 +1,70 @@
+[[story]]
+id = "add"
+as = "a person"
+want = "to add a task"
+so = "it is not forgotten"
+
+[[story.scenario]]
+given = "an empty calendar"
+when = "a task is added"
+then = "it shows"
+test = "tests.txt#vanished"
+
+[[story.scenario]]
+given = "a task without a title"
+when = "it is saved"
+then = "it is refused"
+test = "tests.txt#refuses"
+negative = true
+
+[[input]]
+name = "title"
+
+[[input.partition]]
+name = "written"
+valid = true
+test = "tests.txt#adds"
+
+[[input.partition]]
+name = "empty"
+valid = false
+test = "tests.txt#refuses"
+
+[[limit]]
+name = "title"
+below = "tests.txt#adds"
+at = "tests.txt#adds"
+above = "tests.txt#refuses"
+
+[[table]]
+name = "saving"
+conditions = ["a title is typed"]
+
+[[table.column]]
+values = [true]
+test = "tests.txt#adds"
+
+[[table.column]]
+values = [false]
+test = "tests.txt#refuses"
+
+[[machine]]
+name = "task"
+states = ["due"]
+events = ["mark", "undo"]
+
+[[machine.transition]]
+from = "due"
+event = "mark"
+to = "due"
+test = "tests.txt#adds"
+
+[[machine.refused]]
+from = "due"
+event = "undo"
+test = "tests.txt#refuses"
+
+[[threat]]
+name = "a guessed password"
+mitigation = "Attempts are limited."
+test = "tests.txt#refuses"

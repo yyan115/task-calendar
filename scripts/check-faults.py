@@ -137,6 +137,7 @@ TREES = {
     "trees": {
         "constructs": ("check-constructs",),
         "compose": ("check-compose-api",),
+        "requirements": ("check-requirements",),
         "tests": ("check-tests",),
         "changes": ("check-change-tests",),
         "fix": ("check-fix",),
