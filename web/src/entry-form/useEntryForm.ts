@@ -1,6 +1,7 @@
 import { useEffect, useState, type SubmitEvent } from 'react'
 import { api } from '../api'
 import { messageOf } from '../errors'
+import { randomKey } from '../randomKey'
 import type { Entry } from '../types'
 import { draftOf, initialForm, type FormState } from './draft'
 
@@ -25,6 +26,7 @@ export function useEntryForm(entry: Entry | undefined, date: string, time: strin
   const [form, setForm] = useState(initial)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [key] = useState(randomKey)
   const dirty = JSON.stringify(form) !== JSON.stringify(initial)
   useLeaveWarning(dirty)
 
@@ -35,7 +37,7 @@ export function useEntryForm(entry: Entry | undefined, date: string, time: strin
   async function save() {
     setBusy(true)
     try {
-      await (entry ? api.update(entry.id, draftOf(form)) : api.create(draftOf(form)))
+      await (entry ? api.update(entry.id, draftOf(form)) : api.create(draftOf(form), key))
       onSaved()
     } catch (failure) {
       setError(messageOf(failure))

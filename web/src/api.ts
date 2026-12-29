@@ -1,5 +1,5 @@
 import { text } from './strings'
-import type { Action, AgendaItem, DueList, Entry, EntryDetail, EntryDraft } from './types'
+import type { Action, AgendaItem, DueList, Entry, EntryDetail, EntryDraft, SessionInfo } from './types'
 
 export class ApiError extends Error {
   readonly status: number
@@ -18,11 +18,16 @@ const errorOf = async (response: Response): Promise<string> => {
   return known && typeof body.error === 'string' ? body.error : text.requestFailed
 }
 
-async function send(method: string, path: string, body?: unknown): Promise<Response> {
+async function send(
+  method: string,
+  path: string,
+  body?: unknown,
+  headers: Record<string, string> = {},
+): Promise<Response> {
   const request: RequestInit =
     body === undefined
-      ? { method }
-      : { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }
+      ? { method, headers }
+      : { method, headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body) }
   const response = await fetch(`/api${path}`, request).catch(() => {
     throw new ApiError(UNREACHABLE, text.serverUnreachable)
   })
@@ -31,8 +36,12 @@ async function send(method: string, path: string, body?: unknown): Promise<Respo
 }
 
 /** The answer of a request that returns something. The server's types are mirrored in types.ts. */
-const answer = async (method: string, path: string, body?: unknown): Promise<unknown> =>
-  (await send(method, path, body)).json()
+const answer = async (
+  method: string,
+  path: string,
+  body?: unknown,
+  headers?: Record<string, string>,
+): Promise<unknown> => (await send(method, path, body, headers)).json()
 
 const command = async (method: string, path: string, body?: unknown): Promise<void> => {
   await send(method, path, body)
@@ -42,11 +51,15 @@ export const api = {
   session: () => command('GET', '/session'),
   login: (password: string) => command('POST', '/login', { password }),
   logout: () => command('POST', '/logout'),
+  sessions: async () => (await answer('GET', '/sessions')) as SessionInfo[],
+  endSession: (id: string, password: string) => command('DELETE', `/sessions/${id}`, { password }),
   calendar: async (from: string, to: string, today: string) =>
     (await answer('GET', `/calendar?from=${from}&to=${to}&today=${today}`)) as AgendaItem[],
   due: async (today: string) => (await answer('GET', `/due?today=${today}`)) as DueList,
   entry: async (id: string) => (await answer('GET', `/entries/${id}`)) as EntryDetail,
-  create: async (draft: EntryDraft) => (await answer('POST', '/entries', draft)) as Entry,
+  /** The key is made once for an item, so that sending it again does not add it twice. */
+  create: async (draft: EntryDraft, key: string) =>
+    (await answer('POST', '/entries', draft, { 'Idempotency-Key': key })) as Entry,
   update: async (id: string, draft: EntryDraft) => (await answer('PUT', `/entries/${id}`, draft)) as Entry,
   remove: (id: string) => command('DELETE', `/entries/${id}`),
   record: (id: string, dueDate: string, action: Action, actedDate: string, remark: string) =>

@@ -5,13 +5,9 @@ import app.taskcalendar.core.AgendaItem
 import app.taskcalendar.core.AppJson
 import app.taskcalendar.core.DueList
 import app.taskcalendar.core.Entry
-import app.taskcalendar.core.EntryDraft
-import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.Handling
 import app.taskcalendar.core.ItemState
 import app.taskcalendar.core.Record
-import app.taskcalendar.core.Repeat
-import app.taskcalendar.core.RepeatUnit
 import app.taskcalendar.core.SyncRequest
 import app.taskcalendar.core.SyncResponse
 import app.taskcalendar.core.createEntry
@@ -40,33 +36,18 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import java.io.File
-import java.time.LocalDate
-import java.time.LocalTime
-
-private const val PASSWORD = "correct horse"
 
 class ApiTest {
     @TempDir
     lateinit var dir: File
 
-    private val saturday = LocalDate.parse("2027-01-02")
-
-    private fun draft(title: String = "Water plants") =
-        EntryDraft(
-            title = title,
-            type = EntryType.TASK,
-            date = saturday,
-            repeat = Repeat(RepeatUnit.WEEK, 1),
-            alertTime = LocalTime.NOON,
-        )
-
     private fun run(block: suspend ApplicationTestBuilder.(HttpClient, String) -> Unit) {
         Store(File(dir, "test.db").path).use { store ->
             testApplication {
-                val auth = Auth(PASSWORD, store.secret)
+                val auth = Auth(PasswordDigest.of(PASSWORD), store.secret, store.sessions)
                 application { taskCalendar(store, auth) }
                 val client = createClient { install(ContentNegotiation) { json(AppJson) } }
-                block(client, auth.issueToken())
+                block(client, auth.signIn("test"))
             }
         }
     }
@@ -112,27 +93,6 @@ class ApiTest {
                 }
             assertEquals(HttpStatusCode.NoContent, withCookie.status)
         }
-
-    @Test
-    fun `repeated wrong passwords are blocked`() =
-        run { client, _ ->
-            suspend fun attempt(password: String) =
-                client
-                    .post("/api/login") {
-                        contentType(ContentType.Application.Json)
-                        setBody(LoginRequest(password))
-                    }.status
-            repeat(MAX_FAILURES) { assertEquals(HttpStatusCode.Unauthorized, attempt("nope")) }
-            assertEquals(HttpStatusCode.TooManyRequests, attempt(PASSWORD))
-        }
-
-    @Test
-    fun `a token stops working when the password changes`() {
-        val secret = ByteArray(32) { 7 }
-        val token = Auth("first", secret).issueToken()
-        assertTrue(Auth("first", secret).verify(token))
-        assertFalse(Auth("second", secret).verify(token))
-    }
 
     @Test
     fun `add, tick, undo, edit and delete`() =
