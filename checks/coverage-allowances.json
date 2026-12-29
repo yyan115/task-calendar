@@ -2,5 +2,13 @@
   "app/taskcalendar/core/Sync.kt": {
     "branches": 1,
     "reason": "The serialization compiler writes a check for missing required fields into SyncRequest, which has none, so no input takes it."
+  },
+  "app/taskcalendar/ui/AppRoot.kt": {
+    "branches": 2,
+    "reason": "A view that is composing is attached to its window, so the window always has insets and the check for none is never taken."
+  },
+  "app/taskcalendar/data/Documents.kt": {
+    "branches": 1,
+    "reason": "The loop over a file has a fixed bound that is never reached, because each read adds a byte and the size limit ends it first."
   }
 }

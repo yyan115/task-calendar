@@ -31,14 +31,14 @@ class DebugReceiver : BroadcastReceiver() {
                                 .now()
                                 .plusSeconds(intent.getIntExtra("delay", 60).toLong())
                                 .withNano(0)
-                        val title = checkNotNull(intent.getStringExtra("title"))
+                        val title = intent.getStringExtra("title")
+                        val type = intent.getStringExtra("type")
+                        if (title == null || type == null) return@launch
                         val id =
                             container.repository.create(
                                 EntryDraft(
                                     title = title,
-                                    type =
-                                        EntryType
-                                            .valueOf(checkNotNull(intent.getStringExtra("type"))),
+                                    type = EntryType.valueOf(type),
                                     date = at.toLocalDate(),
                                     repeat = Repeat(RepeatUnit.WEEK, 1),
                                     alertTime = at.toLocalTime(),

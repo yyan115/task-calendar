@@ -29,11 +29,6 @@ fun App.clickDescription(description: String) {
     val _ = awaitStill(onNodeWithContentDescription(description)).performClick()
 }
 
-fun App.back() {
-    device.pressBack()
-    waitForIdle()
-}
-
 fun App.openTab(name: String) = clickTag("tab-$name")
 
 /** The grid starts on a Monday, so a day before the first of the month can be a page back. */

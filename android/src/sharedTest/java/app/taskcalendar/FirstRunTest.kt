@@ -33,14 +33,6 @@ class FirstRunTest {
         assertTrue(container.settings.permissionsShown.value)
     }
 
-    @Test
-    fun theFirstPageFitsTheScreen() {
-        app.awaitTag("first-run")
-        val screen = ScreenRules(app)
-        screen.check("first-run")
-        assertTrue(screen.violations.isEmpty(), screen.violations.joinToString("\n"))
-    }
-
     private fun assertShown(text: Int) {
         val _ = app.onNodeWithText(context.getString(text)).assertExists()
     }

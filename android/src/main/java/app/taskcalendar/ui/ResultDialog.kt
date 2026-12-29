@@ -37,10 +37,10 @@ fun ResultDialog(
 ) {
     val (title, target, record, today) = content
     var action by rememberSaveable(target.encode()) {
-        mutableStateOf(record?.action ?: target.action)
+        mutableStateOf(if (record == null) target.action else record.action)
     }
     var actedDate by rememberSaveable(target.encode()) {
-        mutableStateOf((record?.actedDate ?: today).toString())
+        mutableStateOf((if (record == null) today else record.actedDate).toString())
     }
     var remark by rememberSaveable(target.encode()) { mutableStateOf(record?.remark.orEmpty()) }
     TypingDialog(

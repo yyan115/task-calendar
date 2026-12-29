@@ -1,3 +1,5 @@
+import app.taskcalendar.buildlogic.toolClasspath
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.baselineprofile)
@@ -5,6 +7,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.ksp)
     id("taskcalendar.checks")
+    alias(libs.plugins.kover)
 }
 
 fun env(name: String): String? =
@@ -69,6 +72,20 @@ android {
         buildConfig = true
     }
 
+    // Tests of the screens run on the JVM as well as on devices. The unit tests are measured.
+    sourceSets {
+        named("test") { kotlin.directories += "src/sharedTest/java" }
+        named("androidTest") { kotlin.directories += "src/sharedTest/java" }
+        named("testSync") { kotlin.directories += "src/sharedTestSync/java" }
+        named("androidTestSync") { kotlin.directories += "src/sharedTestSync/java" }
+        named("testStandalone") { kotlin.directories += "src/sharedTestStandalone/java" }
+        named("androidTestStandalone") { kotlin.directories += "src/sharedTestStandalone/java" }
+    }
+
+    testOptions {
+        unitTests.isIncludeAndroidResources = true
+    }
+
     packaging {
         resources.excludes += "/META-INF/{AL2.0,LGPL2.1}"
     }
@@ -77,6 +94,48 @@ android {
 // Room writes its generated code in Java, so that the Kotlin compiler judges only the project's code.
 ksp {
     arg("room.generateKotlin", "false")
+}
+
+// Robolectric takes Android from Gradle, which verifies it, instead of fetching it on its own.
+val robolectricAndroid = toolClasspath("robolectricAndroid")
+val robolectricAndroidOldest = toolClasspath("robolectricAndroidOldest")
+val robolectricAndroidNewest = toolClasspath("robolectricAndroidNewest")
+val copyRobolectricAndroid =
+    tasks.register<Sync>("copyRobolectricAndroid") {
+        group = "verification"
+        description = "Puts the Android of the unit tests where Robolectric reads it."
+        from(robolectricAndroid)
+        from(robolectricAndroidOldest)
+        from(robolectricAndroidNewest)
+        into(layout.buildDirectory.dir("robolectric"))
+    }
+
+tasks.withType<Test>().configureEach {
+    inputs
+        .files(copyRobolectricAndroid)
+        .withPropertyName("robolectric")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    jvmArgs(
+        "-Drobolectric.offline=true",
+        // The tests run in the folder of the module, where the task above writes.
+        "-Drobolectric.dependency.dir=build/robolectric",
+        // Tests run beside the main thread, as they do on a device.
+        "-Drobolectric.looperMode=INSTRUMENTATION_TEST",
+    )
+    testLogging { events("passed", "failed", "skipped") }
+}
+
+// One report for both versions of the app. Room writes the database classes.
+kover {
+    currentProject {
+        createVariant("app") { add("syncDebug", "standaloneDebug") }
+    }
+    reports {
+        filters {
+            // Written by Room and by the Android build.
+            excludes { classes("*_Impl", "*_Impl\$*", "app.taskcalendar.BuildConfig") }
+        }
+    }
 }
 
 baselineProfile {
@@ -114,4 +173,21 @@ dependencies {
     androidTestImplementation(libs.test.junit)
     androidTestImplementation(libs.test.uiautomator)
     androidTestImplementation(libs.kotlin.test)
+
+    robolectricAndroid(libs.robolectric.android)
+    robolectricAndroidOldest(libs.robolectric.android.oldest)
+    robolectricAndroidNewest(libs.robolectric.android.newest)
+    testImplementation(libs.compose.ui.test.junit4)
+    testImplementation(libs.compose.ui.test.accessibility)
+    testImplementation(libs.test.runner)
+    testImplementation(libs.test.rules)
+    testImplementation(libs.test.junit)
+    testImplementation(libs.test.espresso)
+    testImplementation(libs.test.uiautomator)
+    testImplementation(libs.kotlin.test)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.work.testing)
+    // The sync tests run against the server of the project.
+    "testSyncImplementation"(project(":server"))
+    "testSyncImplementation"(libs.ktor.server.cio)
 }

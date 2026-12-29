@@ -5,9 +5,7 @@ import android.os.Build
 import androidx.compose.ui.test.junit4.AndroidComposeTestRule
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.test.ext.junit.rules.ActivityScenarioRule
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.rule.GrantPermissionRule
-import androidx.test.uiautomator.UiDevice
 import app.taskcalendar.ui.MainActivity
 import kotlinx.coroutines.runBlocking
 import org.junit.rules.ExternalResource
@@ -40,5 +38,3 @@ fun appRules(
 fun createApp(): App = createAndroidComposeRule<MainActivity>()
 
 fun data() = runBlocking { container.repository.snapshot() }
-
-val device: UiDevice get() = UiDevice.getInstance(InstrumentationRegistry.getInstrumentation())

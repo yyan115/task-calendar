@@ -61,9 +61,13 @@ private data class Placed(
 }
 
 private fun place(items: List<AgendaItem>): List<Placed> {
-    val spans = items.map { spanOf(it.entryId, requireNotNull(it.startTime), it.endTime) }
-    val slots = layoutSpans(spans).associateBy { it.id }
-    return items.zip(spans) { item, span -> Placed(item, span, slots.getValue(span.id)) }
+    // The items without a time are above the hours.
+    val timed =
+        items.mapNotNull { item ->
+            item.startTime?.let { item to spanOf(item.entryId, it, item.endTime) }
+        }
+    val slots = layoutSpans(timed.map { it.second }).associateBy { it.id }
+    return timed.map { (item, span) -> Placed(item, span, slots.getValue(span.id)) }
 }
 
 /** The start of the half hour that holds a minute of the day. */

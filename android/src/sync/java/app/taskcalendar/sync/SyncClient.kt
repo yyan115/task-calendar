@@ -210,15 +210,15 @@ class SyncClient(
 
     private suspend fun take(remote: Entry) {
         val local = entries.find(remote.id)
-        val newer =
-            serverReplacesLocal(remote.updatedAt, local?.decode()?.updatedAt, local?.dirty == true)
+        val stored = local?.let { it.decode().updatedAt }
+        val newer = serverReplacesLocal(remote.updatedAt, stored, local?.dirty == true)
         if (newer) entries.put(EntryRow.of(remote, dirty = false))
     }
 
     private suspend fun take(remote: Record) {
         val local = records.find(remote.id)
-        val newer =
-            serverReplacesLocal(remote.updatedAt, local?.decode()?.updatedAt, local?.dirty == true)
+        val stored = local?.let { it.decode().updatedAt }
+        val newer = serverReplacesLocal(remote.updatedAt, stored, local?.dirty == true)
         if (newer) records.put(RecordRow.of(remote, dirty = false))
     }
 

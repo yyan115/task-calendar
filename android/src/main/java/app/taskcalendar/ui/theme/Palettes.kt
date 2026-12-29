@@ -157,9 +157,6 @@ fun colorSchemeFor(
     return if (dark && appearance.pureBlack) onBlack(scheme) else scheme
 }
 
-/** The palettes that have a fixed set of colours, for tests and the picker. */
-fun fixedPalettes() = Palette.entries.filter { it != Palette.DYNAMIC }
-
 /** The primary colour, the event colour and the task colour of a fixed palette. For the picker. */
 fun swatch(
     palette: Palette,

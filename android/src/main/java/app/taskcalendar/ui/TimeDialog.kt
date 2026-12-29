@@ -54,7 +54,8 @@ private fun timeOf(
     afternoon: Boolean,
 ): LocalTime? {
     val h = hour.toIntOrNull()?.takeIf { it in (if (twentyFour) dayHours else halfDayHours) }
-    val m = minute.toIntOrNull()?.takeIf { it in minutes }
+    // Only digits can be typed, so no minute is below zero.
+    val m = minute.toIntOrNull()?.takeIf { it <= minutes.last }
     if (h == null || m == null) return null
     val shift = if (afternoon) HALF_DAY else 0
     return LocalTime.of(if (twentyFour) h else h % HALF_DAY + shift, m)

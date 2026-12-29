@@ -298,6 +298,7 @@ Run the tests with:
 ```sh
 ./gradlew -PskipAndroid :core:test :server:test     # rules and server
 ./gradlew -PskipAndroid :core:mutationTest          # mutation tests of the rules
+./gradlew :android:koverXmlReportApp                # app, without a device, with coverage
 ./gradlew :android:connectedSyncDebugAndroidTest    # app, on a connected device or emulator
 cd web && npm ci && npm run lint && npm run e2e     # web page
 cd web && npm ci && npm test                        # web page, unit tests with coverage

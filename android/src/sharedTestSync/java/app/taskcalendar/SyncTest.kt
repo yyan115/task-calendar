@@ -1,10 +1,7 @@
 package app.taskcalendar
 
-import android.content.Context
-import android.net.ConnectivityManager
 import androidx.room.Room
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import androidx.work.WorkManager
 import app.taskcalendar.core.Action
 import app.taskcalendar.data.AppDatabase
@@ -16,36 +13,23 @@ import app.taskcalendar.sync.SyncWorker
 import kotlinx.coroutines.runBlocking
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.net.HttpURLConnection
-import java.net.URL
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.assertTrue
 
-/** A network takes this long at most to come or go. */
-private const val NETWORK_MILLIS = 60_000L
-
 /** The background sync runs within this time of the network returning. */
 private const val UPLOAD_MILLIS = 120_000L
 
-private const val PROBE_MILLIS = 2_000
-
-/** Runs against a real server started on the machine that hosts the emulator. */
+/** Runs against a real server, on the machine that hosts the emulator or in the unit test. */
 @RunWith(AndroidJUnit4::class)
 class SyncTest {
     @get:Rule
     val localNetwork = localNetworkPermission()
 
-    private val arguments = InstrumentationRegistry.getArguments()
-    private val url by lazy {
-        requireNotNull(arguments.getString("serverUrl")) { "No serverUrl argument" }
-    }
-    private val password = arguments.getString("serverPassword") ?: "test-password"
     private val today = LocalDate.now()
 
     /** A second device: its own database and settings, the same app code. */
@@ -71,13 +55,12 @@ class SyncTest {
     private fun phone(): Phone =
         Phone().also {
             phones += it
-            assertEquals(null, runBlocking { it.client.signIn(url, password) })
+            assertEquals(null, runBlocking { it.client.signIn(testServerUrl, testServerPassword) })
             assertEquals(SyncResult.Done, it.sync())
         }
 
     @Before
     fun clean() {
-        assertNotNull("Pass -e serverUrl to run the sync tests", url)
         reset()
         network(true)
     }
@@ -96,27 +79,6 @@ class SyncTest {
         assertEquals("second", record.remark)
         assertEquals(Action.SKIPPED, record.action)
     }
-
-    private fun network(on: Boolean) {
-        val state = if (on) "enable" else "disable"
-        val _ = shell("svc wifi $state")
-        val _ = shell("svc data $state")
-        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        waitFor("network $state", NETWORK_MILLIS) {
-            Unit.takeIf { (manager.activeNetwork != null) == on }
-        }
-        // A network can be listed before it carries traffic.
-        if (on) waitFor("the test server", NETWORK_MILLIS) { Unit.takeIf { serverAnswers() } }
-    }
-
-    private fun serverAnswers(): Boolean =
-        runCatching {
-            val connection = URL("$url/api/session").openConnection() as HttpURLConnection
-            connection.connectTimeout = PROBE_MILLIS
-            connection.readTimeout = PROBE_MILLIS
-            connection.responseCode
-            connection.disconnect()
-        }.isSuccess
 
     @Test
     fun offlineTicksOnTwoPhonesBecomeOneRecord() {
@@ -182,7 +144,10 @@ class SyncTest {
                 .any { !it.state.isFinished }
 
         waitFor("no periodic sync while signed out") { Unit.takeIf { !scheduled() } }
-        assertEquals(null, runBlocking { syncFeature.client.signIn(url, password) })
+        assertEquals(
+            null,
+            runBlocking { syncFeature.client.signIn(testServerUrl, testServerPassword) },
+        )
         waitFor("the periodic sync") { Unit.takeIf { scheduled() } }
         runBlocking { syncFeature.client.signOut() }
         waitFor("no periodic sync after signing out") { Unit.takeIf { !scheduled() } }
@@ -191,7 +156,10 @@ class SyncTest {
     @Test
     fun aChangeMadeOfflineIsSentWhenTheNetworkReturns() {
         // Uses the app's own repository, so the background worker does the sending.
-        assertEquals(null, runBlocking { syncFeature.client.signIn(url, password) })
+        assertEquals(
+            null,
+            runBlocking { syncFeature.client.signIn(testServerUrl, testServerPassword) },
+        )
         runBlocking { container.sync() }
         network(false)
         val title = "Offline ${UUID.randomUUID()}"
@@ -201,6 +169,7 @@ class SyncTest {
         val other = phone()
         val _ =
             waitFor("the background upload", UPLOAD_MILLIS) {
+                runBackgroundWork()
                 val _ = other.sync()
                 other.data().entry(id)
             }

@@ -13,9 +13,9 @@ import androidx.compose.ui.platform.LocalContext
 
 private const val ANDROID_17 = Build.VERSION_CODES.CINNAMON_BUN
 
-private fun allowed(context: Context): Boolean =
-    Build.VERSION.SDK_INT < ANDROID_17 ||
-        context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) ==
+private fun mustAsk(context: Context): Boolean =
+    Build.VERSION.SDK_INT >= ANDROID_17 &&
+        context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) !=
         PackageManager.PERMISSION_GRANTED
 
 /**
@@ -32,7 +32,7 @@ fun rememberWithLocalNetwork(action: () -> Unit): () -> Unit {
             current()
         }
     return {
-        if (Build.VERSION.SDK_INT >= ANDROID_17 && !allowed(context)) {
+        if (mustAsk(context)) {
             question.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
         } else {
             current()

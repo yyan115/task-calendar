@@ -34,9 +34,9 @@ private class PageDays(
 ) {
     val week: Boolean get() = dates.size == DAYS_IN_WEEK
 
-    fun untimed(date: LocalDate) = items[date].orEmpty().filter { it.startTime == null }
+    fun on(date: LocalDate) = items[date].orEmpty()
 
-    fun timed(date: LocalDate) = items[date].orEmpty().filter { it.startTime != null }
+    fun untimed(date: LocalDate) = on(date).filter { it.startTime == null }
 }
 
 @Composable
@@ -113,7 +113,7 @@ private fun ColumnScope.Hours(
             DayColumn(
                 grid = grid,
                 date = date,
-                items = page.timed(date),
+                items = page.on(date),
                 wide = !page.week,
                 modifier = Modifier.weight(1f),
             )

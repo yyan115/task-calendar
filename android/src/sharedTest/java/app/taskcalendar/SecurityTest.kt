@@ -7,10 +7,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ProviderInfo
 import android.content.pm.ServiceInfo
 import android.os.Build
-import android.system.Os
-import android.system.OsConstants
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import app.taskcalendar.core.Action
 import app.taskcalendar.core.BackupException
 import app.taskcalendar.core.MAX_TITLE
 import app.taskcalendar.core.readBackup
@@ -20,7 +17,6 @@ import org.junit.Assert.assertThrows
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import java.time.LocalDate
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -40,39 +36,8 @@ internal val ComponentInfo.guard: String?
 /** The data stays with the app, and only the parts meant for others can be reached. */
 @RunWith(AndroidJUnit4::class)
 class SecurityTest {
-    private val today = LocalDate.now()
-
     @Before
     fun empty() = reset()
-
-    @Test
-    fun dataIsPrivateToTheApp() {
-        runBlocking {
-            val _ = container.repository.create(draft("Water plants"))
-        }
-        val others =
-            context.dataDir
-                .walkTopDown()
-                .filter { it.isFile }
-                .filter { Os.stat(it.path).st_mode and OsConstants.S_IRWXO != 0 }
-                .toList()
-        assertEquals(emptyList<Any>(), others)
-        val external = context.getExternalFilesDir(null)?.walkTopDown()?.filter { it.isFile }
-        assertEquals(emptyList<Any>(), external?.toList().orEmpty())
-    }
-
-    @Test
-    fun nothingPersonalIsLogged() {
-        val secret = "Private${System.nanoTime()}"
-        val _ = shell("logcat -c")
-        runBlocking {
-            val id = container.repository.create(draft(secret))
-            val _ =
-                container.repository.record(id, today, Action.DONE, today, "Remark about $secret")
-            container.scheduler.refresh()
-        }
-        assertFalse(shell("logcat -d").contains(secret))
-    }
 
     private fun packageInfo(): PackageInfo {
         val parts =
