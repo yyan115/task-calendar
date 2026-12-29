@@ -25,6 +25,7 @@ class SyncFeature(
     ServerSettings {
     val settings = SyncSettings(context)
     val client = SyncClient(database, settings)
+    var savedPasswords: SavedPasswords = SystemPasswords()
 
     override val page: ServerSettings = this
 

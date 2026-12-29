@@ -268,7 +268,8 @@ There are no ads, analytics, accounts or third-party services, and the developer
 - The version without server support has no network permission. The sync version sends the calendar only to the server you enter.
 - The server stores the calendar, the signed-in devices with their addresses, and its logs, on the host you run it on.
 - The app asks for no location, contacts, storage or camera access.
-- Android backup is turned off for the app. Use Settings, Data to export a copy, and delete items or the app to remove your data.
+- When Android backup is on and the phone has a screen lock, the calendar and settings, the sign-in included, are part of the encrypted backup, which the backup provider cannot read. A transfer to a new phone copies them too.
+- Use Settings, Data to export a copy. Delete items, or remove the app and its server data, to remove your data.
 
 ## Contributing
 

@@ -13,9 +13,13 @@
         android:name="android.permission.SCHEDULE_EXACT_ALARM"
         android:maxSdkVersion="32" />
 
+    <!-- The sync version offers saved passwords for a server that its owner runs, which no website
+         of the publisher could vouch for. Before Android 14 the offer would need Google Play
+         services, which the app does not include. -->
     <application
+        tools:ignore="CredManMissingDal,CredentialDependency"
         android:name=".TaskCalendarApp"
-        android:allowBackup="false"
+        android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"

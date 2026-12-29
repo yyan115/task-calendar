@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import app.taskcalendar.R
 import app.taskcalendar.core.Action
 import app.taskcalendar.core.Record
+import app.taskcalendar.ui.components.readingWidth
 import java.time.LocalDate
 
 private val LineInset = 12.dp
@@ -78,7 +80,8 @@ internal fun HistoryRow(
                 color = colors.onSurfaceVariant,
             )
             if (record.remark.isNotEmpty()) {
-                Text(record.remark, style = MaterialTheme.typography.bodyMedium)
+                val style = MaterialTheme.typography.bodyMedium
+                Text(record.remark, Modifier.widthIn(max = readingWidth(style)), style = style)
             }
         }
     }

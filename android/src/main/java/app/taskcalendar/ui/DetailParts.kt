@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,7 @@ import app.taskcalendar.core.Action
 import app.taskcalendar.core.Entry
 import app.taskcalendar.core.EntryType
 import app.taskcalendar.core.NextDateRule
+import app.taskcalendar.ui.components.readingWidth
 import app.taskcalendar.ui.theme.LocalItemTones
 import java.time.LocalDate
 
@@ -163,6 +165,7 @@ private fun Fact(
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        Text(value, style = MaterialTheme.typography.bodyLarge)
+        val style = MaterialTheme.typography.bodyLarge
+        Text(value, Modifier.widthIn(max = readingWidth(style)), style = style)
     }
 }

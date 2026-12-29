@@ -19,7 +19,8 @@ SUPPRESSION = re.compile(
     r"@Suppress(Lint|Warnings)?\(|# noqa|eslint-disable|shellcheck disable=|hadolint ignore"
     r"|tools:ignore"
 )
-REASON = re.compile(r"(#|//|/\*|<!--).*[a-z]{3,}|^\s*\*")
+#: A comment that starts, goes on or ends on the line.
+REASON = re.compile(r"(#|//|/\*|<!--).*[a-z]{3,}|^\s*\*|[a-z]{3,}.*-->")
 #: The lines above a suppression that may hold its reason.
 REASON_LINES = 3
 ECOSYSTEMS = ("gradle", "npm", "github-actions", "docker", "pip")

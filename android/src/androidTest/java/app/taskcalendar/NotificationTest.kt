@@ -1,5 +1,7 @@
 package app.taskcalendar
 
+import android.app.Notification
+import android.app.NotificationManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.UiDevice
@@ -9,6 +11,7 @@ import app.taskcalendar.core.pendingDue
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
@@ -42,6 +45,27 @@ class NotificationTest {
         val record = waitFor("history record") { data().recordsFor(id).singleOrNull() }
         waitFor("notification removed") { Unit.takeIf { notification(title) == null } }
         return id to record
+    }
+
+    @Test
+    fun notificationsFollowTheGuidelines() {
+        val _ =
+            runBlocking {
+                container.repository.create(dueSoon("Water plants", EntryType.TASK))
+            }
+        val shown = waitFor("notification") { notification("Water plants") }.notification
+        val channel =
+            context
+                .getSystemService(NotificationManager::class.java)
+                .getNotificationChannel(shown.channelId)
+        assertEquals(context.getString(R.string.channel_reminders), channel.name.toString())
+        assertEquals(Notification.CATEGORY_REMINDER, shown.category)
+        assertNotNull(shown.smallIcon)
+        assertNotNull(shown.contentIntent)
+        assertNotNull(shown.extras.getCharSequence(Notification.EXTRA_TEXT))
+        // A tap removes it, and it can be swiped away.
+        val shape = Notification.FLAG_AUTO_CANCEL or Notification.FLAG_ONGOING_EVENT
+        assertEquals(Notification.FLAG_AUTO_CANCEL, shown.flags and shape)
     }
 
     @Test

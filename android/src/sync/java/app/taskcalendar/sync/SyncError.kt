@@ -55,14 +55,6 @@ sealed interface SyncError {
     companion object {
         private const val SERVER_PREFIX = "SERVER:"
 
-        /** The status that decides whether trying again can help, or null without an answer. */
-        fun statusFor(error: SyncError?): Int? =
-            when (error) {
-                Unreachable -> null
-                is Server -> error.status
-                else -> HttpURLConnection.HTTP_BAD_REQUEST
-            }
-
         /** The errors that are stored as they are. Built on first use, after the objects exist. */
         private val fixed by lazy {
             listOf(
@@ -78,6 +70,32 @@ sealed interface SyncError {
                 SignInRequired,
             )
         }
+
+        /** The status that decides whether trying again can help, or null without an answer. */
+        fun statusFor(error: SyncError?): Int? =
+            when (error) {
+                Unreachable -> {
+                    null
+                }
+
+                is Server -> {
+                    error.status
+                }
+
+                null,
+                AddressRequired,
+                InvalidAddress,
+                WrongServer,
+                InsecureAddress,
+                WrongPassword,
+                TooManyAttempts,
+                InvalidResponse,
+                Failed,
+                SignInRequired,
+                -> {
+                    HttpURLConnection.HTTP_BAD_REQUEST
+                }
+            }
 
         /** Null for text stored by an earlier version. */
         fun fromCode(code: String): SyncError? = fixed.find { it.code == code } ?: serverError(code)

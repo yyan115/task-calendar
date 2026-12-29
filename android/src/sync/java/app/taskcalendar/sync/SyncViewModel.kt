@@ -11,6 +11,8 @@ import kotlinx.coroutines.launch
 data class SignInState(
     val busy: Boolean = false,
     val error: SyncError? = null,
+    /** What signed in just now, for the screen to offer to the password manager. */
+    val accepted: SavedPassword? = null,
 )
 
 /** The actions of the server page. */
@@ -19,6 +21,7 @@ class SyncViewModel(
     private val sync: suspend () -> Unit,
 ) : ViewModel() {
     val status = feature.settings.status
+    val savedPasswords get() = feature.savedPasswords
 
     private val attempt = MutableStateFlow(SignInState())
     val signInState: StateFlow<SignInState> = attempt.asStateFlow()
@@ -31,8 +34,13 @@ class SyncViewModel(
         viewModelScope.launch {
             val error = feature.client.signIn(address, password)
             if (error == null) sync()
-            attempt.value = SignInState(error = error)
+            val accepted = SavedPassword(address, password).takeIf { error == null }
+            attempt.value = SignInState(error = error, accepted = accepted)
         }
+    }
+
+    fun offeredToPasswordManager() {
+        attempt.value = attempt.value.copy(accepted = null)
     }
 
     fun signOut() {
