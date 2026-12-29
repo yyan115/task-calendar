@@ -139,6 +139,12 @@ class SyncRetryTest {
     }
 
     @Test
+    fun aRetryWaitsLongerByTheShareOfItsSeed() {
+        // The seed leaves 419 of the quarter of the first wait that a phone may add.
+        assertEquals(15_419L, retryDelayMillis(1, null, 7_919))
+    }
+
+    @Test
     fun periodicWorkIsSpread() {
         val seeds = listOf(Long.MIN_VALUE, -1L, 7_919L, Long.MAX_VALUE)
         val offsets = seeds.map { spreadMillis(it, QUARTER_HOUR_MILLIS) }

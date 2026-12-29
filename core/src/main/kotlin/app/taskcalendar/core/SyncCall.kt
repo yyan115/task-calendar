@@ -6,11 +6,9 @@ import java.net.InetAddress
 import java.net.SocketTimeoutException
 import java.net.URI
 import java.net.URL
-import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
-import java.util.concurrent.atomic.AtomicReference
 
 private const val CONNECT_MILLIS = 10_000
 private const val READ_MILLIS = 30_000
@@ -55,28 +53,7 @@ private fun exchange(
     val code = connection.responseCode
     val refused = code >= HttpURLConnection.HTTP_BAD_REQUEST
     val stream = if (refused) connection.errorStream else connection.inputStream
-    return HttpResult(code, stream?.bufferedReader()?.use { it.readText() }.orEmpty())
-}
-
-private fun send(
-    address: String,
-    token: String?,
-    body: String,
-    limits: CallLimits,
-    opened: AtomicReference<HttpURLConnection>,
-): HttpResult {
-    val target = URI.create(address).toURL()
-    checkTransport(target)
-    val connection =
-        requireNotNull(target.openConnection() as? HttpURLConnection) { "Not an HTTP address" }
-    opened.set(connection)
-    connection.connectTimeout = limits.connectMillis
-    connection.readTimeout = limits.readMillis
-    return try {
-        exchange(connection, token, body.toByteArray())
-    } finally {
-        connection.disconnect()
-    }
+    return HttpResult(code, stream?.use { it.readBytes().decodeToString() }.orEmpty())
 }
 
 /**
@@ -89,22 +66,31 @@ fun postJson(
     body: String,
     limits: CallLimits = CallLimits(),
 ): HttpResult {
-    val opened = AtomicReference<HttpURLConnection>()
+    // Parsing the address and making the connection object touch no network.
+    val target = URI.create(address).toURL()
+    val connection =
+        requireNotNull(target.openConnection() as? HttpURLConnection) { "Not an HTTP address" }
+    connection.connectTimeout = limits.connectMillis
+    connection.readTimeout = limits.readMillis
     val thread =
         Executors.newSingleThreadExecutor { task ->
             Thread(task, "sync-call").apply { isDaemon = true }
         }
     try {
-        val answer = thread.submit<HttpResult> { send(address, token, body, limits, opened) }
-        return answer.get(limits.totalMillis, TimeUnit.MILLISECONDS)
+        val answer =
+            thread.submit<Result<HttpResult>> {
+                runCatching {
+                    checkTransport(target)
+                    exchange(connection, token, body.toByteArray())
+                }
+            }
+        return answer.get(limits.totalMillis, TimeUnit.MILLISECONDS).getOrThrow()
     } catch (late: TimeoutException) {
-        opened.get()?.disconnect()
         throw SocketTimeoutException("No answer in ${limits.totalMillis} ms").apply {
             initCause(late)
         }
-    } catch (failed: ExecutionException) {
-        throw failed.cause ?: failed
     } finally {
+        connection.disconnect()
         val _ = thread.shutdownNow()
     }
 }
