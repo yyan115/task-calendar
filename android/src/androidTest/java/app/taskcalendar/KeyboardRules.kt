@@ -2,10 +2,9 @@ package app.taskcalendar
 
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.graphics.Rect
+import android.view.accessibility.AccessibilityNodeInfo
 import android.view.accessibility.AccessibilityWindowInfo
-import androidx.compose.ui.layout.positionOnScreen
-import androidx.compose.ui.test.hasSetTextAction
-import androidx.compose.ui.test.isFocused
+import android.widget.EditText
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.uiautomator.By
 
@@ -47,26 +46,26 @@ private fun buttonFault(
     }
 }
 
-/** What is typed stays in sight too. */
-private fun App.fieldFault(keyboardTop: Int): String? {
+/**
+ * What is typed stays in sight too. Where the field is comes from the system, which knows where the
+ * window of a dialog is once the keyboard has moved it. The position that Compose keeps for the
+ * window can still be the one from before the move.
+ */
+private fun fieldFault(keyboardTop: Int): String? {
     val field =
-        onAllNodes(hasSetTextAction() and isFocused(), useUnmergedTree = true)
-            .fetchSemanticsNodes()
-            .firstOrNull() ?: return "no field has the focus while typing"
-    val visible = field.boundsInRoot
-    val windowTop =
-        field.layoutInfo.coordinates
-            .positionOnScreen()
-            .y - field.positionInRoot.y
-    val bottom = windowTop + visible.bottom
+        automation()
+            .findFocus(AccessibilityNodeInfo.FOCUS_INPUT)
+            ?.takeIf { it.refresh() && it.className == EditText::class.java.name }
+            ?: return "no field has the focus while typing"
+    val visible = Rect().also(field::getBoundsInScreen)
     val density = context.resources.displayMetrics.density
     return when {
-        bottom > keyboardTop -> {
-            "the typed field is under the keyboard (ends $bottom, keyboard $keyboardTop)"
+        visible.bottom > keyboardTop -> {
+            "the typed field is under the keyboard (ends ${visible.bottom}, keyboard $keyboardTop)"
         }
 
-        visible.height < FIELD_DP * density -> {
-            "the typed field is out of sight (${visible.height} px high)"
+        visible.height() < FIELD_DP * density -> {
+            "the typed field is out of sight (${visible.height()} px high)"
         }
 
         else -> {
@@ -75,7 +74,7 @@ private fun App.fieldFault(keyboardTop: Int): String? {
     }
 }
 
-private fun App.coveredFaults(labels: List<String>): List<String> {
+private fun coveredFaults(labels: List<String>): List<String> {
     val window = keyboardWindow() ?: return emptyList()
     val top = Rect().also(window::getBoundsInScreen).top
     return labels.mapNotNull { buttonFault(it, top) } + listOfNotNull(fieldFault(top))
