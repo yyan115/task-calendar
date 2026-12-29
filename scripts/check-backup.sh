@@ -10,6 +10,18 @@ source "$(dirname "$0")/device-lib.sh"
 readonly TRANSPORT=com.android.localtransport/.LocalTransport
 ui() { python3 "$(dirname "$0")/ui.py" "$@"; }
 
+# On a fresh emulator the system can stop its own restore agent while it clears the app, and still
+# report success. The restored settings show whether the restore ran.
+restore() {
+  # The local transport keeps one set of backups, with the token 1.
+  adb shell bmgr restore 1 "${pkg}"
+  adb shell run-as "${pkg}" test -f shared_prefs/settings.xml
+}
+
+# Only the restore below brings data back. Android would also restore on its own at every install,
+# at a moment of its choosing.
+adb shell bmgr autorestore false >/dev/null
+
 step "Add an entry and sign in to the server"
 fresh_install allowed
 level=$(api_level)
@@ -33,6 +45,8 @@ ui expect "Sign out"
 step "Back up, as the encrypted backup of a phone with a screen lock"
 adb shell bmgr enable true >/dev/null
 adb shell bmgr transport "${TRANSPORT}" >/dev/null
+# A backup of an earlier run would be restored by the installations before this one.
+adb shell bmgr wipe "${TRANSPORT}" "${pkg}" >/dev/null
 adb shell settings put secure backup_local_transport_parameters 'is_encrypted=true'
 result=$(adb shell bmgr backupnow "${pkg}")
 grep -q "Package ${pkg} with result: Success" <<<"${result}" || fail "no backup: ${result}"
@@ -40,8 +54,7 @@ grep -q "Package ${pkg} with result: Success" <<<"${result}" || fail "no backup:
 step "Install anew and restore"
 adb uninstall "${pkg}" >/dev/null
 adb install "${apk}" >/dev/null
-# The local transport keeps one set of backups, with the token 1.
-adb shell bmgr restore 1 "${pkg}"
+retry restore || fail "the backup was not restored"
 adb shell am start -W -n "${pkg}/.ui.MainActivity" >/dev/null
 
 step "The entry and the sign-in are back"
