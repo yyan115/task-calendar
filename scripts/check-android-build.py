@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
-"""Fails when the release build of the app is not shrunk, lags behind the platform or ships tools
-that only debugging needs."""
+"""Fails when the release build of the app falls short of Android's practices.
+
+It must be shrunk, keep up with the platform and hold no tools that only debugging needs.
+"""
 
 import argparse
 import re

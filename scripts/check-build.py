@@ -11,9 +11,13 @@ from kotlin_source import blank
 
 SKIPPED = {"build", ".gradle", "faults", "node_modules"}
 #: Blocks that run while a task runs, not while the build is configured.
-ACTIONS = re.compile(r"\b(doFirst|doLast|onlyIf|argumentProviders\.add|CommandLineArgumentProvider)\b")
+ACTIONS = re.compile(
+    r"\b(doFirst|doLast|onlyIf|argumentProviders\.add|CommandLineArgumentProvider)\b"
+)
 TASK = re.compile(r"""\btasks\.register(?:<[^>]*>)?\(\s*(?:"(\w+)"|(\w+))\s*\)\s*\{""")
-CONFIGURATION = re.compile(r"\bconfigurations\.(?:create|register|consumable|resolvable|creating|registering)\b")
+CONFIGURATION = re.compile(
+    r"\bconfigurations\.(?:create|register|consumable|resolvable|creating|registering)\b"
+)
 SHARED_SETTING = re.compile(
     r"\b(allWarningsAsErrors|extraWarnings|jvmTarget|sourceCompatibility|targetCompatibility"
     r"|config\.setFrom|buildUponDefaultConfig|freeCompilerArgs"
@@ -28,15 +32,39 @@ INCLUDE = re.compile(r"\binclude\(([^)]*)\)")
 
 #: A rule that a line of a build script breaks by holding a pattern.
 FORBIDDEN = (
-    (r"\bapply\s*\(\s*(plugin|from)\s*=|\bpluginManager\.apply\b|^\s*apply plugin:", "apply plugins with the plugins block"),
-    (r"\bplugins\.(getPlugin|hasPlugin|findPlugin)\b|\bextensions\.getBy(Type|Name)\b", "do not assume that a plugin is applied"),
-    (r"\b(org\.gradle|com\.android\.build\.gradle|org\.jetbrains\.kotlin\.gradle)[\w.]*\.internal\.", "do not use internal APIs"),
+    (
+        r"\bapply\s*\(\s*(plugin|from)\s*=|\bpluginManager\.apply\b|^\s*apply plugin:",
+        "apply plugins with the plugins block",
+    ),
+    (
+        r"\bplugins\.(getPlugin|hasPlugin|findPlugin)\b|\bextensions\.getBy(Type|Name)\b",
+        "do not assume that a plugin is applied",
+    ),
+    (
+        (
+            r"\b(org\.gradle|com\.android\.build\.gradle|org\.jetbrains\.kotlin\.gradle)"
+            r"[\w.]*\.internal\."
+        ),
+        "do not use internal APIs",
+    ),
     (r"\bSystem\.setProperty\b|\bstartParameter\b", "set build flags in gradle.properties"),
     (r"\bafterEvaluate\b", "avoid afterEvaluate"),
-    (r"""["'][\w.-]+:[\w.-]+:[\w.-]+["']|\bversion\s*\(?\s*["']""", "take versions from the version catalog"),
+    (
+        r"""["'][\w.-]+:[\w.-]+:[\w.-]+["']|\bversion\s*\(?\s*["']""",
+        "take versions from the version catalog",
+    ),
     (r"""\bkotlin-stdlib|\bkotlin\(\s*["']stdlib""", "do not declare the Kotlin standard library"),
-    (r"""\b(group|name)\s*=\s*["'][^"']*["']\s*,\s*(name|version)\s*=""", "declare a dependency as one group:artifact:version string"),
-    (r"""\bexclude\(\s*(group\s*=\s*)?["'][^"',]*["']\s*\)|\bexclude\(\s*module\s*=\s*["'][^"',]*["']\s*\)""", "exclude a module of a group, not more"),
+    (
+        r"""\b(group|name)\s*=\s*["'][^"']*["']\s*,\s*(name|version)\s*=""",
+        "declare a dependency as one group:artifact:version string",
+    ),
+    (
+        (
+            r"""\bexclude\(\s*(group\s*=\s*)?["'][^"',]*["']\s*\)"""
+            r"""|\bexclude\(\s*module\s*=\s*["'][^"',]*["']\s*\)"""
+        ),
+        "exclude a module of a group, not more",
+    ),
     (r"\bdependsOn\b", "wire the outputs of tasks in place of dependsOn"),
     (r"\b(cacheIf|doNotCacheIf)\b", "declare task caching by annotation"),
 )
@@ -44,7 +72,10 @@ FORBIDDEN = (
 CONFIGURING = (
     (r"\.get\(\)", "do not call get() on a provider outside a task action"),
     (r"\.(files|asPath)\b(?!\s*\()", "do not use eager file collection APIs"),
-    (r"\.resolve\(\)|\bresolvedConfiguration\b|\bresolutionResult\b", "do not resolve a configuration before a task runs"),
+    (
+        r"\.resolve\(\)|\bresolvedConfiguration\b|\bresolutionResult\b",
+        "do not resolve a configuration before a task runs",
+    ),
 )
 USES_PROJECT = re.compile(r"\b(project|rootProject|tasks|configurations|sourceSets)\.")
 
@@ -114,7 +145,7 @@ def task_faults(text: str, code: str) -> Iterator[tuple[int, str]]:
 
 
 def configuration_faults(text: str, code: str) -> Iterator[tuple[int, str]]:
-    """Configurations that declare no attribute."""
+    """Report configurations that declare no attribute."""
     for found in CONFIGURATION.finditer(code):
         brace = code.find("{", found.end())
         same = brace >= 0 and "\n" not in code[found.end() : brace]
@@ -136,7 +167,7 @@ def dependency_faults(text: str) -> Iterator[tuple[int, str]]:
 
 
 def repeated(scripts: dict[Path, str]) -> Iterator[str]:
-    """Settings that two build scripts repeat, which belong in a convention plugin."""
+    """Report settings that two build scripts repeat, which belong in a convention plugin."""
     seen: dict[str, Path] = {}
     for path, text in scripts.items():
         for line in {line.strip() for line in text.splitlines() if SHARED_SETTING.search(line)}:
