@@ -1,0 +1,20 @@
+{
+ "standards": {
+  "demo": {
+   "name": "Demo",
+   "version": "1",
+   "link": "https://example.invalid/demo",
+   "rules": 1
+  }
+ },
+ "rules": [
+  {
+   "standard": "demo",
+   "rule": "1",
+   "text": "Every rule has a check.",
+   "state": "enforced",
+   "check": "",
+   "fault": ""
+  }
+ ]
+}
