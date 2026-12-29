@@ -1,6 +1,9 @@
 package app.taskcalendar.server
 
+import ch.qos.logback.classic.Level
 import ch.qos.logback.classic.Logger
+import ch.qos.logback.classic.LoggerContext
+import ch.qos.logback.classic.joran.JoranConfigurator
 import ch.qos.logback.classic.spi.ILoggingEvent
 import ch.qos.logback.core.read.ListAppender
 import io.ktor.client.request.bearerAuth
@@ -27,8 +30,13 @@ class LogSecurityTest {
         root.addAppender(written)
     }
 
+    private val requests = LoggerFactory.getLogger("requests") as Logger
+
     @AfterEach
-    fun detach() = root.detachAppender(written).let { }
+    fun detach() {
+        requests.level = null
+        val _ = root.detachAppender(written)
+    }
 
     private fun lines(): List<String> = written.list.toList().map { it.formattedMessage }
 
@@ -37,6 +45,25 @@ class LogSecurityTest {
             lines().any { line -> parts.all { it in line } },
             "no line with ${parts.toList()} in ${lines()}",
         )
+
+    @Test
+    fun `the log level comes from the environment`() {
+        val context = LoggerContext().apply { putProperty("LOG_LEVEL", "WARN") }
+        val configurator = JoranConfigurator()
+        configurator.context = context
+        configurator.doConfigure(checkNotNull(javaClass.getResource("/logback.xml")))
+        assertEquals(Level.WARN, context.getLogger(org.slf4j.Logger.ROOT_LOGGER_NAME).level)
+    }
+
+    @Test
+    fun `each request is written when the log level asks for it`() =
+        serve(dir) {
+            requests.level = Level.DEBUG
+            client.get("/api/health?key=hidden")
+            assertLogged("received GET /api/health")
+            assertLogged("answered /api/health with 200")
+            assertTrue(lines().none { "hidden" in it })
+        }
 
     @Test
     fun `sign ins are logged`() =

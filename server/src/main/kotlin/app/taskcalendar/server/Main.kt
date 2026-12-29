@@ -84,6 +84,7 @@ fun Application.taskCalendar(
     clock: () -> Long = System::currentTimeMillis,
     deadline: Duration = REQUEST_DEADLINE,
 ) {
+    install(RequestLog)
     install(RequestDeadline) { limit = deadline }
     install(SecurityHeaders)
     install(SecureTransport)
