@@ -58,7 +58,7 @@ private fun FloatingAdd(
     val day = layout.addDay ?: return
     // The button stays in view behind the open sheet, whose own button is the announced one.
     val hidden = if (layout.sheetDay != null) Modifier.clearAndSetSemantics { } else Modifier
-    AddButton(onClick = { places.editor = newTarget(day) }, modifier = hidden)
+    AddButton(onClick = { places.edit(newTarget(day)) }, modifier = hidden)
 }
 
 @Composable

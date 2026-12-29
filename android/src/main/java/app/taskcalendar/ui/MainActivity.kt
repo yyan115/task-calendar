@@ -38,16 +38,15 @@ class MainActivity : ComponentActivity() {
         window.isNavigationBarContrastEnforced = false
         if (savedInstanceState == null) read(intent)
         setContent {
-            val appearance by settings.appearance.collectAsStateWithLifecycle()
-            val formats by settings.formats.collectAsStateWithLifecycle()
-            LaunchedEffect(formats) { Display.update(applicationContext, formats) }
+            val state by settings.uiState.collectAsStateWithLifecycle()
+            LaunchedEffect(state.formats) { Display.update(applicationContext, state.formats) }
             LifecycleResumeEffect(Unit) {
                 // The phone may have changed between 12 and 24 hours while the app was away.
-                Display.update(applicationContext, settings.formats.value)
+                Display.update(applicationContext, settings.uiState.value.formats)
                 viewModel.refresh()
                 onPauseOrDispose { }
             }
-            AppTheme(appearance) { AppRoot(viewModel, settings, openEntry) }
+            AppTheme(state.appearance) { AppRoot(viewModel, settings, openEntry) }
         }
     }
 

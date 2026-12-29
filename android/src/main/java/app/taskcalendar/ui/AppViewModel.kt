@@ -18,8 +18,8 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
-/** How long the database is still watched after the last screen stops, as during a rotation. */
-private const val SUBSCRIPTION_MILLIS = 5_000L
+/** How long state is still watched after the last screen stops, as during a rotation. */
+internal const val SUBSCRIPTION_MILLIS = 5_000L
 
 /** A tick made from a list, which is announced with an offer to take it back. */
 data class Ticked(

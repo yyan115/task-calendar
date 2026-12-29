@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface EntryDao {
     @Query("SELECT * FROM entries")
-    fun flow(): Flow<List<EntryRow>>
+    fun getEntriesStream(): Flow<List<EntryRow>>
 
     @Query("SELECT * FROM entries")
     suspend fun all(): List<EntryRow>
@@ -31,7 +31,7 @@ interface EntryDao {
 @Dao
 interface RecordDao {
     @Query("SELECT * FROM records")
-    fun flow(): Flow<List<RecordRow>>
+    fun getRecordsStream(): Flow<List<RecordRow>>
 
     @Query("SELECT * FROM records")
     suspend fun all(): List<RecordRow>
