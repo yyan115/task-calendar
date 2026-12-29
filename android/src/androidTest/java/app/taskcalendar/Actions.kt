@@ -1,11 +1,9 @@
 package app.taskcalendar
 
-import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasTestTag
-import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithTag
@@ -13,9 +11,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
-import app.taskcalendar.ui.calendarTitles
 import java.time.LocalDate
-import java.time.YearMonth
 
 /** The clicks wait for their target, which may follow the first load of the data. */
 fun App.click(text: String) {
@@ -39,19 +35,6 @@ fun App.back() {
 }
 
 fun App.openTab(name: String) = clickTag("tab-$name")
-
-/**
- * The header of the calendar shows the longest title that fits, so any of them may be on screen.
- */
-fun App.assertTitle(
-    first: LocalDate,
-    last: LocalDate = first,
-) {
-    val titles = calendarTitles(first, last).map { hasText(it) }
-    onNodeWithTag("month-title").assert(titles.reduce { any, next -> any or next })
-}
-
-fun App.assertTitle(month: YearMonth) = assertTitle(month.atDay(1), month.atEndOfMonth())
 
 /** The grid starts on a Monday, so a day before the first of the month can be a page back. */
 fun App.showMonthOf(date: LocalDate) {

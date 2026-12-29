@@ -51,7 +51,8 @@ class ChecksPlugin : Plugin<Project> {
     private fun explainedAssertions(project: Project) {
         project.pluginManager.apply("org.jetbrains.kotlin.plugin.power-assert")
         project.extensions.configure(PowerAssertGradleExtension::class.java) {
-            functions.set(listOf("kotlin.assert", "kotlin.test.assertTrue", "kotlin.test.assertFalse"))
+            functions
+                .set(listOf("kotlin.assert", "kotlin.test.assertTrue", "kotlin.test.assertFalse"))
         }
     }
 

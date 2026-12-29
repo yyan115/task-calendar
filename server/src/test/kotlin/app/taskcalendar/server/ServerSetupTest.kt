@@ -185,7 +185,10 @@ class ServerSetupTest {
         value: T,
         json: Json = AppJson,
     ) {
-        assertEquals(value, json.decodeFromString(serializer, json.encodeToString(serializer, value)))
+        assertEquals(
+            value,
+            json.decodeFromString(serializer, json.encodeToString(serializer, value)),
+        )
     }
 
     private fun refusesEmpty(serializer: KSerializer<*>) {

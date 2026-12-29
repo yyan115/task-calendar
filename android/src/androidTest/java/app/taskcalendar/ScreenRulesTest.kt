@@ -31,6 +31,7 @@ import android.provider.Settings as AndroidSettings
 /** What the layout matrix asks the system for, and how Android stores the navigation type. */
 private const val GESTURE_NAVIGATION = 2
 private const val BUTTON_NAVIGATION = 0
+private val navigationModes = mapOf("gestural" to GESTURE_NAVIGATION, "threebutton" to BUTTON_NAVIGATION)
 private const val SCALE_ROUNDING = 0.01f
 
 /** Draws every screen and dialog, full and empty, and applies [ScreenRules] to each. */
@@ -85,7 +86,7 @@ class ScreenRulesTest {
                 Configuration.UI_MODE_NIGHT_YES
         assertEquals("dark theme", arguments.getString("night") == "yes", night)
         val mode = AndroidSettings.Secure.getInt(context.contentResolver, "navigation_mode")
-        assertEquals("navigation type", navigationMode(arguments.getString("nav")), mode)
+        assertEquals("navigation type", navigationModes[arguments.getString("nav")], mode)
         app.activityRule.scenario.onActivity { activity ->
             val window = activity.windowManager.currentWindowMetrics.bounds
             assertEquals(
@@ -95,8 +96,6 @@ class ScreenRulesTest {
             )
         }
     }
-
-    private fun navigationMode(name: String?): Int = if (name == "gestural") GESTURE_NAVIGATION else BUTTON_NAVIGATION
 
     @Test
     fun everyScreenWithData() {

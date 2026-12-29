@@ -182,7 +182,9 @@ class StateTest {
         runBlocking {
             repeat(count) {
                 val date = today.plusDays(it.toLong())
-                val _ = container.repository.create(draft("Event $it", EntryType.EVENT, date = date, repeat = null))
+                val _ =
+                    container.repository
+                        .create(draft("Event $it", EntryType.EVENT, date = date, repeat = null))
             }
         }
     }
