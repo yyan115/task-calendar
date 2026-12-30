@@ -68,8 +68,11 @@ jobs:
             echo "The notes have no line that starts with Security:" >&2
             exit 1
           fi
+          # The screen comparison runs on pull requests only, so a commit of main shows it as skipped.
           results=$(gh api --paginate "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs" \
-            --jq '.check_runs[] | select(.name != "Draft release") | "\(.conclusion) \(.name)"')
+            --jq '.check_runs[] | select(.name != "Draft release")
+              | select((.name == "Screens compared with main" and .conclusion == "skipped") | not)
+              | "\(.conclusion) \(.name)"')
           if [ -z "$results" ] || grep -v '^success ' <<<"$results"; then
             echo "Not every check has passed on this commit" >&2
             exit 1

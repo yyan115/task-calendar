@@ -192,6 +192,48 @@ jobs:
           name: unit-test-report
           path: android/build/reports
 
+  screens:
+    name: Screens compared with main
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: The version of the main branch
+        run: git worktree add --detach "$RUNNER_TEMP/base" "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+      - run: npm ci
+        working-directory: web
+      - run: npx playwright install --with-deps chromium webkit
+        working-directory: web
+      - run: scripts/take-screens.sh "$RUNNER_TEMP/base"
+      - name: Screenshots are compared with the main branch
+        run: python3 scripts/check-screens.py
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: screens-compared
+          path: |
+            before
+            after
+          retention-days: 7
+
   android:
     name: Android API ${{ matrix.api }}
     runs-on: ubuntu-latest

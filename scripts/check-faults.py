@@ -161,6 +161,7 @@ TREES = {
         "layers": ("check-layers",),
         "viewmodels": ("check-viewmodels",),
         "size": ("check-size",),
+        "screens": ("check-screens",),
     },
 }
 
