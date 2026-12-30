@@ -6,6 +6,7 @@ checks/standards.json holds one entry for each rule of each standard the project
 
 import argparse
 import json
+import re
 import sys
 from collections import Counter
 from collections.abc import Iterator
@@ -13,6 +14,8 @@ from pathlib import Path
 
 LIST = "checks/standards.json"
 REQUIRED_CHECKS = ".github/required-checks.txt"
+#: The name of a check script, as an entry gives it.
+SCRIPT = re.compile(r"\bcheck-[a-z-]+")
 STATES = ("enforced", "waiting", "not applicable", "not checkable")
 NEEDS_REASON = ("not applicable", "not checkable")
 
@@ -36,6 +39,22 @@ def enforced_problems(root: Path, rule: dict[str, str], jobs: set[str]) -> Itera
         yield f"{name}: its check is not required for a merge: {check}"
     if not fault or not fault_exists(root, fault):
         yield f"{name}: enforced without a planted fault: {fault or 'none'}"
+
+
+def commands(root: Path) -> str:
+    """Return everything that a workflow runs: the workflows and the scripts that they call."""
+    workflows = sorted((root / ".github/workflows").glob("*.yml"))
+    # check-all runs on a developer's machine, so it does not count.
+    scripts = [path for path in sorted((root / "scripts").glob("*.sh")) if path.stem != "check-all"]
+    return "".join(path.read_text() for path in [*workflows, *scripts])
+
+
+def unrun_problems(rules: list[dict[str, str]], run: str) -> Iterator[str]:
+    """Report entries that name a check script which no workflow runs."""
+    for rule in rules:
+        for name in SCRIPT.findall(rule.get("check", "")):
+            if f"scripts/{name}." not in run:
+                yield f"{rule['standard']} {rule['rule']}: no workflow runs {name}"
 
 
 def rule_problems(root: Path, rule: dict[str, str], jobs: set[str]) -> Iterator[str]:
@@ -82,6 +101,9 @@ def problems(root: Path) -> Iterator[str]:
     yield from standard_problems(data)
     for rule in data["rules"]:
         yield from rule_problems(root, rule, jobs)
+    run = commands(root)
+    if run:
+        yield from unrun_problems(data["rules"], run)
 
 
 def main() -> None:
