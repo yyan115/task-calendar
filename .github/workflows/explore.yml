@@ -1,0 +1,40 @@
+name: Explore
+
+on:
+  push:
+    branches: [monkey-try]
+
+permissions:
+  contents: read
+
+jobs:
+  explore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+      - run: |
+          mkdir -p out
+          scripts/enable-kvm.sh
+          python3 plant.py
+          ./gradlew :android:assembleSyncDebug > out/build.log 2>&1
+          scripts/create-avd.sh 36 > out/avd.log 2>&1
+          scripts/start-emulator.sh > out/start.log 2>&1
+          "$ANDROID_HOME/platform-tools/adb" install android/build/outputs/apk/sync/debug/android-sync-debug.apk > out/install.log 2>&1 && echo install ok >> out/status || echo install failed >> out/status
+          scripts/monkey.sh 364 > out/planted.log 2>&1 && echo planted ok >> out/status || echo planted failed >> out/status
+          cp monkey.log out/monkey-planted.log || true
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: out
+          path: out
