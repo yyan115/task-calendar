@@ -23,6 +23,8 @@ restore() {
 adb shell bmgr autorestore false >/dev/null
 
 step "Add an entry and sign in to the server"
+# The checks before this one switch flight mode and the battery saver on and off.
+wait_for_server || fail "the device does not reach the server"
 fresh_install allowed
 level=$(api_level)
 # Android 17 asks before an app reaches the local network.
