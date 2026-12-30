@@ -126,9 +126,9 @@ jobs:
           scripts/check-release.sh "dist/task-calendar-sync-$VERSION.apk"
       - name: Update from the previous release
         run: |
-          # Releases up to 0.4.0 have one APK. Later ones have a second one with server sync.
+          # The version with server sync holds a sign in, so both updates start from it.
           gh release download "$(gh release list --exclude-drafts --limit 1 --json tagName --jq '.[0].tagName')" \
-            --pattern 'task-calendar-[0-9]*.apk' --dir previous
+            --pattern 'task-calendar-sync-*.apk' --dir previous
           scripts/start-test-server.sh
           scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-sync-$VERSION.apk" sync
           scripts/check-app-upgrade.sh previous/*.apk "dist/task-calendar-$VERSION.apk" standalone
