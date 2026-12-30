@@ -11,11 +11,19 @@ seed=${1:-$(date +%j)}
 echo "Seed ${seed}"
 adb shell pm grant app.taskcalendar android.permission.POST_NOTIFICATIONS
 adb logcat -c
-if ! adb shell monkey -p app.taskcalendar -s "${seed}" --throttle 50 --pct-syskeys 0 \
-  --monitor-native-crashes -v "${EVENTS}" >monkey.log 2>&1; then
-  tail -60 monkey.log
+status=0
+adb shell monkey -p app.taskcalendar -s "${seed}" --throttle 50 --pct-syskeys 0 --ignore-crashes \
+  --ignore-timeouts --ignore-native-crashes --monitor-native-crashes -v "${EVENTS}" >monkey.log 2>&1 || status=$?
+# Another part of the emulator can crash under random input. Only a fault of the app counts.
+faults=$(grep -E '^// (CRASH|NOT RESPONDING): app\.taskcalendar' monkey.log || true)
+dumps=$(adb logcat -d -s DEBUG)
+native=$(grep '>>> app\.taskcalendar' <<<"${dumps}" || true)
+injected=$(grep -c "Events injected: ${EVENTS}" monkey.log || true)
+if [[ "${status}" -ne 0 || -n "${faults}${native}" || "${injected}" -eq 0 ]]; then
+  grep -A 30 -E '^// (CRASH|NOT RESPONDING): app\.taskcalendar' monkey.log | head -80 || true
+  tail -30 monkey.log
   adb logcat -d -s AndroidRuntime
   echo "The app crashed or froze, seed ${seed}" >&2
   exit 1
 fi
-echo "No crash in ${EVENTS} events"
+echo "No crash of the app in ${EVENTS} events"

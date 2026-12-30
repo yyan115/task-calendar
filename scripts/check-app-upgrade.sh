@@ -46,6 +46,10 @@ ui tap Password
 ui type "test-password"
 ui back
 ui tap "Sign in"
+# A password manager may ask to keep the password. Back closes the question.
+sleep 3
+found=$(adb shell dumpsys activity activities | grep -E 'ResumedActivity')
+if ! grep -q "${pkg}" <<<"${found}"; then adb shell input keyevent KEYCODE_BACK; fi
 ui expect "Last sync*"
 # Settings remembers its page, so go back to the list before leaving.
 ui tap Back

@@ -54,3 +54,7 @@ updates:
       interval: monthly
     cooldown:
       default-days: 3
+    ignore:
+      # The server is built and run with Java 21. A newer major version is a change of its own.
+      - dependency-name: eclipse-temurin
+        update-types: [version-update:semver-major]
