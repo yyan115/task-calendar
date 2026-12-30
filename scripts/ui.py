@@ -13,7 +13,8 @@ import xml.etree.ElementTree as ET
 
 def adb(*args: str) -> str:
     """Run one adb command and return its output."""
-    return subprocess.run(["adb", *args], check=True, capture_output=True, text=True).stdout
+    command = ["adb", *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True, timeout=120).stdout
 
 
 def screen() -> ET.Element:
@@ -73,6 +74,38 @@ def find(wanted: str, attempts: int = 30) -> ET.Element:
     sys.exit(f"Not on screen: {wanted}. Screen shows: {[s for s in seen if s]}")
 
 
+def focused_field() -> ET.Element | None:
+    """Return the text field that has the focus."""
+    for node in screen().iter("node"):
+        if node.get("focused") == "true" and node.get("class", "").endswith("EditText"):
+            return node
+    return None
+
+
+def holds(field: ET.Element, text: str) -> bool:
+    """Whether a field shows the text. A password field shows one dot for each character."""
+    shown = field.get("text", "")
+    return len(shown) == len(text) if field.get("password") == "true" else shown == text
+
+
+def type_text(text: str, attempts: int = 3) -> None:
+    """Type into the empty field that has the focus, and make sure that the text arrived.
+
+    A busy emulator can repeat a key, so the field is emptied and typed again when it differs.
+    """
+    wait_for_keyboard()
+    for _ in range(attempts):
+        adb("shell", "input", "text", text)
+        time.sleep(1)
+        field = focused_field()
+        if field is None or holds(field, text):
+            return
+        print(f"the field holds {len(field.get('text', ''))} characters, typing again")
+        deletions = ["KEYCODE_DEL"] * len(field.get("text", ""))
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *deletions)
+    sys.exit("The field does not hold the typed text")
+
+
 def main() -> None:
     """Run one command."""
     command = sys.argv[1]
@@ -82,9 +115,7 @@ def main() -> None:
     elif command == "expect":
         find(sys.argv[2])
     elif command == "type":
-        wait_for_keyboard()
-        adb("shell", "input", "text", sys.argv[2])
-        time.sleep(1)
+        type_text(sys.argv[2])
     elif command == "back":
         adb("shell", "input", "keyevent", "KEYCODE_BACK")
         time.sleep(1)

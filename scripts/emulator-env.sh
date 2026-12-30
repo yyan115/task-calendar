@@ -3,6 +3,11 @@
 export ANDROID_AVD_HOME="${ANDROID_AVD_HOME:-${HOME}/.android/avd}"
 export PATH="${ANDROID_HOME:?}/platform-tools:${PATH}"
 
+# An emulator that stops answering can leave adb waiting without end, so every call has a limit.
+# The longest calls run a set of screen tests.
+ADB="${ANDROID_HOME}/platform-tools/adb"
+adb() { timeout 900 "${ADB}" "$@"; }
+
 # Ten in the morning of the current day, so that a run does not pass midnight and change "today".
 set_morning() {
   adb shell settings put global auto_time 0
@@ -27,9 +32,9 @@ services() { adb shell 'pidof system_server surfaceflinger' 2>/dev/null | tr -d 
 # The first boot and a change of the navigation bar restart parts of the system, and every command
 # that runs meanwhile fails. Waits until the services keep their process ids.
 wait_until_stable() {
-  local first second
-  for _ in $(seq 30); do
-    timeout 120 adb wait-for-device || break
+  local first second end=$((SECONDS + 600))
+  while [[ "${SECONDS}" -lt "${end}" ]]; do
+    timeout 120 "${ADB}" wait-for-device || break
     first=$(services)
     sleep 10
     second=$(services)
