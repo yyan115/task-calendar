@@ -63,17 +63,17 @@ seeded_at=$(date +%s)
 sleep 3
 adb shell sync
 # A device that switches off can leave adb waiting without end, so each call has a limit.
-timeout 30 adb shell reboot -p || true
+timeout 30 "${ADB}" shell reboot -p || true
 for _ in $(seq 90); do
   pgrep -f 'qemu-system.*-avd test' >/dev/null || break
   sleep 2
 done
 if pgrep -f 'qemu-system.*-avd test' >/dev/null; then
-  timeout 30 adb emu kill || true
+  timeout 30 "${ADB}" emu kill || true
   sleep 10
 fi
 pkill -KILL -f 'qemu-system.*-avd test' || true
-timeout 30 adb kill-server || true
+timeout 30 "${ADB}" kill-server || true
 step "Switch on again"
 # Stay off until the missed notification's time has passed.
 now=$(date +%s)

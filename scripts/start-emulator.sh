@@ -5,27 +5,36 @@ set -euo pipefail
 shopt -s inherit_errexit
 source "$(dirname "$0")/emulator-env.sh"
 
-nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-  -gpu swiftshader_indirect -memory 3072 >>emulator.log 2>&1 &
-emulator_pid=$!
-
 booted() {
   local completed
-  # A device that is half gone can leave adb waiting without end.
-  completed=$(timeout 30 adb shell getprop sys.boot_completed 2>/dev/null || true)
+  completed=$(timeout 30 "${ADB}" shell getprop sys.boot_completed 2>/dev/null || true)
   [[ "${completed//$'\r'/}" == 1 ]]
 }
 
-for _ in $(seq 300); do
-  booted && break
-  if ! kill -0 "${emulator_pid}" 2>/dev/null; then
-    tail -40 emulator.log >&2
-    echo "The emulator exited" >&2
-    exit 1
-  fi
-  sleep 2
-done
-booted || { tail -40 emulator.log >&2; echo "The emulator did not boot" >&2; exit 1; }
+# Starts the emulator and waits ten minutes at most for it.
+boot() {
+  nohup "${ANDROID_HOME}/emulator/emulator" -avd test -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+    -gpu swiftshader_indirect -memory 3072 >>emulator.log 2>&1 &
+  local emulator_pid=$! end=$((SECONDS + 600))
+  while [[ "${SECONDS}" -lt "${end}" ]]; do
+    booted && return 0
+    if ! kill -0 "${emulator_pid}" 2>/dev/null; then
+      echo "The emulator exited" >&2
+      return 1
+    fi
+    sleep 2
+  done
+  echo "The emulator did not boot in ten minutes" >&2
+  return 1
+}
+
+# The emulator of a runner sometimes never finishes starting. It is started once more.
+if ! boot; then
+  tail -40 emulator.log >&2
+  pkill -KILL -f 'qemu-system.*-avd test' || true
+  timeout 30 "${ADB}" kill-server || true
+  boot || { tail -40 emulator.log >&2; exit 1; }
+fi
 
 # Shortly after the first boot the system can restart its services once or twice.
 wait_until_stable

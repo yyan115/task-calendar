@@ -10,7 +10,12 @@ fail() {
   exit 1
 }
 
-step() { echo "== $1"; }
+# The time shows which part of a slow or hung check took it.
+step() {
+  local now
+  now=$(date -u +%T)
+  echo "== $1 (${now})"
+}
 
 api_level() {
   local level
