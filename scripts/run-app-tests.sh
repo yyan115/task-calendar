@@ -9,7 +9,11 @@ source "$(dirname "$0")/emulator-env.sh"
 
 finish() {
   local status=$?
-  [[ "${status}" -eq 0 ]] || report_device
+  if [[ "${status}" -ne 0 ]]; then
+    report_device
+    # The last tests that started and finished, so that a test that hung is named.
+    adb logcat -d -s TestRunner 2>/dev/null | tail -40 >&2 || true
+  fi
   restore_clock
 }
 
@@ -27,5 +31,7 @@ fi
 
 rm -rf android/build/outputs/androidTest-results
 flavor=${FLAVOR:-sync}
-./gradlew ":android:connected${flavor^}DebugAndroidTest" "${arguments[@]}"
+adb logcat -G 4M
+# A test that hangs would hold the job until its limit, with nothing said about which one it was.
+timeout 25m ./gradlew ":android:connected${flavor^}DebugAndroidTest" "${arguments[@]}"
 python3 scripts/summarize-tests.py android/build/outputs/androidTest-results

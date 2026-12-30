@@ -66,6 +66,29 @@ report_device() {
   { sudo -n dmesg 2>/dev/null || true; } | grep -iE 'out of memory|killed process' | tail -5 >&2 || true
 }
 
+# Whether the test server on the host answers from the device.
+reaches_server() {
+  local answer
+  answer=$(adb shell "printf 'GET /api/health HTTP/1.0\r\n\r\n' | toybox nc -w 5 10.0.2.2 8080" 2>/dev/null || true)
+  [[ "${answer}" == *'"ok"'* ]]
+}
+
+# After flight mode or a restart the emulator does not always join its network again. Waits until the
+# server answers, and starts Wi-Fi anew while it does not.
+wait_for_server() {
+  for _ in $(seq 5); do
+    for _ in $(seq 10); do
+      reaches_server && return 0
+      sleep 2
+    done
+    echo "The device does not reach the test server, starting Wi-Fi anew" >&2
+    adb shell svc wifi disable
+    sleep 2
+    adb shell svc wifi enable
+  done
+  return 1
+}
+
 # Runs a command until it succeeds, for the first moments after boot when the system services
 # restart and answer "Broken pipe". Usage: retry <command...>
 retry() {

@@ -1,0 +1,654 @@
+# What the app does, and the test that proves each part. scripts/check-requirements.py reads it.
+
+[[story]]
+id = "tick"
+as = "a person with a repeating task"
+want = "to mark an occurrence done or skipped"
+so = "the next date follows from what happened"
+
+[[story.scenario]]
+given = "a fixed weekly task due today"
+when = "it is marked done"
+then = "it is due again a week later"
+test = "core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#a fixed task ticked on time moves one week"
+
+[[story.scenario]]
+given = "a task counted from completion"
+when = "it is done late"
+then = "the next date counts from the day it was done"
+test = "core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#from completion counts from the day it was done"
+
+[[story.scenario]]
+given = "an occurrence that is not due"
+when = "it is marked"
+then = "nothing is recorded"
+test = "core/src/test/kotlin/app/taskcalendar/core/RulesTest.kt#only the pending occurrence of a task can be marked"
+negative = true
+
+[[story]]
+id = "overdue"
+as = "a person who missed a task"
+want = "to see it until it is done or skipped"
+so = "nothing is forgotten"
+
+[[story.scenario]]
+given = "a weekly task missed last week"
+when = "the calendar is opened"
+then = "it stays on the first missed date"
+test = "core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#a missed weekly task stays on the first missed date"
+
+[[story.scenario]]
+given = "an overdue task"
+when = "it is skipped"
+then = "the past day shows it as skipped"
+test = "core/src/test/kotlin/app/taskcalendar/core/RulesTest.kt#a skipped occurrence shows as skipped"
+negative = true
+
+[[story]]
+id = "edit"
+as = "a person whose plans change"
+want = "to add, change and delete tasks and events"
+so = "the calendar matches what is planned"
+
+[[story.scenario]]
+given = "an empty calendar"
+when = "a task is added, edited and deleted"
+then = "each step shows at once"
+test = "android/src/sharedTest/java/app/taskcalendar/AppTest.kt#aRepeatingTaskCanBeAddedEditedAndDeleted"
+
+[[story.scenario]]
+given = "a form with changes"
+when = "it is left"
+then = "the app asks before the changes are lost"
+test = "android/src/sharedTest/java/app/taskcalendar/AppTest.kt#leavingAChangedFormAsksFirst"
+
+[[story.scenario]]
+given = "a form without a title"
+when = "it is saved"
+then = "the form says what is missing"
+test = "android/src/test/java/app/taskcalendar/EditorCasesTest.kt#aFormWithoutATitleSaysWhatIsMissing"
+negative = true
+
+[[story]]
+id = "history"
+as = "a person who looks back"
+want = "to read and correct what was done"
+so = "the record is right"
+
+[[story.scenario]]
+given = "a task with a record"
+when = "its remark and date are changed"
+then = "the history shows the change"
+test = "android/src/sharedTest/java/app/taskcalendar/AppTest.kt#completeFromTheDayListAndReadHistory"
+
+[[story.scenario]]
+given = "a tick made by mistake"
+when = "it is undone"
+then = "the occurrence is due again"
+test = "android/src/sharedTest/java/app/taskcalendar/AppTest.kt#undoReturnsTheTask"
+
+[[story.scenario]]
+given = "an occurrence without a record"
+when = "undo is asked for"
+then = "nothing changes"
+test = "android/src/test/java/app/taskcalendar/RefusalsTest.kt#aRecordIsUndoneOnce"
+negative = true
+
+[[story]]
+id = "remind"
+as = "a person with a date to keep"
+want = "a notification when something is due"
+so = "it is not missed"
+
+[[story.scenario]]
+given = "a task with a reminder"
+when = "its time comes with the app closed"
+then = "a notification arrives"
+test = "android/src/test/java/app/taskcalendar/NotificationsTest.kt#anAlarmShowsWhatHasComeDue"
+
+[[story.scenario]]
+given = "a task notification"
+when = "Done is pressed on it"
+then = "the task is recorded and the notification goes"
+test = "android/src/test/java/app/taskcalendar/NotificationsTest.kt#theDoneButtonRecordsTheTaskAndRemovesItsNotification"
+
+[[story.scenario]]
+given = "notifications that are blocked"
+when = "something comes due"
+then = "it is shown once they are allowed"
+test = "android/src/test/java/app/taskcalendar/NotificationsTest.kt#aBlockedNotificationAppearsOnceAllowed"
+negative = true
+
+[[story]]
+id = "views"
+as = "a person who plans ahead"
+want = "month, week and day views and a list of what is scheduled"
+so = "the time ahead can be seen at the size wanted"
+
+[[story.scenario]]
+given = "items with and without a time"
+when = "the week is shown"
+then = "items without a time stand above the hours"
+test = "android/src/sharedTest/java/app/taskcalendar/CalendarViewsTest.kt#itemsWithoutATimeAreAboveTheHours"
+
+[[story.scenario]]
+given = "a day with more items than fit"
+when = "the month is shown"
+then = "the hidden ones are counted"
+test = "android/src/sharedTest/java/app/taskcalendar/AppTest.kt#aDayWithManyItemsCountsTheHiddenOnes"
+
+[[story.scenario]]
+given = "nothing scheduled"
+when = "the list is opened"
+then = "it says so"
+test = "android/src/sharedTest/java/app/taskcalendar/WidgetTest.kt#saysThatNothingIsScheduled"
+negative = true
+
+[[story]]
+id = "backup"
+as = "a person who changes phones"
+want = "to export and import the calendar"
+so = "no data is lost"
+
+[[story.scenario]]
+given = "an export of the calendar"
+when = "the data is gone and the file is imported"
+then = "everything comes back"
+test = "android/src/sharedTest/java/app/taskcalendar/BackupTest.kt#anExportComesBackAfterTheDataIsGone"
+
+[[story.scenario]]
+given = "the same file"
+when = "it is imported twice"
+then = "nothing changes the second time"
+test = "android/src/sharedTest/java/app/taskcalendar/BackupTest.kt#importingTheSameFileTwiceChangesNothing"
+
+[[story.scenario]]
+given = "a file that is not an export"
+when = "it is imported"
+then = "it is refused"
+test = "android/src/sharedTest/java/app/taskcalendar/BackupTest.kt#aFileThatIsNotAnExportIsRefused"
+negative = true
+
+[[story]]
+id = "sync"
+as = "a person with a server"
+want = "the phone and the web page to hold the same calendar"
+so = "a change made on one shows on the other"
+
+[[story.scenario]]
+given = "two phones offline"
+when = "each ticks the same occurrence"
+then = "one record results"
+test = "android/src/sharedTestSync/java/app/taskcalendar/SyncTest.kt#offlineTicksOnTwoPhonesBecomeOneRecord"
+
+[[story.scenario]]
+given = "a change made without a network"
+when = "the network returns"
+then = "the change is sent"
+test = "android/src/sharedTestSync/java/app/taskcalendar/SyncTest.kt#aChangeMadeOfflineIsSentWhenTheNetworkReturns"
+
+[[story.scenario]]
+given = "a wrong password"
+when = "signing in"
+then = "the form says so and nothing is sent"
+test = "android/src/testSync/java/app/taskcalendar/ServerPageTest.kt#aWrongPasswordIsSaidUnderTheForm"
+negative = true
+
+[[story]]
+id = "web"
+as = "a person at a computer"
+want = "the calendar in a browser"
+so = "it can be used without the phone"
+
+[[story.scenario]]
+given = "the sign-in page"
+when = "the password is entered"
+then = "the calendar opens"
+test = "web/e2e/features.spec.ts#a task is added, done, undone and kept in history with a remark"
+
+[[story.scenario]]
+given = "the page without a session"
+when = "it is opened"
+then = "it asks for the password"
+test = "web/e2e/features.spec.ts#the calendar needs the password"
+negative = true
+
+[[story]]
+id = "private"
+as = "a person who minds their privacy"
+want = "an app without internet access unless a server is used"
+so = "nothing leaves the phone"
+
+[[story.scenario]]
+given = "the version without a server"
+when = "its server pages are looked for"
+then = "there is none"
+test = "android/src/sharedTestStandalone/java/app/taskcalendar/StandaloneTest.kt#settingsHaveNoServerEntry"
+
+[[story.scenario]]
+given = "permissions that are refused"
+when = "the app is used"
+then = "it works, and asks only in the settings"
+test = "android/src/test/java/app/taskcalendar/PermissionsTest.kt#aRefusedQuestionOpensTheSettingsOfTheSystem"
+negative = true
+
+[[input]]
+name = "title"
+
+[[input.partition]]
+name = "1 to 200 characters"
+valid = true
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#a title may have 200 characters"
+
+[[input.partition]]
+name = "empty or too long"
+valid = false
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#invalid drafts are rejected"
+
+[[input]]
+name = "notes"
+
+[[input.partition]]
+name = "up to 5000 characters"
+valid = true
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#notes may have 5000 characters"
+
+[[input.partition]]
+name = "longer"
+valid = false
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#invalid drafts are rejected"
+
+[[input]]
+name = "repeat interval"
+
+[[input.partition]]
+name = "1 to 999"
+valid = true
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#an interval is 1 to 999"
+
+[[input.partition]]
+name = "0, negative or above 999"
+valid = false
+test = "server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#numbers out of range are refused"
+
+[[input]]
+name = "date"
+
+[[input.partition]]
+name = "years 1900 to 2200"
+valid = true
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#years from 1900 to 2200 are accepted"
+
+[[input.partition]]
+name = "not a date"
+valid = false
+test = "core/src/test/kotlin/app/taskcalendar/core/BackupTest.kt#a date or a time that is not one is refused as no export"
+
+[[input]]
+name = "end time"
+
+[[input.partition]]
+name = "after the start"
+valid = true
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#an end time needs an earlier start time"
+
+[[input.partition]]
+name = "not after the start, or without one"
+valid = false
+test = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#an end time needs an earlier start time"
+
+[[input]]
+name = "server password"
+
+[[input.partition]]
+name = "long enough and not the words of the application"
+valid = true
+test = "server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#a long phrase that holds a word of the application is accepted"
+
+[[input.partition]]
+name = "short or made of those words"
+valid = false
+test = "server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#a short password stops the server"
+
+[[input]]
+name = "server address"
+
+[[input.partition]]
+name = "https, or http on the local network"
+valid = true
+test = "android/src/testSync/java/app/taskcalendar/SyncClientTest.kt#anAddressWithoutASchemeIsSecured"
+
+[[input.partition]]
+name = "empty, another scheme or http elsewhere"
+valid = false
+test = "android/src/testSync/java/app/taskcalendar/SyncClientTest.kt#anAddressThatCannotBeUsedIsNamed"
+
+[[input]]
+name = "imported file"
+
+[[input.partition]]
+name = "an export of this app"
+valid = true
+test = "core/src/test/kotlin/app/taskcalendar/core/BackupTest.kt#an export reads back as it was written"
+
+[[input.partition]]
+name = "other text, a newer version or invalid rows"
+valid = false
+test = "core/src/test/kotlin/app/taskcalendar/core/BackupTest.kt#text that is not an export is refused"
+
+[[limit]]
+name = "characters of a title"
+below = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#a title may have 200 characters"
+at = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#a title may have 200 characters"
+above = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#a title may have 200 characters"
+
+[[limit]]
+name = "characters of notes"
+below = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#notes may have 5000 characters"
+at = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#notes may have 5000 characters"
+above = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#notes may have 5000 characters"
+
+[[limit]]
+name = "characters of a remark"
+below = "core/src/test/kotlin/app/taskcalendar/core/BoundaryTest.kt#a remark may have 1000 characters"
+at = "core/src/test/kotlin/app/taskcalendar/core/BoundaryTest.kt#a remark may have 1000 characters"
+above = "core/src/test/kotlin/app/taskcalendar/core/BoundaryTest.kt#a remark may have 1000 characters"
+
+[[limit]]
+name = "repeat interval"
+below = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#an interval is 1 to 999"
+at = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#an interval is 1 to 999"
+above = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#an interval is 1 to 999"
+
+[[limit]]
+name = "years of a date"
+below = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#years from 1900 to 2200 are accepted"
+at = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#years from 1900 to 2200 are accepted"
+above = "core/src/test/kotlin/app/taskcalendar/core/DraftLimitsTest.kt#years from 1900 to 2200 are accepted"
+
+[[limit]]
+name = "size of an imported file"
+below = "android/src/test/java/app/taskcalendar/SettingsPagesTest.kt#aFileFarLargerThanAnExportIsNotRead"
+at = "android/src/test/java/app/taskcalendar/SettingsPagesTest.kt#aFileFarLargerThanAnExportIsNotRead"
+above = "android/src/test/java/app/taskcalendar/SettingsPagesTest.kt#aFileFarLargerThanAnExportIsNotRead"
+
+[[limit]]
+name = "wrong passwords in a row"
+below = "server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#repeated wrong passwords are blocked"
+at = "server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#repeated wrong passwords are blocked"
+above = "server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#repeated wrong passwords are blocked"
+
+[[limit]]
+name = "days of a calendar range"
+below = "server/src/test/kotlin/app/taskcalendar/server/ServerEdgesTest.kt#the calendar needs both ends of a range of at most 400 days"
+at = "server/src/test/kotlin/app/taskcalendar/server/ServerEdgesTest.kt#the calendar needs both ends of a range of at most 400 days"
+above = "server/src/test/kotlin/app/taskcalendar/server/ServerEdgesTest.kt#the calendar needs both ends of a range of at most 400 days"
+
+[[table]]
+name = "an edit starts the schedule again"
+conditions = ["a new date is typed","that date has history","the repeat changes"]
+infeasible = [[false,true,true],[false,true,false]]
+
+[[table.column]]
+values = [true,true,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#an edit starts the schedule again"
+
+[[table.column]]
+values = [true,true,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#an edit starts the schedule again"
+
+[[table.column]]
+values = [true,false,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#an edit starts the schedule again"
+
+[[table.column]]
+values = [true,false,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#an edit starts the schedule again"
+
+[[table.column]]
+values = [false,false,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#an edit starts the schedule again"
+
+[[table.column]]
+values = [false,false,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#an edit starts the schedule again"
+
+[[table]]
+name = "the server copy replaces the phone copy"
+conditions = ["the phone has the row","a change waits on the phone","the server copy is later"]
+
+[[table.column]]
+values = [true,true,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [true,true,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [true,false,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [true,false,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [false,true,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [false,true,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [false,false,true]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[table.column]]
+values = [false,false,false]
+test = "core/src/test/kotlin/app/taskcalendar/core/DecisionTableTest.kt#the server copy replaces the phone copy"
+
+[[machine]]
+name = "occurrence of a task"
+states = ["due", "handled"]
+events = ["mark", "undo", "change the record"]
+
+[[machine.transition]]
+from = "due"
+event = "mark"
+to = "handled"
+test = "core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#a fixed task ticked on time moves one week"
+
+[[machine.transition]]
+from = "handled"
+event = "undo"
+to = "due"
+test = "core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#a one off task ends when ticked and returns when undone"
+
+[[machine.transition]]
+from = "handled"
+event = "change the record"
+to = "handled"
+test = "core/src/test/kotlin/app/taskcalendar/core/ScheduleTest.kt#editing history keeps the tick time"
+
+[[machine.refused]]
+from = "due"
+event = "undo"
+test = "android/src/test/java/app/taskcalendar/RefusalsTest.kt#aRecordIsUndoneOnce"
+
+[[machine.refused]]
+from = "due"
+event = "change the record"
+test = "android/src/test/java/app/taskcalendar/EditorCasesTest.kt#undoingWithoutARecordChangesNothing"
+
+[[machine.refused]]
+from = "handled"
+event = "mark"
+test = "server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#a settled occurrence cannot be settled again"
+
+[[machine]]
+name = "sign-in of the phone"
+states = ["signed out", "signed in"]
+events = ["sign in", "sign out", "the session ends", "sync"]
+
+[[machine.transition]]
+from = "signed out"
+event = "sign in"
+to = "signed in"
+test = "android/src/testSync/java/app/taskcalendar/SyncViewModelTest.kt#aSignInSyncsAndOffersThePasswordOnce"
+
+[[machine.transition]]
+from = "signed in"
+event = "sign out"
+to = "signed out"
+test = "android/src/testSync/java/app/taskcalendar/SyncViewModelTest.kt#aSignInSyncsAndOffersThePasswordOnce"
+
+[[machine.transition]]
+from = "signed in"
+event = "the session ends"
+to = "signed out"
+test = "android/src/testSync/java/app/taskcalendar/SyncClientTest.kt#anEndedSessionAsksForASignIn"
+
+[[machine.transition]]
+from = "signed in"
+event = "sync"
+to = "signed in"
+test = "android/src/testSync/java/app/taskcalendar/SyncViewModelTest.kt#syncingOnRequestRunsOnce"
+
+[[machine.transition]]
+from = "signed in"
+event = "sign in"
+to = "signed in"
+test = "android/src/testSync/java/app/taskcalendar/SyncRowsTest.kt#signingInToTheSameServerAgainSendsNothingAgain"
+
+[[machine.refused]]
+from = "signed out"
+event = "sync"
+test = "android/src/testSync/java/app/taskcalendar/SyncClientTest.kt#aPhoneThatIsNotSignedInSendsNothing"
+
+[[machine.refused]]
+from = "signed out"
+event = "sign out"
+test = "android/src/sharedTestSync/java/app/taskcalendar/SyncTest.kt#theBackgroundSyncIsScheduledOnlyWhileSignedIn"
+
+[[machine.refused]]
+from = "signed out"
+event = "the session ends"
+test = "android/src/testSync/java/app/taskcalendar/SyncClientTest.kt#aPhoneThatIsNotSignedInSendsNothing"
+
+[[screen]]
+name = "FirstRunScreen"
+test = "android/src/androidTest/java/app/taskcalendar/FirstRunScreenTest.kt#theFirstPageFitsTheScreen"
+
+[[screen]]
+name = "DetailScreen"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "EditorScreen"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "ScheduleScreen"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "CalendarScreen"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "SettingsScreen"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "AboutPage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "AppearancePage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "DataPage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "DateTimePage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "LicensesPage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "PermissionsPage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "ServerPage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[screen]]
+name = "TimePage"
+test = "android/src/androidTest/java/app/taskcalendar/ScreenRulesTest.kt#everyScreenWithData"
+
+[[threat]]
+name = "the password is guessed over the network"
+mitigation = "Attempts are limited and a short password stops the server."
+test = "server/src/test/kotlin/app/taskcalendar/server/PasswordSecurityTest.kt#repeated wrong passwords are blocked"
+
+[[threat]]
+name = "a session token is stolen"
+mitigation = "Sessions end after a time without use, and can be listed and ended."
+test = "server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#an idle session ends"
+
+[[threat]]
+name = "traffic is read on the network"
+mitigation = "Plain HTTP is used on the local network only, and certificates are checked."
+test = "core/src/test/kotlin/app/taskcalendar/core/SyncCallTest.kt#plain HTTP is not sent outside the local network"
+
+[[threat]]
+name = "a web page acts in the name of the user"
+mitigation = "The session cookie is strict and hidden from scripts."
+test = "server/src/test/kotlin/app/taskcalendar/server/SessionSecurityTest.kt#the session cookie is strict"
+
+[[threat]]
+name = "text of an entry runs as code in the page"
+mitigation = "Text is escaped and a content security policy is sent."
+test = "web/e2e/security.spec.ts#text is escaped where it is shown"
+
+[[threat]]
+name = "a crafted import file harms the app"
+mitigation = "The file is read with a size limit and its rows are checked."
+test = "core/src/test/kotlin/app/taskcalendar/core/BackupFuzzTest.kt#a damaged export is read or refused"
+
+[[threat]]
+name = "another app on the phone reads the calendar"
+mitigation = "The data is in the private storage of the app."
+test = "android/src/androidTest/java/app/taskcalendar/DataProtectionTest.kt#dataIsPrivateToTheApp"
+
+[[threat]]
+name = "a backup is read by the provider that keeps it"
+mitigation = "A cloud backup is made only when it can be encrypted."
+test = "scripts/check-backup.sh#Back up, as the encrypted backup"
+
+[[threat]]
+name = "the server is overloaded"
+mitigation = "Requests are limited by rate and by size."
+test = "scripts/container-test.sh#load"
+
+[[threat]]
+name = "a crash loses data"
+mitigation = "Writes are transactions that survive a killed process."
+test = "scripts/container-test.sh#crash"
+
+[[threat]]
+name = "input reaches the database as a query"
+mitigation = "Queries take parameters."
+test = "server/src/test/kotlin/app/taskcalendar/server/RequestSecurityTest.kt#database queries take parameters"
+
+[[threat]]
+name = "secrets are written to the log"
+mitigation = "Passwords and tokens are never logged."
+test = "server/src/test/kotlin/app/taskcalendar/server/LogSecurityTest.kt#secrets are not logged"
