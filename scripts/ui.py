@@ -13,7 +13,8 @@ import xml.etree.ElementTree as ET
 
 def adb(*args: str) -> str:
     """Run one adb command and return its output."""
-    return subprocess.run(["adb", *args], check=True, capture_output=True, text=True).stdout
+    command = ["adb", *args]
+    return subprocess.run(command, check=True, capture_output=True, text=True, timeout=120).stdout
 
 
 def screen() -> ET.Element:
