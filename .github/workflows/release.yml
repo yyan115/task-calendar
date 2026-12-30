@@ -2,7 +2,8 @@ name: Release
 
 # Cutting a release
 #
-# 1. Set VERSION and merge to main.
+# 1. Set VERSION and merge to main. The settings screen shows the version, so the description has a
+#    line that starts with "Screens changed:".
 # 2. Run this workflow on main with the same version and the release notes, once every check has
 #    passed on that commit. The notes have a line that starts with "Security:", which names the
 #    vulnerabilities that the release fixes, or says that it fixes none.
