@@ -45,7 +45,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - run: python3 scripts/check-commits.py
-      - run: python3 scripts/check-nightly.py
+      # Merges are stopped on the pull request, so the run of main after a merge does not ask again.
+      - if: github.event_name == 'pull_request'
+        run: python3 scripts/check-nightly.py
       - name: A change is small enough to review
         run: python3 scripts/check-change-size.py --base "${BASE_SHA:-origin/main}"
         env:

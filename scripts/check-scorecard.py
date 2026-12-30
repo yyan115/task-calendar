@@ -13,6 +13,14 @@ from pathlib import Path
 #: The checks on workflows and their dependencies, which must have the full score.
 NEEDED = ("Dangerous-Workflow", "Pinned-Dependencies", "Token-Permissions")
 FULL = 10
+#: A planted fault breaks a rule on purpose.
+PLANTED = "checks/faults/"
+
+
+def planted_only(check: dict) -> bool:
+    """Whether every warning of a check is about a planted fault."""
+    warnings = [detail for detail in check.get("details") or [] if detail.startswith("Warn")]
+    return bool(warnings) and all(PLANTED in warning for warning in warnings)
 
 
 def weaknesses(results: dict) -> Iterator[str]:
@@ -22,7 +30,7 @@ def weaknesses(results: dict) -> Iterator[str]:
         found = scores.get(name)
         if not found:
             yield f"{name} was not checked"
-        elif found["score"] != FULL:
+        elif found["score"] != FULL and not planted_only(found):
             yield f"{name} scores {found['score']} of {FULL}: {found.get('reason', '')}"
 
 

@@ -1,0 +1,1 @@
+{"checks": [{"name": "Dangerous-Workflow", "score": 10}, {"name": "Pinned-Dependencies", "score": 8, "details": ["Warn: containerImage not pinned by hash: checks/faults/docker/unpinned/Dockerfile:1", "Warn: containerImage not pinned by hash: Dockerfile:1"]}, {"name": "Token-Permissions", "score": 10}]}
