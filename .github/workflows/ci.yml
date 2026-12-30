@@ -427,6 +427,8 @@ jobs:
       - run: python3 scripts/check-tests.py
       - run: python3 scripts/check-size.py
       - run: python3 scripts/check-constructs.py
+      - run: python3 scripts/check-assertions.py
+      - run: python3 scripts/check-standards.py
       - run: python3 scripts/check-build.py
       - run: python3 scripts/check-build-files.py
       - run: python3 scripts/check-android-build.py

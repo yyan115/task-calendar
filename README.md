@@ -276,7 +276,7 @@ There are no ads, analytics, accounts or third-party services, and the developer
 
 Open an issue to report a bug or suggest a change, or send a pull request against `main`.
 
-- Every check must pass. One command runs each of them: see [Testing](#testing).
+- Every check must pass. `scripts/check-all.sh` runs those that need no device.
 - A change in behaviour comes with tests, and a bug fix comes with a test that fails without it.
 - Keep a pull request small, below 1,000 changed lines, and update this file when building, running or using the app changes.
 - The first line of a commit or pull request title says what changes in the imperative, and the description says why.
@@ -294,7 +294,7 @@ Open an issue to report a bug or suggest a change, or send a pull request agains
 | A layout that does not fit | Layout and theme matrix on phones, foldables and tablets, browser tests |
 | A crash | App tests on Android 12 to 17 |
 
-Run the tests with:
+`scripts/check-all.sh` runs every check that needs no device or connection to GitHub. Run the tests alone with:
 
 ```sh
 ./gradlew -PskipAndroid :core:test :server:test     # rules and server
@@ -320,7 +320,7 @@ The repository holds these parts.
 - `android`: Kotlin and Compose
 - `benchmark`: start time and frame time measurements and the baseline profile
 - `build-logic`: build settings shared by the modules
-- `checks`: project checks and the faults that prove each of them
+- `checks`: project checks, the faults that prove each of them, and in `standards.json` every rule of the engineering standards with its check
 - `scripts`: checks and device tests
 
 Building needs JDK 21, plus the Android SDK 37 for the app.

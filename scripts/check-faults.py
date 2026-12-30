@@ -136,8 +136,12 @@ TREES = {
     "vulnerabilities": {"vulnerabilities": ("check-vulnerabilities",)},
     "trees": {
         "constructs": ("check-constructs",),
+        "assertions": ("check-assertions",),
         "compose": ("check-compose-api",),
         "requirements": ("check-requirements",),
+        "scorecard": ("check-scorecard",),
+        "standards": ("check-standards",),
+        "mutation": ("check-mutations",),
         "tests": ("check-tests",),
         "changes": ("check-change-tests",),
         "fix": ("check-fix",),
