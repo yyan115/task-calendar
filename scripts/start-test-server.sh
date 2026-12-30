@@ -6,7 +6,8 @@ set -euo pipefail
 shopt -s inherit_errexit
 
 data=$(mktemp -d)
-APP_PASSWORD=${APP_PASSWORD:-test-password} DATA_DIR="${data}" WEB_DIR="${1:-}" \
+# DEBUG writes each request, which shows whether one that got no answer had arrived.
+APP_PASSWORD=${APP_PASSWORD:-test-password} DATA_DIR="${data}" WEB_DIR="${1:-}" LOG_LEVEL=DEBUG \
   nohup server/build/install/server/bin/server >server.log 2>&1 &
 
 # A second server, whose certificate the app must refuse.

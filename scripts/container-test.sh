@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The server as a container: health, restore, little memory, a crash during writes, too many
-# requests, and moving to this version from the previous release and back.
+# requests, the log level, and moving to this version from the previous release and back.
 # Usage: container-test.sh <previous tag>
 set -euo pipefail
 # A command that fails inside $( ) ends the script too.
@@ -142,6 +142,21 @@ load() {
   wait_healthy
 }
 
+# The level of the log is set from outside, without a change of the code.
+log_level() {
+  clean
+  start task-calendar
+  local written
+  written=$(docker logs "${NAME}" 2>&1)
+  grep -q ' INFO ' <<<"${written}"
+  start task-calendar -e LOG_LEVEL=WARN
+  written=$(docker logs "${NAME}" 2>&1)
+  if grep -q ' INFO ' <<<"${written}"; then
+    echo "LOG_LEVEL=WARN still writes INFO lines" >&2
+    return 1
+  fi
+}
+
 # Data of the previous release is read, its requests are still taken, and going back works.
 upgrade_and_rollback() {
   clean
@@ -173,7 +188,7 @@ upgrade_and_rollback() {
 }
 
 docker build -q -t task-calendar . >/dev/null
-for part in health restore memory crash load upgrade_and_rollback; do
+for part in health restore memory crash load log_level upgrade_and_rollback; do
   echo "== ${part}"
   "${part}"
 done

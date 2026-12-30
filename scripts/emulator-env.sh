@@ -29,7 +29,7 @@ services() { adb shell 'pidof system_server surfaceflinger' 2>/dev/null | tr -d 
 wait_until_stable() {
   local first second
   for _ in $(seq 30); do
-    adb wait-for-device
+    timeout 120 adb wait-for-device || break
     first=$(services)
     sleep 10
     second=$(services)
