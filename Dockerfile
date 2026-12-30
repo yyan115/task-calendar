@@ -7,7 +7,7 @@ COPY web/public ./public
 COPY web/src ./src
 RUN npm run build
 
-FROM eclipse-temurin:21-jdk@sha256:a23dfdaf46f0fed2a5332565fe504fc02cfe0149ca68f6a58722ab96020cf68d AS server
+FROM eclipse-temurin:25-jdk@sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677 AS server
 WORKDIR /src
 COPY gradlew settings.gradle.kts build.gradle.kts gradle.properties ./
 COPY gradle ./gradle
@@ -21,7 +21,7 @@ COPY core/src ./core/src
 COPY server/src ./server/src
 RUN ./gradlew --no-daemon -PskipAndroid :server:installDist
 
-FROM eclipse-temurin:21-jre@sha256:29a28010cbba870b62ada5c495c258393aef8476c9ba886059de4901024bbd6b
+FROM eclipse-temurin:25-jre@sha256:daac5882d913911e9e6a8636545b89fa774963a97a2f18f57825d288246ff15a
 LABEL org.opencontainers.image.source="https://github.com/yyan115/task-calendar" \
     org.opencontainers.image.licenses="Apache-2.0"
 RUN useradd --system --uid 10001 app \
